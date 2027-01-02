@@ -283,7 +283,7 @@ Grundplader, der printes i flere stykker, kan samles med {{ui:prop.gridfinitySwa
 
 ![Vinduet Værktøjsindsats: vælg et foto eller en SVG-fil, papirarket under værktøjerne og rummet hele vejen rundt.](shot:tool-insert)
 
-Til et foto lægger du værktøjet på et ark papir på et mørkere bord, sådan som det skal ligge i indsatsen, og tager billedet lige ovenfra med hele arket i billedet. Arket giver målestokken: vælg dets størrelse under {{ui:toolInsert.paper}} - A3 til A6 og B5, de nordamerikanske formater Letter, Legal, Tabloid, Half Letter og Executive, eller {{ui:toolInsert.paper.custom}} med dets to sider i mm. Om det ligger på højkant eller på tværs, er lige meget. layerling finder arket, retter billedet op og beskærer det til arket, så også et foto, der er taget lidt skævt, giver de rigtige mål. Et par ting gør resultatet bedre:
+Til et foto lægger du værktøjet på et ark papir på et mørkere bord, sådan som det skal ligge i indsatsen, og tager billedet lige ovenfra med hele arket i billedet. Arket giver målestokken: vælg dets størrelse under {{ui:toolInsert.paper}} - A3 til A6 og B5, de nordamerikanske formater Letter, Legal, Tabloid, Half Letter og Executive, eller {{ui:toolInsert.paper.custom}} med dets to sider i den valgte enhed. Om det ligger på højkant eller på tværs, er lige meget. layerling finder arket, retter billedet op og beskærer det til arket, så også et foto, der er taget lidt skævt, giver de rigtige mål. Et par ting gør resultatet bedre:
 
 - Tag billedet så højt oppefra, som du kan, og zoom ind, hvis det er nødvendigt. Kun det, der ligger fladt på arket, er i rigtig målestok: tæt på ser et tykt værktøj større ud, end det er, og man ser dets sider.
 - Brug jævnt lys uden hårde skygger, og ingen blitz på blankt værktøj.
@@ -297,7 +297,7 @@ Ligger mange små værktøjer tæt sammen, så zoom ind: med musehjulet over bil
 
 Hvor billedet ikke gav et godt omrids - en skygge kom med, en blank del mangler - vælger du {{ui:toolInsert.clickMode.outline}} under {{ui:toolInsert.clickMode}}: så viser hvert omrids sine punkter. Træk i et punkt for at flytte det, klik på linjen for at sætte et nyt, og klik på et punkt for at fjerne det; det er lettest i det store billede. {{ui:toolInsert.outlineUndo}} fortryder den sidste ændring, og {{ui:toolInsert.outlineReset}} henter alle omrids tilbage. En lomme, du har rettet i hånden, bliver, som du lavede den, når du ændrer {{ui:toolInsert.sensitivity}}, {{ui:toolInsert.clearance}} eller {{ui:toolInsert.smoothing}}, så indstil dem først. Flytter du arkets hjørner eller vælger et andet foto, forsvinder rettelserne. Et omrids, der krydser sig selv eller går ind i en anden lomme, bliver rødt, og indsatsen kan først laves, når det er rettet.
 
-I en SVG-fil er hvert lukket omrids et værktøj, undtagen pletter på under 12 mm². {{ui:toolInsert.drawingWidth}} bestemmer, hvor bred hele tegningen er i mm; den starter på SVG-filens egen størrelse.
+I en SVG-fil er hvert lukket omrids et værktøj, undtagen pletter på under 12 mm². {{ui:toolInsert.drawingWidth}} bestemmer, hvor bred hele tegningen er i den valgte enhed; den starter på SVG-filens egen størrelse.
 
 En PDF kommer ind i den størrelse, som dens side angiver, så en scanning af et ark, hvor du har tegnet rundt om værktøjet med en pen, behøver ingen papirstørrelse. Kun den første side læses, og bogstaver udelades. {{ui:toolInsert.fromSelection}} tager i stedet former fra dit design: Vælg dem, og deres omrids set ovenfra bliver lommerne, i deres egen størrelse. Former, der rører hinanden, deler en lomme.
 

@@ -225,6 +225,7 @@ Klik garis atau titik.
 => Lakaran menunjukkan panjang garis, atau bagi titik, panjang garis-garis yang bertemu di situ.
 {{ui:sketch.showMeasurements}} dalam bar paparan di sebelah kiri menyembunyikan dan memaparkan dimensi ini apabila ia menghalang, contohnya semasa membentuk lengkung. Apabila penunjuk berada di atas titik, label kecil di sebelahnya menunjukkan X dan Y titik itu, dalam unit ruang kerja, dari titik asal lakaran, dan mengikut titik semasa ia diseret; butang tersebut turut menyembunyikan label ini.
 {{ui:camera.tapeTools}} dalam bar paparan di sebelah kiri mengukur jarak antara dua titik; ia tetap berfungsi walaupun dimensi disembunyikan.
+Suis **mm | in** di sebelah {{ui:inspector.snapGrid}} di bahagian bawah kanan (dan dalam menu klik tengah) menukar unit reka bentuk terus dalam lakaran dan paparan 3D.
 :::
 
 ![Garis luar berbentuk L. Pada titik bucu yang dipilih di sebelah kiri atas, panjang kedua-dua garis ditunjukkan dalam milimeter, dan sudut antara kedua-duanya dalam darjah.](shot:sketch-outline)

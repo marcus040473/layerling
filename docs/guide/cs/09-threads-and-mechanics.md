@@ -283,7 +283,7 @@ Nosné desky tištěné z několika kusů lze spojit přepínačem {{ui:prop.gri
 
 ![Okno Vložka na nářadí: výběr fotografie nebo souboru SVG, list papíru pod nástroji a vůle kolem dokola.](shot:tool-insert)
 
-Pro fotografii položte nástroje na list papíru na tmavším stole tak, jak mají ve vložce ležet, a vyfoťte je přímo shora, s celým listem na snímku. List udává měřítko: jeho velikost zvolte v poli {{ui:toolInsert.paper}} - A3 až A6 a B5, severoamerické formáty Letter, Legal, Tabloid, Half Letter a Executive, nebo {{ui:toolInsert.paper.custom}} s oběma stranami v mm. Nezáleží na tom, jestli leží na výšku, nebo na šířku. layerling list najde, snímek narovná a ořízne ho na list, takže správné rozměry dá i fotografie pořízená trochu šikmo. Výsledek zlepší několik věcí:
+Pro fotografii položte nástroje na list papíru na tmavším stole tak, jak mají ve vložce ležet, a vyfoťte je přímo shora, s celým listem na snímku. List udává měřítko: jeho velikost zvolte v poli {{ui:toolInsert.paper}} - A3 až A6 a B5, severoamerické formáty Letter, Legal, Tabloid, Half Letter a Executive, nebo {{ui:toolInsert.paper.custom}} s oběma stranami ve zvolené jednotce. Nezáleží na tom, jestli leží na výšku, nebo na šířku. layerling list najde, snímek narovná a ořízne ho na list, takže správné rozměry dá i fotografie pořízená trochu šikmo. Výsledek zlepší několik věcí:
 
 - Foťte z co největší výšky a podle potřeby si obraz přibližte. V měřítku je jen to, co leží naplocho na listu: zblízka vypadá tlustý nástroj větší, než je, a jsou vidět jeho boky.
 - Použijte rovnoměrné světlo bez ostrých stínů a u lesklých nástrojů nepoužívejte blesk.
@@ -297,7 +297,7 @@ Když leží mnoho malých nástrojů blízko sebe, obrázek přibližte: koleč
 
 Kde obrázek nedal obrys dobře - přibral se stín, chybí lesklá část -, zvolte pod {{ui:toolInsert.clickMode}} možnost {{ui:toolInsert.clickMode.outline}}: každý obrys pak ukáže své body. Tažením bod posunete, kliknutím na čáru přidáte nový a kliknutím na bod ho odeberete; nejsnáze to jde ve velkém obrázku. {{ui:toolInsert.outlineUndo}} vrátí poslední změnu a {{ui:toolInsert.outlineReset}} vrátí všechny obrysy. Ručně opravené lůžko zůstane, jak jste ho udělali, i když změníte {{ui:toolInsert.sensitivity}}, {{ui:toolInsert.clearance}} nebo {{ui:toolInsert.smoothing}}, proto je nastavte nejdřív. Posunutím rohů listu nebo volbou jiné fotky se opravy ztratí. Obrys, který kříží sám sebe nebo zasahuje do jiného lůžka, zčervená a vložku lze vytvořit, až když to napravíte.
 
-U souboru SVG je každý uzavřený obrys jedním nástrojem, kromě drobných skvrn menších než 12 mm². {{ui:toolInsert.drawingWidth}} určuje, jak široká je celá kresba v mm; na začátku je tam vlastní velikost souboru SVG.
+U souboru SVG je každý uzavřený obrys jedním nástrojem, kromě drobných skvrn menších než 12 mm². {{ui:toolInsert.drawingWidth}} určuje, jak široká je celá kresba ve zvolené jednotce; na začátku je tam vlastní velikost souboru SVG.
 
 PDF se načte ve velikosti, kterou udává jeho stránka, takže sken listu, na kterém jste nástroje obkreslili perem, nepotřebuje formát papíru. Čte se jen první stránka a písmena se vynechají. {{ui:toolInsert.fromSelection}} místo toho vezme tvary z vašeho návrhu: vyberte je a jejich obrysy při pohledu shora se stanou lůžky, ve vlastní velikosti. Tvary, které se dotýkají, mají společné lůžko.
 

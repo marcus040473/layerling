@@ -283,7 +283,7 @@ Bunnplater som skrives ut i flere deler kan kobles sammen med {{ui:prop.gridfini
 
 ![Vinduet Verktøyinnsats: velg et foto eller en SVG-fil, papirarket under verktøyene og rommet hele veien rundt.](shot:tool-insert)
 
-For et foto legger du verktøyene på et papirark på et mørkere bord, slik de skal ligge i innsatsen, og tar bildet rett ovenfra med hele arket i bildet. Arket gir målestokken: velg størrelsen under {{ui:toolInsert.paper}} – A3 til A6 og B5, de nordamerikanske formatene Letter, Legal, Tabloid, Half Letter og Executive, eller {{ui:toolInsert.paper.custom}} med de to sidene i mm. Det spiller ingen rolle om arket ligger på høykant eller på tvers. layerling finner arket, retter opp bildet og beskjærer det til arket, så selv et foto som er tatt litt på skrå, gir riktige mål. Noen ting gjør resultatet bedre:
+For et foto legger du verktøyene på et papirark på et mørkere bord, slik de skal ligge i innsatsen, og tar bildet rett ovenfra med hele arket i bildet. Arket gir målestokken: velg størrelsen under {{ui:toolInsert.paper}} – A3 til A6 og B5, de nordamerikanske formatene Letter, Legal, Tabloid, Half Letter og Executive, eller {{ui:toolInsert.paper.custom}} med de to sidene i valgt enhet. Det spiller ingen rolle om arket ligger på høykant eller på tvers. layerling finner arket, retter opp bildet og beskjærer det til arket, så selv et foto som er tatt litt på skrå, gir riktige mål. Noen ting gjør resultatet bedre:
 
 - Ta bildet fra så høyt oppe som du kan, og zoom inn ved behov. Bare det som ligger flatt på arket, har riktig målestokk: sett på nært hold ser et tykt verktøy større ut enn det er, og sidene på det synes.
 - Bruk jevnt lys uten harde skygger, og ikke blits på blanke verktøy.
@@ -297,7 +297,7 @@ Ligger mange små verktøy tett sammen, zoom inn: med musehjulet over bildet, me
 
 Der bildet ikke ga et godt omriss - en skygge kom med, en blank del mangler - velger du {{ui:toolInsert.clickMode.outline}} under {{ui:toolInsert.clickMode}}: da viser hvert omriss punktene sine. Dra i et punkt for å flytte det, klikk på linjen for å sette et nytt, og klikk på et punkt for å ta det bort; det er lettest i det store bildet. {{ui:toolInsert.outlineUndo}} angrer den siste endringen, og {{ui:toolInsert.outlineReset}} henter alle omrissene tilbake. En lomme du har rettet for hånd, blir slik du laget den når du endrer {{ui:toolInsert.sensitivity}}, {{ui:toolInsert.clearance}} eller {{ui:toolInsert.smoothing}}, så still inn dem først. Flytter du hjørnene på arket eller velger et annet bilde, forsvinner rettelsene. Et omriss som krysser seg selv eller går inn i en annen lomme, blir rødt, og innsatsen kan først lages når det er rettet.
 
-For en SVG-fil er hvert lukket omriss et verktøy, unntatt flekker som er mindre enn 12 mm². {{ui:toolInsert.drawingWidth}} angir hvor bred hele tegningen er i mm; den starter på SVG-filens egen størrelse.
+For en SVG-fil er hvert lukket omriss et verktøy, unntatt flekker som er mindre enn 12 mm². {{ui:toolInsert.drawingWidth}} angir hvor bred hele tegningen er i valgt enhet; den starter på SVG-filens egen størrelse.
 
 En PDF kommer inn i den størrelsen siden oppgir, så en skanning av et ark der du har tegnet rundt verktøyene med en penn, trenger ingen papirstørrelse. Bare den første siden leses, og bokstaver utelates. {{ui:toolInsert.fromSelection}} tar i stedet former fra designet ditt: Velg dem, og omrissene deres sett ovenfra blir lommene, i sin egen størrelse. Former som berører hverandre, deler en lomme.
 

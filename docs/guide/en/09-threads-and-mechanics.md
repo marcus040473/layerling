@@ -281,11 +281,11 @@ Baseplates printed in several pieces can be joined with {{ui:prop.gridfinitySwal
 
 ## Tool insert
 
-{{ui:shape.toolInsert}} in the shape library, beside {{ui:shape.gridfinity}}, makes a tray with a pocket for every tool, fitted to the tools' own outlines - for a toolbox, a drawer or a Gridfinity baseplate. The outlines come from a photo or from an SVG drawing; {{ui:toolInsert.browse}} takes either.
+{{ui:shape.toolInsert}} in the shape library, beside {{ui:shape.gridfinity}}, makes a tray with a pocket for every tool, fitted to the tools' own outlines - for a toolbox, a drawer or a Gridfinity baseplate. The outlines come from a photo, an SVG drawing or a PDF; {{ui:toolInsert.browse}} takes any of them.
 
 ![The Tool insert window: choose a photo or an SVG file, the sheet of paper under the tools and the room all round.](shot:tool-insert)
 
-For a photo, lay the tools on a sheet of paper on a darker table, the way they should lie in the insert, and take the picture from straight above with the whole sheet in it. The sheet gives the scale: choose its size under {{ui:toolInsert.paper}} - A3 to A6 and B5, the North American Letter, Legal, Tabloid, Half Letter and Executive, or {{ui:toolInsert.paper.custom}} with its two sides in mm. Whether it lies upright or crosswise does not matter. layerling finds the sheet, straightens the picture and cuts it to the sheet, so a photo taken a little at a slant still gives the right measures. A few things make the result better:
+For a photo, lay the tools on a sheet of paper on a darker table, the way they should lie in the insert, and take the picture from straight above with the whole sheet in it. The sheet gives the scale: choose its size under {{ui:toolInsert.paper}} - A3 to A6 and B5, the North American Letter, Legal, Tabloid, Half Letter and Executive, or {{ui:toolInsert.paper.custom}} with its two sides in the chosen unit. Whether it lies upright or crosswise does not matter. layerling finds the sheet, straightens the picture and cuts it to the sheet, so a photo taken a little at a slant still gives the right measures. A few things make the result better:
 
 - Take the photo from as far up as you can and zoom in if needed. Only what lies flat on the sheet is true to scale: seen from near by, a thick tool looks larger than it is, and its sides show.
 - Use even light without hard shadows, and no flash on shiny tools.
@@ -299,7 +299,7 @@ Where many small tools lie close together, zoom in: with the mouse wheel over th
 
 Where the picture did not give an outline well - a shadow was taken along, a shiny part is missing - choose {{ui:toolInsert.clickMode.outline}} under {{ui:toolInsert.clickMode}}: every outline then shows its points. Drag a point to move it, click on the line to set a new one, and click a point to take it out; this is easiest in the large picture. {{ui:toolInsert.outlineUndo}} takes the last change back, and {{ui:toolInsert.outlineReset}} brings all outlines back. A pocket corrected by hand stays as you made it when you change {{ui:toolInsert.sensitivity}}, {{ui:toolInsert.clearance}} or {{ui:toolInsert.smoothing}}, so set those first. Moving the corners of the sheet or choosing another photo drops the corrections. An outline that crosses itself or runs into another pocket turns red, and the insert can only be made once that is put right.
 
-For an SVG file, every closed outline is a tool, except specks smaller than 12 mm². {{ui:toolInsert.drawingWidth}} sets how wide the whole drawing is in mm; it starts at the SVG's own size.
+For an SVG file, every closed outline is a tool, except specks smaller than 12 mm². {{ui:toolInsert.drawingWidth}} sets how wide the whole drawing is in the chosen unit; it starts at the SVG's own size.
 
 A PDF comes in at the size its page states, so a scan of a sheet on which you traced the tools with a pen needs no sheet size. Only the first page is read, and letters are left out. {{ui:toolInsert.fromSelection}} takes shapes of your design instead: select them, and their outlines from above become the pockets, in their own size. Shapes that touch share one pocket.
 

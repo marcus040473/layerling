@@ -225,6 +225,7 @@ Kliknij linię albo punkt.
 => Szkic pokazuje długość linii, a dla punktu długości linii, które się w nim spotykają.
 {{ui:sketch.showMeasurements}} na pasku widoku po lewej ukrywa i pokazuje te wymiary, gdy przeszkadzają, na przykład podczas kształtowania krzywych. Gdy wskaźnik spoczywa na punkcie, mała etykieta obok pokazuje jego X i Y, w jednostce obszaru roboczego, od początku szkicu, i podąża za punktem podczas przeciągania; przycisk ukrywa także tę etykietę.
 {{ui:camera.tapeTools}} na pasku widoku po lewej mierzy odległość między dwoma punktami. Działa dalej, gdy wymiary są ukryte.
+Przełącznik **mm | in** obok {{ui:inspector.snapGrid}} w prawym dolnym rogu (oraz w menu środkowego kliknięcia) zmienia jednostkę projektu bezpośrednio w szkicu i w widoku 3D.
 :::
 
 ![Kontur w kształcie litery L. Przy zaznaczonym punkcie narożnym, w lewym górnym rogu, widać długości obu linii w milimetrach i kąt między nimi w stopniach.](shot:sketch-outline)

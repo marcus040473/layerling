@@ -283,7 +283,7 @@ Podstawki drukowane w kilku częściach można połączyć opcją {{ui:prop.grid
 
 ![Okno Wkładka na narzędzia: wybór zdjęcia lub pliku SVG, arkusz papieru pod narzędziami i luz dookoła.](shot:tool-insert)
 
-Do zdjęcia połóż narzędzia na kartce papieru na ciemniejszym stole, tak jak mają leżeć we wkładce, i zrób zdjęcie dokładnie z góry, z całą kartką w kadrze. Kartka wyznacza skalę: wybierz jej rozmiar w polu {{ui:toolInsert.paper}} - od A3 do A6 i B5, północnoamerykańskie Letter, Legal, Tabloid, Half Letter i Executive albo {{ui:toolInsert.paper.custom}} z dwoma bokami w mm. Nie ma znaczenia, czy leży pionowo, czy poziomo. layerling znajduje kartkę, prostuje obraz i przycina go do kartki, więc także zdjęcie zrobione trochę pod kątem daje właściwe wymiary. Kilka rzeczy poprawia wynik:
+Do zdjęcia połóż narzędzia na kartce papieru na ciemniejszym stole, tak jak mają leżeć we wkładce, i zrób zdjęcie dokładnie z góry, z całą kartką w kadrze. Kartka wyznacza skalę: wybierz jej rozmiar w polu {{ui:toolInsert.paper}} - od A3 do A6 i B5, północnoamerykańskie Letter, Legal, Tabloid, Half Letter i Executive albo {{ui:toolInsert.paper.custom}} z dwoma bokami w wybranej jednostce. Nie ma znaczenia, czy leży pionowo, czy poziomo. layerling znajduje kartkę, prostuje obraz i przycina go do kartki, więc także zdjęcie zrobione trochę pod kątem daje właściwe wymiary. Kilka rzeczy poprawia wynik:
 
 - Rób zdjęcie z jak największej wysokości i w razie potrzeby przybliż obraz. W skali jest tylko to, co leży płasko na kartce: z bliska grube narzędzie wygląda na większe, niż jest, i widać jego boki.
 - Użyj równego światła bez ostrych cieni, a przy błyszczących narzędziach nie używaj lampy błyskowej.
@@ -297,7 +297,7 @@ Gdy wiele małych narzędzi leży blisko siebie, przybliż obraz: kółkiem mysz
 
 Tam, gdzie obraz nie dał dobrego obrysu - objęto cień, brakuje błyszczącej części - wybierz {{ui:toolInsert.clickMode.outline}} w {{ui:toolInsert.clickMode}}: każdy obrys pokaże wtedy swoje punkty. Przeciągnij punkt, aby go przesunąć, kliknij linię, aby dodać nowy, i kliknij punkt, aby go usunąć; najłatwiej w dużym obrazie. {{ui:toolInsert.outlineUndo}} cofa ostatnią zmianę, a {{ui:toolInsert.outlineReset}} przywraca wszystkie obrysy. Gniazdo poprawione ręcznie zostaje takie, jak je zrobisz, gdy zmieniasz {{ui:toolInsert.sensitivity}}, {{ui:toolInsert.clearance}} lub {{ui:toolInsert.smoothing}}, więc ustaw je najpierw. Przesunięcie narożników kartki lub wybór innego zdjęcia usuwa poprawki. Obrys, który przecina sam siebie lub wchodzi na inne gniazdo, robi się czerwony, a wkładkę można utworzyć dopiero po naprawieniu tego.
 
-W pliku SVG każdy zamknięty kontur to jedno narzędzie, oprócz drobnych plamek mniejszych niż 12 mm². {{ui:toolInsert.drawingWidth}} ustala, jak szeroki jest cały rysunek w mm; na początku jest tam własny rozmiar pliku SVG.
+W pliku SVG każdy zamknięty kontur to jedno narzędzie, oprócz drobnych plamek mniejszych niż 12 mm². {{ui:toolInsert.drawingWidth}} ustala, jak szeroki jest cały rysunek w wybranej jednostce; na początku jest tam własny rozmiar pliku SVG.
 
 Plik PDF wczytuje się w rozmiarze, który podaje jego strona, więc skan kartki, na której narzędzia obrysowano długopisem, nie wymaga formatu papieru. Czytana jest tylko pierwsza strona, a litery są pomijane. {{ui:toolInsert.fromSelection}} bierze zamiast tego kształty z projektu: zaznacz je, a ich kontury widziane z góry staną się gniazdami, we własnym rozmiarze. Stykające się kształty mają wspólne gniazdo.
 

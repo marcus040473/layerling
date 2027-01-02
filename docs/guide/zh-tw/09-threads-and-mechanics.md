@@ -283,7 +283,7 @@ A 端平放於列印平台底部，B 端為出口（雙彎頭右側）或直管�
 
 ![工具內襯視窗：選擇照片或 SVG 檔、工具下方的紙張以及四周的餘量。](shot:tool-insert)
 
-用照片時，把工具依它們在內襯裡應有的擺法放在一張紙上，紙放在顏色較深的桌面上，然後從正上方拍照，讓整張紙都在畫面裡。這張紙用來決定比例：在 {{ui:toolInsert.paper}} 下選擇它的尺寸——A3 到 A6 與 B5，北美的 Letter、Legal、Tabloid、Half Letter 與 Executive，或選 {{ui:toolInsert.paper.custom}} 並輸入兩邊的長度（mm）。紙張直放或橫放都沒有關係。layerling 會找到這張紙，把圖片擺正並裁切到紙張範圍，所以稍微拍歪的照片也能得到正確的尺寸。有幾點能讓結果更好：
+用照片時，把工具依它們在內襯裡應有的擺法放在一張紙上，紙放在顏色較深的桌面上，然後從正上方拍照，讓整張紙都在畫面裡。這張紙用來決定比例：在 {{ui:toolInsert.paper}} 下選擇它的尺寸——A3 到 A6 與 B5，北美的 Letter、Legal、Tabloid、Half Letter 與 Executive，或選 {{ui:toolInsert.paper.custom}} 並依所選單位輸入兩邊的長度。紙張直放或橫放都沒有關係。layerling 會找到這張紙，把圖片擺正並裁切到紙張範圍，所以稍微拍歪的照片也能得到正確的尺寸。有幾點能讓結果更好：
 
 - 盡量從高處拍照，需要時用變焦拉近。只有平放在紙上的部分才符合比例：從近處看，厚的工具看起來比實際大，還會露出側面。
 - 使用均勻的光線，不要有生硬的陰影；工具會反光時不要開閃光燈。
@@ -297,7 +297,7 @@ A 端平放於列印平台底部，B 端為出口（雙彎頭右側）或直管�
 
 如果圖片沒有得到好的輪廓（帶進了陰影，或缺少反光的部分），就在{{ui:toolInsert.clickMode}}中選擇{{ui:toolInsert.clickMode.outline}}：每個輪廓都會顯示它的點。拖曳點可移動它，點按線條可加入新點，點按某個點可移除它；在放大的圖片中最方便。{{ui:toolInsert.outlineUndo}}會復原上一次改動，{{ui:toolInsert.outlineReset}}會還原所有輪廓。手動修正過的凹槽在更改{{ui:toolInsert.sensitivity}}、{{ui:toolInsert.clearance}}或{{ui:toolInsert.smoothing}}時保持不變，所以請先設定這些。移動紙張的角點或選擇其他照片會丟掉修正。與自身交叉或伸進其他凹槽的輪廓會變紅，改正後才能製作內襯。
 
-用 SVG 檔案時，每個封閉輪廓就是一件工具，小於 12 mm² 的碎點除外。{{ui:toolInsert.drawingWidth}} 設定整個圖形的寬度，單位為 mm；初始值是 SVG 本身的尺寸。
+用 SVG 檔案時，每個封閉輪廓就是一件工具，小於 12 mm² 的碎點除外。{{ui:toolInsert.drawingWidth}} 依所選單位設定整個圖形的寬度；初始值是 SVG 本身的尺寸。
 
 PDF 會依其頁面標明的尺寸讀入，因此掃描一張用筆描出工具輪廓的紙時，不需要選擇紙張尺寸。只讀取第一頁，文字會被略過。{{ui:toolInsert.fromSelection}} 則改用設計中的形狀：選取它們，它們從上方看到的輪廓就會依原尺寸成為凹槽。相互接觸的形狀共用一個凹槽。
 

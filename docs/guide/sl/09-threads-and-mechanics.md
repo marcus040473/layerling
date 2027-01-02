@@ -283,7 +283,7 @@ Podstavke, natisnjene v več kosih, lahko povežeš s stikalom {{ui:prop.gridfin
 
 ![Okno Vložek za orodje: izbira fotografije ali datoteke SVG, list papirja pod orodji in zračnost naokoli.](shot:tool-insert)
 
-Za fotografijo položi orodja na list papirja na temnejši mizi, tako kot naj ležijo v vložku, in jih fotografiraj naravnost od zgoraj, tako da je na sliki ves list. List določa merilo: njegovo velikost izberi pod {{ui:toolInsert.paper}} - A3 do A6 in B5, severnoameriški formati Letter, Legal, Tabloid, Half Letter in Executive, ali {{ui:toolInsert.paper.custom}} z obema stranicama v mm. Ni pomembno, ali leži pokonci ali počez. layerling najde list, poravna sliko in jo obreže na list, zato da prave mere tudi fotografija, posneta malo postrani. Nekaj stvari izboljša rezultat:
+Za fotografijo položi orodja na list papirja na temnejši mizi, tako kot naj ležijo v vložku, in jih fotografiraj naravnost od zgoraj, tako da je na sliki ves list. List določa merilo: njegovo velikost izberi pod {{ui:toolInsert.paper}} - A3 do A6 in B5, severnoameriški formati Letter, Legal, Tabloid, Half Letter in Executive, ali {{ui:toolInsert.paper.custom}} z obema stranicama v izbrani enoti. Ni pomembno, ali leži pokonci ali počez. layerling najde list, poravna sliko in jo obreže na list, zato da prave mere tudi fotografija, posneta malo postrani. Nekaj stvari izboljša rezultat:
 
 - Fotografiraj s čim večje višine in po potrebi približaj sliko. V merilu je samo tisto, kar leži plosko na listu: od blizu je debelo orodje videti večje, kot je, in vidijo se njegove stranice.
 - Uporabi enakomerno svetlobo brez ostrih senc, pri svetlečih orodjih pa ne uporabljaj bliskavice.
@@ -297,7 +297,7 @@ Kjer veliko majhnih orodij leži tesno skupaj, sliko povečaj: s kolescem miške
 
 Kjer slika obrisa ni dala dobro - zajeta je bila senca, manjka bleščeč del -, izberi {{ui:toolInsert.clickMode.outline}} pod {{ui:toolInsert.clickMode}}: vsak obris nato pokaže svoje točke. Povleci točko, da jo premakneš, klikni na črto, da dodaš novo, in klikni na točko, da jo odstraniš; najlažje gre v veliki sliki. {{ui:toolInsert.outlineUndo}} razveljavi zadnjo spremembo, {{ui:toolInsert.outlineReset}} vrne vse obrise. Ročno popravljeno ležišče ostane, kot si ga naredil, ko spremeniš {{ui:toolInsert.sensitivity}}, {{ui:toolInsert.clearance}} ali {{ui:toolInsert.smoothing}}, zato to nastavi najprej. Če premakneš vogale lista ali izbereš drugo fotografijo, se popravki izgubijo. Obris, ki seka samega sebe ali sega v drugo ležišče, postane rdeč, in vložek je mogoče narediti šele, ko je to popravljeno.
 
-Pri datoteki SVG je vsak sklenjen obris eno orodje, razen drobcev, manjših od 12 mm². {{ui:toolInsert.drawingWidth}} določa, kako široka je cela risba v mm; na začetku je tam lastna velikost datoteke SVG.
+Pri datoteki SVG je vsak sklenjen obris eno orodje, razen drobcev, manjših od 12 mm². {{ui:toolInsert.drawingWidth}} določa, kako široka je cela risba v izbrani enoti; na začetku je tam lastna velikost datoteke SVG.
 
 Datoteka PDF pride v velikosti, ki jo navaja njena stran, zato sken lista, na katerem so orodja obrisana s pisalom, ne potrebuje velikosti papirja. Prebere se samo prva stran, črke se izpustijo. {{ui:toolInsert.fromSelection}} namesto tega vzame oblike iz načrta: izberi jih in njihovi obrisi od zgoraj postanejo ležišča, v svoji velikosti. Oblike, ki se dotikajo, si delijo ležišče.
 

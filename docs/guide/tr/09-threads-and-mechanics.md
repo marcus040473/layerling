@@ -297,7 +297,7 @@ Alet olmayan bir şey alet sanıldıysa - bir leke, bir gölge, kâğıttaki bir
 
 Resim bir dış çizgiyi iyi vermediyse - bir gölge de alındıysa, parlak bir parça eksikse - {{ui:toolInsert.clickMode}} altında {{ui:toolInsert.clickMode.outline}} seçeneğini seçin: her dış çizgi noktalarını gösterir. Taşımak için bir noktayı sürükleyin, yeni nokta koymak için çizgiye, noktayı kaldırmak için noktaya tıklayın; en kolayı büyük resimdedir. {{ui:toolInsert.outlineUndo}} son değişikliği geri alır, {{ui:toolInsert.outlineReset}} bütün dış çizgileri geri getirir. Elle düzeltilen cep, {{ui:toolInsert.sensitivity}}, {{ui:toolInsert.clearance}} veya {{ui:toolInsert.smoothing}} değiştiğinde yaptığınız gibi kalır; bu yüzden önce bunları ayarlayın. Kâğıdın köşelerini taşımak veya başka bir fotoğraf seçmek düzeltmeleri siler. Kendini kesen veya başka bir cebe taşan dış çizgi kırmızı olur ve tepsi ancak bu düzeltilince yapılabilir.
 
-Bir SVG dosyasında 12 mm²'den küçük lekeler dışında her kapalı dış hat bir alettir. {{ui:toolInsert.drawingWidth}}, çizimin tamamının mm cinsinden genişliğini belirler; SVG'nin kendi boyutuyla başlar.
+Bir SVG dosyasında 12 mm²'den küçük lekeler dışında her kapalı dış hat bir alettir. {{ui:toolInsert.drawingWidth}}, çizimin tamamının seçili birimdeki genişliğini belirler; SVG'nin kendi boyutuyla başlar.
 
 Bir PDF, sayfasının belirttiği boyutta gelir; bu yüzden aletlerin çevresini kalemle çizdiğiniz bir kâğıdın taraması için kâğıt boyutu gerekmez. Yalnızca ilk sayfa okunur, harfler dışarıda bırakılır. {{ui:toolInsert.fromSelection}} ise bunun yerine tasarımınızdaki şekilleri alır: onları seçin, üstten görünen dış hatları kendi boyutlarında yuvalara dönüşür. Birbirine değen şekiller tek bir yuvayı paylaşır.
 

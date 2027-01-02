@@ -283,7 +283,7 @@ Basplattor utskrivna i flera delar kan fogas ihop med {{ui:prop.gridfinitySwallo
 
 ![Fönstret Verktygsinsats: välj ett foto eller en SVG-fil, pappersarket under verktygen och utrymmet runt om.](shot:tool-insert)
 
-För ett foto lägger du verktygen på ett pappersark på ett mörkare bord, så som de ska ligga i insatsen, och tar bilden rakt uppifrån med hela arket i bild. Arket ger skalan: välj dess storlek under {{ui:toolInsert.paper}} – A3 till A6 och B5, de nordamerikanska formaten Letter, Legal, Tabloid, Half Letter och Executive, eller {{ui:toolInsert.paper.custom}} med dess två sidor i mm. Om det ligger på höjden eller på tvären spelar ingen roll. layerling hittar arket, rätar upp bilden och beskär den till arket, så även ett foto som är taget lite snett ger rätt mått. Några saker gör resultatet bättre:
+För ett foto lägger du verktygen på ett pappersark på ett mörkare bord, så som de ska ligga i insatsen, och tar bilden rakt uppifrån med hela arket i bild. Arket ger skalan: välj dess storlek under {{ui:toolInsert.paper}} – A3 till A6 och B5, de nordamerikanska formaten Letter, Legal, Tabloid, Half Letter och Executive, eller {{ui:toolInsert.paper.custom}} med dess två sidor i vald enhet. Om det ligger på höjden eller på tvären spelar ingen roll. layerling hittar arket, rätar upp bilden och beskär den till arket, så även ett foto som är taget lite snett ger rätt mått. Några saker gör resultatet bättre:
 
 - Ta fotot från så högt upp du kan och zooma in vid behov. Bara det som ligger plant på arket är skalenligt: på nära håll ser ett tjockt verktyg större ut än det är, och dess sidor syns.
 - Använd jämnt ljus utan hårda skuggor, och ingen blixt på blanka verktyg.
@@ -297,7 +297,7 @@ Ligger många små verktyg tätt ihop, zooma in: med mushjulet över bilden, med
 
 Där bilden inte gav en bra kontur - en skugga kom med, en blank del saknas - väljer du {{ui:toolInsert.clickMode.outline}} under {{ui:toolInsert.clickMode}}: då visar varje kontur sina punkter. Dra i en punkt för att flytta den, klicka på linjen för att sätta en ny och klicka på en punkt för att ta bort den; det är lättast i den stora bilden. {{ui:toolInsert.outlineUndo}} ångrar den senaste ändringen, och {{ui:toolInsert.outlineReset}} tar tillbaka alla konturer. En ficka som du rättat för hand förblir som du gjorde den när du ändrar {{ui:toolInsert.sensitivity}}, {{ui:toolInsert.clearance}} eller {{ui:toolInsert.smoothing}}, så ställ in dem först. Om du flyttar arkets hörn eller väljer ett annat foto försvinner rättningarna. En kontur som korsar sig själv eller går in i en annan ficka blir röd, och insatsen kan göras först när det är åtgärdat.
 
-I en SVG-fil är varje sluten kontur ett verktyg, utom prickar som är mindre än 12 mm². {{ui:toolInsert.drawingWidth}} ställer in hur bred hela ritningen är i mm; den börjar på SVG-filens egen storlek.
+I en SVG-fil är varje sluten kontur ett verktyg, utom prickar som är mindre än 12 mm². {{ui:toolInsert.drawingWidth}} ställer in hur bred hela ritningen är i vald enhet; den börjar på SVG-filens egen storlek.
 
 En PDF kommer in i den storlek som sidan anger, så en skanning av ett ark där du har ritat runt verktygen med en penna behöver ingen pappersstorlek. Bara den första sidan läses, och bokstäver utelämnas. {{ui:toolInsert.fromSelection}} tar i stället former ur din design: markera dem, så blir deras konturer sedda uppifrån fickorna, i sin egen storlek. Former som rör vid varandra delar en ficka.
 
