@@ -56,7 +56,7 @@ describe("Audit gp58-06: SVG preflight runs before DOM scaling and embedded-pict
   });
 
   it("does not DOM-parse SVGs with DTD entities in svgEmbeddedPicture", () => {
-    const entityImage = `<!DOCTYPE svg [<!ENTITY x "bad">]><svg xmlns="http://www.w3.org/2000/svg"><image href="data:image/png;base64,AA=="/></svg>`;
+    const entityImage = `<!DOCTYPE svg [<!ENTITY a "bad"><!ENTITY x "&a;&a;">]><svg xmlns="http://www.w3.org/2000/svg"><image href="data:image/png;base64,AA=="/></svg>`;
     expect(svgEmbeddedPicture(entityImage)).toBeNull();
   });
 });
