@@ -74,8 +74,10 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await act(async () => root?.unmount());
+  // Cleared before the unmount: a render still waiting must not reach a root that is going away.
+  const mounted = root;
   root = null;
+  await act(async () => mounted?.unmount());
   container?.remove();
   container = null;
   vi.unstubAllGlobals();
@@ -181,7 +183,8 @@ async function openEditor(
   const leaveRef: { current: ((afterBlur?: boolean, stayOnly?: boolean) => string) | null } = { current: null };
 
   container = document.body.appendChild(document.createElement("div"));
-  root = createRoot(container);
+  const ownRoot = createRoot(container);
+  root = ownRoot;
 
   const renderProps = () => ({
     projectId,
@@ -207,8 +210,8 @@ async function openEditor(
         currentHistoryIndex = snapshot.historyIndex;
         // Simulate page.tsx re-rendering LayerlingEditor on the next macrotask after the save callback.
         window.setTimeout(() => {
-          if (!root) return;
-          root.render(createElement(LayerlingEditor, renderProps() as never));
+          if (root !== ownRoot) return;
+          ownRoot.render(createElement(LayerlingEditor, renderProps() as never));
         }, 0);
       }
       return revision;
