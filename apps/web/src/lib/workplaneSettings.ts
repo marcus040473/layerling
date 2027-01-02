@@ -1364,6 +1364,8 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       const widths = normalizeSkadisCompartmentWidths(source.skadisCompartmentWidths ?? (source.skadisDividersX === undefined ? fallbackEntry?.skadisCompartmentWidths : undefined)) ?? undefined;
       entry.skadisCompartmentWidths = widths;
       if (widths) entry.skadisDividersX = widths.split(" ").length - 1;
+      // The diameters of several cups in a row (Discussion #3303); a text that is no diameters is left out, "" is one cup.
+      entry.skadisCupDiameters = normalizeSkadisCompartmentWidths(source.skadisCupDiameters ?? fallbackEntry?.skadisCupDiameters) ?? undefined;
       // The board's slot chamfer and its split for a print bed (Discussion #2478): 0 is none and not split.
       entry.skadisSlotChamfer = optionalShapeNumber(source.skadisSlotChamfer, fallbackEntry?.skadisSlotChamfer, 0, MAX_SKADIS_SLOT_CHAMFER);
       entry.skadisSplitBed = optionalShapeNumber(source.skadisSplitBed, fallbackEntry?.skadisSplitBed, 0, MAX_SKADIS_SPLIT_BED);
