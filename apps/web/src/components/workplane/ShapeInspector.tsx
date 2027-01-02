@@ -13146,7 +13146,7 @@ export function ShapeInspector({
   /** The body as it is, without the source of a parametric shape laid over it: the wrap goes by its mesh. */
   wrapBodyShape?: WorkplaneShape;
   /** Lays a surface texture onto this body; resolves when it is on (or could not be made). */
-  onSurfaceTexture?: (settings: SurfaceTextureSettings) => Promise<void> | void;
+  onSurfaceTexture?: (settings: SurfaceTextureSettings, layers?: SurfaceTextureSettings[]) => Promise<boolean | void> | boolean | void;
   onRemoveSurfaceTexture?: () => void;
   /** Whether a separate crack-gold filler (`surfaceFillOf`) still exists in the scene for this body. */
   hasSurfaceFill?: boolean;
@@ -18624,8 +18624,8 @@ export function SurfaceTextureCard({
   shape: WorkplaneShape;
   workspace: WorkplaneWorkspaceSettings;
   disabled: boolean;
-  /** Makes the texture: the first layer and the further ones (see WorkplaneShape.surfaceTextureLayers). */
-  onApply: (settings: SurfaceTextureSettings, layers?: SurfaceTextureSettings[]) => Promise<void> | void;
+  /** Makes the texture: the first layer and the further ones (see WorkplaneShape.surfaceTextureLayers). Returns false when cancelled/refused. */
+  onApply: (settings: SurfaceTextureSettings, layers?: SurfaceTextureSettings[]) => Promise<boolean | void> | boolean | void;
   /** Takes the texture off; given while the body keeps what was under it. */
   onRemove?: () => void;
   /** Whether a separate crack-gold filler (`surfaceFillOf`) still exists in the scene for this body. */
@@ -18689,7 +18689,7 @@ export function SurfaceTextureCard({
   // A texture made or changed elsewhere (by an assistant, by redo, in a project opened again) shows its own settings;
   // one taken off leaves the card as it was, to apply again.
   const keyOf = (layer: SurfaceTextureSettings) => ({ ...layer, masks: layer.masks.length, textOutline: layer.textOutline.length, imageOwn: layer.imageOwn ? layer.imageOwn.data.length : 0 });
-  const appliedKey = applied ? JSON.stringify([keyOf(applied), ...(shape.surfaceTextureLayers ?? []).map(keyOf)]) : "";
+  const appliedKey = applied ? JSON.stringify([hasSurfaceFill !== false, keyOf(applied), ...(shape.surfaceTextureLayers ?? []).map(keyOf)]) : "";
   const [shownKey, setShownKey] = useState(appliedKey);
   if (appliedKey !== shownKey) {
     setShownKey(appliedKey);
@@ -18885,7 +18885,8 @@ export function SurfaceTextureCard({
     if (regionDrawing) onRegionDraw?.(false);
     setBusy(true);
     try {
-      await onApply(layers[0], layers.slice(1));
+      const appliedNow = await onApply(layers[0], layers.slice(1));
+      if (appliedNow === false) return;
       // The next body's card starts with these settings, until the editor is closed.
       rememberSurfaceTexture(layers[0]);
       setCopied(copiedSurfaceTexture());

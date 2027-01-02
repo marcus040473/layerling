@@ -25018,21 +25018,21 @@ export function LayerlingEditor({
   }, [dismissNotice, setNotice]);
 
   /** Lays a surface texture onto the selected body, as the texture card's Apply does. */
-  const textureSelectedSurface = useCallback(async (settings: SurfaceTextureSettings, layers: readonly SurfaceTextureSettings[] = []) => {
+  const textureSelectedSurface = useCallback(async (settings: SurfaceTextureSettings, layers: readonly SurfaceTextureSettings[] = []): Promise<boolean> => {
     if (selectedShapes.length !== 1 || !selectedShape) {
       setNotice(t("status.selectOneToTexture"));
-      return;
+      return false;
     }
     const current = selectedShape;
-    if (!mayLayBricksAnew([current])) return;
+    if (!mayLayBricksAnew([current])) return false;
     const made = await makeSurfaceTexture(current, settings, layers);
-    if (!made) return;
+    if (!made) return false;
     if (typeof made === "string") {
       setNotice(made);
-      return;
+      return false;
     }
     // The gold of cracks made before gives way; new gold comes in as a part of its own.
-    commitShapes(sceneWithSurfaceBody(shapesRef.current, current.id, made.textured, made.gold), [made.textured.id], made.message);
+    return commitShapes(sceneWithSurfaceBody(shapesRef.current, current.id, made.textured, made.gold), [made.textured.id], made.message);
   }, [commitShapes, makeSurfaceTexture, selectedShape, selectedShapes.length]);
 
   /**
