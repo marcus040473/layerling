@@ -2938,6 +2938,22 @@ export function shorterStretchPart(shape: WorkplaneShape, plane: SplitPlaneArgs,
 }
 
 /**
+ * Whether a group or bundle can be split or stretched part by part: any group that `groupCanKeepParts` allows,
+ * plus a surface-pattern bundle (e.g. tufted upholstery with separate-colour buttons or raised pattern parts),
+ * whose children already carry the textured body and pattern mesh so splitting them preserves both colours.
+ */
+function groupCanSplitByParts(shape: WorkplaneShape): boolean {
+  if (groupCanKeepParts(shape)) return true;
+  return shape.groupOperation === "bundle"
+    && Boolean(shape.surfaceTexture)
+    && Boolean(shape.groupedShapes?.length)
+    && !shape.mirrorX && !shape.mirrorY && !shape.mirrorZ
+    && !shapeHasShapeDeform(shape)
+    && !shape.edgeTreatments?.length
+    && !shape.cylinderWrap;
+}
+
+/**
  * A group stretched part by part (Discussion #1707): the parts the plane crosses get longer, the parts wholly beyond it
  * move along by the length, the parts before it stay as they are, and the group is built again from them, so it stays a
  * group that can be ungrouped, its holes stay holes and its untouched parts keep their settings. A group inside it is
@@ -2972,7 +2988,7 @@ async function stretchGroupByParts(
       if (!child.hidden) crossed = true;
       continue;
     }
-    if (shorter && !(groupCanKeepParts(child) && child.groupedShapes?.length)) {
+    if (shorter && !(groupCanSplitByParts(child) && child.groupedShapes?.length)) {
       const trimmed = await splitOne(child, { ...plane, position: shorter.at });
       if ("missed" in trimmed) {
         if (!child.hidden) {
@@ -2982,7 +2998,7 @@ async function stretchGroupByParts(
         next.push(shorter.keep === "before" ? child : shiftedShape(child, offset));
         continue;
       }
-      if (!trimmed.parts || trimmed.parts.length < 2) return { parts: null, error: trimmed.parts ? undefined : trimmed.error };
+      if (!trimmed.parts || trimmed.parts.length < 2) return group.surfaceTexture ? null : { parts: null, error: trimmed.parts ? undefined : trimmed.error };
       if (holesCut && child.tubeBoreHole === true && !child.hole && !child.hidden) return null;
       const piece = trimmed.parts[shorter.keep === "before" ? 1 : 0];
       // Still the part it was, only shorter: under its own id and name, with its folder, look and links.
@@ -2992,7 +3008,7 @@ async function stretchGroupByParts(
       next.push(shorter.keep === "before" ? kept : shiftedShape(kept, offset));
       continue;
     }
-    const result: StretchPartsResult | null = groupCanKeepParts(child)
+    const result: StretchPartsResult | null = groupCanSplitByParts(child)
       ? await stretchGroupByParts(child, plane, stretch, splitOne, rebuildGroup, offset, stretchOptions)
       : await splitOne(child, plane, undefined, stretch, stretchOptions);
     if (!result) return null;
@@ -3003,7 +3019,7 @@ async function stretchGroupByParts(
       next.push(result.beyond ? shiftedShape(child, offset) : child);
       continue;
     }
-    if (!result.parts) return { parts: null, error: result.error };
+    if (!result.parts) return group.surfaceTexture ? null : { parts: null, error: result.error };
     // A tube whose bore cuts the group comes back a plain mesh, and its bore would no longer cut the rest on rebuilding:
     // the group is then stretched as one body.
     if (holesCut && child.tubeBoreHole === true && !child.hole && !child.hidden) return null;
@@ -3035,8 +3051,9 @@ async function stretchGroupByParts(
     return { parts: [single], closedHoles, ...(pattern ? { pattern } : {}) };
   }
   const rebuilt = await rebuildGroup(group, next);
-  if ("error" in rebuilt) return { parts: null, error: rebuilt.error };
-  return { parts: [rebuilt], closedHoles, ...(pattern ? { pattern } : {}) };
+  if ("error" in rebuilt) return group.surfaceTexture ? null : { parts: null, error: rebuilt.error };
+  const stretched = group.surfaceTexture ? canonicalizeShape({ ...rebuilt, edgeTreatmentHistory: undefined }) : rebuilt;
+  return { parts: [stretched], closedHoles, ...(pattern ? { pattern } : {}) };
 }
 
 /** One half of a group split part by part: the group built again from its side's parts, or its only part as it is. */
@@ -3084,6 +3101,7 @@ async function splitGroupHalf(group: WorkplaneShape, parts: WorkplaneShape[], re
     gridfinityLabelOwnText: undefined,
     surfaceTextureMask: undefined,
     keepShapeZone: undefined,
+    ...(group.surfaceTexture ? { edgeTreatmentHistory: undefined } : {}),
   });
 }
 
@@ -3121,7 +3139,7 @@ async function splitGroupByParts(
       continue;
     }
     // Whether the plane crosses a solid is asked where it is cut, off the page: for a large part that builds its mesh.
-    const result = (groupCanKeepParts(child) ? await splitGroupByParts(child, plane, splitOne, rebuildGroup) : null)
+    const result = (groupCanSplitByParts(child) ? await splitGroupByParts(child, plane, splitOne, rebuildGroup) : null)
       ?? await splitOne(child, plane);
     if ("missed" in result) {
       (result.beyond ? positive : negative).push(child);
@@ -3187,9 +3205,9 @@ export async function splitShapesByPlane(
   for (const shape of targets) {
     // Without connectors a group keeps its parts; connectors are laid out on the cut face of one body. A group that
     // cannot go part by part (null) is cut or stretched as one body.
-    const result: StretchPartsResult | Awaited<ReturnType<typeof splitShapeIfCrossed>> = (stretch !== undefined && rebuildGroup && groupCanKeepParts(shape)
+    const result: StretchPartsResult | Awaited<ReturnType<typeof splitShapeIfCrossed>> = (stretch !== undefined && rebuildGroup && groupCanSplitByParts(shape)
       ? await stretchGroupByParts(shape, plane, stretch, splitOne, rebuildGroup, offset, partOptions)
-      : stretch === undefined && !asked && rebuildGroup && groupCanKeepParts(shape)
+      : stretch === undefined && !asked && rebuildGroup && groupCanSplitByParts(shape)
         ? await splitGroupByParts(shape, plane, splitOne, rebuildGroup)
         : null)
       ?? await splitOne(shape, plane, asked, stretch, partOptions);
