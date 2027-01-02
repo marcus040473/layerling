@@ -1,4 +1,5 @@
 import { copySketchPartsAsTheyAre, type SketchClipboardSelection } from "@/lib/sketchClipboard";
+import { joinPlacedOpenEnds } from "@/lib/sketchPointJoin";
 import { addLineIntersectionPoints } from "@/lib/sketchPointRefinement";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
@@ -215,7 +216,7 @@ export function mirrorSketchSelection(
     return next.mode === "smooth" && !runOnInOneLine(next) ? { ...next, mode: "split" as const } : next;
   });
 
-  const next = addLineIntersectionPoints({
+  let next = addLineIntersectionPoints({
     ...profile,
     points: [...points, ...mirrored],
     segments: [...profile.segments, ...segments],
@@ -230,9 +231,13 @@ export function mirrorSketchSelection(
     if (!existingPointIds.has(segment.startId)) mirroredPointIds.add(segment.startId);
     if (!existingPointIds.has(segment.endId)) mirroredPointIds.add(segment.endId);
   }
+  // Newly mirrored open ends that land on existing open ends join into one point, closing the outline (#3360).
+  const joined = joinPlacedOpenEnds(next, mirroredPointIds, existingPointIds);
+  if (joined) next = joined.profile;
+  const survivingSegments = new Set(next.segments.map((segment) => segment.id));
   return {
     profile: next,
     pointIds: next.points.filter((point) => mirroredPointIds.has(point.id)).map((point) => point.id),
-    segmentIds: mirroredSegments.map((segment) => segment.id),
+    segmentIds: mirroredSegments.filter((segment) => survivingSegments.has(segment.id)).map((segment) => segment.id),
   };
 }

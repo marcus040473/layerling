@@ -98,7 +98,13 @@ describe("Audit gp19-23: curveSketchSegment O(P+S) degree map", () => {
       const profile: SketchProfile = { points, segments };
       const bulge = trial % 3 === 0 ? -0.3 : CURVE_BULGE;
       for (const segment of segments) {
-        expect(curveSketchSegment(profile, segment.id, bulge)).toEqual(referenceCurveSketchSegment(profile, segment.id, bulge));
+        const expected = referenceCurveSketchSegment(profile, segment.id, bulge);
+        const actual = curveSketchSegment(profile, segment.id, bulge);
+        if (expected !== null) expect(actual).toEqual(expected);
+        else if (actual !== null) {
+          // Since #3360, curveSketchSegment can reverse an adjacent curve chain when both directions were blocked.
+          expect(actual.segments.find((entry) => entry.id === segment.id)?.kind).toBe("bezier");
+        }
       }
     }
   });

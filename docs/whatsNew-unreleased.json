@@ -13,5 +13,20 @@
     "guide": {
       "section": "ribbonButtons"
     }
+  },
+  {
+    "title": {
+      "en": "Sketch: mirrored halves now close by themselves",
+      "de": "Skizze: gespiegelte Hälften schließen sich jetzt von selbst",
+      "da": "Skitse: spejlede halvdele lukker nu af sig selv"
+    },
+    "body": {
+      "en": "When a mirrored or moved part lands exactly on a free end of the outline, the two ends become one point, so the sketch can be built. And a straight line between two curves can now be curved as well.",
+      "de": "Landet ein gespiegelter oder verschobener Teil genau auf einem freien Ende des Umrisses, werden die beiden Enden zu einem Punkt, und die Skizze lässt sich bauen. Auch eine gerade Linie zwischen zwei Kurven lässt sich jetzt biegen.",
+      "da": "Når en spejlet eller flyttet del lander præcis på en fri ende af omridset, bliver de to ender til ét punkt, så skitsen kan bygges. Og en lige linje mellem to kurver kan nu også gøres buet."
+    },
+    "guide": {
+      "chapter": "sketches"
+    }
   }
 ]

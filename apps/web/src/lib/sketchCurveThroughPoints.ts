@@ -1,6 +1,7 @@
 import { orderedPaths } from "@/lib/sketchPaths";
 import { preserveOpenPathDirections } from "@/lib/sketchCadProfile";
-import { cloneSketchProfile } from "@/lib/sketchSmoothHandles";
+import { ensureFreeCurveDirection, oneSidedStrokeAnchorIds } from "@/lib/sketchCurveChain";
+import { cloneSketchProfile, withoutSmoothSidesAt } from "@/lib/sketchSmoothHandles";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
 /** A run of an outline from its first to its last selected point; `closed` when it is the whole closed outline. */
@@ -104,10 +105,21 @@ export function curveThroughPoints(profile: SketchProfile, pointIds: readonly st
         preferredForward = stretch.segments[anchorRunIdx].startId === run[anchorRunIdx].id;
       }
     }
-    const forwardFree = !outerUsesHandle(next, run[0].id, inner, "out") && !outerUsesHandle(next, run[last].id, inner, "in");
-    const backwardFree = !outerUsesHandle(next, run[0].id, inner, "in") && !outerUsesHandle(next, run[last].id, inner, "out");
-    if (!stretch.closed && !forwardFree && !backwardFree) return;
-    const forward = stretch.closed || forwardFree === backwardFree ? preferredForward : forwardFree;
+    let forward = preferredForward;
+    if (!stretch.closed) {
+      const anchors = oneSidedStrokeAnchorIds(next);
+      const stretchHasAnchor = stretch.segments.some((segment) => anchors.has(segment.id));
+      const interiorIds = new Set(run.slice(1, last).map((point) => point.id));
+      const direction = ensureFreeCurveDirection(next, run[0].id, run[last].id, inner, {
+        preferReverse: !preferredForward,
+        allowForward: stretchHasAnchor ? preferredForward : true,
+        allowReverse: stretchHasAnchor ? !preferredForward : true,
+        protectedSegmentIds: anchors,
+        forbiddenPointIds: interiorIds,
+      });
+      if (!direction) return;
+      forward = direction === "forward";
+    }
     // The tangent along the run at each point, a sixth of the way between its neighbours.
     const tangents = run.map((_point, index) => {
       const previous = stretch.closed ? run[(index - 1 + run.length) % run.length] : run[Math.max(0, index - 1)];
@@ -137,6 +149,7 @@ export function curveThroughPoints(profile: SketchProfile, pointIds: readonly st
       // An end that was smooth no longer has its two handles in line.
       else if (point.mode === "smooth") point.mode = "split";
     });
+    if (!stretch.closed) withoutSmoothSidesAt(next, new Set([run[0].id, run[last].id]));
     count += run.length;
   });
   if (count === 0) return null;

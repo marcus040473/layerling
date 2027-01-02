@@ -370,7 +370,7 @@ import { relateSketchLine, type SketchLineRelation } from "@/lib/sketchLineRelat
 import { copySketchSelection, freeSketchPasteOffset, pasteSketchClipboard, type SketchClipboard } from "@/lib/sketchClipboard";
 import { repeatSketchDuplicate, sketchDuplicateChainSelected, startSketchDuplicateChain, type SketchDuplicateChain } from "@/lib/sketchDuplicateRepeat";
 import { sketchFarthestReach } from "@/lib/sketchBoard";
-import { sketchSelectedPointIds, sketchSelectionCount, toggleSketchSelection, withMovedSketchParts, type SketchImagePlace } from "@/lib/sketchSelection";
+import { remapSketchSelection, sketchSelectedPointIds, sketchSelectionCount, toggleSketchSelection, withMovedSketchPartsAndJoinedOpenEnds, type SketchImagePlace } from "@/lib/sketchSelection";
 import { applySketchCorners } from "@/lib/sketchFilletChamfer";
 import { rememberSketchCornerSize } from "@/lib/sketchCornerMemory";
 import { revolveAxisShift, revolveAxisWorld } from "@/lib/revolveAxis";
@@ -9653,7 +9653,12 @@ export function LayerlingEditor({
 
   const transformSketchPoints = useCallback((points: SketchPoint[], message = "Sketch geometry transformed", keyRunKey?: string, images?: SketchImagePlace[]) => {
     if (!points.length && !images?.length) return;
-    commitSketchProfile(withMovedSketchParts(sketchProfile, points, images), message, keyRunKey);
+    const { profile: next, merged } = withMovedSketchPartsAndJoinedOpenEnds(sketchProfile, points, images);
+    if (!commitSketchProfile(next, message, merged.size ? undefined : keyRunKey)) return;
+    if (merged.size > 0) {
+      setSketchSelection((current) => remapSketchSelection(current, merged, next));
+      setSketchActivePointId((current) => (current && merged.has(current) ? merged.get(current)! : current));
+    }
   }, [commitSketchProfile, sketchProfile]);
 
   const rotateSelectedClosedSketch45 = useCallback(() => {
