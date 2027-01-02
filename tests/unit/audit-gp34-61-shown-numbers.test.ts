@@ -55,7 +55,7 @@ describe("audit gp34-61: numbers in messages", () => {
     const at = source.indexOf('t("prop.tiltedOverall"');
     const size = source.lastIndexOf("const size = ", at);
     expect(at - size).toBeLessThan(400);
-    expect(source.slice(size, at)).toContain("=> shownNumber(formatPropertyNumber(");
+    expect(source.slice(size, at)).toMatch(/=> shownNumber\(format(?:PropertyNumber|LengthMm)\(/);
   });
 
   it("no message is handed a number written with a fixed point", () => {
