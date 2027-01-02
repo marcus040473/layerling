@@ -4235,7 +4235,7 @@ html[data-theme="dark"] .shell-openings-summary {
   line-height: 1.3;
 }
 
-.flexi-positions-field {
+.edge-modifier-field.flexi-positions-field {
   display: grid;
   gap: 8px;
 }
