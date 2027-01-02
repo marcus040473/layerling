@@ -1025,12 +1025,13 @@ function anySides(
   const key = `${plan.scale.toFixed(6)}:${plan.swing.toFixed(6)}`;
   let template = templateCache.get(key);
   if (!template) {
-    const N = 48;
+    // Fine enough to keep the gap within a few hundredths, coarse enough for a long chain (about 13,000 triangles a joint).
+    const N = 32;
     const { Rc, rt, Rb, swing: a } = plan;
     const swingDeg = (a * 180) / Math.PI;
     const alongU = (m: ManifoldSolid) => track(m.rotate([0, 90, 0]));
     const torus = (major: number, minor: number) => {
-      const circle = track(runtime.CrossSection.circle(minor, 32));
+      const circle = track(runtime.CrossSection.circle(minor, 20));
       const shifted = track(circle.translate([major, 0]));
       const revolved = track(shifted.revolve(N));
       return track(revolved.rotate([90, 0, 0]));
@@ -1044,7 +1045,7 @@ function anySides(
     };
     const shift = clearance / 2 / Math.cos(a / 2);
     const ring = torus(Rc, rt);
-    const stubCyl = track(runtime.Manifold.cylinder(Rb + clearance + 2 * rt - Rc, rt, rt, 32));
+    const stubCyl = track(runtime.Manifold.cylinder(Rb + clearance + 2 * rt - Rc, rt, rt, 20));
     const stub = alongU(track(stubCyl.translate([0, 0, Rc])));
 
     const big = torus(Rc, rt + clearance);
@@ -1063,12 +1064,12 @@ function anySides(
     const channel = track(runtime.Manifold.union([...grown, slot]));
 
     const coneA = track(cone(-1).translate([-shift, 0, 0]));
-    const ballA = track(runtime.Manifold.sphere(Rb, 64));
+    const ballA = track(runtime.Manifold.sphere(Rb, 48));
     const solidA = track(coneA.add(ballA));
     const localA = track(solidA.subtract(channel));
 
     const coneB = track(cone(1).translate([shift, 0, 0]));
-    const clearBall = track(runtime.Manifold.sphere(Rb + clearance, 64));
+    const clearBall = track(runtime.Manifold.sphere(Rb + clearance, 48));
     const outerB = track(coneB.subtract(clearBall));
     const localB = track(runtime.Manifold.union([outerB, ring, stub]));
 
