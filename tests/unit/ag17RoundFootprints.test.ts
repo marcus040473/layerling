@@ -4,7 +4,7 @@ import { selectionFrameForShapes } from "@/components/workplane/viewportShapeObj
 import { resizeAnchorPointForFrame, resizeShapeAlongFrameNormal, resizeShapeFromFrameHandle, resizeSignsForHandle, type TransformDragState } from "@/components/workplane/viewportResize";
 import { shapeCenter } from "@/components/workplane/ViewportOverlays";
 import { withOwnSizeScaled } from "@/lib/alignSize";
-import { mcpFootprintSizePatch } from "@/lib/mcpShapeSettings";
+import { mcpConeRoundPatch, mcpFootprintSizePatch } from "@/lib/mcpShapeSettings";
 import { worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { libraryShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
 import { normalizeShapeCustomizations } from "@/lib/workplaneSettings";
@@ -111,5 +111,16 @@ describe("cone defaults and update_object's sizes (point 2)", () => {
     expect(mcpFootprintSizePatch(leaning, { width: 40, size: 40 }, { width: 40 })).toEqual({ extrudeTopOffsetX: 10 });
     expect(mcpFootprintSizePatch(box, { width: 40, size: 40 }, { width: 40 })).toEqual({});
     expect(mcpFootprintSizePatch(made("star"), { width: 40, size: 40 }, { width: 40 })).toEqual({});
+  });
+});
+
+describe("a cone's width or depth over MCP (PR #3378)", () => {
+  const cone = { id: "c", kind: "cone", name: "Cone", color: "#888888", x: 0, z: 0, elevation: 0, rotation: 0, width: 30, depth: 30, size: 30, height: 30, baseRadius: 15, topRadius: 5 } as never;
+  it("keeps a round cone round when only one is given, and takes both as asked", () => {
+    expect(mcpConeRoundPatch(cone, { width: 50, size: 50 })).toEqual({ width: 50, depth: 50, size: 50 });
+    expect(mcpConeRoundPatch(cone, { depth: 20 })).toEqual({ width: 20, depth: 20, size: 20 });
+    expect(mcpConeRoundPatch(cone, { width: 50, depth: 30 })).toEqual({});
+    expect(mcpConeRoundPatch(cone, { height: 10 })).toEqual({});
+    expect(mcpConeRoundPatch({ ...(cone as object), depth: 20 } as never, { width: 50 })).toEqual({});
   });
 });
