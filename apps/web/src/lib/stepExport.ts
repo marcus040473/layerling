@@ -3294,9 +3294,10 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
   const differsCache = new WeakMap<WorkplaneShape, WeakMap<WorkplaneShape, boolean>>();
   try {
     const until = performance.now() + EXACT_EXPORT_BUDGET_MS;
-    const parts = (await buildScope(activeBrep, shapes, skipped, { until, proof: { until, left: MESH_PROOF_TOTAL_MS }, importedStepCache, energyChainCache, differsCache })).map((part) => ({
+    const parts = (await buildScope(activeBrep, shapes, skipped, { until, proof: { until, left: MESH_PROOF_TOTAL_MS }, importedStepCache, energyChainCache, differsCache })).map((part, index) => ({
       shape: toCadZUp(activeBrep, part.solid),
-      name: sanitizeStepPartName(part.name),
+      // Passing an empty name to OCCT XCAF makes the STEP writer emit its raw internal TDF label (e.g. "=>[0:1:1:2]").
+      name: sanitizeStepPartName(part.name) || `Body ${index + 1}`,
       ownName: part.name,
       kind: part.kind,
       color: part.color,
