@@ -23622,6 +23622,11 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
   outline: none;
 }
 
+.light-letters-handle:focus-visible {
+  stroke: #ffffff;
+  stroke-width: 3px;
+}
+
 .light-letters-handle.held {
   cursor: grabbing;
 }
