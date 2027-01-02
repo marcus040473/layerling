@@ -1121,12 +1121,10 @@ function pieceMissingFrom(
   cad: OcctKernel,
   source: ShapeHandle,
   cover: readonly ShapeHandle[],
-  surface: number,
+  limit: number,
   volume: number,
-  play: number,
   made: ShapeHandle[],
 ): boolean {
-  const limit = play * surface + 1e-6 * volume + 1e-4;
   if (volume <= limit || cad.subShapeCount(source, "solid") === 0) return false;
   const solidCover = cover.filter((shape) => cad.subShapeCount(shape, "solid") > 0);
   if (solidCover.length === 0) return true;
@@ -1208,19 +1206,25 @@ export function cutHoldsWhatItShould(cad: OcctKernel, body: ShapeHandle, holes: 
     const needsMesh = [body, cut].some((shape) => hasMovedFace(cad, shape) || hasCutTurnedCurve(cad, shape));
     let meshSlack = sharedSlack;
     let bodyMeasure: { volume: number; surface: number } | null = null;
+    let cutMeasure: { volume: number; surface: number } | null = null;
+    const checkable = cad.subShapeCount(cut, "face") <= SHARE_MEASURED_FACES;
     const exactDiff = () => Math.abs(cad.getVolume(body)) - Math.abs(cad.getVolume(cut));
     const fits = (diff: number, extra: number) => within(diff, { ...should, slack: should.slack + extra });
     if (needsMesh) {
       const [ownCoarse, leftCoarse] = [meshMeasure(cad, body, false), meshMeasure(cad, cut, false)];
       if (ownCoarse && leftCoarse) {
         bodyMeasure = ownCoarse;
+        cutMeasure = leftCoarse;
         const coarseDiff = ownCoarse.volume - leftCoarse.volume;
         const coarseUnsure = ownCoarse.slack + leftCoarse.slack;
         if (!fits(coarseDiff, sharedSlack + coarseUnsure)) return false;
-        if (!fits(coarseDiff, sharedSlack)) {
+        if (checkable) {
+          meshSlack = Math.max(sharedSlack, coarseUnsure);
+        } else if (!fits(coarseDiff, sharedSlack)) {
           const [ownFine, leftFine] = [meshMeasure(cad, body, true), meshMeasure(cad, cut, true)];
           if (ownFine && leftFine) {
             bodyMeasure = ownFine;
+            cutMeasure = leftFine;
             const fineDiff = ownFine.volume - leftFine.volume;
             const fineSlack = ownFine.slack + leftFine.slack;
             const fineUnsure = Math.min(fineSlack, Math.max(Math.abs(fineDiff - coarseDiff), 0.05 * fineSlack));
@@ -1239,12 +1243,12 @@ export function cutHoldsWhatItShould(cad: OcctKernel, body: ShapeHandle, holes: 
       return false;
     }
     // With three holes or more that overlap, or where mesh bounds gave room, nothing may be left where a hole is,
-    // nor may any extra piece of the body outside the holes be missing.
+    // nor may any extra piece of the body outside the holes be missing or extra material lie outside the body.
     if (meshSlack === 0) {
-      if (should.most - should.least <= should.slack || cad.subShapeCount(cut, "face") > SHARE_MEASURED_FACES) return true;
+      if (should.most - should.least <= should.slack || !checkable) return true;
       return holes.every((hole) => sharedBy(cad, cut, hole) <= should.slack);
     }
-    if (cad.subShapeCount(cut, "face") > SHARE_MEASURED_FACES) return true;
+    if (!checkable) return true;
     const holesClear = holes.every((hole, index) => {
       const piece = byHole[index];
       if (piece.shape === null) return true;
@@ -1253,8 +1257,11 @@ export function cutHoldsWhatItShould(cad: OcctKernel, body: ShapeHandle, holes: 
     });
     if (!holesClear) return false;
     const own = bodyMeasure ?? { volume: Math.abs(cad.getVolume(body)), surface: Math.abs(cad.getSurfaceArea(body)) };
-    const play = (mended ? 10 : 1) * MISSED_NUDGE;
-    return !pieceMissingFrom(cad, body, [cut, ...holes], own.surface, own.volume, play, made);
+    const bodyLimit = Math.max(should.slack, MISSED_NUDGE * own.surface + 1e-6 * own.volume + 1e-4);
+    if (pieceMissingFrom(cad, body, [cut, ...holes], bodyLimit, own.volume, made)) return false;
+    const left = cutMeasure ?? { volume: Math.abs(cad.getVolume(cut)), surface: Math.abs(cad.getSurfaceArea(cut)) };
+    const extraLimit = Math.max(should.slack, MISSED_NUDGE * left.surface + 1e-6 * left.volume + 1e-4);
+    return !pieceMissingFrom(cad, cut, [body], extraLimit, left.volume, made);
   } finally {
     letGo(cad, ...made);
   }
@@ -1302,8 +1309,9 @@ function joinHoldsAllByMesh(
       if (shared.volume > shouldCoarse.slack && joinedSolids >= inputSolids) return false;
       if (!within(heldCoarse.volume, { ...shouldCoarse, slack: shouldCoarse.slack + shared.slack + coarseUnsure })) return false;
       if (checkable) {
-        if (bodies.some((body, index) => pieceMissingFrom(cad, body, [joined], coarse[index].surface, coarse[index].volume, play, made))) return false;
-        const most = play * (coarse[0].surface + coarse[1].surface) + 1e-6 * allCoarse + 1e-4;
+        const missingLimit = (index: number) => Math.max(shouldCoarse.slack, MISSED_NUDGE * coarse[index].surface + 1e-6 * coarse[index].volume + 1e-4);
+        if (bodies.some((body, index) => pieceMissingFrom(cad, body, [joined], missingLimit(index), coarse[index].volume, made))) return false;
+        const most = Math.max(shouldCoarse.slack, MISSED_NUDGE * (coarse[0].surface + coarse[1].surface) + 1e-6 * allCoarse + 1e-4);
         return !joinHoldsExtra(cad, joined, bodies, most, made);
       }
       let totalUnsure = shared.slack;
@@ -1333,7 +1341,7 @@ function joinHoldsAllByMesh(
     const largest = Math.max(...each.map(({ volume }) => volume));
     return held.volume >= largest - 1e-3 * all - fineSlack && held.volume <= (1 + 1e-3) * all + fineSlack;
   }
-  if (bodies.some((body, index) => pieceMissingFrom(cad, body, [joined], coarse[index].surface, coarse[index].volume, play, made))) return false;
+  if (bodies.some((body, index) => pieceMissingFrom(cad, body, [joined], play * coarse[index].surface + 1e-6 * coarse[index].volume + 1e-4, coarse[index].volume, made))) return false;
   const solids = cad.getSubShapes(joined, "solid");
   made.push(...solids);
   const least = play * Math.min(...coarse.map(({ surface }) => surface)) + 1e-4;
@@ -1373,8 +1381,8 @@ export function joinHoldsAll(cad: OcctKernel, bodies: readonly ShapeHandle[], jo
         if (shared.slack > 0 && shared.volume > should.slack && joinedSolids >= inputSolids) return false;
         if (!within(held, { ...should, slack: should.slack + shared.slack })) return false;
         if (shared.slack === 0 || within(held, should) || cad.subShapeCount(joined, "face") > JOIN_MEASURED_FACES) return true;
-        const play = (mended ? 10 : 1) * MISSED_NUDGE;
-        return !bodies.some((body, index) => pieceMissingFrom(cad, body, [joined], each[index].surface, each[index].volume, play, made));
+        const missingLimit = (index: number) => Math.max(should.slack, MISSED_NUDGE * each[index].surface + 1e-6 * each[index].volume + 1e-4);
+        return !bodies.some((body, index) => pieceMissingFrom(cad, body, [joined], missingLimit(index), each[index].volume, made));
       });
     }
     if (cad.subShapeCount(joined, "face") > JOIN_MEASURED_FACES) return true;
