@@ -15231,11 +15231,14 @@ export function LayerlingEditor({
     if (!group) return fail(t("flexi.error.empty", { link: 1 }));
     const flexiBody = targets.find((shape) => !shape.hole);
     const body = withSelectionPivot(canonicalizeShape({ ...group, name: t("flexi.name", { name: flexiBody ? displayShapeName(flexiBody) : "" }), groupOperation: "bundle" }), activeRotationPivot);
+    const paintRemoved = targets.some((shape) => lostItsColors(shape, body)) || (exportColorOrder(targets).length > 1 && exportColorOrder([body]).length <= 1);
     const consumed = new Set(targets.map((shape) => shape.id));
-    if (!commitShapes([...shapesRef.current.filter((shape) => !consumed.has(shape.id)), body], body.id, t(result.bend === "fold" ? "status.flexiFolded" : "status.flexiMade", { joints: result.joints, links: result.links.length, swing: result.swing }))) {
+    const flexiDone = t(result.bend === "fold" ? "status.flexiFolded" : "status.flexiMade", { joints: result.joints, links: result.links.length, swing: result.swing });
+    const notice = paintRemoved ? `${flexiDone}. ${t("status.paintCleared")}` : flexiDone;
+    if (!commitShapes([...shapesRef.current.filter((shape) => !consumed.has(shape.id)), body], body.id, notice)) {
       return { ok: false as const, message: commitRefusalRef.current ?? t("flexi.error.changed") };
     }
-    return { ok: true as const, id: body.id, joints: result.joints, links: result.links.length, swing: result.swing, axis: result.axis, bend: result.bend };
+    return { ok: true as const, id: body.id, joints: result.joints, links: result.links.length, swing: result.swing, axis: result.axis, bend: result.bend, paintRemoved };
   }, [commitShapes, selectedShapes, activeRotationPivot]);
 
   /** How long the bodies are along x and along z (the depth), as the flexi tool cuts them. */
@@ -31746,7 +31749,7 @@ export function LayerlingEditor({
         if (!result.ok) throw new Error(result.message);
         const made = currentShapes().find((shape) => shape.id === result.id);
         const { clearance, size } = normalizeFlexiOptions(asked);
-        return withMcpLimitNote({ object: made ? mcpShapeSummary(made) : { id: result.id }, joints: result.joints, links: result.links, swing: result.swing, axis: result.axis === "x" ? "X" : "Y", bend: result.bend }, asked, { joints: result.joints, swing: result.swing, clearance, size: result.bend === "fold" ? undefined : size });
+        return withMcpLimitNote({ object: made ? mcpShapeSummary(made) : { id: result.id }, joints: result.joints, links: result.links, swing: result.swing, axis: result.axis === "x" ? "X" : "Y", bend: result.bend, ...(result.paintRemoved ? { paintRemoved: true } : {}) }, asked, { joints: result.joints, swing: result.swing, clearance, size: result.bend === "fold" ? undefined : size });
       }
 
       if (command.action === "jigsaw_puzzle") {
