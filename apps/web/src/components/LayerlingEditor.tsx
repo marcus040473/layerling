@@ -4163,6 +4163,8 @@ export function LayerlingEditor({
     sketchPlacementWorkplane: PlacementWorkplane;
     immediate?: boolean;
     clearSketchDraftUpTo?: number;
+    /** A save that comes late: it may only take the place of this revision, and only while the design is not open again. */
+    onlyOverRevision?: number;
   }) => number | void;
   onProjectSnapshot?: (snapshot: { image: string; projectId: string; shapes: number }, signal?: AbortSignal) => Promise<void> | void;
   /** Whether the design's card has no picture; the editor then takes one once the design is open. */
@@ -7676,21 +7678,13 @@ export function LayerlingEditor({
         }
         return;
       }
-      // On a direct design switch (`openEditor` switching projectId while this tab stays alive), emit the fallback
-      // immediately and finish rebuilding the leaving design in a detached pass. `SafeModeErrorBoundary` is keyed by
+      // On a direct design switch (`openEditor` switching projectId while this tab stays alive), hand on the parts as
+      // they are immediately, as on teardown, so a quick return finds every edit, and finish rebuilding the leaving design in a detached pass. `SafeModeErrorBoundary` is keyed by
       // `activeProjectId`, so the outgoing editor unmounts right after this event while `onProjectShapesChange` stays
       // mounted on `Home` and still guards against deleted designs.
       if (switchProjectSaveRef.current && !knownInvalid) {
-        const fallback = closeOpenGroupsWithFallbackSync(
-          canonicalNext,
-          notesRef.current,
-          levels,
-          lookupRebuiltOpenGroup,
-          lookupValidOpenGroup,
-          storeRebuiltOpenGroup,
-          recordValidOpenGroup,
-        );
-        emitClosedOrFallbackSnapshot(canonicalNext, serialized, fallback, true);
+        emitClosedOrFallbackSnapshot(canonicalNext, serialized, null, false, true);
+        const onlyOverRevision = lastSentRevisionRef.current;
         const rebuild = rebuildGroupForSaveRef.current;
         cancelBackgroundOpenGroupSave();
         if (rebuild && !editorClosedRef.current) {
@@ -7745,6 +7739,7 @@ export function LayerlingEditor({
               placementWorkplane: workplaneSnapshot,
               sketchPlacementWorkplane: workplaneSnapshot,
               immediate: true,
+              onlyOverRevision,
             });
           }).catch(() => undefined);
         }

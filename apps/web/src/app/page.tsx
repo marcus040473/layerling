@@ -1,6 +1,7 @@
 "use client";
 
 import { sliceStartSafe } from "@/lib/exportNames";
+import { lateSaveStillFits } from "@/lib/lateSave";
 import { requestPersistentStorage } from "@/lib/persistentStorage";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import {
@@ -4425,9 +4426,21 @@ export default function Home() {
     sketchPlacementWorkplane: PlacementWorkplane;
     immediate?: boolean;
     clearSketchDraftUpTo?: number;
+    onlyOverRevision?: number;
   }) => {
     // Deleted meanwhile, here or in another tab: what its editor still hands on would bring its shapes back.
     if (isDesignDeleted(deletedProjectIdsRef.current)(snapshot.projectId)) return;
+    // Every save gets the newest revision, a late one too: it would write over what was changed since.
+    if (snapshot.onlyOverRevision !== undefined && !lateSaveStillFits(
+      snapshot.onlyOverRevision,
+      [
+        projectShapesByIdRef.current[snapshot.projectId]?.revision,
+        projectsRef.current.find((project) => project.id === snapshot.projectId)?.revision,
+        newestRequestedRevision.get(snapshot.projectId),
+        otherTabSavedRevisionRef.current.has(snapshot.projectId) ? Infinity : undefined,
+      ],
+      activeProjectIdRef.current === snapshot.projectId,
+    )) return;
     // Newer than every revision the design has, or the cache and the storage below would throw this edit away (#1652).
     const revision = nextProjectRevision(
       Date.now(),

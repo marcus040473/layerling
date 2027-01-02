@@ -102,6 +102,8 @@ type SavedSnapshot = {
   history: EditorHistoryEntry[];
   historyIndex: number;
   immediate?: boolean;
+  onlyOverRevision?: number;
+  revision: number;
 };
 
 async function mountEditor(bodies: WorkplaneShape[], projectId = "p-gp58-28") {
@@ -147,6 +149,8 @@ async function mountEditor(bodies: WorkplaneShape[], projectId = "p-gp58-28") {
           history: snap.history,
           historyIndex: snap.historyIndex,
           immediate: snap.immediate,
+          onlyOverRevision: snap.onlyOverRevision,
+          revision,
         });
         return revision;
       },
@@ -285,6 +289,10 @@ describe("Audit gp58-28: browser-discovered open-group save bugs", () => {
       window.dispatchEvent(new CustomEvent("layerling:save-now", { detail: { reason: "switch" } }));
     });
     await switchToProject("design-B", [box("other-box")]);
+    // What is stored at once holds the move already: whoever comes back before the group is built finds it.
+    const atOnce = snapshots.filter((s) => s.projectId === "design-A").at(-1)!;
+    expect(atOnce.shapes.find((s) => s.id === holePart.id)?.x).toBeCloseTo(4, 5);
+    expect(atOnce.onlyOverRevision).toBeUndefined();
 
     // Worker completes after projectId has already switched to design-B
     releaseWorker();
@@ -301,6 +309,8 @@ describe("Audit gp58-28: browser-discovered open-group save bugs", () => {
       "detached closed group rebuild for design-A",
     );
     expect(rebuiltForA.projectId).toBe("design-A");
+    // And the late one may only take the place of that state, never of anything newer.
+    expect(rebuiltForA.onlyOverRevision).toBe(atOnce.revision);
   });
 
   it("detaches linear carriage rail link when an open linear rail is edited and saved, matching Done, while keeping untouched rail identical", async () => {
