@@ -1,24 +1,15 @@
-import * as THREE from "three";
-import { beforeAll, describe, expect, it } from "vitest";
-import { OcctKernel } from "occt-wasm";
+import { describe, expect, it } from "vitest";
 import { CANNOT_OFFSET_MESSAGE } from "@/lib/cadShell";
 import { createShapedCylinderGeometry, shapedHeightForEdge } from "@/lib/shapedCylinder";
 import { movedShapedCylinderPart, movedShapedCylinderSolid, shapedCylinderSolid } from "@/lib/shapedCylinderSolid";
 import { SHAPED_CASES } from "../unit/shapedCylinderCases";
+import { cad, meshVolume } from "./helpers/shapedCylinderHarness";
 
-let cad: OcctKernel;
-beforeAll(async () => { cad = await OcctKernel.init(); }, 120_000);
-
-function meshVolume(geometry: THREE.BufferGeometry) {
-  const at = geometry.getAttribute("position");
-  let sum = 0;
-  const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-  for (let i = 0; i < at.count; i += 3) {
-    a.fromBufferAttribute(at, i); b.fromBufferAttribute(at, i + 1); c.fromBufferAttribute(at, i + 2);
-    sum += a.dot(b.cross(c));
-  }
-  return sum / 6;
-}
+/*
+ * The shaped cylinder's exact body, sudden-bend width, and over-offset limits.
+ * The normal-offset suite lives in cadShapedCylinderOffsetRound.e2e.ts,
+ * cadShapedCylinderOffsetOval.e2e.ts and cadShapedCylinderOffsetBean.e2e.ts so CI runs them in parallel.
+ */
 
 describe("the shaped cylinder's exact body", () => {
   for (const [name, size, edge, fields] of SHAPED_CASES) {
@@ -54,45 +45,6 @@ describe("the shaped cylinder's exact body beside a sudden bend", () => {
     let widest = 0;
     for (let i = 0; i < positions.length; i += 3) widest = Math.max(widest, Math.abs(positions[i]));
     expect(Math.abs(2 * widest - size.width)).toBeLessThan(0.025);
-    cad.release(solid);
-  }, 120_000);
-});
-
-describe("the shaped cylinder moved in or out along its own normals", () => {
-  for (const [name, size, edge, fields] of SHAPED_CASES) {
-    it(`${name}: closed, and as far from the body as asked`, () => {
-      const height = shapedHeightForEdge(size, fields, edge);
-      const solid = shapedCylinderSolid(cad, { ...fields, ...size, height });
-      const box = cad.getBoundingBox(solid);
-      for (const grow of [-1.5, -0.8, 0.3]) {
-        const next = movedShapedCylinderSolid(cad, { ...fields, ...size, height }, grow);
-        if (next === null) continue;
-        expect(cad.isValid(next)).toBe(true);
-        const now = cad.getBoundingBox(next);
-        expect(now.xmax - now.xmin).toBeCloseTo(box.xmax - box.xmin + 2 * grow, 1);
-        expect(now.zmax - now.zmin).toBeCloseTo(box.zmax - box.zmin + 2 * grow, 1);
-        if (grow < 0) {
-          const hollow = cad.cut(solid, next);
-          expect(cad.getVolume(hollow) / (cad.getVolume(solid) - cad.getVolume(next))).toBeCloseTo(1, 4);
-          cad.release(hollow);
-        }
-        cad.release(next);
-      }
-      cad.release(solid);
-    }, 120_000);
-  }
-
-  // The first two are the kernel's own offset. The third, a wall wider than the rims, is measured point by point from the
-  // mesh (6428 +- 7): the kernel leaves 6379 there.
-  it("has the volume it should have", () => {
-    const [, size, edge, fields] = SHAPED_CASES.find(([name]) => name === "oval")!;
-    const height = shapedHeightForEdge(size, fields, edge);
-    const solid = shapedCylinderSolid(cad, { ...fields, ...size, height });
-    for (const [grow, volume] of [[-0.8, 11765], [-1.2, 10377], [-2.5, 6432]] as const) {
-      const next = movedShapedCylinderSolid(cad, { ...fields, ...size, height }, grow)!;
-      expect(cad.getVolume(next) / volume).toBeCloseTo(1, 3);
-      cad.release(next);
-    }
     cad.release(solid);
   }, 120_000);
 });
