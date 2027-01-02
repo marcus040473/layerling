@@ -938,7 +938,7 @@ function dropSpecksFromPart(brep: Brep, part: { shape: Parameters<Brep["measureV
 /** A thread, rod, screw, nut or tapped hole as its exact body, built and placed as the CAD worker does. */
 function buildThreadBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
   const part = cadModifierThreadForShape(shape);
-  return buildPlacedBody(brep, part, (kernel) => threadPartSolid(kernel, part!, { retrySew: true }));
+  return buildPlacedBody(brep, part, (kernel) => threadPartSolid(kernel, part!, { retrySew: true, forStep: true }));
 }
 
 /** A spring as its exact body, built and placed as the CAD worker does. */

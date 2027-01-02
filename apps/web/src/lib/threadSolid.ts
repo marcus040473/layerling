@@ -91,11 +91,16 @@ function outlinePrism(cad: OcctKernel, own: OwnShape, outline: ThreadOutline, he
     }
     case "knob": {
       let body = own(cad.makeCylinder(outline.radius, height));
+      const scallops: ShapeHandle[] = [];
       for (let index = 0; index < outline.lobes; index += 1) {
         const angle = ((index + 0.5) * Math.PI * 2) / outline.lobes;
         // A little taller than the knob, so the cut leaves no skin at either face.
-        const scallop = own(cad.translate(cylinderAt(cad, own, outline.scallopRadius, height + 2, Math.cos(angle) * outline.scallopCenter, Math.sin(angle) * outline.scallopCenter), 0, 0, -1));
-        body = oneSolid(cad, own, own(cad.cut(body, scallop)), "star knob");
+        scallops.push(own(cad.translate(cylinderAt(cad, own, outline.scallopRadius, height + 2, Math.cos(angle) * outline.scallopCenter, Math.sin(angle) * outline.scallopCenter), 0, 0, -1)));
+      }
+      if (scallops.length > 1 && buildForStep) {
+        body = oneSolid(cad, own, own(cad.cutAll(body, scallops)), "star knob");
+      } else {
+        for (const scallop of scallops) body = oneSolid(cad, own, own(cad.cut(body, scallop)), "star knob");
       }
       return body;
     }
@@ -227,7 +232,15 @@ function profileEdges(cad: OcctKernel, own: OwnShape, part: CadModifierThreadPar
  * its profile at the nearest point of its spine, and the end of a whole turn
  * stands right above its start - some profile edges went down a pitch.
  */
-function halfTurnFaces(cad: OcctKernel, own: OwnShape, part: CadModifierThreadPart, climbsCounterClockwise: boolean) {
+type HalfTurnUnit = {
+  flanks: ShapeHandle[];
+  bottomStrip: ShapeHandle[];
+  topStrip: ShapeHandle[];
+  section: ShapeHandle;
+  sectionEnd: ShapeHandle;
+};
+
+function halfTurnFaces(cad: OcctKernel, own: OwnShape, part: CadModifierThreadPart, climbsCounterClockwise: boolean): HalfTurnUnit {
   const pitch = part.pitch;
   // With several starts (#1348) the profile is still one pitch tall, but it climbs the lead a turn.
   const lead = threadPartLead(part);
@@ -241,7 +254,8 @@ function halfTurnFaces(cad: OcctKernel, own: OwnShape, part: CadModifierThreadPa
   const flanks = cad.getSubShapes(own(cad.sweepAdvanced(own(cad.makeWire(edges)), helix, { mode: FIXED_UP, up: { x: 0, y: 0, z: 1 } })), "face").map(own);
   // Inside the thread wherever two half turns meet, so only the outermost
   // strips and sections remain - and those are cut away with the ends.
-  const strip = cad.getSubShapes(own(cad.loft([own(cad.makeWire([own(cad.makeLineEdge({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: lead / 2 }))])), helix], false, true)), "face").map(own);
+  const bottomStrip = cad.getSubShapes(own(cad.loft([own(cad.makeWire([own(cad.makeLineEdge({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: lead / 2 }))])), helix], false, true)), "face").map(own);
+  const topStrip = bottomStrip.map((face) => own(cad.translate(face, 0, 0, pitch)));
   const section = own(cad.makeFace(own(cad.makeWire([
     lineEdge(cad, own, [0, 0], [crestRadius, 0]),
     ...edges,
@@ -249,7 +263,7 @@ function halfTurnFaces(cad: OcctKernel, own: OwnShape, part: CadModifierThreadPa
     lineEdge(cad, own, [0, pitch], [0, 0]),
   ]))));
   const sectionEnd = own(cad.translate(own(cad.rotate(section, AXIS, Math.PI)), 0, 0, lead / 2));
-  return [...flanks, ...strip, ...strip.map((face) => own(cad.translate(face, 0, 0, pitch))), section, sectionEnd];
+  return { flanks, bottomStrip, topStrip, section, sectionEnd };
 }
 
 /** How far the part's thread climbs in a turn: the pitch times its starts (#1348). */
@@ -268,13 +282,64 @@ function halfTurnBase(index: number, crestZ: number, part: CadModifierThreadPart
   return crestZ + ((index - odd) / 2) * part.pitch + (odd * threadPartLead(part)) / 2;
 }
 
-/** Half turn `index` (0 starts on +x with its crest at z = `crestZ`), as faces. */
-function halfTurn(cad: OcctKernel, own: OwnShape, unit: readonly ShapeHandle[], index: number, crestZ: number, part: CadModifierThreadPart) {
-  const base = halfTurnBase(index, crestZ, part);
-  return unit.map((face) => {
-    const turned = index % 2 === 0 ? face : own(cad.rotate(face, AXIS, Math.PI));
-    return own(cad.translate(turned, 0, 0, base));
-  });
+/**
+ * Exterior faces of straight half-turn range [first .. last], skipping internal strips and sections
+ * that two half turns share inside the range. Preserves the exact order of surviving faces that
+ * full-list deduplication would yield (so edge numbering stays bit-identical).
+ */
+function straightRangeOuterFaces(
+  cad: OcctKernel,
+  own: OwnShape,
+  unit: HalfTurnUnit,
+  first: number,
+  last: number,
+  crestZ: number,
+  part: CadModifierThreadPart,
+): { flanks: ShapeHandle[]; boundary: ShapeHandle[]; all: ShapeHandle[] } {
+  const starts = Math.max(1, part.starts ?? 1);
+  const flanks: ShapeHandle[] = [];
+  const boundary: ShapeHandle[] = [];
+  const all: ShapeHandle[] = [];
+  for (let index = first; index <= last; index += 1) {
+    const base = halfTurnBase(index, crestZ, part);
+    const odd = ((index % 2) + 2) % 2 === 1;
+    const place = (face: ShapeHandle) => {
+      const turned = odd ? own(cad.rotate(face, AXIS, Math.PI)) : face;
+      return own(cad.translate(turned, 0, 0, base));
+    };
+    const prevSection = odd ? index - 1 : index - (2 * starts - 1);
+    const nextSection = odd ? index + (2 * starts - 1) : index + 1;
+    for (const face of unit.flanks) {
+      const placed = place(face);
+      flanks.push(placed);
+      all.push(placed);
+    }
+    if (index - 2 < first) {
+      for (const face of unit.bottomStrip) {
+        const placed = place(face);
+        boundary.push(placed);
+        all.push(placed);
+      }
+    }
+    if (index + 2 > last) {
+      for (const face of unit.topStrip) {
+        const placed = place(face);
+        boundary.push(placed);
+        all.push(placed);
+      }
+    }
+    if (prevSection < first) {
+      const placed = place(unit.section);
+      boundary.push(placed);
+      all.push(placed);
+    }
+    if (nextSection > last) {
+      const placed = place(unit.sectionEnd);
+      boundary.push(placed);
+      all.push(placed);
+    }
+  }
+  return { flanks, boundary, all };
 }
 
 /** How far the radii of a thread are shifted at height z: the taper (#1267), or nothing. */
@@ -371,23 +436,8 @@ function taperedHalfTurns(cad: OcctKernel, own: OwnShape, part: CadModifierThrea
   };
 }
 
-/** Half turn `index` of the part as faces: copies of one unit for a straight thread, each built anew for a tapered one. */
-function halfTurnMaker(cad: OcctKernel, own: OwnShape, part: CadModifierThreadPart, crestZ: number, climbsCounterClockwise: boolean) {
-  if (part.taper) return taperedHalfTurns(cad, own, part, crestZ, climbsCounterClockwise);
-  const unit = halfTurnFaces(cad, own, part, climbsCounterClockwise);
-  return (index: number) => halfTurn(cad, own, unit, index, crestZ, part);
-}
-
-/** Faces sewn into one solid, less the faces two half turns share: those are inside it. */
-function sewnSolid(cad: OcctKernel, own: OwnShape, faces: readonly ShapeHandle[], pitch: number) {
-  const boxes = faces.map((face) => boxValues(cad, face));
-  const keys = boxes.map(boxKey);
-  const count = new Map<string, number>();
-  keys.forEach((key) => count.set(key, (count.get(key) ?? 0) + 1));
-  const single = faces.flatMap((_, index) => (count.get(keys[index]) === 1 ? [index] : []));
-  // Only for the STEP export, for the same reason as the second tolerance below.
-  const paired = sewRetry ? pairedAcrossRounding(boxes, single) : null;
-  const outer = single.filter((index) => !paired?.has(index)).map((index) => faces[index]);
+/** Sews outer faces (already free of shared internal faces) directly into one valid solid. */
+function sewOuterFaces(cad: OcctKernel, own: OwnShape, outer: readonly ShapeHandle[], pitch: number) {
   // Small pitches (< 0.5 mm, e.g. M1.4-M2.5) have pitch * 1e-4 tighter than sweepAdvanced's seam accuracy;
   // keep the original tolerance first so already-valid threads stay bit-identical, and fall back to 1e-4 only on failure.
   // Only the STEP export retries: in the editor such a thread stays on its mesh, whose edge numbers stored fillets keep.
@@ -395,7 +445,7 @@ function sewnSolid(cad: OcctKernel, own: OwnShape, faces: readonly ShapeHandle[]
   const fallback = Math.max(1e-4, pitch * 5e-4);
   let lastShellCount = 0;
   for (const tolerance of sewRetry && fallback > primary ? [primary, fallback] : [primary]) {
-    const sewn = own(cad.sew(outer, tolerance));
+    const sewn = own(cad.sew([...outer], tolerance));
     const shells = cad.getSubShapes(sewn, "shell").map(own);
     lastShellCount = shells.length;
     if (shells.length !== 1) continue;
@@ -409,6 +459,23 @@ function sewnSolid(cad: OcctKernel, own: OwnShape, faces: readonly ShapeHandle[]
   }
   if (lastShellCount !== 1) throw new Error(`The thread's turns sewed into ${lastShellCount} shells`);
   throw new Error("The thread's turns did not close into a valid solid");
+}
+
+/** Drops faces whose bounding box appears twice among `faces`, preserving the order of the rest. */
+function filterUnpairedFaces(cad: OcctKernel, faces: readonly ShapeHandle[]): ShapeHandle[] {
+  const boxes = faces.map((face) => boxValues(cad, face));
+  const keys = boxes.map(boxKey);
+  const count = new Map<string, number>();
+  keys.forEach((key) => count.set(key, (count.get(key) ?? 0) + 1));
+  const single = faces.flatMap((_, index) => (count.get(keys[index]) === 1 ? [index] : []));
+  // Only for the STEP export, for the same reason as the second tolerance in sewOuterFaces.
+  const paired = sewRetry ? pairedAcrossRounding(boxes, single) : null;
+  return single.filter((index) => !paired?.has(index)).map((index) => faces[index]);
+}
+
+/** Faces sewn into one solid, less the faces two half turns share: those are inside it. */
+function sewnSolid(cad: OcctKernel, own: OwnShape, faces: readonly ShapeHandle[], pitch: number) {
+  return sewOuterFaces(cad, own, filterUnpairedFaces(cad, faces), pitch);
 }
 
 /**
@@ -436,8 +503,12 @@ function halfTurnRange(zFrom: number, zTo: number, crestZ: number, part: CadModi
 
 /** The tap: the thread as a solid from `zFrom` to `zTo` (at least), uncut. */
 function helicalSolid(cad: OcctKernel, own: OwnShape, part: CadModifierThreadPart, zFrom: number, zTo: number, crestZ: number, climbsCounterClockwise: boolean) {
-  const halfTurnAt = halfTurnMaker(cad, own, part, crestZ, climbsCounterClockwise);
   const { first, last } = halfTurnRange(zFrom, zTo, crestZ, part);
+  if (!part.taper) {
+    const unit = halfTurnFaces(cad, own, part, climbsCounterClockwise);
+    return sewOuterFaces(cad, own, straightRangeOuterFaces(cad, own, unit, first, last, crestZ, part).all, part.pitch);
+  }
+  const halfTurnAt = taperedHalfTurns(cad, own, part, crestZ, climbsCounterClockwise);
   const faces: ShapeHandle[] = [];
   for (let index = first; index <= last; index += 1) faces.push(...halfTurnAt(index));
   return sewnSolid(cad, own, faces, part.pitch);
@@ -495,14 +566,25 @@ function outsideThreadBound(cad: OcctKernel, own: OwnShape, part: CadModifierThr
  * The outside thread cut to length and chamfered. Only the half turns that
  * reach into a chamfer or past an end are cut - a boolean on every turn of a
  * long rod took many seconds - and the rest is sewn on unchanged.
+ * When `fuseWithHead` is supplied (STEP export for screws), the screw head is
+ * fused only with the trimmed lower end before the untouched middle and top
+ * turns are sewn on, avoiding a full-shaft boolean fuse.
  */
-function outsideThread(cad: OcctKernel, own: OwnShape, part: CadModifierThreadPart, bottom: number, crestZ: number, climbsCounterClockwise: boolean) {
+function outsideThread(
+  cad: OcctKernel,
+  own: OwnShape,
+  part: CadModifierThreadPart,
+  bottom: number,
+  crestZ: number,
+  climbsCounterClockwise: boolean,
+  fuseWithHead?: { headSolid: ShapeHandle; headTopZ: number },
+) {
   const { pitch, height, chamfer, chamferLow } = part;
-  const halfTurnAt = halfTurnMaker(cad, own, part, crestZ, climbsCounterClockwise);
   const bound = outsideThreadBound(cad, own, part, bottom, part.chamferBottom);
   const { first, last } = halfTurnRange(bottom, height, crestZ, part);
   const broken = chamfer > 0;
-  const clearOfBottom = bottom + (chamferLow > 0 && part.chamferBottom ? chamferLow + Math.max(0.1, pitch) : 0) + pitch * 0.01;
+  let clearOfBottom = bottom + (chamferLow > 0 && part.chamferBottom ? chamferLow + Math.max(0.1, pitch) : 0) + pitch * 0.01;
+  if (fuseWithHead) clearOfBottom = Math.max(clearOfBottom, fuseWithHead.headTopZ + pitch * 0.01);
   const clearOfTop = height - (broken ? chamfer + Math.max(0.1, pitch) : 0) - pitch * 0.01;
   /*
    * The ends are cut from a run of half turns, the first ones and the last ones by index. With one
@@ -519,6 +601,41 @@ function outsideThread(cad: OcctKernel, own: OwnShape, part: CadModifierThreadPa
   if ((part.starts ?? 1) > 1 && lastLow >= first && ((lastLow % 2) + 2) % 2 === 0) lastLow += 1;
   for (let index = last; index > lastLow; index -= 1) if (to(index) > clearOfTop) firstHigh = index;
   if ((part.starts ?? 1) > 1 && firstHigh <= last && ((firstHigh % 2) + 2) % 2 === 1) firstHigh -= 1;
+
+  if (!part.taper) {
+    const unit = halfTurnFaces(cad, own, part, climbsCounterClockwise);
+    const hasMiddle = lastLow + 1 <= firstHigh - 1;
+    if (!hasMiddle) {
+      const whole = oneSolid(cad, own, own(cad.common(sewOuterFaces(cad, own, straightRangeOuterFaces(cad, own, unit, first, last, crestZ, part).all, pitch), bound)), "thread");
+      return fuseWithHead ? oneSolid(cad, own, own(cad.fuse(fuseWithHead.headSolid, whole)), "screw") : whole;
+    }
+    const trimEnd = (a: number, b: number, attachHead: boolean) => {
+      let endSolid = oneSolid(cad, own, own(cad.common(sewOuterFaces(cad, own, straightRangeOuterFaces(cad, own, unit, a, b, crestZ, part).all, pitch), bound)), "thread end");
+      if (attachHead && fuseWithHead) endSolid = oneSolid(cad, own, own(cad.fuse(fuseWithHead.headSolid, endSolid)), "screw");
+      return cad.getSubShapes(endSolid, "face").map(own);
+    };
+    const trimmedLow = lastLow >= first ? trimEnd(first, lastLow, true) : [];
+    const mid = straightRangeOuterFaces(cad, own, unit, lastLow + 1, firstHigh - 1, crestZ, part);
+    const trimmedHigh = firstHigh <= last ? trimEnd(firstHigh, last, false) : [];
+    // Only the trimmed ends and middle's end-cap faces can share bounding boxes; interior middle flanks never do.
+    const checkList = [...trimmedLow, ...mid.boundary, ...trimmedHigh];
+    const boxes = checkList.map((face) => boxValues(cad, face));
+    const keys = boxes.map(boxKey);
+    const count = new Map<string, number>();
+    keys.forEach((key) => count.set(key, (count.get(key) ?? 0) + 1));
+    const single = checkList.flatMap((_, index) => (count.get(keys[index]) === 1 ? [index] : []));
+    const paired = sewRetry ? pairedAcrossRounding(boxes, single) : null;
+    const keptSet = new Set(single.filter((index) => !paired?.has(index)));
+    const keptLow = trimmedLow.filter((_, i) => keptSet.has(i));
+    const keptMidBoundary = mid.boundary.filter((_, i) => keptSet.has(trimmedLow.length + i));
+    const keptHigh = trimmedHigh.filter((_, i) => keptSet.has(trimmedLow.length + mid.boundary.length + i));
+    // Reassemble in the exact same order as [...trimmedLow, ...mid.all, ...trimmedHigh] with paired faces dropped.
+    const keptMidSet = new Set(keptMidBoundary);
+    const keptMid = mid.all.filter((face) => keptMidSet.has(face) || !mid.boundary.includes(face));
+    return sewOuterFaces(cad, own, [...keptLow, ...keptMid, ...keptHigh], pitch);
+  }
+
+  const halfTurnAt = taperedHalfTurns(cad, own, part, crestZ, climbsCounterClockwise);
   const low: ShapeHandle[] = [];
   const middle: ShapeHandle[] = [];
   const high: ShapeHandle[] = [];
@@ -528,9 +645,16 @@ function outsideThread(cad: OcctKernel, own: OwnShape, part: CadModifierThreadPa
     else if (index >= firstHigh) high.push(...faces);
     else middle.push(...faces);
   }
-  const trimmed = (faces: ShapeHandle[]) => cad.getSubShapes(oneSolid(cad, own, own(cad.common(sewnSolid(cad, own, faces, pitch), bound)), "thread end"), "face").map(own);
-  if (middle.length === 0) return oneSolid(cad, own, own(cad.common(sewnSolid(cad, own, [...low, ...middle, ...high], pitch), bound)), "thread");
-  return sewnSolid(cad, own, [...trimmed(low), ...middle, ...(high.length ? trimmed(high) : [])], pitch);
+  const trimmed = (faces: ShapeHandle[], attachHead: boolean) => {
+    let endSolid = oneSolid(cad, own, own(cad.common(sewnSolid(cad, own, faces, pitch), bound)), "thread end");
+    if (attachHead && fuseWithHead) endSolid = oneSolid(cad, own, own(cad.fuse(fuseWithHead.headSolid, endSolid)), "screw");
+    return cad.getSubShapes(endSolid, "face").map(own);
+  };
+  if (middle.length === 0) {
+    const whole = oneSolid(cad, own, own(cad.common(sewnSolid(cad, own, [...low, ...middle, ...high], pitch), bound)), "thread");
+    return fuseWithHead ? oneSolid(cad, own, own(cad.fuse(fuseWithHead.headSolid, whole)), "screw") : whole;
+  }
+  return sewnSolid(cad, own, [...trimmed(low, true), ...middle, ...(high.length ? trimmed(high, false) : [])], pitch);
 }
 
 /** The cone a chamfer cuts into an inside thread at z = `face`, opening outwards from it (`direction` 1 at the bottom, -1 at the top). */
@@ -581,18 +705,23 @@ function drivePrism(cad: OcctKernel, own: OwnShape, outline: ThreadDriveOutline,
 
 /** Set only while threadPartSolid builds for the STEP export (see sewnSolid). */
 let sewRetry = false;
+/** Set only while threadPartSolid builds for the STEP export (edge order does not matter). */
+let buildForStep = false;
 
 /**
  * The thread's exact body. `retrySew` (STEP export only) sews small pitches again at a wider tolerance when they do
  * not close: the editor keeps such a thread on its mesh, as saved designs number their edges on it.
  */
-export function threadPartSolid(cad: OcctKernel, part: CadModifierThreadPart, options: { retrySew?: boolean } = {}): ShapeHandle {
-  const before = sewRetry;
+export function threadPartSolid(cad: OcctKernel, part: CadModifierThreadPart, options: { retrySew?: boolean; forStep?: boolean } = {}): ShapeHandle {
+  const beforeRetry = sewRetry;
+  const beforeStep = buildForStep;
   sewRetry = options.retrySew === true;
+  buildForStep = options.forStep === true;
   try {
     return withSolidHandles(cad, (own) => buildThreadPartSolid(cad, own, part));
   } finally {
-    sewRetry = before;
+    sewRetry = beforeRetry;
+    buildForStep = beforeStep;
   }
 }
 
@@ -614,9 +743,15 @@ function buildThreadPartSolid(cad: OcctKernel, own: OwnShape, part: CadModifierT
     const head = role === "screw" ? part.head : undefined;
     const into = head ? Math.min(pitch, (shaftBottom - (head.socketDepth > 0 ? head.socketDepth : 0)) * 0.5) : 0;
     const bottom = shaftBottom - into;
-    solid = outsideThread(cad, own, part, bottom, shaftBottom, counterClockwise);
-    if (startAngleRad !== 0) solid = own(cad.rotate(solid, AXIS, startAngleRad));
-    if (head) solid = oneSolid(cad, own, own(cad.fuse(screwHead(cad, own, head, part.tiers), solid)), "screw");
+    if (head && buildForStep && startAngleRad === 0) {
+      const headSolid = screwHead(cad, own, head, part.tiers);
+      const headTopZ = Math.max(shaftBottom, head.height) + (head.collar?.height ?? 0);
+      solid = outsideThread(cad, own, part, bottom, shaftBottom, counterClockwise, { headSolid, headTopZ });
+    } else {
+      solid = outsideThread(cad, own, part, bottom, shaftBottom, counterClockwise);
+      if (startAngleRad !== 0) solid = own(cad.rotate(solid, AXIS, startAngleRad));
+      if (head) solid = oneSolid(cad, own, own(cad.fuse(screwHead(cad, own, head, part.tiers), solid)), "screw");
+    }
   } else {
     // A nut or a tapped hole: the thread as the tap that cuts it, reaching
     // past both faces, and the chamfer cones that widen its mouths.
@@ -633,8 +768,9 @@ function buildThreadPartSolid(cad: OcctKernel, own: OwnShape, part: CadModifierT
       let body = part.tiers ? tiersSolid(cad, own, part.tiers, "nut") : hexPrism(cad, own, part.nut.acrossFlats, bodyHeight);
       if (part.nut.chamferFaceRadius > 0) body = oneSolid(cad, own, own(cad.common(body, rimChamferBound(cad, own, part.nut.chamferFaceRadius, bodyHeight))), "nut");
       if (collar) body = oneSolid(cad, own, own(cad.fuse(body, own(cad.translate(own(cad.makeCylinder(collar.radius, collar.height)), 0, 0, bodyHeight)))), "nut");
-      for (const cone of cones) body = oneSolid(cad, own, own(cad.cut(body, cone)), "nut");
-      solid = oneSolid(cad, own, own(cad.cut(body, tap)), "nut");
+      solid = cones.length > 0
+        ? oneSolid(cad, own, own(cad.cutAll(body, [...cones, tap])), "nut")
+        : oneSolid(cad, own, own(cad.cut(body, tap)), "nut");
     } else {
       let hole = tap;
       for (const cone of cones) hole = oneSolid(cad, own, own(cad.fuse(hole, cone)), "tapped hole");

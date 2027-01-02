@@ -1469,7 +1469,7 @@ export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfi
     });
   }
   validateCadProfile(profile);
-  if (profile.kind === "extrusion" && profile.pulley) return pulleySolid(cad, profile, profile.pulley);
+  if (profile.kind === "extrusion" && profile.pulley) return pulleySolid(cad, profile, profile.pulley, options);
   if (profile.kind === "extrusion" && profile.layers?.length) return layeredExtrusionSolid(cad, profile, profile.layers);
   if (profile.kind === "extrusion" && profile.grow) {
     try {
@@ -1486,7 +1486,7 @@ export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfi
       const solid = own(loftSolid(cad, profile, tolerance));
       if (!cad.isSolid(solid) || !cad.isValid(solid)) throw new Error("The lofted profile solid is not valid");
       if (!(cad.getVolume(solid) > 0)) throw new Error("The lofted profile solid is inside out");
-      return profile.capChamfer && profile.capChamfer.size > 1e-4 ? own(chamferedLoft(cad, solid, profile)) : solid;
+      return profile.capChamfer && profile.capChamfer.size > 1e-4 ? own(chamferedLoft(cad, solid, profile, options)) : solid;
     });
   }
   if (profile.kind === "revolution" && profile.slot && profile.slot.length > 0) {
@@ -1614,6 +1614,12 @@ export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfi
       }
     }
     if (profile.capChamfer && profile.capChamfer.size > 1e-4 && profile.kind === "extrusion") {
+      // For STEP export, a rotationally symmetric knurl builds and chamfers one tooth wedge, then rotates and sews N copies.
+      // Edge-tool builds keep the original common(solid, bound) so saved edge numbers do not move.
+      if (options.forStep && profile.loops.length === 1) {
+        const symmetric = symmetricCapChamferSolid(cad, profile, profile.capChamfer, tolerance);
+        if (symmetric) return own(symmetric);
+      }
       // A turned bound: the axis on y, a cone at 45 degrees at each end and
       // room to spare in between; what the extrusion has in common with it.
       const { radius, size } = profile.capChamfer;
@@ -1681,15 +1687,229 @@ function layeredExtrusionSolid(
   });
 }
 
+/** Radial extent [minR, maxR] of a loop around the origin, sampling arcs and lines. */
+function loopRadialRange(loop: CadModifierProfileLoop): [number, number] {
+  let minR = Math.hypot(loop.x, loop.z);
+  let maxR = minR;
+  const add = (p: Point) => {
+    const r = Math.hypot(p.x, p.z);
+    if (r < minR) minR = r;
+    if (r > maxR) maxR = r;
+  };
+  let cur: Point = loop;
+  for (const seg of loop.segments) {
+    add(seg);
+    if (seg.kind === "arc") {
+      for (let i = 1; i < 8; i += 1) add(profileArcPoint(seg, seg.start + ((seg.end - seg.start) * i) / 8));
+    } else if (seg.kind === "line") {
+      // Closest point on segment cur->seg to origin.
+      const dx = seg.x - cur.x;
+      const dz = seg.z - cur.z;
+      const d2 = dx * dx + dz * dz;
+      if (d2 > 1e-18) {
+        const t = Math.max(0, Math.min(1, -(cur.x * dx + cur.z * dz) / d2));
+        add({ x: cur.x + dx * t, z: cur.z + dz * t });
+      }
+    }
+    cur = seg;
+  }
+  return [minR, maxR];
+}
+
+/**
+ * Direct-sew STEP-only builder for timing pulleys: builds the toothed band walls, flange/hub/thrust-ring cylinders,
+ * planar step annuli and round/stepped bearing bore walls as exact analytic faces and sews them into one solid
+ * without any 3D fuse (and without any 3D cut unless a flat/keyed shaft bore is present). Returns null when discs
+ * cross through the toothed band or any geometry precondition does not hold, letting the caller fall back.
+ */
+function pulleySewSolid(
+  cad: OcctKernel,
+  profile: CadModifierProfilePart,
+  pulley: NonNullable<CadModifierProfilePart["pulley"]>,
+): ShapeHandle | null {
+  const { teethBottom, teethTop, discs, boreRadius, bearing } = pulley;
+  const height = profile.height;
+  const eps = 1e-6;
+  const rawBelow = discs.filter((d) => d.top <= teethBottom + eps).sort((a, b) => a.bottom - b.bottom);
+  const rawAbove = discs.filter((d) => d.bottom >= teethTop - eps).sort((a, b) => a.bottom - b.bottom);
+  if (rawBelow.length + rawAbove.length !== discs.length) return null;
+
+  // Verify contiguous coverage of [0, teethBottom] and [teethTop, height] and merge consecutive equal-radius discs.
+  const mergeStack = (stack: typeof discs, from: number, to: number) => {
+    if (Math.abs(to - from) <= eps) return stack.length === 0 ? [] : null;
+    if (stack.length === 0 || Math.abs(stack[0].bottom - from) > eps) return null;
+    const merged: Array<{ bottom: number; top: number; radius: number }> = [{ ...stack[0] }];
+    for (let i = 1; i < stack.length; i += 1) {
+      const prev = merged[merged.length - 1];
+      const cur = stack[i];
+      if (Math.abs(cur.bottom - prev.top) > eps) return null;
+      if (Math.abs(cur.radius - prev.radius) <= eps) prev.top = cur.top;
+      else merged.push({ ...cur });
+    }
+    if (Math.abs(merged[merged.length - 1].top - to) > eps) return null;
+    return merged;
+  };
+  const below = mergeStack(rawBelow, 0, teethBottom);
+  const above = mergeStack(rawAbove, teethTop, height);
+  if (!below || !above) return null;
+
+  const [toothMinR, toothMaxR] = loopRadialRange(profile.loops[0]);
+  const discClearsTeeth = (r: number) => r > toothMaxR + 1e-4 || r < toothMinR - 1e-4;
+  if (below.length > 0 && !discClearsTeeth(below[below.length - 1].radius)) return null;
+  if (above.length > 0 && !discClearsTeeth(above[0].radius)) return null;
+
+  const minOuterR = Math.min(toothMinR, ...below.map((d) => d.radius), ...above.map((d) => d.radius));
+  let botHoleR = 0;
+  let topHoleR = 0;
+  let boreMode: "none" | "round" | "bearing-both" | "bearing-shoulder" | "cut-flat" = "none";
+  if (bearing) {
+    if (bearing.seatRadius >= minOuterR - 1e-4 || bearing.throughRadius >= minOuterR - 1e-4) return null;
+    if (bearing.bothEnds) {
+      if (!(bearing.depth > 1e-4 && bearing.depth * 2 < height - 1e-4 && bearing.throughRadius < bearing.seatRadius - 1e-4)) return null;
+      boreMode = "bearing-both";
+      botHoleR = bearing.seatRadius;
+      topHoleR = bearing.seatRadius;
+    } else if (bearing.hasShoulder) {
+      if (!(bearing.depth > 1e-4 && bearing.depth < height - 1e-4 && bearing.throughRadius < bearing.seatRadius - 1e-4)) return null;
+      boreMode = "bearing-shoulder";
+      botHoleR = bearing.seatRadius;
+      topHoleR = bearing.throughRadius;
+    } else {
+      boreMode = "round";
+      botHoleR = bearing.seatRadius;
+      topHoleR = bearing.seatRadius;
+    }
+  } else if (boreRadius > 0) {
+    if (pulley.boreFlat) {
+      boreMode = "cut-flat";
+    } else {
+      if (boreRadius >= minOuterR - 1e-4) return null;
+      boreMode = "round";
+      botHoleR = boreRadius;
+      topHoleR = boreRadius;
+    }
+  }
+
+  try {
+    return withSolidHandles(cad, (own) => {
+      const faces: ShapeHandle[] = [];
+      const circleW = (r: number, y: number) => own(cad.makeWire([own(cad.makeCircleEdge({ x: 0, y, z: 0 }, UP, r))]));
+      const cylWall = (r: number, y0: number, y1: number) => cad.getSubShapes(own(cad.extrude(circleW(r, y0), 0, y1 - y0, 0)), "face").map(own);
+      const annulusFace = (rOut: number, rIn: number, y: number) => {
+        const f = own(cad.makeFace(circleW(rOut, y)));
+        return rIn > 0 ? own(cad.addHolesInFace(f, [circleW(rIn, y)])) : f;
+      };
+      const tol = profileExtent(profile) * 1e-6;
+      const teethWire0 = own(loopWire(cad, profile.loops[0], tol));
+      const teethWireB = teethBottom > eps ? own(cad.translate(teethWire0, 0, teethBottom, 0)) : teethWire0;
+      const teethWireT = own(cad.translate(teethWire0, 0, teethTop, 0));
+
+      // Bottom end cap + lower discs.
+      if (below.length > 0) {
+        faces.push(annulusFace(below[0].radius, botHoleR, 0));
+        for (let i = 0; i < below.length; i += 1) {
+          const d = below[i];
+          faces.push(...cylWall(d.radius, d.bottom, d.top));
+          if (i + 1 < below.length) {
+            const next = below[i + 1];
+            faces.push(annulusFace(Math.max(d.radius, next.radius), Math.min(d.radius, next.radius), d.top));
+          }
+        }
+      } else {
+        const f = own(cad.makeFace(teethWireB));
+        faces.push(botHoleR > 0 ? own(cad.addHolesInFace(f, [circleW(botHoleR, 0)])) : f);
+      }
+
+      // Lower teeth interface face (and reuse via translate for upper interface when both flanges have the same radius).
+      const teethAnnulus = (discR: number, teethW: ShapeHandle, y: number) => (
+        discR > toothMaxR
+          ? own(cad.addHolesInFace(own(cad.makeFace(circleW(discR, y))), [teethW]))
+          : own(cad.addHolesInFace(own(cad.makeFace(teethW)), [circleW(discR, y)]))
+      );
+      let botTeethIface: ShapeHandle | null = null;
+      if (below.length > 0) {
+        botTeethIface = teethAnnulus(below[below.length - 1].radius, teethWireB, teethBottom);
+        faces.push(botTeethIface);
+      }
+
+      // Toothed band outer wall.
+      faces.push(...cad.getSubShapes(own(cad.extrude(teethWireB, 0, teethTop - teethBottom, 0)), "face").map(own));
+
+      // Upper teeth interface face + upper discs + top end cap.
+      if (above.length > 0) {
+        if (botTeethIface && below.length > 0 && Math.abs(below[below.length - 1].radius - above[0].radius) <= eps) {
+          faces.push(own(cad.translate(botTeethIface, 0, teethTop - teethBottom, 0)));
+        } else {
+          faces.push(teethAnnulus(above[0].radius, teethWireT, teethTop));
+        }
+        for (let i = 0; i < above.length; i += 1) {
+          const d = above[i];
+          faces.push(...cylWall(d.radius, d.bottom, d.top));
+          if (i + 1 < above.length) {
+            const next = above[i + 1];
+            faces.push(annulusFace(Math.max(d.radius, next.radius), Math.min(d.radius, next.radius), d.top));
+          }
+        }
+        faces.push(annulusFace(above[above.length - 1].radius, topHoleR, height));
+      } else {
+        const f = own(cad.makeFace(teethWireT));
+        faces.push(topHoleR > 0 ? own(cad.addHolesInFace(f, [circleW(topHoleR, height)])) : f);
+      }
+
+      // Bore / stepped bearing inner walls.
+      if (boreMode === "round") {
+        faces.push(...cylWall(botHoleR, 0, height));
+      } else if (boreMode === "bearing-shoulder" && bearing) {
+        faces.push(...cylWall(bearing.seatRadius, 0, bearing.depth));
+        faces.push(annulusFace(bearing.seatRadius, bearing.throughRadius, bearing.depth));
+        faces.push(...cylWall(bearing.throughRadius, bearing.depth, height));
+      } else if (boreMode === "bearing-both" && bearing) {
+        faces.push(...cylWall(bearing.seatRadius, 0, bearing.depth));
+        faces.push(annulusFace(bearing.seatRadius, bearing.throughRadius, bearing.depth));
+        faces.push(...cylWall(bearing.throughRadius, bearing.depth, height - bearing.depth));
+        faces.push(annulusFace(bearing.seatRadius, bearing.throughRadius, height - bearing.depth));
+        faces.push(...cylWall(bearing.seatRadius, height - bearing.depth, height));
+      }
+
+      const sewn = own(cad.sew(faces, Math.max(1e-5, tol * 10)));
+      const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell").map(own);
+      if (shells.length !== 1) throw new Error("Pulley sew did not close into one shell");
+      let solid = own(cad.makeSolid(shells[0]));
+      if (cad.getVolume(solid) < 0) solid = own(cad.makeSolid(own(cad.reverseShape(shells[0]))));
+      if (boreMode === "cut-flat") {
+        const cut = own(cad.cut(solid, own(shaftBoreCutter(cad, boreRadius, pulley.boreFlat, height))));
+        const cutSolids = cad.isSolid(cut) ? [cut] : cad.getSubShapes(cut, "solid").map(own);
+        if (cutSolids.length !== 1) throw new Error("Pulley flat bore did not produce one solid");
+        solid = cutSolids[0];
+      }
+      if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("Sewn pulley solid is invalid");
+      return solid;
+    });
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    return null;
+  }
+}
+
 /**
  * A GT2 pulley (Discussions #1319 and #2603): the toothed band pushed up between its two heights, the
  * thrust rings, flanges and hub as cylinders on the y axis joined to it, and the bore or stepped bearing
- * seat cut through all of it last.
+ * seat cut through all of it last. For STEP export (`options.forStep`), builds directly by sewing exact
+ * faces so 200-tooth pulleys skip multi-second 3D fuse loops while keeping identical volume and face types.
  */
-function pulleySolid(cad: OcctKernel, profile: CadModifierProfilePart, pulley: NonNullable<CadModifierProfilePart["pulley"]>): ShapeHandle {
+function pulleySolid(
+  cad: OcctKernel,
+  profile: CadModifierProfilePart,
+  pulley: NonNullable<CadModifierProfilePart["pulley"]>,
+  options: ProfileSolidOptions = {},
+): ShapeHandle {
   const { teethBottom, teethTop, discs, boreRadius, bearing } = pulley;
   if (!(teethTop > teethBottom && teethBottom >= 0 && boreRadius >= 0 && discs.every((disc) => disc.top > disc.bottom && disc.radius > 0))) {
     throw new Error("The pulley's measures are out of range");
+  }
+  if (options.forStep) {
+    const sewn = pulleySewSolid(cad, profile, pulley);
+    if (sewn) return sewn;
   }
   return withSolidHandles(cad, (own) => {
     const one = (shape: ShapeHandle, what: string) => {
@@ -1722,15 +1942,175 @@ function pulleySolid(cad: OcctKernel, profile: CadModifierProfilePart, pulley: N
 }
 
 /**
+ * Checks whether a single outer loop around the origin has N-fold rotational symmetry (N >= 4) with
+ * `segsPerTooth` segments per sector (e.g. straight and round knurls have 2 segments per groove).
+ */
+function rotationalSymmetrySector(loop: CadModifierProfileLoop): { count: number; segsPerTooth: number } | null {
+  const n = loop.segments.length;
+  const tol = 1e-4;
+  const rotMatch = (p: Point, q: Point, cos: number, sin: number) => (
+    Math.abs(p.x * cos - p.z * sin - q.x) <= tol && Math.abs(p.x * sin + p.z * cos - q.z) <= tol
+  );
+  // Ensure every endpoint stays well away from the origin so a pie wedge from (0, 0) is strictly simple.
+  if (Math.hypot(loop.x, loop.z) < 1e-2) return null;
+  for (const seg of loop.segments) {
+    if (seg.kind === "bezier" || isWholeEllipse(seg)) return null;
+    if (seg.kind === "arc" && !sameRadius(seg.rx, seg.rz)) return null;
+    if (Math.hypot(seg.x, seg.z) < 1e-2) return null;
+  }
+  for (const segsPerTooth of [2, 3, 4]) {
+    if (n % segsPerTooth !== 0) continue;
+    const count = n / segsPerTooth;
+    if (count < 4) continue;
+    // Check angular span of first sector matches ±2*PI/count.
+    const a0 = Math.atan2(loop.z, loop.x);
+    const endSeg = loop.segments[segsPerTooth - 1];
+    const a1 = Math.atan2(endSeg.z, endSeg.x);
+    let delta = a1 - a0;
+    while (delta > Math.PI) delta -= TWO_PI;
+    while (delta < -Math.PI) delta += TWO_PI;
+    const expected = TWO_PI / count;
+    if (Math.abs(Math.abs(delta) - expected) > 1e-4) continue;
+    const step = delta > 0 ? expected : -expected;
+    let ok = true;
+    for (let k = 1; k < count && ok; k += 1) {
+      const ang = step * k;
+      const cos = Math.cos(ang);
+      const sin = Math.sin(ang);
+      for (let j = 0; j < segsPerTooth; j += 1) {
+        const ref = loop.segments[j];
+        const cur = loop.segments[k * segsPerTooth + j];
+        if (ref.kind !== cur.kind || !rotMatch(ref, cur, cos, sin)) { ok = false; break; }
+        if (ref.kind === "arc" && cur.kind === "arc") {
+          if (Math.abs(ref.rx - cur.rx) > tol || !rotMatch({ x: ref.cx, z: ref.cz }, { x: cur.cx, z: cur.cz }, cos, sin)) {
+            ok = false;
+            break;
+          }
+        }
+      }
+    }
+    if (ok) return { count, segsPerTooth };
+  }
+  return null;
+}
+
+/**
+ * Fast STEP-only chamfer for rotationally symmetric extruded knurls: chamfers one 1/N pie wedge against the
+ * chamfer bound (rotated so the cone seam lies outside the wedge), drops the two radial cut planes, rotates N
+ * copies around Y, sews and unifies. Returns null on non-symmetric outlines or any failure.
+ */
+function symmetricCapChamferSolid(
+  cad: OcctKernel,
+  profile: CadModifierProfilePart,
+  capChamfer: NonNullable<CadModifierProfilePart["capChamfer"]>,
+  tolerance: number,
+): ShapeHandle | null {
+  const sym = rotationalSymmetrySector(profile.loops[0]);
+  if (!sym) return null;
+  const { radius, size } = capChamfer;
+  const h = profile.height;
+  const gap = h / 2 - size;
+  if (!(gap > 1e-4)) return null;
+  try {
+    return withSolidHandles(cad, (own) => {
+      const loop = profile.loops[0];
+      const firstSegs = loop.segments.slice(0, sym.segsPerTooth);
+      const pStart = { x: loop.x, z: loop.z };
+      const pEnd = firstSegs[firstSegs.length - 1];
+      const wedgeLoop: CadModifierProfileLoop = {
+        x: 0,
+        z: 0,
+        segments: [{ kind: "line", x: pStart.x, z: pStart.z }, ...firstSegs, { kind: "line", x: 0, z: 0 }],
+      };
+      const rawWedge = own(cad.extrude(own(cad.makeFace(own(loopWire(cad, wedgeLoop, tolerance)))), 0, h, 0));
+      const spare = radius + Math.min(1, gap / 2);
+      const section = [
+        { x: 0, y: 0 }, { x: radius - size, y: 0 }, { x: spare, y: spare - radius + size },
+        { x: spare, y: h - (spare - radius + size) }, { x: radius - size, y: h }, { x: 0, y: h },
+      ].map((point) => ({ x: point.x, y: point.y, z: 0 }));
+      const wire = own(cad.makeWire(section.map((point, index) => own(cad.makeLineEdge(point, section[(index + 1) % section.length])))));
+      // Rotate the revolved chamfer bound away from the first wedge so its seam does not split the wedge's cone faces.
+      const a0 = Math.atan2(pStart.z, pStart.x);
+      const a1 = Math.atan2(pEnd.z, pEnd.x);
+      const midAngle = a0 + Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0)) * 0.5;
+      const yAxis = { point: ORIGIN, direction: UP };
+      const bound = own(cad.rotate(own(cad.revolve(own(cad.makeFace(wire)), yAxis, TWO_PI)), yAxis, Math.PI - midAngle));
+      const wedgeCommon = own(cad.common(rawWedge, bound));
+      const wedgeSolids = cad.isSolid(wedgeCommon) ? [wedgeCommon] : cad.getSubShapes(wedgeCommon, "solid").map(own);
+      if (wedgeSolids.length !== 1) throw new Error("Symmetric chamfer wedge did not become one solid");
+      const isRadialCut = (face: ShapeHandle) => {
+        if (cad.surfaceType(face) !== "plane") return false;
+        const verts = cad.getSubShapes(face, "vertex").map(own).map((v) => cad.vertexPosition(v));
+        if (!verts.some((v) => Math.hypot(v.x, v.z) < 1e-4)) return false;
+        const onPlane = (ang: number) => {
+          const nx = -Math.sin(ang);
+          const nz = Math.cos(ang);
+          return verts.every((v) => Math.abs(v.x * nx + v.z * nz) < 1e-4);
+        };
+        return onPlane(a0) || onPlane(a1);
+      };
+      const kept = cad.getSubShapes(wedgeSolids[0], "face").map(own).filter((f) => !isRadialCut(f));
+      const allFaces: ShapeHandle[] = [...kept];
+      const stepAngle = TWO_PI / sym.count;
+      for (let i = 1; i < sym.count; i += 1) {
+        const ang = stepAngle * i;
+        for (const f of kept) allFaces.push(own(cad.rotate(f, yAxis, ang)));
+      }
+      const sewn = own(cad.sew(allFaces, Math.max(1e-5, tolerance * 100)));
+      const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell").map(own);
+      if (shells.length !== 1) throw new Error("Symmetric chamfer faces did not close into one shell");
+      let solid = own(cad.makeSolid(shells[0]));
+      if (cad.getVolume(solid) < 0) solid = own(cad.makeSolid(own(cad.reverseShape(shells[0]))));
+      const unified = own(cad.unifySameDomain(solid));
+      const solids = cad.isSolid(unified) ? [unified] : cad.getSubShapes(unified, "solid").map(own);
+      if (solids.length !== 1 || !cad.isValid(solids[0]) || !(cad.getVolume(solids[0]) > 0)) {
+        throw new Error("Symmetric chamfer solid is not valid");
+      }
+      return solids[0];
+    });
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    return null;
+  }
+}
+
+/**
  * A tapered or leaning knurl (#630) with its 45 degree ends: the loft meets a
  * turned bound whose section is the straight cone the display mesh has,
  * narrowed by the taper at each height and sheared by the lean. The cone is
  * followed through three heights per end, so the narrowing does not bend it.
  */
-function chamferedLoft(cad: OcctKernel, solid: ShapeHandle, profile: CadModifierProfilePart) {
+function chamferedLoft(cad: OcctKernel, solid: ShapeHandle, profile: CadModifierProfilePart, options: ProfileSolidOptions = {}) {
   return withSolidHandles(cad, (own) => {
     const { radius, size, bottomScale = 1, topScale = 1, lean } = profile.capChamfer as NonNullable<CadModifierProfilePart["capChamfer"]>;
     const h = profile.height;
+    const isStraightCyl = Math.abs(bottomScale - 1) <= 1e-9 && Math.abs(topScale - 1) <= 1e-9 && (!lean || (Math.abs(lean.x) <= 1e-9 && Math.abs(lean.z) <= 1e-9));
+    // For STEP export on a pure twisted knurl, cutting two non-coplanar chamfer rings avoids the costly coplanar-cap common().
+    if (options.forStep && isStraightCyl && h / 2 - size > 1e-4) {
+      const pad = Math.min(1, (h / 2 - size) / 2);
+      const rInner = radius - size - pad;
+      if (rInner > 0.05) {
+        try {
+          const rOuter = radius + pad;
+          const yAxis = { point: ORIGIN, direction: UP };
+          const revRing = (pts: Array<{ x: number; y: number }>) => {
+            const p3 = pts.map((p) => ({ x: p.x, y: p.y, z: 0 }));
+            const w = own(cad.makeWire(p3.map((p, i) => own(cad.makeLineEdge(p, p3[(i + 1) % p3.length])))));
+            return own(cad.revolve(own(cad.makeFace(w)), yAxis, TWO_PI));
+          };
+          const botRing = revRing([{ x: rInner, y: -pad }, { x: rOuter, y: -pad }, { x: rOuter, y: size + pad }]);
+          const topRing = revRing([{ x: rOuter, y: h - size - pad }, { x: rOuter, y: h + pad }, { x: rInner, y: h + pad }]);
+          const cut = own(cad.cutAll(solid, [botRing, topRing]));
+          const cutSolids = cad.isSolid(cut) ? [cut] : cad.getSubShapes(cut, "solid").map(own);
+          if (cutSolids.length === 1 && cad.isValid(cutSolids[0]) && cad.getVolume(cutSolids[0]) > 0) {
+            return cutSolids[0];
+          }
+        } catch (error) {
+          if (isKernelMemoryFault(error)) throw error;
+          // Fall back to common(solid, bound) below.
+        }
+      }
+    }
     const scaleAt = (y: number) => bottomScale + (topScale - bottomScale) * (y / h);
     const cone = (y: number) => (radius - size + Math.min(y, h - y)) * scaleAt(y);
     const wide = (radius + 2 * size) * Math.max(bottomScale, topScale);

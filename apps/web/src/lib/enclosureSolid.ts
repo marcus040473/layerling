@@ -93,7 +93,7 @@ export function enclosurePartSolid(cad: OcctKernel, part: CadModifierEnclosurePa
     case "pipeClamp": solid = pipeClampSolid(cad, part.fields); break;
     case "gratingPlatform": solid = gratingPlatformSolid(cad, part.fields); break;
     case "entryStairs": solid = entryStairsSolid(cad, part.fields); break;
-    case "cagedLadder": solid = cagedLadderSolid(cad, part.fields); break;
+    case "cagedLadder": solid = cagedLadderSolid(cad, part.fields, options); break;
     case "pictureFrame": solid = pictureFrameSolid(cad, part.fields); break;
     case "lithophaneStand": solid = lithophaneStandSolid(cad, part.fields); break;
     case "patties": solid = pattiesSolid(cad, part.fields); break;
@@ -108,7 +108,7 @@ export function enclosurePartSolid(cad: OcctKernel, part: CadModifierEnclosurePa
     case "pipeFitting": solid = pipeFittingSolid(cad, part.fields); break;
     case "marbleTrack": solid = marbleTrackSolid(cad, part.fields, part.stretch); break;
     case "latticeTower": solid = latticeTowerSolid(cad, part.fields, part.stretch); break;
-    case "panelScale": solid = panelScaleSolid(cad, part.fields); break;
+    case "panelScale": solid = panelScaleSolid(cad, part.fields, options); break;
     case "tyre": solid = tyreSolid(cad, part.fields, part.glyphs, part.stretch); break;
     case "rim": solid = rimSolid(cad, part.fields, part.stretch); break;
   }

@@ -1,4 +1,5 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import type { ProfileSolidOptions } from "@/lib/cadProfileSolid";
 import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import { gratingPlatformLayout, type GratingPlatformBox, type GratingPlatformFields, type GratingPlatformLayout, type GratingPlatformRailRun, type GratingPlatformSettings } from "@/lib/gratingPlatform";
 import { gratingPlatformStretch } from "@/lib/gratingPlatformGeometry";
@@ -316,8 +317,8 @@ export function cagedLadderPieceCount(fields: CagedLadderSolidFields): number {
   return cagedLadderPrisms(cagedLadderLayout(fields.height, fields)).length;
 }
 
-export function cagedLadderSolid(cad: OcctKernel, fields: CagedLadderSolidFields): ShapeHandle {
-  return withSolidHandles(cad, (own) => buildCagedLadderSolid(cad, own, fields));
+export function cagedLadderSolid(cad: OcctKernel, fields: CagedLadderSolidFields, options: ProfileSolidOptions = {}): ShapeHandle {
+  return withSolidHandles(cad, (own) => (options.forStep ? buildCagedLadderSolidFast(cad, own, fields) : buildCagedLadderSolid(cad, own, fields)));
 }
 
 function buildCagedLadderSolid(cad: OcctKernel, own: OwnShape, fields: CagedLadderSolidFields): ShapeHandle {
@@ -331,6 +332,142 @@ function buildCagedLadderSolid(cad: OcctKernel, own: OwnShape, fields: CagedLadd
       ? polygonFace(cad, own, piece.outline.map(({ x, z }) => ({ x: x * sx, y: piece.y0, z: (z - shift) * sz })))
       : hoopFace(cad, own, piece.hoop, piece.thickness, piece.y0, sx, sz, shift);
     if (face) pieces.push(own(cad.extrude(face, 0, rise, 0)));
+  }
+  return joined(cad, own, pieces, "caged ladder");
+}
+
+/**
+ * Fast STEP-only builder for a caged ladder: keeps identical dimensions, volume and planar/elliptical faces while
+ * avoiding per-rung and per-hoop-arm 3D booleans (not used in the edge tool because edge numbering differs):
+ * - When rungs span the full rail depth, the two rails and all rungs are extruded once from a single X-Y face with
+ *   rectangular bay holes (matching `railingRunSolid` above).
+ * - One hoop-plus-arms unit is built once and translated to every hoop height.
+ */
+function buildCagedLadderSolidFast(cad: OcctKernel, own: OwnShape, fields: CagedLadderSolidFields): ShapeHandle {
+  const layout = cagedLadderLayout(fields.height, fields);
+  const { sx, sz, shift } = cagedLadderPlacement(layout, fields);
+  const s = layout.settings;
+  const outer = s.ladderWidth / 2;
+  const rail = Math.min(s.ladderRail, s.ladderWidth);
+  const railMiddle = outer - rail / 2;
+  const railZ = (layout.railBack + layout.railFront) / 2;
+  const mergedRails = rail * 2 >= s.ladderWidth - TINY;
+  const rung = s.ladderRung / 2;
+  const rungZ = Math.min(rung, s.ladderRail / 2);
+  const pieces: ShapeHandle[] = [];
+
+  const boxSolid = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => {
+    const dx = (x1 - x0) * sx;
+    const dy = y1 - y0;
+    const dz = (z1 - z0) * sz;
+    if (dx <= TINY || dy <= TINY || dz <= TINY) return null;
+    return own(cad.translate(own(cad.makeBox(dx, dy, dz)), x0 * sx, y0, (z0 - shift) * sz));
+  };
+
+  // Rails + rungs: when rungs have the same depth as the rails and do not overlap, extrude one X-Y face with bay holes.
+  const sortedRungs = !mergedRails ? [...layout.rungs].sort((a, b) => a - b) : [];
+  const rungsClear = sortedRungs.length > 0
+    && sortedRungs[0] - rung >= -TINY
+    && sortedRungs[sortedRungs.length - 1] + rung <= layout.height + TINY
+    && sortedRungs.every((y, i) => i === 0 || (y - rung) - (sortedRungs[i - 1] + rung) > TINY);
+  const sameDepth = Math.abs(rungZ - s.ladderRail / 2) <= 1e-6;
+  const ladderDz = (layout.railFront - layout.railBack) * sz;
+
+  if (!mergedRails && rail > TINY && rungsClear && sameDepth && ladderDz > TINY) {
+    const z0 = (layout.railBack - shift) * sz;
+    const xL = -outer * sx;
+    const xR = outer * sx;
+    const xIL = (-outer + rail) * sx;
+    const xIR = (outer - rail) * sx;
+    const firstBot = Math.max(0, sortedRungs[0] - rung);
+    const lastTop = Math.min(layout.height, sortedRungs[sortedRungs.length - 1] + rung);
+    const outerPts: Vec3[] = [
+      { x: xL, y: 0, z: z0 },
+      ...(firstBot > TINY ? [{ x: xIL, y: 0, z: z0 }, { x: xIL, y: firstBot, z: z0 }, { x: xIR, y: firstBot, z: z0 }, { x: xIR, y: 0, z: z0 }] : []),
+      { x: xR, y: 0, z: z0 },
+      { x: xR, y: layout.height, z: z0 },
+      ...(lastTop < layout.height - TINY ? [{ x: xIR, y: layout.height, z: z0 }, { x: xIR, y: lastTop, z: z0 }, { x: xIL, y: lastTop, z: z0 }, { x: xIL, y: layout.height, z: z0 }] : []),
+      { x: xL, y: layout.height, z: z0 },
+    ];
+    let face = polygonFace(cad, own, outerPts);
+    if (face) {
+      const holeWires: ShapeHandle[] = [];
+      for (let i = 0; i + 1 < sortedRungs.length; i += 1) {
+        const y0 = sortedRungs[i] + rung;
+        const y1 = sortedRungs[i + 1] - rung;
+        if (y1 - y0 > TINY) {
+          const hpts: Vec3[] = [
+            { x: xIL, y: y0, z: z0 },
+            { x: xIL, y: y1, z: z0 },
+            { x: xIR, y: y1, z: z0 },
+            { x: xIR, y: y0, z: z0 },
+          ];
+          holeWires.push(own(cad.makeWire(hpts.map((p, k) => own(cad.makeLineEdge(p, hpts[(k + 1) % 4]))))));
+        }
+      }
+      if (holeWires.length > 0) face = own(cad.addHolesInFace(face, holeWires));
+      pieces.push(own(cad.extrude(face, 0, 0, ladderDz)));
+    }
+  } else {
+    if (mergedRails) {
+      const b = boxSolid(-outer, outer, 0, layout.height, layout.railBack, layout.railFront);
+      if (b) pieces.push(b);
+    } else {
+      for (const sign of [-1, 1]) {
+        const b = boxSolid(sign < 0 ? -outer : outer - rail, sign < 0 ? -outer + rail : outer, 0, layout.height, layout.railBack, layout.railFront);
+        if (b) pieces.push(b);
+      }
+      if (layout.rungs.length > 0) {
+        const rungProto = boxSolid(-railMiddle, railMiddle, -rung, rung, railZ - rungZ, railZ + rungZ);
+        if (rungProto) for (const y of layout.rungs) pieces.push(own(cad.translate(rungProto, 0, y, 0)));
+      }
+    }
+  }
+
+  // Wall brackets.
+  const bracket = s.ladderBracketThickness / 2;
+  for (const y of layout.brackets) {
+    const y0 = Math.max(0, y - bracket);
+    const y1 = Math.min(layout.height, y + bracket);
+    if (mergedRails) {
+      const b = boxSolid(-outer, outer, y0, y1, 0, railZ);
+      if (b) pieces.push(b);
+    } else {
+      for (const sign of [-1, 1]) {
+        const x0 = sign < 0 ? -outer : outer - rail;
+        const b = boxSolid(x0, x0 + rail, y0, y1, 0, railZ);
+        if (b) pieces.push(b);
+      }
+    }
+  }
+
+  // Cage hoops + arms (built once as a unified hoop+arms prototype and translated to each hoop height) and vertical bars.
+  const cage = layout.cage;
+  if (cage && cage.hoops.length > 0) {
+    const hoopHalf = s.ladderHoopThickness / 2;
+    const hoopRise = s.ladderHoopThickness;
+    if (hoopRise > TINY) {
+      const hFace = hoopFace(cad, own, cage, s.ladderHoopThickness, -hoopHalf, sx, sz, shift);
+      const hoopSolid0 = own(cad.extrude(hFace, 0, hoopRise, 0));
+      const arms0: ShapeHandle[] = [];
+      for (const sign of [-1, 1]) {
+        const a = sign * railMiddle;
+        const b = sign * (cage.halfWidth + hoopHalf);
+        const arm = boxSolid(Math.min(a, b), Math.max(a, b), -hoopHalf, hoopHalf, Math.max(0, railZ - hoopHalf), Math.max(railZ + hoopHalf, cage.legStart + hoopHalf));
+        if (arm) arms0.push(arm);
+      }
+      const unitHoop = arms0.length > 0
+        ? own(cad.unifySameDomain(own(cad.fuseAll([hoopSolid0, ...arms0]))))
+        : hoopSolid0;
+      for (const y of cage.hoops) pieces.push(own(cad.translate(unitHoop, 0, y, 0)));
+    }
+    const allPrisms = cagedLadderPrisms(layout);
+    for (const piece of allPrisms.slice(allPrisms.length - cage.bars.length)) {
+      const rise = piece.y1 - piece.y0;
+      if (rise <= TINY || !("outline" in piece)) continue;
+      const face = polygonFace(cad, own, piece.outline.map(({ x, z }) => ({ x: x * sx, y: piece.y0, z: (z - shift) * sz })));
+      if (face) pieces.push(own(cad.extrude(face, 0, rise, 0)));
+    }
   }
   return joined(cad, own, pieces, "caged ladder");
 }
