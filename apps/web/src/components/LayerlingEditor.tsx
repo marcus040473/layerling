@@ -571,7 +571,7 @@ import { meshComponentShape, SEPARATE_PARTS_VERTEX_TOLERANCE } from "@/lib/separ
 import { meshFaceComponents as meshFaceComponentsOnGrid, meshPartCount, meshPartCountOfPositions, withCavitiesJoined } from "@/lib/meshPartCount";
 import { weldOnGrid } from "@/lib/gridWeld";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
-import { callOffGeometryTask, geometryWorkerUsable, meshHollowPositionsOffThread, meshHollowRunsInWorker, meshOffsetPositionsOffThread, sectionShellPositionsOffThread, openWallPositionsOffThread, openWallRunsInWorker, overhangFiguresOffThread, releaseIdleGeometryWorker, splitBoltOffThread, splitShapesByColorsOffThread } from "@/lib/geometryWorker";
+import { callOffGeometryTask, geometryWorkerUsable, meshHollowPositionsOffThread, meshHollowRunsInWorker, meshOffsetPositionsOffThread, rejectOnAbort, sectionShellPositionsOffThread, openWallPositionsOffThread, openWallRunsInWorker, overhangFiguresOffThread, releaseIdleGeometryWorker, splitBoltOffThread, splitShapesByColorsOffThread } from "@/lib/geometryWorker";
 import { colorSplitRefusalText, colorSplitSource, fitColorPieces } from "@/lib/colorSplitShapes";
 import { COLOR_SPLIT_DEPTH_MAX } from "@/lib/colorSplit";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenWall, type ShellOpenWall } from "@/lib/shellOpenWall";
@@ -11193,7 +11193,10 @@ export function LayerlingEditor({
         plan.targetPath,
         plan.newAngle,
         async (parts) => {
-          const built = await buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, combined.signal);
+          const built = await rejectOnAbort(
+            buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, combined.signal),
+            combined.signal,
+          );
           if (!built.group) {
             lastBuildFailure = built.failureNotice;
             hadHole = built.hasHole || parts.some((part) => part.hole);

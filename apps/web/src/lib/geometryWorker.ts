@@ -945,7 +945,7 @@ export function importedShapesFromObjOffThread(fileName: string, text: string, m
   }, undefined, true);
 }
 
-function rejectOnAbort<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+export function rejectOnAbort<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
   if (!signal) return promise;
   if (signal.aborted) return Promise.reject(new DOMException("Aborted", "AbortError"));
   let onAbort: (() => void) | null = null;
