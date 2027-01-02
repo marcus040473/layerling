@@ -26,11 +26,22 @@ export function iconFileName(fileName: string) {
   return fileName.replace(/\.(?:svg|png|jpe?g)$/i, "").trim();
 }
 
+/** Largest SVG text inspected for a lone embedded raster picture (accommodates ~45 MB base64 photos without DOM-parsing 200 MB bombs). */
+const MAX_EMBEDDED_PICTURE_SVG_CHARS = 64 * 1024 * 1024;
+
 /**
  * The one PNG or JPG picture an SVG holds instead of a drawing, as a data URL. Null when the SVG
  * draws shapes of its own, holds no picture or several, or links to one outside it.
  */
 export function svgEmbeddedPicture(source: string): string | null {
+  if (
+    source.length > MAX_EMBEDDED_PICTURE_SVG_CHARS
+    || !/<image\b/i.test(source)
+    || /<!ENTITY/i.test(source)
+    || /<!DOCTYPE\b[^>[]*\[/i.test(source)
+  ) {
+    return null;
+  }
   const root = new DOMParser().parseFromString(source, "image/svg+xml").documentElement;
   if (!root || root.localName !== "svg" || root.querySelector("parsererror")) return null;
   if (root.querySelector(DRAWING_ELEMENTS)) return null;

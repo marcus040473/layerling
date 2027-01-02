@@ -6,7 +6,7 @@ import { importExtensionSupported } from "@/lib/importExtensions";
 import { attachProjectAsset, projectAssetFromBytes, sourceFormatForFileName } from "@/lib/projectAssets";
 import { readImportColor, readKeepMeshPosition, readKeepSvgPage } from "@/lib/importPreferences";
 import { physicalSvgFactor, scaleSvgText } from "@/lib/svgScale";
-import { decodeSvgBytes, importedColourShapesFromSvg, importedShapeFromSvgWithReport, prepareSvgImport, type CrossingOutlines } from "@/lib/svgImport";
+import { decodeSvgBytes, importedColourShapesFromSvg, importedShapeFromSvgWithReport, prepareSvgImport, resolveSvgTextEntities, validateSvgSourcePreflight, type CrossingOutlines } from "@/lib/svgImport";
 import { importedShapesFrom3mf, type HeightColourPlan } from "@/lib/threemfImport";
 import { sketchProfileFromSvg, sketchProfileFromSvgPaths, svgSketchHasCrossingOutlines } from "@/lib/svgSketch";
 import { DXF_SKETCH_HEIGHT, DxfImportError, sketchProfileFromDxf } from "@/lib/dxfImport";
@@ -401,6 +401,12 @@ export async function importModelFiles(
           bytes = new TextEncoder().encode(text);
           assetName = `${file.name.replace(/\.[^.]+$/, "")}.svg`;
           assetType = "image/svg+xml";
+        } else {
+          // Run size, DTD/entity, NaN and complexity guards before prepareSvgImport or scaleSvgText:
+          // scaleSvgText parses and re-serializes via DOMParser, which would strip <!DOCTYPE ... [<!ENTITY ...>]>
+          // and spend seconds on 100k-element or oversized physical-unit SVGs before validateSvgSourcePreflight sees them.
+          text = resolveSvgTextEntities(text);
+          validateSvgSourcePreflight(text);
         }
         // The mesh lies mirrored top to bottom - turned up out of the drawing - and older designs
         // rebuild it so from their file. A new import mirrors it back to read right from above (#197).

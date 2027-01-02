@@ -2,11 +2,13 @@ import * as THREE from "three";
 import {
   analyzeTriangleSoup,
   parseSvgForImport,
+  resolveSvgTextEntities,
   SVG_TOUCH_CLOSING,
   SVG_TOUCH_CLOSING_LARGER,
   svgHasVisibleText,
   svgProfilePaths,
   svgSketchPaths,
+  validateSvgSourcePreflight,
 } from "@/lib/svgImport";
 import { physicalSvgFactor, scaleSvgText } from "@/lib/svgScale";
 import { cadSketchRegions, finelySampledPath } from "@/lib/sketchCadProfile";
@@ -456,9 +458,13 @@ export function sketchImportFromSvg(
 ): { points: SketchPoint[]; segments: SketchSegment[] } {
   let parsed: ReturnType<typeof parseSvgForImport>;
   try {
+    // Check size, DTD/entity, NaN and complexity guards before physicalSvgFactor / scaleSvgText
+    // so DOMParser never strips <!DOCTYPE ... [<!ENTITY ...>]> or parses oversized/100k-element files first.
+    const checked = resolveSvgTextEntities(source);
+    validateSvgSourcePreflight(checked);
     // A file that states its page size in mm, cm, in or pt comes in at that size (#2694), as in the 3D import.
-    const physical = physicalSvgFactor(source);
-    parsed = parseSvgForImport(physical ? scaleSvgText(source, physical, true) : source);
+    const physical = physicalSvgFactor(checked);
+    parsed = parseSvgForImport(physical ? scaleSvgText(checked, physical, true) : checked);
   } catch (error) {
     const message = error instanceof Error ? error.message : "SVG is not valid XML";
     if (/too (?:many|complex|large)/i.test(message)) {
