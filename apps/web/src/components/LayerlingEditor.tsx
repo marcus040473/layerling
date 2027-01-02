@@ -172,7 +172,7 @@ import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REA
 import { DEFAULT_QR_WIDTH, MAX_QR_HEIGHT, MAX_QR_WIDTH, MIN_QR_ENGRAVED_PLATE_THICKNESS, MIN_QR_HEIGHT, MIN_QR_WIDTH, QR_BYTE_CAPACITY, QR_ERROR_CORRECTIONS, QR_STYLES, normalizeQrSettings, qrByteLength, qrMatrix, qrModuleSize, qrModuleTooSmall, qrTextFits, type QrCodeSettings, type QrErrorCorrection, type QrStyle } from "@/lib/qrCode";
 import { isPdfFile } from "@/lib/pdfPicture";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, picturePixels, type IconSource } from "@/lib/pictureIcon";
-import { drawnWithManifold, forgetManifoldRuntime, loadedManifoldRuntime, madeToKeep, madeToKeepOrNull, madeWhole, manifoldFaults, manifoldRevision, measuredForView, onManifoldReady } from "@/lib/manifoldHandle";
+import { drawnWithManifold, forgetManifoldRuntime, loadedManifoldRuntime, madeToKeep, madeToKeepOrNull, madeWhole, manifoldFaults, manifoldRevision, measuredForView, noteManifoldFault, onManifoldReady } from "@/lib/manifoldHandle";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
 import { SKETCH_POLYGON_DEFAULT_SIDES, SKETCH_STAR_DEFAULT_INNER_PERCENT, sketchPrimitiveGeometry, sketchPrimitiveStartSize } from "@/lib/sketchPrimitives";
 import { cloneSketchProfile, orderedSketchPaths, sketchWithPointMode, sketchWithSplitPoints, withSmoothHandlesAfterRemoval, withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
@@ -5868,7 +5868,8 @@ export function LayerlingEditor({
         .then((mesh) => {
           if (sketchRevolvePreviewRequestRef.current === requestId) setSketchRevolvePreview(mesh);
         })
-        .catch(() => {
+        .catch((error) => {
+          noteManifoldFault(error);
           if (sketchRevolvePreviewRequestRef.current === requestId) setSketchRevolvePreview(null);
         });
     }, 90);
@@ -8685,7 +8686,8 @@ export function LayerlingEditor({
       let built = currentTarget.sketchProfile;
       try {
         if (runtime) built = revolveBuildProfile(runtime, currentTarget.sketchProfile);
-      } catch {
+      } catch (error) {
+        noteManifoldFault(error);
         built = currentTarget.sketchProfile;
       }
       const bounds = sketchOutlineBounds(built);
@@ -9857,7 +9859,10 @@ export function LayerlingEditor({
           if (point) loops.set(loop, [...(loops.get(loop) ?? []), `${point.x} ${point.z}`]);
         });
         setSketchStrokePreview([...loops.values()].map((loop) => `M ${loop.join(" L ")} Z`).join(" "));
-      }).catch(() => setSketchStrokePreview(null));
+      }).catch((error) => {
+        noteManifoldFault(error);
+        setSketchStrokePreview(null);
+      });
     }, 120);
     return () => {
       cancelled = true;
@@ -18132,7 +18137,8 @@ export function LayerlingEditor({
           let anchorZ: number | undefined;
           try {
             anchorZ = sketchOutlineBounds(revolveBuildProfile(runtime, sourceProfile))?.maxZ;
-          } catch {
+          } catch (error) {
+            if (noteManifoldFault(error)) throw error;
             anchorZ = undefined;
           }
           const nextProfile = scaledRevolveSketchProfile(sourceProfile, revolveStretch.radiusScale, revolveStretch.heightScale, anchorZ);
@@ -21012,7 +21018,8 @@ export function LayerlingEditor({
           }
           setSupportRibPreview({ shape: supportRibShape("support-rib-preview", t("supportRib.name"), source.color, built.positions), plan: built.plan, problem: null });
         })
-        .catch(() => {
+        .catch((error) => {
+          noteManifoldFault(error);
           if (supportRibPreviewRunRef.current === run) setSupportRibPreview({ shape: null, plan: null, problem: "supportRib.reason.failed" });
         });
     }, 120);
