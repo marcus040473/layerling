@@ -68,9 +68,9 @@ const BODIES: Record<string, number[]> = {
   pyramid: prism(square(22), 40, true),
 };
 
-function layoutOf(positions: number[], settings: Settings) {
+function layoutOf(positions: number[], settings: Settings, maxTriangles?: number) {
   const s = normalizeSurfaceTexture({ pattern: "tufted", ...settings });
-  return { s, ...createSurfaceTextureSession(positions).apply({ ...s }) };
+  return { s, ...createSurfaceTextureSession(positions).apply({ ...s }, { maxTriangles }) };
 }
 
 /** The volume of a closed triangle soup or mesh, y up. */
@@ -407,6 +407,60 @@ describe("the roll along tufting's edges", () => {
     expect(cap({ outside: false }, 0.2, 4.5)).toBeLessThan(0.05);
     expect(cap({ outside: false }, 6, 8)).toBeGreaterThan(1);
   }, 120_000);
+
+  describe("fills a face with room for no cushions with two rolls, a clean line between them", () => {
+    /** An open box: `outer` and `inner` its walls' outlines, as many points each. */
+    const open = (outer: [number, number][], inner: [number, number][], h: number, floor: number): number[] => {
+      const out: number[] = [], n = outer.length;
+      const at = (ring: [number, number][], k: number, y: number): Vec3 => [ring[k % n][0], y, -ring[k % n][1]];
+      const quad = (a: Vec3, b: Vec3, c: Vec3, d: Vec3) => out.push(...a, ...b, ...c, ...a, ...c, ...d);
+      for (let k = 0; k < n; k += 1) {
+        quad(at(outer, k, 0), at(outer, k + 1, 0), at(outer, k + 1, h), at(outer, k, h));
+        quad(at(inner, k + 1, floor), at(inner, k, floor), at(inner, k, h), at(inner, k + 1, h));
+        quad(at(outer, k, h), at(outer, k + 1, h), at(inner, k + 1, h), at(inner, k, h));
+        if (k > 0 && k < n - 1) {
+          out.push(...at(outer, 0, 0), ...at(outer, k + 1, 0), ...at(outer, k, 0));
+          out.push(...at(inner, 0, floor), ...at(inner, k, floor), ...at(inner, k + 1, floor));
+        }
+      }
+      return out;
+    };
+    const rounded = (a: number, r: number, n = 8): [number, number][] => [0, 1, 2, 3].flatMap((corner) => Array.from({ length: n + 1 }, (_, k): [number, number] => {
+      const turn = (Math.PI / 2) * (corner + k / n), side = (Math.PI / 2) * (corner + 0.5);
+      return [(a - r) * Math.SQRT2 * Math.cos(side) + r * Math.cos(turn), (a - r) * Math.SQRT2 * Math.sin(side) + r * Math.sin(turn)];
+    }));
+    /** How high it stands over the face at `place`, cut through across it beside its middle: `up` along y, or outward along z. */
+    const standing = ({ vertices: v, indices: I }: ReturnType<typeof layoutOf>, up: boolean, face: number, place: number) => {
+      const [along, high] = up ? [2, 1] : [1, 2];
+      let most = -Infinity;
+      for (let t = 0; t < I.length; t += 3) {
+        const cut: [number, number][] = [];
+        for (let k = 0; k < 3; k += 1) {
+          const p = I[t + k] * 3, q = I[t + ((k + 1) % 3)] * 3;
+          const a = v[p] - 0.37, b = v[q] - 0.37;
+          if (a < 0 !== b < 0) cut.push([along, high].map((c) => v[p + c] + (a / (a - b)) * (v[q + c] - v[p + c])) as [number, number]);
+        }
+        if (cut.length < 2 || Math.min(cut[0][0], cut[1][0]) > place || Math.max(cut[0][0], cut[1][0]) < place || cut[0][0] === cut[1][0]) continue;
+        const height = cut[0][1] + ((place - cut[0][0]) / (cut[1][0] - cut[0][0])) * (cut[1][1] - cut[0][1]) - face;
+        if (height > -0.5) most = Math.max(most, height);
+      }
+      return most;
+    };
+    const cases: [string, () => number[], Settings, boolean, number, number, number, number?][] = [
+      ["a low band of a cylinder", () => BODIES.cylinder, { spacing: 24, detail: "coarse", zoneFrom: 42, zoneTo: 58 }, false, 18, 20, 3.2],
+      ["the side of a thin plate", () => prism([[20, 2.5], [-20, 2.5], [-20, -2.5], [20, -2.5]], 40), { spacing: 24, detail: "coarse" }, true, 40, 0, 2.5],
+      ["a cup's rim", () => BODIES.cup, { spacing: 24, detail: "coarse" }, true, 36, 16.5, 1.5],
+      ["an open box's rim", () => open(square(20), square(17), 40, 3), { spacing: 14, detail: "coarse" }, true, 40, 18.5, 1.5],
+      ["a slim oval top", () => prism(ring(48, 1).map(([x, z]) => [30 * x, 3 * z]), 40), { spacing: 24, detail: "coarse", projection: "cylinder" }, true, 40, 0, 3],
+      ["an open box with round corners, stitches taking much of the budget", () => open(rounded(24, 9), rounded(21, 6), 30, 3), { spacing: 12, detail: "coarse", tuftRim: "stitched" }, true, 30, 22.5, 1.5, 160_000],
+    ];
+    it.each(cases)("%s", (_, body, settings, up, face, middle, half, maxTriangles) => {
+      const result = layoutOf(body(), { tuftRim: "piping", tuftRimWidth: 4, direction: "outward", topFree: 0, ...settings }, maxTriangles);
+      expect(surfaceMeshReport(result.indices)).toMatchObject({ openEdges: 0, nonManifoldEdges: 0 });
+      expect(standing(result, up, face, middle)).toBeLessThan(0.1 * half);
+      for (const side of [-1, 1]) expect(standing(result, up, face, middle + 0.5 * side * half)).toBeGreaterThan(0.35 * half);
+    }, 120_000);
+  });
 
   it("is cut as round on a face too narrow for its seam as on the others", () => {
     const frame = { rim: { u: 4, v: 4, edge: 4, seamU: 1, seamV: 1, seamEdge: 1, steps: 8 }, rangeU: null, rangeV: null, ball: null, wall: 0.3 } as unknown as Parameters<typeof tuftRimCuts>[0];

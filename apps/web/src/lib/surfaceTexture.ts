@@ -2751,8 +2751,8 @@ export type SurfaceTextureLayout = {
   tuftUp?: { from: number; step: number; up: Float64Array; wide: Float64Array } | null;
   /** Tufted round the axis, per flat top or bottom (see capKey): how far inside its outline a place lies, mm (set by the session). */
   tuftCaps?: Map<string, (u: number, v: number) => number>;
-  /** Whether two rolls come out narrower on one of them than asked for, and without a seam. */
-  tuftCapsNarrow?: boolean;
+  /** Whether two rolls come out narrower than asked for on one of these or of `tuftSides`, and without a seam. */
+  tuftRollsNarrow?: boolean;
   /** Tufted all round: the flat sides its ranges do not end at the edges of - a pyramid's, a step's (see tuftSideEdges; set by the session). */
   tuftSides?: TuftSide[];
   /** Half-timbering: its posts and storeys as fitted (see fitTimber). */
@@ -4286,6 +4286,51 @@ function alongOutline(lines: number[][], v: ArrayLike<number>) {
       length += size(lines[k]);
     }
     for (const k of way) out[k * 2 + 1] = length;
+  }
+  return out;
+}
+
+/** How far a place lies from the line between two points of a list, mm; both by where they start in it. */
+function lineReach(at: ArrayLike<number>, v: ArrayLike<number>, p: number, q: number) {
+  const dx = v[q] - v[p], dy = v[q + 1] - v[p + 1], dz = v[q + 2] - v[p + 2];
+  const x = at[0] - v[p], y = at[1] - v[p + 1], z = at[2] - v[p + 2];
+  const share = clamp((x * dx + y * dy + z * dz) / (dx * dx + dy * dy + dz * dz || 1), 0, 1);
+  return Math.hypot(x - share * dx, y - share * dy, z - share * dz);
+}
+
+/**
+ * Per line [from, to] of a narrow flat face's outline, which of the two rolls that fill it runs along it: on a ring the
+ * outer or the inner, on one without a hole the ways from one of its tips to the other. `at`: a point in the face's plane.
+ */
+function outlineHalves(lines: number[][], at: (p: number) => [number, number]) {
+  const out = new Uint8Array(lines.length);
+  const from = new Map(lines.map(([p], k) => [p, k]));
+  const taken = new Uint8Array(lines.length);
+  const loops: { way: number[]; points: [number, number][]; area: number }[] = [];
+  for (let k0 = 0; k0 < lines.length; k0 += 1) {
+    if (taken[k0]) continue;
+    const way: number[] = [];
+    for (let k: number | undefined = k0; k !== undefined && !taken[k]; k = from.get(lines[k][1])) {
+      taken[k] = 1;
+      way.push(k);
+    }
+    const points = way.map((k) => at(lines[k][0]));
+    const area = points.reduce((sum, [a, b], k) => sum + a * points[(k + 1) % points.length][1] - points[(k + 1) % points.length][0] * b, 0);
+    loops.push({ way, points, area });
+  }
+  // A hole runs the other way round than what it lies in.
+  const turn = Math.sign(loops.reduce((most, loop) => (Math.abs(loop.area) > Math.abs(most) ? loop.area : most), 0));
+  const holes = loops.filter((loop) => Math.sign(loop.area) === -turn);
+  for (const { way } of holes) for (const k of way) out[k] = 1;
+  const holds = (points: [number, number][], [a, b]: [number, number]) => points.reduce((odd, [p, q], k) => {
+    const [r, t] = points[(k + 1) % points.length];
+    return (q > b) !== (t > b) && a < p + ((b - q) / (t - q)) * (r - p) ? !odd : odd;
+  }, false);
+  for (const { way, points, area } of loops) {
+    if (Math.sign(area) !== turn || holes.some((hole) => holds(points, hole.points[0]))) continue;
+    const farthest = ([a, b]: [number, number]) => points.reduce((best, [p, q], k) => (Math.hypot(p - a, q - b) > Math.hypot(points[best][0] - a, points[best][1] - b) ? k : best), 0);
+    const one = farthest(points[0]), two = farthest(points[one]);
+    for (let k = Math.min(one, two); k < Math.max(one, two); k += 1) out[way[k]] = 1;
   }
   return out;
 }
@@ -9323,6 +9368,28 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
   }
 
   /**
+   * The share of their width `wide` two rolls come out at on a flat face, 1 where it has room for both: by how far its
+   * triangles reach from its outline (two points a line), `short` of which goes to what runs along a sharp edge.
+   */
+  function rollsNarrow(faces: number[], outline: number[], framed: (p: number, q: number) => number, short: number, wide: number) {
+    const v = base.vertices, I = base.indices;
+    const frames = Float64Array.from({ length: outline.length / 2 }, (_, k) => framed(outline[k * 2], outline[k * 2 + 1]));
+    let widest = 0;
+    for (const f of faces) {
+      const [p, q, r] = [0, 1, 2].map((k) => Array.from(v.slice(I[f * 3 + k] * 3, I[f * 3 + k] * 3 + 3)));
+      for (const [a, b, c] of [[p, q, q], [q, r, r], [r, p, p], [p, q, r]]) {
+        const of = b === c ? [0.5, 0.5, 0] : [1 / 3, 1 / 3, 1 / 3];
+        const at = [0, 1, 2].map((k) => of[0] * a[k] + of[1] * b[k] + of[2] * c[k]);
+        let least = Infinity;
+        for (let k = 0; k < frames.length; k += 1) least = Math.min(least, lineReach(at, v, outline[k * 2] * 3, outline[k * 2 + 1] * 3) - frames[k]);
+        widest = Math.max(widest, least);
+      }
+      if (widest >= short + wide) return 1;
+    }
+    return widest > short ? (widest - short) / wide : 1;
+  }
+
+  /**
    * Tufted round the axis: each flat top or bottom with the pattern by its outline, whatever its shape (a disc, a ring, a
    * hexagon), short of what the slope or wall at a sharp edge takes.
    */
@@ -9351,32 +9418,20 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       const frames = Float64Array.from(sides, ([p, q]) => framed(p, q));
       const lines = Float64Array.from(sides.flatMap(([p, q]) => [v[p * 3 + i1], v[p * 3 + i2], v[q * 3 + i1], v[q * 3 + i2]]));
       const along = s.tuftRim === "stitched" ? alongOutline(sides, v) : null;
-      const reachAt = (a: number, b: number) => {
-        let least = Infinity;
-        for (let k = 0; k < lines.length; k += 4) least = Math.min(least, segmentReach(lines[k] - a, lines[k + 1] - b, lines[k + 2] - a, lines[k + 3] - b) - frames[k / 4]);
-        return least;
-      };
       // A face as narrow as a cup's rim: two rolls fill it, as wide as they have room.
       let narrow = 1;
       if (s.tuftRim !== "plain") {
-        let widest = 0;
-        for (let f = 0; f < I.length / 3 && widest <= short; f += 1) {
-          const corners = [0, 1, 2].map((k) => I[f * 3 + k] * 3);
-          if (capKey(v[corners[0] + ax], fn[f * 3 + ax]) !== key || Math.abs(fn[f * 3 + ax]) <= 0.99) continue;
-          for (const [p, q, r] of [[0, 1, 1], [1, 2, 2], [2, 0, 0], [0, 1, 2]]) {
-            widest = Math.max(widest, reachAt((v[corners[p] + i1] + v[corners[q] + i1] + v[corners[r] + i1] + (q === r ? v[corners[p] + i1] : 0)) / (q === r ? 4 : 3), (v[corners[p] + i2] + v[corners[q] + i2] + v[corners[r] + i2] + (q === r ? v[corners[p] + i2] : 0)) / (q === r ? 4 : 3)));
-          }
-        }
-        const room = widest - (short - s.tuftRimWidth);
-        if (room > 0 && room < s.tuftRimWidth) {
-          narrow = room / s.tuftRimWidth;
-          layout.tuftCapsNarrow = true;
-        }
+        const faces = Array.from({ length: I.length / 3 }, (_, f) => f).filter((f) => Math.abs(fn[f * 3 + ax]) > 0.99 && capKey(v[I[f * 3] * 3 + ax], fn[f * 3 + ax]) === key);
+        narrow = rollsNarrow(faces, sides.flat(), framed, short - s.tuftRimWidth, s.tuftRimWidth);
+        if (narrow < 1) layout.tuftRollsNarrow = true;
       }
+      const second = narrow < 1 ? outlineHalves(sides, (p) => [v[p * 3 + i1], v[p * 3 + i2]]) : null;
       return [key, (a: number, b: number) => {
-        let least = Infinity, at = 0;
+        let least = Infinity, one = Infinity, two = Infinity, at = 0;
         for (let k = 0; k < lines.length; k += 4) {
           const reach = segmentReach(lines[k] - a, lines[k + 1] - b, lines[k + 2] - a, lines[k + 3] - b) - frames[k / 4];
+          if (second?.[k / 4]) two = Math.min(two, reach);
+          else one = Math.min(one, reach);
           if (reach < least) [least, at] = [reach, k];
         }
         if (along) {
@@ -9386,6 +9441,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           TUFT_EDGE_AT[1] = along[at / 2 + 1];
         }
         TUFT_EDGE_AT[2] = narrow;
+        if (second) TUFT_EDGE_AT[3] = one - two;
         return narrow < 1 ? Math.min(-1e-9, (least - short + s.tuftRimWidth) / narrow - s.tuftRimWidth) : least - short;
       }];
     }));
@@ -9421,7 +9477,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       if (taken[first] || smooth[first]) continue;
       const faces = [first];
       taken[first] = 1;
-      const lines: number[] = [];
+      let lines: number[] = [];
+      const outline: number[] = [];
       let area = 0;
       for (let at = 0; at < faces.length; at += 1) {
         const f = faces[at];
@@ -9440,11 +9497,20 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           const p = I[f * 3 + k], q = I[f * 3 + ((k + 1) % 3)];
           const ends = [0, 1, 2].some((c) => Math.abs(fn[first * 3 + c]) < 0.999 && Math.abs(v[p * 3 + c] - v[q * 3 + c]) < 1e-4 && (Math.abs(v[p * 3 + c] - base.min[c]) < 1e-3 || Math.abs(v[p * 3 + c] - base.min[c] - base.size[c]) < 1e-3));
           if (!ends) lines.push(p, q);
+          outline.push(p, q);
         }
       }
       // A mesh of many small faces has no sides to speak of.
       if (!lines.length || area < s.spacing * s.spacing) continue;
       const normal: [number, number, number] = [fn[first * 3], fn[first * 3 + 1], fn[first * 3 + 2]];
+      const narrow = s.tuftRim === "plain" ? 1 : rollsNarrow(faces, outline, framed, wall - s.tuftRimWidth, s.tuftRimWidth);
+      if (narrow < 1) {
+        // Two rolls fill it: by its whole outline, also where the lattice ends anyway.
+        lines = outline;
+        layout.tuftRollsNarrow = true;
+      }
+      const [i, j] = projectionAxes([0, 1, 2].reduce((most, c) => (Math.abs(normal[c]) > Math.abs(normal[most]) ? c : most), 0));
+      const second = narrow < 1 ? outlineHalves(Array.from({ length: lines.length / 2 }, (_, k) => [lines[k * 2], lines[k * 2 + 1]]), (p) => [v[p * 3 + i], v[p * 3 + j]]) : null;
       const p0 = I[first * 3] * 3;
       const at = normal[0] * v[p0] + normal[1] * v[p0 + 1] + normal[2] * v[p0 + 2];
       const ends = Float64Array.from(lines.flatMap((p) => [v[p * 3], v[p * 3 + 1], v[p * 3 + 2]]));
@@ -9459,20 +9525,23 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           spot[i] = a;
           spot[j] = b;
           spot[k] = (at - normal[i] * a - normal[j] * b) / normal[k];
-          let least = Infinity;
+          let least = Infinity, one = Infinity, two = Infinity;
           for (let e = 0; e < ends.length; e += 6) {
             const dx = ends[e + 3] - ends[e], dy = ends[e + 4] - ends[e + 1], dz = ends[e + 5] - ends[e + 2];
             const px = spot[0] - ends[e], py = spot[1] - ends[e + 1], pz = spot[2] - ends[e + 2];
             const share = clamp((px * dx + py * dy + pz * dz) / (dx * dx + dy * dy + dz * dz || 1), 0, 1);
             const reach = Math.hypot(px - share * dx, py - share * dy, pz - share * dz) - frames[e / 6];
+            if (second?.[e / 6]) two = Math.min(two, reach);
+            else one = Math.min(one, reach);
             if (reach >= least) continue;
             least = reach;
-            TUFT_EDGE_AT[2] = 1;
             if (!along) continue;
             TUFT_EDGE_AT[0] = along[e / 3] + share * Math.hypot(dx, dy, dz);
             TUFT_EDGE_AT[1] = along[e / 3 + 1];
           }
-          return least - wall;
+          TUFT_EDGE_AT[2] = narrow;
+          if (second) TUFT_EDGE_AT[3] = one - two;
+          return narrow < 1 ? Math.min(-1e-9, (least - wall + s.tuftRimWidth) / narrow - s.tuftRimWidth) : least - wall;
         },
       });
       if (sides.length > TUFT_SIDES_MOST) return undefined;
@@ -9571,118 +9640,133 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       }
       return cur;
     };
-    let fine = mesh;
-    if (s.tuftSeam === "stitched" || s.tuftSeam === "cord") {
-      // A cord is the same all along; a stitch is not.
-      fine = refineNear(fine, (c) => sizes[c].seam * (s.tuftSeam === "cord" ? 2 : 0.9), (c) => sizes[c].seam, (u, v, frame) => tuftSeamNear(u, v, s, frame));
-    }
-    if (s.tuftRim !== "plain") {
-      // A roll is the same all along, but for its stitches and its bends.
-      const half = tuftRimWidth(s, Infinity, 0).seam / 2;
-      fine = refineNear(fine, () => (half > 0 ? 0.9 * half : s.tuftRimWidth / 5), () => Math.max(half, 1e-3), (u, v, frame) => tuftRimFine(u, v, frame));
-    }
-    // The buttons take what the cuts below leave of the budget; coarser where that is too little for their own surface.
-    const smoothFaced = s.tuftButtonSurface === "smooth";
-    for (const coarser of [1, 1.3, 1.7, 2.3, 3.4]) {
-      const buttons = refineNear(fine, (c) => coarser * tuftButtonEdge(s, sizes[c].button), (c) => sizes[c].button, (u, v, frame) => Math.max(0, tuftButtonAway(u, v, s, frame)));
-      if (buttons.limited || (buttons.indices.length / 3 > Math.max(TUFT_GRID_SHARE * maxTriangles, (1.1 * mesh.indices.length) / 3) && coarser < 3)) continue;
-      fine = buttons;
-      break;
-    }
-    // Cuts only add triangles: once they go beyond the budget the rest of a pass is not begun, as its result is not taken.
-    let over = false;
-    /** Cut along the places `levels` of a distance (mm), only in triangles that reach them and lie within `within`. */
-    const cutAt = (m: SurfaceMesh, group: TuftGroup, levels: number[], within: number, at: (u: number, v: number, frame: TuftFrame) => number, only: ((u: number, v: number, frame: TuftFrame) => boolean) | null = null) => {
-      over ||= m.indices.length / 3 > maxTriangles;
-      if (over) return m;
-      const field = fieldOf(m, group, at);
-      const lo = Math.min(...levels), hi = Math.max(...levels);
-      const I = m.indices;
-      const sliced = new Uint8Array(I.length / 3);
-      let any = false, count = sliced.length;
-      const allowed = only ? fieldOf(m, group, (u, v, frame) => (only(u, v, frame) ? 1 : 0)) : null;
-      // An input face of this lattice each point lies on.
-      const face = new Int32Array(field.length);
-      for (let k = 0; k < I.length; k += 1) if (group.has[charts[m.parents[Math.floor(k / 3)]]]) face[I[k]] = m.parents[Math.floor(k / 3)];
-      const spot = [0, 0, 0];
-      const between = (p: number, q: number, share: number) => {
-        for (let c = 0; c < 3; c += 1) spot[c] = m.vertices[p * 3 + c] + share * (m.vertices[q * 3 + c] - m.vertices[p * 3 + c]);
-        const chart = charts[face[p]];
-        aim(chart, spot[0], spot[1], spot[2], face[p]);
-        return at(...placeOf(chart, spot, 0), frames[chart]);
+    // A finer grid along stitches may leave the cuts no room, and all came out jagged without them: coarser there then.
+    let first: SurfaceMesh | null = null;
+    for (const leaner of [1, 1.6, 2.5]) {
+      let fine = mesh;
+      if (s.tuftSeam === "stitched" || s.tuftSeam === "cord") {
+        // A cord is the same all along; a stitch is not.
+        fine = refineNear(fine, (c) => leaner * sizes[c].seam * (s.tuftSeam === "cord" ? 2 : 0.9), (c) => sizes[c].seam, (u, v, frame) => tuftSeamNear(u, v, s, frame));
+      }
+      if (s.tuftRim !== "plain") {
+        // A roll is the same all along, but for its stitches and its bends.
+        const half = tuftRimWidth(s, Infinity, 0).seam / 2;
+        fine = refineNear(fine, () => leaner * (half > 0 ? 0.9 * half : s.tuftRimWidth / 5), () => Math.max(half, 1e-3), (u, v, frame) => tuftRimFine(u, v, frame));
+      }
+      // The buttons take what the cuts below leave of the budget; coarser where that is too little for their own surface.
+      const smoothFaced = s.tuftButtonSurface === "smooth";
+      for (const coarser of [1, 1.3, 1.7, 2.3, 3.4].filter((c) => c >= leaner)) {
+        const buttons = refineNear(fine, (c) => coarser * tuftButtonEdge(s, sizes[c].button), (c) => sizes[c].button, (u, v, frame) => Math.max(0, tuftButtonAway(u, v, s, frame)));
+        if (buttons.limited || (buttons.indices.length / 3 > Math.max(TUFT_GRID_SHARE * maxTriangles, (1.1 * mesh.indices.length) / 3) && coarser < 3)) continue;
+        fine = buttons;
+        break;
+      }
+      // Cuts only add triangles: once they go beyond the budget the rest of a pass is not begun, as its result is not taken.
+      let over = false;
+      /** Cut along the places `levels` of a distance (mm), only in triangles that reach them and lie within `within`. */
+      const cutAt = (m: SurfaceMesh, group: TuftGroup, levels: number[], within: number, at: (u: number, v: number, frame: TuftFrame) => number, only: ((u: number, v: number, frame: TuftFrame) => boolean) | null = null) => {
+        over ||= m.indices.length / 3 > maxTriangles;
+        if (over) return m;
+        const field = fieldOf(m, group, at);
+        const lo = Math.min(...levels), hi = Math.max(...levels);
+        const I = m.indices;
+        const sliced = new Uint8Array(I.length / 3);
+        let any = false, count = sliced.length;
+        const allowed = only ? fieldOf(m, group, (u, v, frame) => (only(u, v, frame) ? 1 : 0)) : null;
+        // An input face of this lattice each point lies on.
+        const face = new Int32Array(field.length);
+        for (let k = 0; k < I.length; k += 1) if (group.has[charts[m.parents[Math.floor(k / 3)]]]) face[I[k]] = m.parents[Math.floor(k / 3)];
+        const spot = [0, 0, 0];
+        const between = (p: number, q: number, share: number) => {
+          for (let c = 0; c < 3; c += 1) spot[c] = m.vertices[p * 3 + c] + share * (m.vertices[q * 3 + c] - m.vertices[p * 3 + c]);
+          const chart = charts[face[p]];
+          aim(chart, spot[0], spot[1], spot[2], face[p]);
+          return at(...placeOf(chart, spot, 0), frames[chart]);
+        };
+        for (let f = 0; f < sliced.length; f += 1) {
+          if (!group.has[charts[m.parents[f]]]) continue;
+          const a = I[f * 3], b = I[f * 3 + 1], c = I[f * 3 + 2];
+          const least = Math.min(field[a], field[b], field[c]), most = Math.max(field[a], field[b], field[c]);
+          if (!(least > -within && most < within) || most < lo || least > hi) continue;
+          if (allowed && !(allowed[a] || allowed[b] || allowed[c])) continue;
+          sliced[f] = 1;
+          any = true;
+          // Every level through a triangle makes at least one more of it. Tiny cushions on a large body made millions, over minutes.
+          for (const level of levels) if (level > least + SURFACE_MIN_EDGE && level < most - SURFACE_MIN_EDGE) count += 1;
+        }
+        over = count > maxTriangles;
+        if (over) return m;
+        // A period beyond any distance: every level is cut once.
+        return any ? sliceByField(m, field, (i, j) => field[j] - field[i], 1e7, levels, sliced, null, false, null, between) : m;
       };
-      for (let f = 0; f < sliced.length; f += 1) {
-        if (!group.has[charts[m.parents[f]]]) continue;
-        const a = I[f * 3], b = I[f * 3 + 1], c = I[f * 3 + 2];
-        const least = Math.min(field[a], field[b], field[c]), most = Math.max(field[a], field[b], field[c]);
-        if (!(least > -within && most < within) || most < lo || least > hi) continue;
-        if (allowed && !(allowed[a] || allowed[b] || allowed[c])) continue;
-        sliced[f] = 1;
-        any = true;
-        // Every level through a triangle makes at least one more of it. Tiny cushions on a large body made millions, over minutes.
-        for (const level of levels) if (level > least + SURFACE_MIN_EDGE && level < most - SURFACE_MIN_EDGE) count += 1;
-      }
-      over = count > maxTriangles;
-      if (over) return m;
-      // A period beyond any distance: every level is cut once.
-      return any ? sliceByField(m, field, (i, j) => field[j] - field[i], 1e7, levels, sliced, null, false, null, between) : m;
-    };
-    // How close beside a seam a cushion is cut, as shares of its half; fewer where the budget asks for it.
-    const besides = { coarse: [[0.12], []], medium: [[0.04, 0.16], [0.1], []], fine: [[0.02, 0.07, 0.18], [0.08], []] }[s.detail];
-    for (const [pass, beside] of besides.entries()) {
-      // The cuts take a good half as many triangles again as there are, or more: not begun where they cannot fit in.
-      if (pass < besides.length - 1 && (fine.indices.length / 3) * (pass === 0 ? 1.5 : 1.25) > maxTriangles) continue;
-      let out = fine;
-      over = false;
-      for (const group of groups) {
-        const { chart } = group;
-        if (over) break;
-        const frame = frames[chart], { button, seam } = sizes[chart];
-        // Along its ends the cushions are drawn down, steeply at first, as at a seam; beyond them is the plain frame's wall.
-        const ends = tuftEnds(s, frame);
-        const rolled = frame.rim !== null;
-        const endCuts = (depth: number) => [...(rolled ? [] : [-frame.wall]), 0, ...(depth > 0 ? beside.map((t) => t * depth) : [])];
-        for (const [range, way] of [[frame.rangeU, 0], [frame.rangeV, 1]] as const) {
-          if (!range) continue;
-          const at = (range[0] + range[1]) / 2, half = (range[1] - range[0]) / 2;
-          const places = endCuts(ends[way]).filter((place) => place < 0.9 * half);
-          out = cutAt(out, group, [...places.map((place) => -half + place), ...places.map((place) => half - place)].sort((a, b) => a - b), Infinity, (u, v) => (way === 0 ? u : v) - at, rolled ? (u, v, f) => tuftRimShare(u, v, f) <= 1e-9 : null);
-        }
-        // Two rolls that meet: the crease between them first. A triangle across it reached up either, its heights in between unseen.
-        if (rolled && ball && ball.apartEnds < 2 * edge) out = cutAt(out, group, [0], 1e6, () => ball.offMiddle());
-        if (frame.rim) {
-          // In mm, as all else that is cut: as a share of a wide roll its foot was taken to lie on a cut a tenth of a mm beside it.
-          const wide = Math.min(frame.rim.u, frame.rim.v, frame.rim.edge);
-          const cuts = tuftRimCuts(frame, s.projection === "cylinder" ? chart !== TUFT_ROUND : Boolean(layout.tuftSides), s.margin + tuftWall(s) > 0 || s.zoneFrom > 0 || s.zoneTo < 100, Boolean(layout.tuftCapsNarrow));
-          out = cutAt(out, group, cuts.map((share) => share * wide), 1e6, (u, v, f) => tuftRimShare(u, v, f) * wide);
-        }
-        if (ball) out = cutAt(out, group, endCuts(ends[2]), 1e6, () => ball.within());
-        else if (chart !== TUFT_ROUND && (layout.tuftCaps || layout.tuftSides)) out = cutAt(out, group, endCuts(ends[2]), 1e6, (u, v, f) => (f.point.edge ? f.point.edge(u, v) : 1e6));
-        const inside = (u: number, v: number) => (!frame.rangeU || (u >= frame.rangeU[0] && u <= frame.rangeU[1])) && (!frame.rangeV || (v >= frame.rangeV[0] && v <= frame.rangeV[1]));
-        for (let k = 0; k < TUFT_FAMILIES[s.tuftStyle]; k += 1) {
-          // Half the way to the next line of the family.
-          const half = (s.tuftStyle === "diamond" ? 0.5 / Math.hypot(1 / frame.W, (1 + s.tuftCurve) / frame.H) : s.tuftStyle === "hexagon" || (s.tuftStyle === "offset" && k === 1) ? frame.W / 4 : (s.tuftStyle === "square" || s.tuftStyle === "channels" ? k === 0 : k === 1) ? frame.W / 2 : frame.H / 2) * (ball?.least ?? 1);
-          const sewn = s.tuftStyle === "puffer" && k === 1 ? 0 : seam;
-          const round = sewn > 0 && s.tuftSeam !== "flat" ? (pass === 0 ? [0.5, 0.85] : [0.7]).map((t) => t * sewn) : [];
-          const places = [...round, ...(sewn > 0 ? [sewn] : []), ...beside.map((t) => sewn + t * (half - sewn))];
-          const levels = [0, ...places.flatMap((place) => [place, -place])].sort((a, b) => a - b);
-          const reach = levels[levels.length - 1];
-          for (const some of seamGroups ?? [group]) out = cutAt(out, some, levels, 0.98 * half, (u, v, f) => tuftSeamAway(u, v, k, s, f), (u, v, f) => inside(u, v) && tuftSeamNear(u, v, s, f) <= reach + edge);
-        }
-        if (button > 0) {
-          // First the creases, a little way beyond the rim: the rim's cut turns at its corners then. Cut after it, the corner
-          // lay within a triangle, and with the buttons as a part of their own a thorn stood out there.
-          for (let k = 0; k < tuftButtonCreases(s); k += 1) out = cutAt(out, group, [0], 1e6, (u, v, f) => tuftCreaseAway(u, v, k, s, f), (u, v, f) => {
-            const away = tuftButtonAway(u, v, s, f);
-            return away < CREASE_BEYOND * button && (smoothFaced || away > -CREASE_BEYOND * button);
+      // How close beside a seam a cushion is cut, as shares of its half; fewer where the budget asks for it.
+      const besides = { coarse: [[0.12], []], medium: [[0.04, 0.16], [0.1], []], fine: [[0.02, 0.07, 0.18], [0.08], []] }[s.detail];
+      for (const [pass, beside] of besides.entries()) {
+        // The cuts take a good half as many triangles again as there are, or more: not begun where they cannot fit in.
+        if (pass < besides.length - 1 && (fine.indices.length / 3) * (pass === 0 ? 1.5 : 1.25) > maxTriangles) continue;
+        let out = fine;
+        over = false;
+        for (const group of groups) {
+          const { chart } = group;
+          if (over) break;
+          const frame = frames[chart], { button, seam } = sizes[chart];
+          // Along its ends the cushions are drawn down, steeply at first, as at a seam; beyond them is the plain frame's wall.
+          const ends = tuftEnds(s, frame);
+          const rolled = frame.rim !== null;
+          const endCuts = (depth: number) => [...(rolled ? [] : [-frame.wall]), 0, ...(depth > 0 ? beside.map((t) => t * depth) : [])];
+          for (const [range, way] of [[frame.rangeU, 0], [frame.rangeV, 1]] as const) {
+            if (!range) continue;
+            const at = (range[0] + range[1]) / 2, half = (range[1] - range[0]) / 2;
+            const places = endCuts(ends[way]).filter((place) => place < 0.9 * half);
+            out = cutAt(out, group, [...places.map((place) => -half + place), ...places.map((place) => half - place)].sort((a, b) => a - b), Infinity, (u, v) => (way === 0 ? u : v) - at, rolled ? (u, v, f) => tuftRimShare(u, v, f) <= 1e-9 : null);
+          }
+          // Two rolls that meet: the crease between them first. A triangle across it reached up either, its heights in between unseen.
+          if (rolled && ball && ball.apartEnds < 2 * edge) out = cutAt(out, group, [0], 1e6, () => ball.offMiddle());
+          for (const [range, way] of [[frame.rangeU, 0], [frame.rangeV, 1]] as const) {
+            if (rolled && range && !(range[1] > range[0])) out = cutAt(out, group, [0], 1e6, (u, v) => (way === 0 ? u : v) - range[0]);
+          }
+          if (rolled && chart !== TUFT_ROUND && layout.tuftRollsNarrow) out = cutAt(out, group, [0], 1e6, (u, v, f) => {
+            TUFT_EDGE_AT[3] = 1e6;
+            f.point.edge?.(u, v);
+            return TUFT_EDGE_AT[3];
           });
-          const rings = [...(smoothFaced ? tuftButtonRings(s, button, pass === 0 ? Math.ceil(DETAIL_STEPS[s.detail] / 1.5) : 1) : [0]), ...(pass === 0 ? [0.12, 0.35, 0.65, 1] : [0.4]).map((t) => t * sizes[chart].pull)];
-          out = cutAt(out, group, rings, 1e6, (u, v, f) => Math.min(1e6, tuftButtonAway(u, v, s, f)));
+          if (frame.rim) {
+            // In mm, as all else that is cut: as a share of a wide roll its foot was taken to lie on a cut a tenth of a mm beside it.
+            const wide = Math.min(frame.rim.u, frame.rim.v, frame.rim.edge);
+            const cuts = tuftRimCuts(frame, s.projection === "cylinder" ? chart !== TUFT_ROUND : Boolean(layout.tuftSides), s.margin + tuftWall(s) > 0 || s.zoneFrom > 0 || s.zoneTo < 100, Boolean(layout.tuftRollsNarrow));
+            out = cutAt(out, group, cuts.map((share) => share * wide), 1e6, (u, v, f) => tuftRimShare(u, v, f) * wide);
+          }
+          if (ball) out = cutAt(out, group, endCuts(ends[2]), 1e6, () => ball.within());
+          else if (chart !== TUFT_ROUND && (layout.tuftCaps || layout.tuftSides)) out = cutAt(out, group, endCuts(ends[2]), 1e6, (u, v, f) => (f.point.edge ? f.point.edge(u, v) : 1e6));
+          const inside = (u: number, v: number) => (!frame.rangeU || (u >= frame.rangeU[0] && u <= frame.rangeU[1])) && (!frame.rangeV || (v >= frame.rangeV[0] && v <= frame.rangeV[1]));
+          for (let k = 0; k < TUFT_FAMILIES[s.tuftStyle]; k += 1) {
+            // Half the way to the next line of the family.
+            const half = (s.tuftStyle === "diamond" ? 0.5 / Math.hypot(1 / frame.W, (1 + s.tuftCurve) / frame.H) : s.tuftStyle === "hexagon" || (s.tuftStyle === "offset" && k === 1) ? frame.W / 4 : (s.tuftStyle === "square" || s.tuftStyle === "channels" ? k === 0 : k === 1) ? frame.W / 2 : frame.H / 2) * (ball?.least ?? 1);
+            const sewn = s.tuftStyle === "puffer" && k === 1 ? 0 : seam;
+            const round = sewn > 0 && s.tuftSeam !== "flat" ? (pass === 0 ? [0.5, 0.85] : [0.7]).map((t) => t * sewn) : [];
+            const places = [...round, ...(sewn > 0 ? [sewn] : []), ...beside.map((t) => sewn + t * (half - sewn))];
+            const levels = [0, ...places.flatMap((place) => [place, -place])].sort((a, b) => a - b);
+            const reach = levels[levels.length - 1];
+            for (const some of seamGroups ?? [group]) out = cutAt(out, some, levels, 0.98 * half, (u, v, f) => tuftSeamAway(u, v, k, s, f), (u, v, f) => inside(u, v) && tuftSeamNear(u, v, s, f) <= reach + edge);
+          }
+          if (button > 0) {
+            // First the creases, a little way beyond the rim: the rim's cut turns at its corners then. Cut after it, the corner
+            // lay within a triangle, and with the buttons as a part of their own a thorn stood out there.
+            for (let k = 0; k < tuftButtonCreases(s); k += 1) out = cutAt(out, group, [0], 1e6, (u, v, f) => tuftCreaseAway(u, v, k, s, f), (u, v, f) => {
+              const away = tuftButtonAway(u, v, s, f);
+              return away < CREASE_BEYOND * button && (smoothFaced || away > -CREASE_BEYOND * button);
+            });
+            const rings = [...(smoothFaced ? tuftButtonRings(s, button, pass === 0 ? Math.ceil(DETAIL_STEPS[s.detail] / 1.5) : 1) : [0]), ...(pass === 0 ? [0.12, 0.35, 0.65, 1] : [0.4]).map((t) => t * sizes[chart].pull)];
+            out = cutAt(out, group, rings, 1e6, (u, v, f) => Math.min(1e6, tuftButtonAway(u, v, s, f)));
+          }
         }
+        if (!over && out.indices.length / 3 <= maxTriangles && soundOr(fine, out) === out) return asInput(out);
       }
-      if (!over && out.indices.length / 3 <= maxTriangles && soundOr(fine, out) === out) return asInput(out);
+      first ??= fine;
+      // Nothing was made finer that could be left coarser.
+      if (fine.indices.length < 1.02 * mesh.indices.length) break;
     }
-    return asInput(fine);
+    return asInput(first ?? mesh);
   }
 
   /** Cut where a ball's charts meet; every triangle's parent then tells its chart too: that times the number of input faces, and the face. */
