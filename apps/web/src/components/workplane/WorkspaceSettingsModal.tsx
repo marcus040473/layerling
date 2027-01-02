@@ -3,6 +3,7 @@
 import { forgetRequestedSettingsSection, requestedSettingsSection } from "@/lib/settingsSectionRequest";
 import { BROWSER_BACK_EVENT, BROWSER_BACK_LEAVES_STORAGE_KEY, readBrowserBackLeaves, writeBrowserBackLeaves } from "@/lib/browserBackGuard";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { ToolsCatalogueLink } from "@/components/ToolsCatalogueLink";
 import { defaultPropertyHintKey, settingHintProps } from "@/lib/settingHelpCard";
 import { RibbonButtonsSetting } from "@/components/workplane/RibbonButtonsSetting";
 import { ViewBarButtonsSetting } from "@/components/workplane/ViewBarButtonsSetting";
@@ -448,7 +449,7 @@ const BENT_TUBE_OUTER_PROFILE_OPTIONS: Array<{ value: BentTubeProfile; label: Me
   { value: "uChannel", label: "bentTube.profileUChannel" },
 ];
 
-type ShapeSpecialNumberKey = "corrugatedThickness" | "corrugatedPitch" | "profileBarWeb" | "profileBarFlange" | "profileBarRadius" | "profileBarSlot" | "profileBarBore" | "profileBarClearance" | "steps" | "sides" | "arrowShaft" | "arrowHead" | "arrowHeadWidth" | "arrowAngle" | "keyholeShank" | "keyholeLip" | "bevel" | "segments" | "topRadius" | "baseRadius" | "teeth" | "toothSize" | "toothWidth" | "centerHoleSize" | "helixAngle" | "helixQuality" | "gearPressureAngle" | "gearBacklash" | "gearRim" | "threadDiameter" | "threadPitch" | "threadClearance" | "threadBoltClearance" | "threadAxialClearance" | "threadQuality" | "threadChamfer" | "threadHeadChamfer" | "springTurns" | "springWire" | "springInner" | "springQuality" | "topWidth" | "topDepth" | "starPoints" | "starInnerSize" | "starOuterFillet" | "starInnerFillet" | "starQuality" | "heartTipFillet" | "heartQuality" | "crescentThickness" | "crescentTipFillet" | "crescentQuality" | "honeycombCellSize" | "honeycombWallThickness" | "honeycombFrameWidth" | "dovetailNeckWidth" | "dovetailClearance" | "skadisClearance" | "skadisFillet" | "skadisRound" | "skadisArm" | "skadisArmThickness" | "skadisTip" | "skadisOpening" | "skadisForkGap" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchWidth" | "skadisNotchDepth" | "hingeKnuckles" | "hingePinDiameter" | "hingeLeafThickness" | "hingeClearance" | "screwHoleShaft" | "screwHoleHeadDepth" | "screwHoleAngle" | "cornerFillet" | "topBottomFillet" | "roundedBoxQuality" | "bentTubeSize" | "bentTubeProfileWidth" | "bentTubeWall" | "bentTubeQuality" | "knurlCount" | "knurlDepth" | "knurlAngle" | "knurlChamfer"
+type ShapeSpecialNumberKey = "corrugatedThickness" | "corrugatedPitch" | "profileBarWeb" | "profileBarFlange" | "profileBarRadius" | "profileBarSlot" | "profileBarBore" | "profileBarClearance" | "steps" | "sides" | "arrowShaft" | "arrowHead" | "arrowHeadWidth" | "arrowAngle" | "keyholeShank" | "keyholeLip" | "bevel" | "segments" | "topRadius" | "baseRadius" | "teeth" | "toothSize" | "toothWidth" | "centerHoleSize" | "helixAngle" | "helixQuality" | "gearPressureAngle" | "gearBacklash" | "gearRim" | "threadDiameter" | "threadPitch" | "threadClearance" | "threadBoltClearance" | "threadAxialClearance" | "threadStartAngle" | "threadQuality" | "threadChamfer" | "threadHeadChamfer" | "springTurns" | "springWire" | "springInner" | "springQuality" | "topWidth" | "topDepth" | "starPoints" | "starInnerSize" | "starOuterFillet" | "starInnerFillet" | "starQuality" | "heartTipFillet" | "heartQuality" | "crescentThickness" | "crescentTipFillet" | "crescentQuality" | "honeycombCellSize" | "honeycombWallThickness" | "honeycombFrameWidth" | "dovetailNeckWidth" | "dovetailClearance" | "skadisClearance" | "skadisFillet" | "skadisRound" | "skadisArm" | "skadisArmThickness" | "skadisTip" | "skadisOpening" | "skadisForkGap" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchWidth" | "skadisNotchDepth" | "hingeKnuckles" | "hingePinDiameter" | "hingeLeafThickness" | "hingeClearance" | "screwHoleShaft" | "screwHoleHeadDepth" | "screwHoleAngle" | "cornerFillet" | "topBottomFillet" | "roundedBoxQuality" | "bentTubeSize" | "bentTubeProfileWidth" | "bentTubeWall" | "bentTubeQuality" | "knurlCount" | "knurlDepth" | "knurlAngle" | "knurlChamfer"
   | "loftBottomWidth" | "loftBottomDepth" | "loftTopWidth" | "loftTopDepth" | "loftWall"
   | "pulleyDiameter" | "pulleyGrooveAngle" | "pulleyGrooveDepth" | "pulleyGrooveWidth" | "pulleyRopeDiameter" | "pulleyBeltWidth" | "pulleyFlange" | "pulleyFlangeRise" | "pulleyHubHeight" | "pulleyHubDiameter"
   | "shapedTop" | "shapedBottom" | "shapedTopRim" | "shapedBottomRim" | "shapedWall" | "shapedSide" | "shapedWidest" | "shapedFullness"
@@ -658,6 +659,7 @@ export function specialFieldsForShape(
     fields.push(
       { type: "number", key: "threadDiameter", label: t("prop.diameter"), defaultValue: defaults.threadDiameter ?? DEFAULT_THREAD_DIAMETER, min: MIN_THREAD_DIAMETER, max: MAX_THREAD_DIAMETER, unit: "mm" },
       { type: "number", key: "threadPitch", label: t("prop.pitch"), defaultValue: defaults.threadPitch ?? DEFAULT_THREAD_PITCH, min: pitchLimits.min, max: pitchLimits.max, unit: "mm" },
+      { type: "number", key: "threadStartAngle", label: t("prop.threadStartAngle"), defaultValue: defaults.threadStartAngle ?? 0, min: 0, max: 359.99, step: 1, unit: "°" },
       { type: "select", key: "threadHand", label: t("prop.threadHand"), defaultValue: defaults.threadHand ?? DEFAULT_THREAD_HAND, options: THREAD_HAND_OPTIONS.map((option) => ({ value: option.value, label: t(option.label) })) },
       { type: "select", key: "threadProfile", label: t("prop.threadProfile"), defaultValue: defaults.threadProfile ?? DEFAULT_THREAD_PROFILE, options: THREAD_PROFILE_OPTIONS.map((option) => ({ value: option.value, label: t(option.label) })) },
       { type: "number", key: "threadClearance", label: t("prop.clearance"), defaultValue: defaults.threadClearance ?? DEFAULT_THREAD_CLEARANCE, min: MIN_THREAD_CLEARANCE, max: MAX_THREAD_CLEARANCE, unit: "mm" },
@@ -1476,6 +1478,7 @@ export function WorkspaceSettingsModal({
         <header className="workspace-modal-header movable" title={t("panel.moveHint")} {...movable.handleProps}>
           <strong>{forNewDesigns ? t("workspace.titleNewDesigns") : t("workspace.title")}</strong>
           <div className="panel-header-actions">
+            <ToolsCatalogueLink />
             <GuideHelpLink section={searching ? "settingsSearch" : SETTINGS_HELP_SECTION[activeSection]} />
             <button aria-label={t("workspace.close")} onClick={onClose}>
               <X size={18} />

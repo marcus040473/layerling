@@ -26,6 +26,12 @@ Mehr dazu: [Deine Daten, deine Sicherung](chapter:files-and-saving#deine-daten-d
 
 Mehr dazu: [Frühere Fassungen](chapter:files-and-saving#fruehere-fassungen)
 
+### Warum sagt der Browser, mein Sicherungsordner enthalte Systemdateien?
+
+Die Meldung kommt vom Browser, nicht von layerling, und bedeutet nicht, dass mit deinen Dateien etwas nicht stimmt. Chrome und Edge geben Downloads, Dokumente und Desktop selbst für keine Webseite frei, ganz gleich, was darin liegt. Erstelle einen Ordner darin, zum Beispiel „layerling-Sicherungen“ in Downloads, und wähle diesen unter {{ui:backups.folder}}. Noch sicherer ist ein Ordner auf einem anderen Laufwerk oder mit Cloud-Abgleich, weil er auch eine defekte Festplatte übersteht.
+
+Mehr dazu: [Frühere Fassungen](chapter:files-and-saving#fruehere-fassungen)
+
 ### Wie sichere ich auf iPhone oder iPad in einen Ordner?
 
 Auf iPhone und iPad gibt {{ui:dashboard.backupAll}} die ZIP-Datei an das Teilen-Menü. Wähle dort „In Dateien sichern“ und einen Ordner, etwa auf dem iPad oder in iCloud Drive. Dauert das Packen länger, öffnet erst ein Tipp auf {{ui:status.backupShareNow}} in der Meldung das Menü, denn Safari verlangt dafür einen frischen Tipp. Schließt du das Menü, ohne zu sichern, bietet die Meldung {{ui:status.saveAsDownload}} an. Als Download fragt Safari „… auf layerling.com laden?“; gemeint ist: von layerling.com herunterladen.
@@ -636,6 +642,12 @@ Ja. Im Abschnitt [Alle Formen auf einen Blick](chapter:shapes#alle-formen-auf-ei
 
 Mehr dazu: [Alle Formen auf einen Blick](chapter:shapes#alle-formen-auf-einen-blick)
 
+### Wie richte ich zwei verschraubte Teile so aus, dass sie festgezogen fluchten?
+
+Stelle beide Teile auf der Arbeitsfläche genau so zusammen, wie sie festgezogen sitzen sollen, mit fluchtenden Markierungen und aneinanderliegenden Stirnflächen. Wähle beide Teile aus und starte {{ui:inspector.matchThreads}} im Eigenschaftenfenster, im Kontextmenü oder in der Befehlssuche: layerling setzt {{ui:prop.threadStartAngle}} an einem Gewinde so, dass die tragenden Flanken mit aufgebrauchtem Spiel sauber anliegen. Nach einem kurzen Probedruck lässt sich {{ui:prop.threadStartAngle}} um die letzten Grad fein nachstellen, falls gedruckte Flächen oder Elefantenfuß den Anschlag leicht versetzen.
+
+Mehr dazu: [Gewinde für den 3D-Druck](chapter:threads-and-mechanics#gewinde-fuer-den-3d-druck)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?
@@ -772,7 +784,7 @@ Mehr dazu: [layerling in Schule und Unterricht](chapter:offline-and-install#laye
 
 ### Wie melde ich einen Fehler oder wünsche mir etwas?
 
-{{ui:editor.bugReport}} in der Fußzeile speichert eine ZIP-Datei mit dem Entwurf und einem kurzen Text zu Version und Browser; Persönliches steht nicht darin. Hänge sie im Forum oder in den Diskussionen auf GitHub an. Fragen und Wünsche sind an beiden Orten willkommen.
+{{ui:editor.bugReport}} in der Fußzeile speichert eine ZIP-Datei mit dem Entwurf und einem kurzen Text zu Version, Webadresse und Browser; Persönliches steht nicht darin, bei einer eigenen Kopie allerdings deren Webadresse. Hänge sie im Forum oder in den Diskussionen auf GitHub an. Fragen und Wünsche sind an beiden Orten willkommen.
 
 Mehr dazu: [Einen Fehler melden](chapter:files-and-saving#einen-fehler-melden) und [Hilfe und Rückmeldung](chapter:offline-and-install#hilfe-und-rueckmeldung)
 

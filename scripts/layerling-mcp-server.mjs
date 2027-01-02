@@ -9,7 +9,7 @@ import { flattenShapeSettings, lookupShapeSettings, unknownShapeSettings } from 
 import { isLocalBridgeUrl, openEditorAndWait, parseEditorTarget, singleOpening } from "./layerling-mcp-open.mjs";
 import { checkTarget, meshExportTarget, writeTarget } from "./layerling-mcp-files.mjs";
 import { finalCheck } from "./layerling-mcp-final-check.mjs";
-import { createNotesSeen, notesWaitMs, waitForNotes } from "./layerling-mcp-notes-wait.mjs";
+import { createNotesSeen, notesWaitOption, waitForNotes } from "./layerling-mcp-notes-wait.mjs";
 
 const DEFAULT_BASE_URL = "http://127.0.0.1:3000";
 const MCP_ROUTE = "/api/layerling-mcp";
@@ -175,13 +175,15 @@ async function callTool(name, args) {
     case "layerling_shape_settings":
       return lookupShapeSettings(lookupSettingSchema, creatableShapeKinds, args?.kinds ?? args?.kind, args?.topics);
     case "layerling_create_shape":
-      return bridgeCommand("create_shape", flatSettings(name, args, args?.kind ?? "box"));
+      return bridgeCommand("create_shape", flatSettings(name, args, args?.kind ?? "box"), 60000);
     case "layerling_import_mesh":
       return bridgeCommand("import_mesh", args, 60000);
     case "layerling_update_object":
-      return bridgeCommand("update_object", flatSettings(name, args, await kindForUnknownSettings(name, args)));
+      return bridgeCommand("update_object", flatSettings(name, args, await kindForUnknownSettings(name, args)), 120000);
     case "layerling_align_objects":
-      return bridgeCommand("align_objects", args);
+      return bridgeCommand("align_objects", args, 30000);
+    case "layerling_match_threads":
+      return bridgeCommand("match_threads", args, 120000);
     case "layerling_scale_objects":
       return bridgeCommand("scale_objects", args, 30000);
     case "layerling_lay_flat":
@@ -249,7 +251,7 @@ async function callTool(name, args) {
     case "layerling_separate_parts":
       return bridgeCommand("separate_parts", args, 60000);
     case "layerling_split_objects":
-      return bridgeCommand("split_objects", args, args?.pieces > 2 || args?.byColor === true ? 240000 : 90000);
+      return bridgeCommand("split_objects", args, args?.pieces > 2 || args?.byColor === true || args?.fitPrinter === true ? 240000 : 90000);
     case "layerling_wrap_around_cylinder":
       return bridgeCommand("wrap_around_cylinder", args, 120000);
     case "layerling_take_rotation_as_zero":
@@ -380,7 +382,9 @@ async function callTool(name, args) {
       return bridgeCommand("list_notes", args);
     case "layerling_wait_for_notes": {
       const { seconds, ...target } = args || {};
-      return waitForNotes({ listNotes: () => bridgeCommand("list_notes", { ...target, onlyForAi: true }), seen: notesSeen, timeoutMs: notesWaitMs(seconds) });
+      const { timeoutMs, note } = notesWaitOption(seconds);
+      const result = await waitForNotes({ listNotes: () => bridgeCommand("list_notes", { ...target, onlyForAi: true }), seen: notesSeen, timeoutMs });
+      return note ? { ...result, note } : result;
     }
     case "layerling_add_note": {
       const data = await bridgeCommand("add_note", args);

@@ -26,6 +26,12 @@ contents: questions
 
 更多：[早期版本](chapter:files-and-saving#earlier-versions)
 
+### 为什么浏览器提示我的备份文件夹包含系统文件？
+
+这条提示来自浏览器，而不是 layerling，也不表示你的文件出了问题。无论里面有什么内容，Chrome 和 Edge 都不会向任何网页直接开放“下载”、“文档”和“桌面”文件夹本身。请在其中新建一个文件夹，例如在“下载”里新建“layerling backups”，然后在 {{ui:backups.folder}} 中选择它。放在另一块磁盘上或与云端同步的文件夹会更安全，因为即使磁盘故障也能保留下来。
+
+更多：[早期版本](chapter:files-and-saving#earlier-versions)
+
 ### 在 iPhone 或 iPad 上如何把备份存到文件夹？
 
 在 iPhone 和 iPad 上，{{ui:dashboard.backupAll}} 会把 ZIP 文件交给共享菜单。在那里选择“存储到‘文件’”和一个文件夹，例如 iPad 上或 iCloud 云盘中。如果打包时间较长，需要轻点消息中的 {{ui:status.backupShareNow}} 才会打开菜单，因为 Safari 要求一次新的轻点。如果没有存储就关闭了菜单，消息会提供 {{ui:status.saveAsDownload}}。作为下载时，Safari 会问是否“在 layerling.com 上”下载该文件，意思是从 layerling.com 下载。
@@ -636,6 +642,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[全部形状一览](chapter:shapes#all-shapes-at-a-glance)
 
+### 如何让两个旋合的零件在拧紧后对齐？
+
+先将两个零件在工作平面上摆放在拧紧后的准确位置，使标记对齐、端面贴合。同时选中两个零件并从属性面板、右键菜单或命令搜索中运行 {{ui:inspector.matchThreads}}：layerling 会调整其中一个螺纹的 {{ui:prop.threadStartAngle}}，使消除间隙后的受力牙侧准确贴合。短时间试打后，如果打印端面或象脚效应让止位略有偏差，再按相差的角度微调 {{ui:prop.threadStartAngle}} 即可。
+
+更多：[3D 打印用的螺纹](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ## 打印与导出
 
 ### STL、3MF、OBJ 还是 STEP：该选哪个？
@@ -772,7 +784,7 @@ layerling 是采用 AGPL-3.0 许可证的自由软件，无需账户。该许可
 
 ### 怎样报告错误或提出需求？
 
-页脚中的 {{ui:editor.bugReport}} 会保存一个 ZIP，里面有该设计和一段关于版本与浏览器的简短文字；其中不含任何个人信息。请把它附在论坛或 GitHub 的讨论区里。两处都欢迎提问和提出愿望。
+页脚中的 {{ui:editor.bugReport}} 会保存一个 ZIP，里面有该设计和一段关于版本、网址与浏览器的简短文字；其中不含个人信息，但如果你运行的是自己的副本，报告中会包含其网址。请把它附在论坛或 GitHub 的讨论区里。两处都欢迎提问和提出愿望。
 
 更多：[报告问题](chapter:files-and-saving#reporting-a-bug)和[帮助与反馈](chapter:offline-and-install#help-and-feedback)
 

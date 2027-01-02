@@ -26,6 +26,12 @@ Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files
 
 Mais informações: [Versões anteriores](chapter:files-and-saving#earlier-versions)
 
+### Porque é que o navegador diz que a minha pasta de cópias de segurança contém ficheiros de sistema?
+
+A mensagem vem do navegador, não do layerling, e não significa que haja algum problema com os teus ficheiros. O Chrome e o Edge não abrem as próprias pastas Transferências, Documentos e Ambiente de Trabalho a nenhuma página web, seja qual for o seu conteúdo. Cria uma pasta lá dentro, por exemplo «layerling backups» em Transferências, e escolhe-a em {{ui:backups.folder}}. Uma pasta noutro disco ou sincronizada com a nuvem é ainda mais segura, porque sobrevive a uma avaria do disco.
+
+Mais informações: [Versões anteriores](chapter:files-and-saving#earlier-versions)
+
 ### Como faço uma cópia de segurança para uma pasta no iPhone ou iPad?
 
 No iPhone e no iPad, {{ui:dashboard.backupAll}} entrega o ficheiro ZIP ao menu de partilha. Escolhe "Guardar em Ficheiros" e uma pasta, por exemplo no iPad ou no iCloud Drive. Se o empacotamento demorar mais, um toque em {{ui:status.backupShareNow}} na mensagem abre o menu, porque o Safari exige um toque recente. Se fechares o menu sem guardar, a mensagem oferece {{ui:status.saveAsDownload}}. Como transferência, o Safari pergunta se queres transferir o ficheiro "em layerling.com"; quer dizer: de layerling.com.
@@ -428,7 +434,7 @@ Mais informações: [As definições da forma](chapter:shapes#the-shape-s-settin
 
 ### O tamanho da minha peça muda quando rodo a roda do rato. Como evito isso?
 
-Depois de clicar num campo numérico, a roda do rato altera o número enquanto o ponteiro estiver sobre o campo, com [[Ctrl]] em passos pequenos. Clica num espaço vazio depois de escrever e o campo deixa de reagir. Para proteger o tamanho de forma permanente, seleciona a peça e clica no escudo no topo das definições ({{ui:contextMenu.lockShape}}) ou prime [[Ctrl]]+[[Shift]]+[[L]]: a peça ainda pode ser movida, rodada e agrupada, mas mantém o tamanho. O mesmo clique ou atalho desbloqueia-a. Manter [[Ctrl]] (ou [[Cmd]] no Mac) ao rodar a roda do rato não altera o zoom da página do navegador em nenhum ponto do editor; utilize [[Ctrl]]+[[+]], [[Ctrl]]+[[−]] e [[Ctrl]]+[[0]] se quiser ampliar a página.
+Depois de clicar num campo numérico, a roda do rato altera o número enquanto o ponteiro estiver sobre o campo, com [[Ctrl]] em passos pequenos. Clica num espaço vazio depois de escrever e o campo deixa de reagir. Para proteger o tamanho de forma permanente, seleciona a peça e clica no escudo no topo das definições ({{ui:contextMenu.lockShape}}) ou prime [[Ctrl]]+[[Shift]]+[[L]]: a peça ainda pode ser movida, rodada e agrupada, mas mantém o tamanho. O mesmo clique ou atalho desbloqueia-a. Manter [[Ctrl]] (ou [[Cmd]] no Mac) ao rodar a roda do rato não altera o zoom da página do navegador em nenhum ponto do editor; utiliza [[Ctrl]]+[[+]], [[Ctrl]]+[[−]] e [[Ctrl]]+[[0]] se quiseres ampliar a página.
 
 Mais informações: [Selecionar](chapter:select-and-arrange#selecting)
 
@@ -636,6 +642,12 @@ Sim. A secção [Todas as formas num relance](chapter:shapes#todas-as-formas-num
 
 Mais informações: [Todas as formas num relance](chapter:shapes#todas-as-formas-num-relance)
 
+### Como alinhar duas peças roscadas quando estão apertadas?
+
+Coloca ambas as peças no plano de trabalho exatamente como devem ficar quando apertadas, com as marcas alinhadas e as faces a tocar-se. Seleciona ambas as peças e executa {{ui:inspector.matchThreads}} a partir do painel de propriedades, do menu de contexto ou da pesquisa de comandos: o layerling ajusta {{ui:prop.threadStartAngle}} numa das roscas para que os flancos de carga se toquem com a folga eliminada. Após uma breve impressão de teste, afina {{ui:prop.threadStartAngle}} pelos graus restantes se as faces impressas ou o pé de elefante deslocarem ligeiramente o batente.
+
+Mais informações: [Roscas para impressão 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ## Impressão e exportação
 
 ### STL, 3MF, OBJ ou STEP: qual escolho?
@@ -772,7 +784,7 @@ Mais informações: [Usar o layerling em escolas e turmas](chapter:offline-and-i
 
 ### Como comunico um erro ou faço um pedido?
 
-{{ui:editor.bugReport}}, no rodapé, guarda um ZIP com o projeto e um texto curto sobre a versão e o navegador; não contém nada de pessoal. Anexa-o no fórum ou nas discussões no GitHub. As perguntas e os pedidos são bem-vindos em ambos os locais.
+{{ui:editor.bugReport}}, no rodapé, guarda um ZIP com o projeto e um texto curto sobre a versão, o endereço web e o navegador; não contém nada de pessoal, exceto o endereço web se usares a tua própria cópia. Anexa-o no fórum ou nas discussões no GitHub. As perguntas e os pedidos são bem-vindos em ambos os locais.
 
 Mais informações: [Comunicar um erro](chapter:files-and-saving#reporting-a-bug) e [Ajuda e feedback](chapter:offline-and-install#help-and-feedback)
 

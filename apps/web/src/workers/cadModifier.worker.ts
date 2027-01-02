@@ -34,6 +34,7 @@ import { hasRimAgainstCone, withConeRimsTurned } from "@/lib/cadConeRims";
 import { chamferDistAngleFromSharedFaces } from "@/lib/cadChamferReference";
 import { outwardEdgeSolid } from "@/lib/cadOutwardEdge";
 import { isBundleScopeKey } from "@/lib/cadModifierGroups";
+import { eaveEdgeIds, gutterSolids } from "@/lib/cadGutter";
 import { clearMouldingRunCache, MOULDING_FAILED_MESSAGE, mouldingSolid } from "@/lib/cadMoulding";
 import { cadLidSolid } from "@/lib/cadLid";
 import { concaveFilletSolid } from "@/lib/cadConcaveFillet";
@@ -47,6 +48,7 @@ import { springPartSolid } from "@/lib/springSolid";
 import { gridfinityPartSolid } from "@/lib/gridfinitySolid";
 import { flushMove } from "@/lib/cadFlushParts";
 import { boxesReachIntoAny, checkedFuse, checkedHoleCut, cutTookNothing, fuzzyFuse, holeLiesBeside, holeMissedBelow, holeTookNothing, knownToReach, knownVolume, measuredByMesh, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CadBoundingBox, type CutMerges, type JoinedSoFar, type MendedJoins } from "@/lib/cadFuzzyCut";
+import { hasCutTurnedCurve } from "@/lib/cadQuickVolume";
 import { helicalGearPartSolid } from "@/lib/gearSolid";
 import { hirthPartSolid } from "@/lib/hirthSolid";
 import { energyChainPartSolid } from "@/lib/energyChainSolid";
@@ -1099,7 +1101,7 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
       holesCut += 1;
       const reaches = again ? again.missed.has(place) : activeBoxes?.length ? boxesReachIntoAny(cad, body, hole, activeBoxes) : knownToReach(cad, body, hole, merges);
       // A body with a moved face is measured by its mesh, and what a hole took from it where the hole is (after #3296).
-      const byMesh = reaches && measuredByMesh(cad, body, hole, merges) !== null;
+      let byMesh = reaches && measuredByMesh(cad, body, hole, merges) !== null;
       const before = reaches && !byMesh ? knownVolume(cad, body, merges) : 0;
       let after: ShapeHandle;
       try {
@@ -1109,6 +1111,8 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
         throw error;
       }
       if (reaches) {
+        // The cut may be the first to go through a turned free curve, and then only its mesh says in time what it holds.
+        byMesh ||= measuredByMesh(cad, body, hole, merges, after) !== null;
         const holeVolume = byMesh ? 0 : knownVolume(cad, hole, merges);
         if (!again && (byMesh ? cutTookNothing(cad, body, after, hole, merges) : holeTookNothing(before, knownVolume(cad, after, merges), holeVolume))) {
           const threshold = byMesh ? 0 : holeMissedBelow(before, holeVolume);
@@ -1162,7 +1166,7 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
     facetedMeshSolids = faceted;
     meshRebuiltSolids = meshRebuilt;
     const first = result;
-    const holdsLess = (second: ShapeHandle) => missedByMesh
+    const holdsLess = (second: ShapeHandle) => missedByMesh || hasCutTurnedCurve(cad, second)
       ? [...missedHoles.values()].some((hole) => !cutTookNothing(cad, first, second, hole, {}))
       : Math.abs(cad.getVolume(first)) - Math.abs(cad.getVolume(second)) > (missed ?? 0);
     if (kept === null || !holdsLess(kept)) {
@@ -2218,6 +2222,7 @@ function prepareSession(activeCad: OcctKernel, request: Extract<CadModifierWorke
       ...(faces ? { faces } : {}),
       ...(exactReport ? { exactReport } : {}),
       ...(flushedParts ? { flushParts: true as const } : {}),
+      ...(request.eaves ? { eaveEdgeIds: eaveEdgeIds(activeCad, baseShape, edgeInfos) } : {}),
     } satisfies CadModifierWorkerResponse,
     transfer: faces?.mesh ? [faces.mesh.positions.buffer, faces.mesh.indices.buffer, faces.mesh.triangleFaces.buffer] : [],
   };
@@ -2319,14 +2324,21 @@ function answerPreview(activeCad: OcctKernel, request: EdgePreviewRequest, liste
       componentResults.push(lid);
     }
     // A moulding (Discussion #3106) is one too, along edges of the whole one.
-    let openCorners = 0;
+    let openCorners = 0, missingPipes = 0;
     if (request.kind === "moulding") {
       if (!request.mouldingProfile) throw new Error(MOULDING_FAILED_MESSAGE);
       const faces = activeCad.getSubShapes(baseShape, "face");
       const edges = selected.map(({ id, edge }) => ({ edge, faces: (edgeInfos.find((info) => info.id === id)?.faceIds ?? []).map((face) => faces[face]) }));
-      const made = mouldingSolid(activeCad, edges, { profile: request.mouldingProfile, otherFace: request.moulding?.otherFace === true });
-      openCorners = made.openCorners;
-      componentResults.push(made.solid);
+      const gutter = request.moulding?.profile === "gutter" ? request.moulding.gutter : undefined;
+      if (gutter) {
+        const laid = gutterSolids(activeCad, baseShape, edges, gutter);
+        componentResults.push(laid.gutter, ...laid.pipes);
+        ({ openCorners, missingPipes } = laid);
+      } else {
+        const made = mouldingSolid(activeCad, edges, { profile: request.mouldingProfile, otherFace: request.moulding?.otherFace === true });
+        openCorners = made.openCorners;
+        componentResults.push(made.solid);
+      }
     }
     for (let owner = 0; request.kind !== "lid" && request.kind !== "moulding" && owner < baseSolids.length; owner += 1) {
       const solid = baseSolids[owner];
@@ -2562,7 +2574,7 @@ function answerPreview(activeCad: OcctKernel, request: EdgePreviewRequest, liste
     // A Chamfillet is meshed as finely as the quality asks, like every other treatment: its own 0.0025 mm and 0.028 rad
     // gave a 31 mm star 195,263 triangles and a design of 50 such bodies minutes to open (Discussion #1042). Its blend
     // shades smooth from the kernel's normals; lib/cadMeshRelief.ts lightens the bodies it meshed before.
-    const loose = cadModifierTessellationDeflection(request.quality, Math.min(request.amount, request.endAmount ?? request.amount, request.sideAmount ?? request.amount), request.minDeflection);
+    const loose = cadModifierTessellationDeflection(request.quality, Math.min(request.moulding?.profile === "gutter" ? request.moulding.gutter?.wall ?? request.amount : request.amount, request.endAmount ?? request.amount, request.sideAmount ?? request.amount), request.minDeflection);
     const capped = cadModifierCappedDeflection(request.quality, loose);
     const meshed = meshTreatedBody(activeCad, [...componentResults], result, loose, capped);
     // The body may have been replaced by fresh copies, meshed with the old angle.
@@ -2598,7 +2610,7 @@ function answerPreview(activeCad: OcctKernel, request: EdgePreviewRequest, liste
       };
     });
     post(
-      { type: "preview", requestId: request.requestId, positions: mesh.positions, normals: mesh.normals, indices: mesh.indices, triangleCount: mesh.triangleCount, brep, displayEdges, components, deflection, ...(cornerEdgeIds.length ? { cornerEdgeIds: listed(cornerEdgeIds) } : {}), ...(innerCorners.count ? { innerCorners: { count: innerCorners.count, amount: innerCorners.amount } } : {}), ...(openCorners ? { openCorners } : {}) },
+      { type: "preview", requestId: request.requestId, positions: mesh.positions, normals: mesh.normals, indices: mesh.indices, triangleCount: mesh.triangleCount, brep, displayEdges, components, deflection, ...(cornerEdgeIds.length ? { cornerEdgeIds: listed(cornerEdgeIds) } : {}), ...(innerCorners.count ? { innerCorners: { count: innerCorners.count, amount: innerCorners.amount } } : {}), ...(openCorners ? { openCorners } : {}), ...(missingPipes ? { missingPipes } : {}) },
       // Each buffer once: a buffer listed twice cannot be handed over.
       [...new Set([
         mesh.positions.buffer,

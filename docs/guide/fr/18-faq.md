@@ -26,6 +26,12 @@ Pour en savoir plus : [Vos designs, votre sauvegarde](chapter:files-and-saving#v
 
 Pour en savoir plus : [Versions précédentes](chapter:files-and-saving#versions-precedentes)
 
+### Pourquoi le navigateur dit-il que mon dossier de sauvegarde contient des fichiers système ?
+
+Le message vient du navigateur, pas de layerling, et ne signifie pas qu'il y a un problème avec vos fichiers. Chrome et Edge n'ouvrent les dossiers Téléchargements, Documents et Bureau eux-mêmes à aucune page web, quel que soit leur contenu. Créez un dossier à l'intérieur, par exemple « layerling backups » dans Téléchargements, et choisissez-le sous {{ui:backups.folder}}. Un dossier sur un autre disque ou synchronisé avec le cloud reste plus sûr, car il survit à une panne de disque.
+
+Pour en savoir plus : [Versions précédentes](chapter:files-and-saving#versions-precedentes)
+
 ### Comment sauvegarder dans un dossier sur iPhone ou iPad ?
 
 Sur iPhone et iPad, {{ui:dashboard.backupAll}} transmet le fichier ZIP au menu de partage. Choisissez-y « Enregistrer dans Fichiers » et un dossier, par exemple sur l'iPad ou dans iCloud Drive. Si l'emballage prend plus de temps, un toucher sur {{ui:status.backupShareNow}} dans le message ouvre le menu, car Safari exige pour cela un toucher récent. Si vous fermez le menu sans enregistrer, le message propose {{ui:status.saveAsDownload}}. En téléchargement, Safari demande s'il faut télécharger le fichier « sur layerling.com » ; cela signifie : depuis layerling.com.
@@ -636,6 +642,12 @@ Oui. La section [Toutes les formes d'un coup d'œil](chapter:shapes#toutes-les-f
 
 Pour en savoir plus : [Toutes les formes d'un coup d'œil](chapter:shapes#toutes-les-formes-d-un-coup-d-il)
 
+### Comment aligner deux pièces vissées lorsqu’elles sont serrées à fond ?
+
+Placez les deux pièces sur le plan de travail exactement comme elles doivent se trouver une fois vissées à fond, repères alignés et faces en contact. Sélectionnez les deux pièces et lancez {{ui:inspector.matchThreads}} depuis le panneau des propriétés, le menu contextuel ou la recherche de commandes : layerling ajuste {{ui:prop.threadStartAngle}} sur l’un des filetages afin que les flancs porteurs se touchent jeu rattrapé. Après un court essai d’impression, affinez {{ui:prop.threadStartAngle}} des quelques degrés restants si les faces imprimées ou le pied d’éléphant décalent légèrement la butée.
+
+Pour en savoir plus : [Filetages pour l'impression 3D](chapter:threads-and-mechanics#filetages-pour-l-impression-3d)
+
 ## Impression et export
 
 ### STL, 3MF, OBJ ou STEP : lequel choisir ?
@@ -772,7 +784,7 @@ Pour en savoir plus : [Utiliser layerling à l'école et en classe](chapter:offl
 
 ### Comment signaler un bug ou demander quelque chose ?
 
-{{ui:editor.bugReport}}, dans le pied de page, enregistre un ZIP contenant le design et un court texte sur la version et le navigateur ; il ne contient rien de personnel. Joignez-le sur le forum ou dans les discussions sur GitHub. Les questions et les souhaits sont les bienvenus aux deux endroits.
+{{ui:editor.bugReport}}, dans le pied de page, enregistre un ZIP contenant le design et un court texte sur la version, l'adresse web et le navigateur ; il ne contient rien de personnel, hormis l'adresse web si vous utilisez votre propre copie. Joignez-le sur le forum ou dans les discussions sur GitHub. Les questions et les souhaits sont les bienvenus aux deux endroits.
 
 Pour en savoir plus : [Signaler un bug](chapter:files-and-saving#signaler-un-bug) et [Aide et commentaires](chapter:offline-and-install#aide-et-commentaires)
 

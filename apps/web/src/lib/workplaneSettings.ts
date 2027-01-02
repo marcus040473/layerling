@@ -1160,6 +1160,9 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.gridfinityMagnetGap = optionalShapeNumber(source.gridfinityMagnetGap, fallbackEntry?.gridfinityMagnetGap, MIN_MAGNET_POCKET_GAP, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.gridfinityMagnetShape = source.gridfinityMagnetShape === "hex" || source.gridfinityMagnetShape === "round" ? source.gridfinityMagnetShape : fallbackEntry?.gridfinityMagnetShape;
       entry.gridfinityHalfGrid = typeof source.gridfinityHalfGrid === "boolean" ? source.gridfinityHalfGrid : fallbackEntry?.gridfinityHalfGrid;
+      entry.gridfinityHalfAtEdge = typeof source.gridfinityHalfAtEdge === "boolean" ? source.gridfinityHalfAtEdge : fallbackEntry?.gridfinityHalfAtEdge;
+      entry.gridfinityHalfAtEdgeX = source.gridfinityHalfAtEdgeX === "left" || source.gridfinityHalfAtEdgeX === "right" ? source.gridfinityHalfAtEdgeX : fallbackEntry?.gridfinityHalfAtEdgeX;
+      entry.gridfinityHalfAtEdgeZ = source.gridfinityHalfAtEdgeZ === "back" || source.gridfinityHalfAtEdgeZ === "front" ? source.gridfinityHalfAtEdgeZ : fallbackEntry?.gridfinityHalfAtEdgeZ;
       entry.gridfinityLargePlate = typeof source.gridfinityLargePlate === "boolean" ? source.gridfinityLargePlate : fallbackEntry?.gridfinityLargePlate;
       entry.gridfinitySwallowtail = typeof source.gridfinitySwallowtail === "boolean" ? source.gridfinitySwallowtail : fallbackEntry?.gridfinitySwallowtail;
       entry.gridfinityClipNotches = typeof source.gridfinityClipNotches === "boolean" ? source.gridfinityClipNotches : fallbackEntry?.gridfinityClipNotches;
@@ -1484,6 +1487,9 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.threadBoltClearance = optionalShapeNumber(source.threadBoltClearance, fallbackEntry?.threadBoltClearance, 0, 1);
       entry.threadAxialClearance = optionalShapeNumber(source.threadAxialClearance, fallbackEntry?.threadAxialClearance, 0, 1);
       entry.threadStarts = optionalShapeNumber(source.threadStarts, fallbackEntry?.threadStarts, 1, 8, true);
+      entry.threadStartAngle = typeof source.threadStartAngle === "number" && Number.isFinite(source.threadStartAngle)
+        ? ((Math.round(((((source.threadStartAngle % 360) + 360) % 360)) * 100) / 100) % 360)
+        : fallbackEntry?.threadStartAngle;
       entry.threadDepth = optionalShapeNumber(source.threadDepth, fallbackEntry?.threadDepth, 0.01, 3 * MAX_THREAD_DIAMETER);
       entry.threadFlankAngle = optionalShapeNumber(source.threadFlankAngle, fallbackEntry?.threadFlankAngle, 10, 90);
       entry.threadQuality = optionalShapeNumber(source.threadQuality, fallbackEntry?.threadQuality, MIN_THREAD_QUALITY, MAX_THREAD_QUALITY, true);

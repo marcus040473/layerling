@@ -1,4 +1,4 @@
-import { JoinType, type BoundingBox, type OcctKernel, type ShapeHandle } from "occt-wasm";
+import { JoinType, type OcctKernel, type ShapeHandle } from "occt-wasm";
 import { tessellateCappingFlatGaps } from "@/lib/cadRuledStrips";
 import { EdgeTable } from "@/lib/edgeTable";
 import { weldFlatOnGrid } from "@/lib/gridWeld";
@@ -180,6 +180,49 @@ function regionPrism(cad: OcctKernel, region: ReturnType<typeof cadSketchRegions
 }
 
 /**
+ * For each region, the insides of other non-overlapping regions that its line reaches into: those openings are cut from
+ * this region's line too, so the rim of one island does not stand inside its neighbour's opening. Outlines drawn across
+ * each other (as the rings of a chain) keep their whole lines: for that pair, neither's inside cuts the other.
+ */
+function otherInsidesReached(
+  cad: OcctKernel,
+  parts: ReadonlyArray<{ outer: ShapeHandle; inner: ShapeHandle | null }>,
+  drawn: (index: number) => ShapeHandle | null,
+  own: (handle: ShapeHandle) => ShapeHandle,
+): ShapeHandle[][] {
+  const cuts: ShapeHandle[][] = parts.map(() => []);
+  if (parts.length < 2) return cuts;
+  const boxes = parts.map(({ outer, inner }) => ({
+    outer: cad.getBoundingBox(outer, false),
+    // A line wide enough to fill its region leaves no inside, and nothing has no box.
+    inner: inner && cad.getVolume(inner) > 1e-9 ? cad.getBoundingBox(inner, false) : null,
+  }));
+  const common = (a: ShapeHandle, b: ShapeHandle) => cad.getVolume(own(cad.common(a, b))) > 1e-6;
+  const pairCrosses = new Map<string, boolean>();
+  const crosses = (a: number, b: number) => {
+    const key = a < b ? `${a}:${b}` : `${b}:${a}`;
+    let hit = pairCrosses.get(key);
+    if (hit === undefined) {
+      const one = drawn(a), two = drawn(b);
+      hit = !one || !two || common(one, two);
+      pairCrosses.set(key, hit);
+    }
+    return hit;
+  };
+  for (let index = 0; index < parts.length; index += 1) {
+    for (let other = 0; other < parts.length; other += 1) {
+      const a = boxes[index].outer;
+      const b = boxes[other].inner;
+      const { inner } = parts[other];
+      if (other === index || !inner || !b || a.xmax <= b.xmin || b.xmax <= a.xmin || a.zmax <= b.zmin || b.zmax <= a.zmin) continue;
+      if (!common(parts[index].outer, inner) || crosses(index, other)) continue;
+      cuts[index].push(inner);
+    }
+  }
+  return cuts;
+}
+
+/**
  * A stroked sketch (#154) or a widened one (#215) as an exact solid: the closed outlines moved
  * in or out by the kernel, so a line stays a plane, an arc a cylinder and a curve a single
  * spline face - not the hundreds of short straight pieces the polygon stroke makes, which the
@@ -216,27 +259,41 @@ export function buildStrokedSketchSolid(cad: OcctKernel, profile: SketchProfile,
             ? [-stroke.width, null]
             : [stroke.width / 2, -stroke.width / 2];
     const state = { microEdge: false };
-    let result: ShapeHandle | null = null;
-    const pieceBoxes: BoundingBox[] = [];
+    const parts: Array<{ outer: ShapeHandle; inner: ShapeHandle | null }> = [];
     for (const region of regions) {
       const outer = regionPrism(cad, region, outerDelta, join, height, state, own);
       if (!outer) return null;
-      let piece = outer;
+      let inner: ShapeHandle | null = null;
       if (innerDelta !== null) {
-        const inner = regionPrism(cad, region, innerDelta, join, height + 2, state, own);
-        if (!inner) return null;
-        piece = own(cad.cut(outer, own(cad.translate(inner, 0, -1, 0))));
+        const inside = regionPrism(cad, region, innerDelta, join, height + 2, state, own);
+        if (!inside) return null;
+        inner = own(cad.translate(inside, 0, -1, 0));
       }
-      pieceBoxes.push(cad.getBoundingBox(piece, false));
-      result = result ? own(cad.fuse(result, piece)) : piece;
+      parts.push({ outer, inner });
     }
-    if (!result || !cad.isValid(result) || !(cad.getVolume(result) > 1e-9)) return null;
+    // Islands closer together than the line is wide: each one's line is cut by the insides of non-overlapping
+    // neighbours it reaches into, not only by its own, or it stood in the neighbour's opening. Outlines drawn across
+    // each other keep their whole lines; islands further apart are built as before.
+    const drawn = new Map<number, ShapeHandle | null>();
+    const otherInsides = otherInsidesReached(cad, parts, (index) => {
+      if (!drawn.has(index)) drawn.set(index, regionPrism(cad, regions[index], 0, join, height, state, own));
+      return drawn.get(index)!;
+    }, own);
+    const shared = otherInsides.some((list) => list.length > 0);
+    const pieces = parts.map(({ outer, inner }, index) => {
+      let piece = inner ? own(cad.cut(outer, inner)) : outer;
+      for (const neighbour of otherInsides[index]) piece = own(cad.cut(piece, neighbour));
+      return piece;
+    });
+    const pieceBoxes = pieces.map((piece) => cad.getBoundingBox(piece, false));
+    const result = pieces.slice(1).reduce((whole, piece) => own(cad.fuse(whole, piece)), pieces[0]);
+    if (!cad.isValid(result) || !(cad.getVolume(result) > 1e-9)) return null;
     // Two walls grown into each other can lose one of them in the fuse, and the rest is still a valid solid (#982: the rim of a
     // mirrored "Rb" kept the R alone). The whole has to reach as far as every piece did.
     const box = cad.getBoundingBox(result, false);
     const reach = 1e-3;
     if (pieceBoxes.some((piece) => piece.xmin < box.xmin - reach || piece.xmax > box.xmax + reach || piece.zmin < box.zmin - reach || piece.zmax > box.zmax + reach)) return null;
-    if (state.microEdge && hasCrackedOffsetMesh(cad, result, profile)) return null;
+    if ((state.microEdge || shared) && hasCrackedOffsetMesh(cad, result, profile)) return null;
     returned = result;
     return returned;
   } catch (error) {

@@ -205,6 +205,7 @@ export type LayerlingMcpCommandName =
   | "import_mesh"
   | "update_object"
   | "align_objects"
+  | "match_threads"
   | "lay_flat"
   | "place_on_face"
   | "perforate_face"
@@ -418,10 +419,10 @@ const MCP_NULL_FIELDS = new Set(["rotationPivot", "stroke", "letterEdge", "textP
  * change_edge_treatment an end radius, and without ids the remove actions for points and guide lines remove them all.
  */
 const MCP_NULL_LEFT_OUT = new Set(["create_shape", "update_object", "array_objects", "wrap_around_cylinder", "add_moulding", "break_bricks", "view_mode", "reference_image", "paint_object", "create_tool_insert", "create_light_letters", "make_mold", "make_adapter", "create_stepper_motor", "loft_sketches", "magnet_pocket", "drilling_jig", "texture_surface", "jigsaw_puzzle", "fit_piece",
-  "select_objects", "align_objects", "mate_faces", "perforate_face", "thread_insert", "stencil_bridges", "push_face", "layer_icon", "create_qr_code", "create_sbc_board", "create_fan", "create_linear_rail", "create_linear_carriage",
+  "select_objects", "align_objects", "match_threads", "mate_faces", "perforate_face", "thread_insert", "stencil_bridges", "push_face", "layer_icon", "create_qr_code", "create_sbc_board", "create_fan", "create_linear_rail", "create_linear_carriage",
   "create_folding_handle", "create_french_cleat", "create_energy_chain", "printer_play", "hull_objects", "make_cable_channel", "take_rotation_as_zero", "simplify_mesh", "split_objects", "hollow_object", "measure_section", "show_overhangs",
   "estimate_print", "check_clearance", "check_print", "focus_mode", "show_workplane", "detail_level", "measurements", "measure_angle", "set_section_view", "build_plates", "saved_view", "import_file", "export_section_svg", "sketch_from_section",
-  "export_drawing", "export_mesh", "save_project"]);
+  "export_drawing", "export_mesh", "save_project", "split_bolt", "list_backups", "close_group", "ungroup_objects", "make_lid", "cookie_cutter"]);
 
 /** The fields of texture_surface for which null is an answer of its own: it takes the drawn region or the upright text off. */
 const MCP_NULL_TEXTURE_FIELDS = new Set(["region", "textVertical"]);
@@ -429,12 +430,18 @@ const MCP_NULL_TEXTURE_FIELDS = new Set(["region", "textVertical"]);
 /** And of layer_icon: it takes the key ring, the text on the back or the inlay off, as layer_text does. */
 const MCP_NULL_ICON_FIELDS = new Set(["keyring", "back", "flush"]);
 
+export const MCP_LID_SWITCH_KEYS = [
+  "fitNeck", "magnets", "cornerScrews", "twoCorners", "hinge", "hingePrintPin", "hingeTeardrop", "hingeEndPlugs",
+  "hingeWallFill", "hingeSnap", "hingeDots", "clickBumps", "slideStops", "flushBase", "openThrough", "tether",
+  "flipTop", "latchBack", "latchInPlace", "stackTop", "stackNoFoot", "gasket", "leaveOpenings", "centreOnPlate", "placeOnBox",
+] as const;
+
 /** The optional fields for which an empty text counts as left out: some assistants fill what they do not use with one. */
 const MCP_BLANK_LEFT_OUT: Record<string, readonly string[]> = {
   flexi_joints: ["axis", "bend", "joints", "clearance", "swing", "size", "start", "end"],
   cookie_cutter: ["wall", "height", "rim", "rimHeight", "edge", "imprint", "bridgeCount", "bridge", "bridgeHeight", "plate", "fillet", "mirror", "inner", "innerEdge", "stamp", "stampClearance", "stampThickness", "stampRelief", "stampPattern", "stampHandle", "stampPocketFit"],
   push_face: ["inset", "radius", "depth", "separate"],
-  make_cable_channel: ["diameter", "width", "minBend", "minWall", "upright", "level", "apply"],
+  make_cable_channel: ["shape", "diameter", "width", "minBend", "minWall", "upright", "level", "apply"],
   hollow_object: ["gridCells", "stackGrip", "stackGripAt", "pocketFill", "dividerWalls", "scoops", "pockets", "stackGripSides", "outward", "keepOriginal", "stackHollow", "gridFit", "gridMagnets", "gridMagnetDiameter", "gridMagnetHeight", "gridMagnetGap", "gridMagnetShape", "gridScrews", "dividerInsert", "shelfSlope", "openWall", "openWallSupportFree"],
   offset_object: ["shrink", "asHole", "sideways"],
   import_file: ["svgWidth", "svgHeight", "keepPagePosition", "keepFilePosition", "splitColourChanges"],
@@ -443,7 +450,36 @@ const MCP_BLANK_LEFT_OUT: Record<string, readonly string[]> = {
   support_rib: ["height", "nozzle", "layerHeight", "firstLayer", "bridgeSpacing", "footWidth", "filletRadius", "topRadius", "thickness", "gap", "bridgeWidth", "bridgeGap", "footThickness", "point", "normal", "bundle"],
   stencil_bridges: ["width", "count", "height"],
   layer_icon: ["count"],
-  layer_text: ["gap"],
+  layer_text: ["gap", "vertical", "twoLines", "plate", "names"],
+  split_bolt: ["pins", "pinPlay", "filament"],
+  show_overhangs: ["enabled"],
+  set_section_view: ["enabled", "center", "flipped", "showPlane", "followView", "moveWithCamera"],
+  saved_view: ["frame", "lookOntoWorkplane"],
+  add_note: ["forAi", "at"],
+  update_note: ["forAi"],
+  select_objects: ["invert", "sameColor"],
+  list_backups: ["all"],
+  close_group: ["cancel"],
+  ungroup_objects: ["allLevels"],
+  create_qr_code: ["asHole", "quietZone"],
+  create_sbc_board: ["ribbonUp", "ribbonSide", "gpioUp", "lensUp", "asHole"],
+  create_fan: ["asHole"],
+  create_stepper_motor: ["asHole"],
+  create_linear_rail: ["asHole"],
+  create_linear_carriage: ["asHole"],
+  sketch_from_section: ["flipped"],
+  export_drawing: ["corners"],
+  export_mesh: ["keepOverlaps"],
+  perforate_face: ["corners", "toCenter", "headOnFarSide", "centerHole", "rack", "topLayerColor"],
+  make_lid: MCP_LID_SWITCH_KEYS,
+  make_mold: [
+    "kind", "dieMode", "dieDetail", "direction", "castMaterial", "outer", "output", "pieces", "pour", "boxShape", "moldMaterial",
+    "wall", "gap", "floor", "above", "parting", "openTilt", "openTurn", "shrinkage", "density", "allowance", "mixA", "mixB", "price",
+    "draftLimit", "keySize", "keyFit", "sprueDiameter", "ventDiameter", "sprueShiftX", "sprueShiftY", "wickDiameter", "boltDiameter",
+    "screwDiameter", "drainDiameter", "material", "base", "depth", "rounding", "pinDiameter", "pinFit",
+    "autoParting", "keys", "sprue", "vents", "ears", "prySlots", "pins", "screws", "bands", "wick", "seal", "shellSplit", "drain", "ownOpenings",
+  ],
+  align_objects: ["middleOnSide", "anchorId"],
 };
 const isBlank = (value: unknown) => typeof value === "string" && !value.trim();
 
@@ -451,11 +487,11 @@ const isBlank = (value: unknown) => typeof value === "string" && !value.trim();
  * A colour as a body keeps it: "#rrggbb". A word that is none was stored as it came: the answer said done, the view drew
  * the body white and a file written had the default blue (audit gp34-77). An empty text stays what it is to each command.
  */
-function mcpColor(value: string) {
+export function mcpColor(value: string, name = "color") {
   const color = colorWithoutName(value);
   if (!color.trim() || /^#[0-9a-f]{6}$/i.test(color)) return color;
   const hex = normalizeHexColor(color);
-  if (!hex) throw new Error(`color must be a colour as #rrggbb or its English name, not "${color.slice(0, 40)}"`);
+  if (!hex) throw new Error(`${name} must be a colour as #rrggbb or its English name, not "${color.slice(0, 40)}"`);
   return hex;
 }
 

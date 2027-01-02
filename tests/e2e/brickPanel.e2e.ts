@@ -69,7 +69,7 @@ describe("the building brick in the settings panel", () => {
     const { panel } = mount("brick", { brickPlay: 0.15 }, () => {}, (fit) => fits.push(fit));
     expect(button(panel)!.textContent).toBe("Use this fit for all bricks");
     act(() => button(panel)!.click());
-    expect(fits).toEqual([{ play: 0.15, under: null, pins: null, bore: null, wall: null }]);
+    expect(fits).toEqual([{ play: 0.15, under: null, bore: null, wall: null }]);
     act(() => root?.unmount());
     expect(button(mount("brick", { locked: true }, () => {}, () => {}).panel)!.disabled).toBe(true);
     act(() => root?.unmount());
@@ -83,12 +83,18 @@ describe("the building brick in the settings panel", () => {
     expect(rowNamed(panel, "Fit of the tubes (mm)")).toBeUndefined();
     expect(rowNamed(panel, "Fit of the pins (mm)")).toBeUndefined();
     act(() => own(panel)!.click());
-    expect(patches.at(-1)).toMatchObject({ brickPlay: 0.1, brickPlayUnder: 0.1, brickPlayPins: 0.1 });
+    expect(patches.at(-1)).toMatchObject({ brickPlay: 0.1, brickPlayUnder: 0.1 });
+    expect(patches.at(-1)?.brickPlayPins).toBeUndefined();
     act(() => root?.unmount());
     const set = mount("brick", { brickPlay: 0, brickPlayUnder: 0.1 }, (patch) => patches.push(patch)).panel;
     expect(Number(field(set, "Fit (mm)").value)).toBe(0);
-    // Each slider moves its own part: pins that followed the tubes stay as they were.
+    // A tubes-only brick does not write a hidden pin fit; a window (both tubes and pins) keeps its pins unchanged.
     type(field(set, "Fit of the tubes (mm)"), "0.15");
+    expect(patches.at(-1)).toMatchObject({ brickPlay: 0, brickPlayUnder: 0.15 });
+    expect(patches.at(-1)?.brickPlayPins).toBeUndefined();
+    act(() => root?.unmount());
+    const win = mount("brick", { brickType: "window", brickPlates: 6, brickPlay: 0, brickPlayUnder: 0.1 }, (patch) => patches.push(patch)).panel;
+    type(field(win, "Fit of the tubes (mm)"), "0.15");
     expect(patches.at(-1)).toMatchObject({ brickPlay: 0, brickPlayUnder: 0.15, brickPlayPins: 0.1 });
     act(() => root?.unmount());
     const narrow = mount("brick", { brickWidth: 1, brickPlay: 0, brickPlayUnder: 0.1 }, (patch) => patches.push(patch)).panel;

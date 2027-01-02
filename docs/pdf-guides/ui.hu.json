@@ -1,0 +1,249 @@
+{
+  "or": "vagy",
+  "continued": "{name} (folytatás)",
+  "version": "{version} verzió",
+  "macNote": "Mac / iPad: ⌘ (Cmd) = Ctrl · Option = Alt",
+  "hub": {
+    "pageTitle": "layerling — Nyomtatható PDF útmutatók és puskák",
+    "metaDescription": "Minden PDF közvetlenül a layerlingből készül magyarul. Mentsd el offline, nyomtasd ki a 2 oldalas puskákat az asztalodra, vagy oszd ki az órán.",
+    "claim": "Ingyenes 3D CAD a böngészőben — fiók és felhő nélkül",
+    "h1": "Nyomtatható PDF útmutatók és puskák",
+    "intro": "Minden PDF közvetlenül a layerlingből készül magyarul. Mentsd el offline, nyomtasd ki a 2 oldalas puskákat az asztalodra, vagy oszd ki az órán.",
+    "download": "PDF letöltése",
+    "openEditor": "layerling megnyitása",
+    "badgeAllLangs": "28 nyelv",
+    "cards": {
+      "shapes": {
+        "title": "Alakzatkatalógus",
+        "meta": "~125 oldal · Teljes referencia",
+        "desc": "A könyvtár minden alakzata ikonnal, alapértékekkel, tartományokkal és tippekkel."
+      },
+      "tools": {
+        "title": "Eszközök, beállítások és gyorsbillentyűk",
+        "meta": "~22 oldal · Teljes referencia",
+        "desc": "Mind a kilenc beállítási terület, közös tulajdonságok, eszközök és gyorsbillentyűk."
+      },
+      "cheatsheet": {
+        "title": "Gyorsbillentyű- és egérpuska",
+        "meta": "2 oldal · Asztali kártya",
+        "desc": "A legfontosabb gyorsbillentyűk, görgőtrükkök és vázlatbillentyűk egy kétoldalas lapon."
+      },
+      "3dprint": {
+        "title": "3D nyomtatás és illesztések",
+        "meta": "2 oldal · Gyakorlati útmutató",
+        "desc": "Beépített hézagok menetekhez, zsanérokhoz, fecskefarkakhoz, csapágyakhoz és mágnesekhez."
+      },
+      "sketch": {
+        "title": "Vázlat mód gyorsútmutató",
+        "meta": "2–3 oldal · 2D-ből 3D",
+        "desc": "Rajzeszközök, Bézier-fogantyúk, segédvonalak, mintakép, SVG import és gyorsbillentyűk."
+      },
+      "quickstart": {
+        "title": "Gyors kezdés és iskolai útmutató",
+        "meta": "2 oldal · Első darab 10 perc alatt",
+        "desc": "Lépésről lépésre kezdőknek és iskoláknak: alapformák, kivágás, csoportosítás, igazítás, STL/3MF és Egyszerű mód."
+      },
+      "hardware": {
+        "title": "Kötőelem- és szabványtáblázat",
+        "meta": "3–4 oldal · Tolómérő mellé",
+        "desc": "Beépített méretek: DIN csavarok és alátétek, hőre olvasztható betétek, csapágyak, NEMA-17, csatlakozók és Gridfinity."
+      }
+    }
+  },
+  "cheatsheet": {
+    "title": "Gyorsbillentyű- és egérpuska",
+    "subtitle": "A legfontosabb gyorsbillentyűk, görgőtrükkök és vázlatbillentyűk egy kétoldalas lapon.",
+    "badge": "Asztali kártya",
+    "mouseTitle": "Egér, görgő és számmezők",
+    "mouseRows": [
+      [
+        "Húzás + Shift",
+        "Mozgatás egy tengely mentén · Arányos méretezés · Forgatás 11,25° / 45° lépésben"
+      ],
+      [
+        "Húzás + Alt",
+        "Másolat húzása · Méretezés középpontból · Illesztés szüneteltetése"
+      ],
+      [
+        "J + Húzás / Nyilak",
+        "Mozgatás az alakzat saját elforgatott tengelyei mentén"
+      ],
+      [
+        "Görgő számmezőben",
+        "Léptetés a mező lépésközével (Shift nagyobb · Ctrl 0,1× · Alt 0,01×)"
+      ],
+      [
+        "Képletek minden mezőben",
+        "Írj műveleteket pl. (40+2)/2, százalékot pl. 50% vagy mértékegységet pl. 5/8 in"
+      ],
+      [
+        "Shift+Enter / Alt+Enter",
+        "Mindhárom tengely arányos skálázása / növelés középről"
+      ]
+    ]
+  },
+  "3dprint": {
+    "title": "3D nyomtatás és illesztések",
+    "subtitle": "Beépített hézagok menetekhez, zsanérokhoz, fecskefarkakhoz, csapágyakhoz és mágnesekhez.",
+    "badge": "Gyakorlati útmutató",
+    "clearancesTitle": "Beépített hézagok és tűrések",
+    "colPart": "Funkció / elem",
+    "colDefault": "Alapérték",
+    "colRange": "Tartomány / szabály",
+    "colTip": "Mikor állítsd",
+    "rulesTitle": "Gyakorlati FDM nyomtatási szabályok",
+    "checksTitle": "Beépített ellenőrző eszközök",
+    "clearanceTips": {
+      "thread": "XY hézag külső és belső menet között. 0,25 mm szoros illesztéshez, 0,5 mm régebbi nyomtatókhoz.",
+      "hinge": "Hézag a csap körül egyben nyomtatott zsanéroknál. 0,4 mm a legtöbb FDM nyomtatón szépen elválik.",
+      "bearing": "Sugárirányú hézag a nyomtatott csapágy gyűrűi között. Növeld kissé, ha összeragadnak.",
+      "dovetail": "Kivágás módban minden oldalhoz hozzáadódik, hogy a párja könnyen becsússzon.",
+      "gridfinity": "Alap 0,25 mm hézag a 42 mm-es rácson; alap falvastagság 0,95 mm.",
+      "magnet": "0,2 mm extra mélységet és 1 mm ragasztóüreget ad; igazítsd a hézagot igény szerint.",
+      "overhang": "Ennél meredekebb felületeket jelöl ki a Nyomtatás ellenőrzése."
+    },
+    "rules": [
+      [
+        "Vízszintes furatok: csepp alak",
+        "A kerek vízszintes furat teteje belóg. Használj Csepp furatot (45°-os csúcs) támasz nélkül."
+      ],
+      [
+        "Lapjára fektetés & tárgyasztalra ejtés",
+        "A D billentyű leteszi a lebegő elemeket, a Felületre fektetés pedig a legnagyobb síkot teszi alulra."
+      ],
+      [
+        "Döntött alkatrészek: támaszborda",
+        "45°-nál sokszor elég egy vékony letörhető támaszborda teljes támasz helyett."
+      ],
+      [
+        "Ellenőrzés szeletelés előtt",
+        "Használd a Hézag ellenőrzése, Nyomtatás ellenőrzése és Nyomtatáselemzés eszközöket."
+      ]
+    ]
+  },
+  "sketch": {
+    "title": "Vázlat mód gyorsútmutató",
+    "subtitle": "Rajzeszközök, Bézier-fogantyúk, segédvonalak, mintakép, SVG import és gyorsbillentyűk.",
+    "badge": "2D → 3D",
+    "workflowTitle": "2D vázlatból 3D test",
+    "toolsTitle": "Vázlateszközök",
+    "shortcutsTitle": "Fontos vázlat gyorsbillentyűk",
+    "colTool": "Eszköz",
+    "colDesc": "Mire való",
+    "colKeys": "Billentyűk",
+    "colAction": "Művelet",
+    "workflow": [
+      [
+        "1. Vázlat indítása",
+        "Válaszd a Kihúzás, Forgatás vagy Pálya mentén eszközt, vagy kattints a Vázlat felületről gombra."
+      ],
+      [
+        "2. Rajzolás és finomítás",
+        "Vonal, Ív, Bézier-görbe, Lágy görbe vagy kész formák. Segédvonal (6) és középről (7)."
+      ],
+      [
+        "3. Átrajzolás vagy SVG",
+        "Helyezz alá méretarányos mintaképet vagy importálj SVG-t 1:1 méretben."
+      ],
+      [
+        "4. Létrehozás és módosítás",
+        "A Vázlat befejezése létrehozza a 3D testet. Dupla kattintással bármikor újra szerkeszthető."
+      ]
+    ]
+  },
+  "quickstart": {
+    "title": "Gyors kezdés és iskolai útmutató",
+    "subtitle": "Lépésről lépésre kezdőknek és iskoláknak: alapformák, kivágás, csoportosítás, igazítás, STL/3MF és Egyszerű mód.",
+    "badge": "Első darab 10 perc alatt",
+    "stepsTitle": "Első alkatrész 6 lépésben",
+    "classroomTitle": "Hasznos iskoláknak és kezdőknek",
+    "keysTitle": "A 12 legfontosabb gyorsbillentyű",
+    "colKeys": "Billentyűk",
+    "colAction": "Művelet",
+    "steps": [
+      [
+        "1. Alapforma elhelyezése",
+        "Húzz egy Téglatestet vagy Hengert az asztalra, és írd be a pontos millimétereket."
+      ],
+      [
+        "2. Kivágás készítése",
+        "Adj hozzá egy másik formát, nyomd meg a H gombot (Kivágás), és mozgasd a helyére."
+      ],
+      [
+        "3. Pontos igazítás",
+        "Jelöld ki mindkettőt, nyomd meg az L gombot (Igazítás), és kattints a középső pontokra."
+      ],
+      [
+        "4. Csoportosítás egy testté",
+        "Nyomd meg a Ctrl+G (Csoportosítás) kombinációt. Dupla kattintással később módosítható."
+      ],
+      [
+        "5. Lekerekítés vagy szöveg",
+        "Nyomj B (Lekerekítés) vagy Shift+B (Letörés) billentyűt, vagy adj hozzá Szöveget."
+      ],
+      [
+        "6. Exportálás 3D nyomtatáshoz",
+        "Nyomd meg a Ctrl+E gombot, válassz STL vagy 3MF formátumot, és nyisd meg a szeletelőben."
+      ]
+    ],
+    "classroom": [
+      [
+        "Fiók nélkül, offline is működik",
+        "A tervek helyben maradnak a böngészőben vagy .lyl fájlban — semmi nem megy felhőbe."
+      ],
+      [
+        "Egyszerű mód diákoknak",
+        "Beállítások → Megjelenés: rövidebb formalista, nagyobb gombok és tiszta kezdőlap."
+      ],
+      [
+        "Számológép minden mezőben",
+        "Írj (40+2)/2, 50% vagy 5/8 in értéket. Ctrl+Z bármikor visszavon, az Előzmények pedig visszaléptet."
+      ],
+      [
+        "Beépített biztonság",
+        "Automatikus mentések munka közben és Nyomtatás ellenőrzése export előtt."
+      ]
+    ]
+  },
+  "hardware": {
+    "title": "Kötőelem- és szabványtáblázat",
+    "subtitle": "Beépített méretek: DIN csavarok és alátétek, hőre olvasztható betétek, csapágyak, NEMA-17, csatlakozók és Gridfinity.",
+    "badge": "Tolómérő mellé",
+    "screwsTitle": "Metrikus csavarfuratok (DIN 912 / 7991) és ISO 7089 alátétek",
+    "colSize": "Méret",
+    "colClearance": "Átmenő Ø",
+    "colCbHead": "Süllyesztés Ø × mély.",
+    "colCsHead": "Kúpos Ø (90°)",
+    "colWasher": "Alátét külső × vast.",
+    "insertsTitle": "Hőre olvasztható menetbetétek",
+    "colInsertHole": "Furat Ø",
+    "colInsertDepth": "Min. mélység",
+    "colInsertWall": "Min. fal",
+    "bearingsTitle": "Szabványos csapágyak és NEMA-17 léptetőmotorok",
+    "colName": "Típus",
+    "colDims": "Méretek (mm)",
+    "colNotes": "Megjegyzések",
+    "portsTitle": "Csatlakozó- és gombkivágások",
+    "colPort": "Port",
+    "colPortSize": "Kivágás Sz × M (mm)",
+    "colPortProfile": "Profil",
+    "systemsTitle": "Moduláris rendszerek (Gridfinity és NEMA-17)",
+    "systemsRows": [
+      [
+        "Gridfinity alaprács",
+        "42 × 42 mm · 1U = 7 mm",
+        "0,25 mm hézag · 0,95 mm fal · 1,2 mm alj"
+      ],
+      [
+        "Gridfinity mágnesek",
+        "Ø 6 × 2 mm (13 mm saroktól)",
+        "Opcionális mágnesfuratok"
+      ],
+      [
+        "NEMA-17 perem",
+        "42,3 × 42,3 mm · 31 mm furattáv (M3)",
+        "Ø 22 mm központosító · Ø 5 mm tengely · hossz 20/34/40/48/60 mm"
+      ]
+    ]
+  }
+}

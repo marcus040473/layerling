@@ -826,6 +826,7 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
         height,
         heartTipFillet: shape.heartTipFillet,
         heartQuality: shape.heartQuality,
+        heartTipFront: shape.heartTipFront,
       });
       break;
     case "sector":
@@ -925,6 +926,9 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
         gridfinityMagnetGap: shape.gridfinityMagnetGap,
         gridfinityMagnetShape: shape.gridfinityMagnetShape,
         gridfinityHalfGrid: shape.gridfinityHalfGrid,
+        gridfinityHalfAtEdge: shape.gridfinityHalfAtEdge,
+        gridfinityHalfAtEdgeX: shape.gridfinityHalfAtEdgeX,
+        gridfinityHalfAtEdgeZ: shape.gridfinityHalfAtEdgeZ,
         gridfinityLargePlate: shape.gridfinityLargePlate,
         gridfinitySwallowtail: shape.gridfinitySwallowtail,
         gridfinitySwallowtailCorners: shape.gridfinitySwallowtailCorners,
@@ -1192,6 +1196,7 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
         threadBoltClearance: shape.threadBoltClearance,
         threadAxialClearance: shape.threadAxialClearance,
         threadStarts: shape.threadStarts,
+        threadStartAngle: shape.threadStartAngle,
         threadDepth: shape.threadDepth,
         threadFlankAngle: shape.threadFlankAngle,
         threadQuality: shape.threadQuality,

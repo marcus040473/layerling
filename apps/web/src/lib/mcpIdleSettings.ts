@@ -1,9 +1,11 @@
 import { bentTubeSettings } from "@/lib/bentTubeGeometry";
-import { brickHasBore, brickSettings, brickTubesAndPins } from "@/lib/brick";
+import { brickHasBore, brickHasGrip, brickSettings, brickTubesAndPins } from "@/lib/brick";
 import { gridfinityLabelOutsideSlot, GRIDFINITY_MAGNET_EXTRA_DEPTH, gridfinityMagnetHole, gridfinityPlan, gridfinitySwapLabels, type GridfinityMagnetHole } from "@/lib/gridfinityGeometry";
 import { latticeTowerSettings } from "@/lib/latticeTower";
 import { lidStackNoFootFits, type LidType } from "@/lib/lidTool";
 import { settingKinds } from "@/lib/mcpShapeSettingTable.mjs";
+import { mcpLimitNote } from "@/lib/mcpLimits";
+import { normalizeScrewHoleBridge } from "@/lib/screwHoleGeometry";
 import { normalizeShaftBoreForm } from "@/lib/shaftBore";
 import { normalizeShellGrid, shellGridMagnetHole } from "@/lib/shellGridLimits";
 import { shelfConnectorPlan } from "@/lib/shelfConnector";
@@ -24,6 +26,9 @@ const given = (value: unknown) => value !== undefined && value !== null;
 
 /** A switch that is on, also where it was given as text, as the tools read it. */
 const on = (value: unknown) => value === true || (typeof value === "string" && value.trim().toLowerCase() === "true");
+
+/** A switch that is explicitly off, also where it was given as text, as the tools read it. */
+const off = (value: unknown) => value === false || (typeof value === "string" && value.trim().toLowerCase() === "false");
 
 /** What leans or twists a body (workplaneShapes.ts): no table names their kinds, and a kind without them drops them. */
 const TAPER_KEYS = ["taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth", "taperAngleWidth", "taperAngleDepth", "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ"] as const;
@@ -51,7 +56,16 @@ function idleNewSettings(shape: WorkplaneShape, params: Record<string, unknown>)
     const plan = gridfinityPlan(shape);
     // A plate's separate padding has no holes either, but its floor follows the magnet's height as the plate's does.
     const magnet = ["gridfinityMagnetDiameter", ...(plan.strip && plan.magnets ? [] : ["gridfinityMagnetHeight"]), "gridfinityMagnetGap", "gridfinityMagnetShape"];
-    notes.push(...magnetNotes(params, magnet, plan.magnetHoles.length ? gridfinityMagnetHole(shape) : null, "this part has no magnet holes, which need gridfinityMagnets: true on a bin or a baseplate without an outline"));
+    const hole = plan.magnetHoles.length ? gridfinityMagnetHole(shape) : null;
+    notes.push(...magnetNotes(params, magnet, hole, "this part has no magnet holes, which need gridfinityMagnets: true on a bin or a baseplate without an outline"));
+    if (hole) {
+      const clamped = mcpLimitNote(params, { gridfinityMagnetDiameter: hole.diameter, gridfinityMagnetHeight: hole.height, gridfinityMagnetGap: hole.gap });
+      if (clamped) notes.push(clamped);
+    }
+    const sides = ["gridfinityHalfAtEdgeX", "gridfinityHalfAtEdgeZ"] as const;
+    if (!plan.halfGrid) say(asked(params, ["gridfinityHalfAtEdge", ...sides]), "it needs a bin with gridfinityHalfGrid: true");
+    else if (!plan.halfAtEdge) say(asked(params, sides), "it needs gridfinityHalfAtEdge: true");
+    else say(asked(params, sides.filter((name) => plan.count[name === "gridfinityHalfAtEdgeX" ? "x" : "z"] % 2 === 0)), "an even number of cells stands on whole feet only");
     const heights = ["gridfinityLabelCatchShelf", "gridfinityLabelCatchWall"];
     if (shape.gridfinityLabelCatch !== true) say(heights.filter((name) => given(params[name])), "it needs gridfinityLabelCatch: true");
     else if ([...heights, "gridfinityLabelCatch"].some((name) => given(params[name]))) {
@@ -63,11 +77,22 @@ function idleNewSettings(shape: WorkplaneShape, params: Record<string, unknown>)
       }
     }
   }
-  if (shape.kind === "brick" && asked(params, ["brickPlayBore"]).length && !brickHasBore(brickSettings(shape))) {
-    say(["brickPlayBore"], "this brick has no tube with a hole underneath (it takes a hollow underside and two studs or more each way, or a round part of one stud)");
-  }
-  if (shape.kind === "brick" && asked(params, ["brickPlayPins"]).length && !brickTubesAndPins(brickSettings(shape)).pins) {
-    say(["brickPlayPins"], "this brick has no thin pins underneath (they stand where a hollow brick is one stud wide and two or more long)");
+  if (shape.kind === "brick") {
+    const settings = brickSettings(shape);
+    const has = brickTubesAndPins(settings);
+    if (given(params.brickPlayBore) && !brickHasBore(settings)) {
+      say(["brickPlayBore"], "this brick has no tube with a hole underneath (it takes a hollow underside and two studs or more each way, or a round part of one stud)");
+    }
+    if (given(params.brickPlayPins) && !has.pins) {
+      say(["brickPlayPins"], "this brick has no thin pins underneath (they stand where a hollow brick is one stud wide and two or more long)");
+    }
+    if (given(params.brickPlayUnder)) {
+      if (!brickHasGrip(settings)) {
+        say(["brickPlayUnder"], "this brick has no tubes, pins or stud holes underneath to grip the brick below");
+      } else if (!has.tubes && has.pins && settings.brickPlayPins !== undefined) {
+        say(["brickPlayUnder"], "this brick has only thin pins underneath and brickPlayPins already sets their fit");
+      }
+    }
   }
   if (shape.kind === "latticeTower") {
     const { towerPart } = latticeTowerSettings(shape);
@@ -85,6 +110,10 @@ function idleNewSettings(shape: WorkplaneShape, params: Record<string, unknown>)
     if (mode === "none") say(asked(params, ["channelDovetail", ...gap]), "the dovetail ends need bentTubeProfile uChannel without its lid, wide and high enough, and enough straight run at the ends (see channelDovetail)");
     else if (mode === "end") say(asked(params, gap), "only a socket carries the gap (channelDovetail start or both, or channelBranch socket)");
   }
+  if (shape.kind === "counterbore" && given(params.screwHoleBridge)) {
+    const clamped = mcpLimitNote(params, { screwHoleBridge: normalizeScrewHoleBridge(shape.screwHoleBridge, shape.height, shape.screwHoleHeadDepth, shape.kind) });
+    if (clamped) notes.push(clamped);
+  }
   return notes;
 }
 
@@ -92,14 +121,14 @@ function idleNewSettings(shape: WorkplaneShape, params: Record<string, unknown>)
 export function idleSettingNote(action: string, params: Record<string, unknown>, answer: unknown, shapes: readonly WorkplaneShape[]): string | null {
   if (!answer || typeof answer !== "object") return null;
   const { object, slide } = answer as Answer;
-  if (action === "make_lid" && params.slideStops === true && !slide?.stops && !slide?.stopBumps) {
+  if (action === "make_lid" && on(params.slideStops) && !slide?.stops && !slide?.stopBumps) {
     return "slideStops had no effect: it needs a lid of type slide with clickBumps, on a box with dividers across the lid's way (or slideStopBumps one, which also stops the lid before it comes out of a box without dividers).";
   }
   if (action === "make_lid" && !slide?.stopBumps) {
     const idle = ["slideStopBumps", "slideStopHeight"].filter((name) => given(params[name]));
     if (idle.length) return `${idle.join(", ")} had no effect: they shape the bumps of slideStops, which this lid does not have.`;
   }
-  if (action === "make_lid" && params.stackNoFoot === true && !lidStackNoFootFits({ type: (params.type ?? "plug") as LidType, stackTop: params.stackTop === true || params.stackTop === "true" })) {
+  if (action === "make_lid" && on(params.stackNoFoot) && !lidStackNoFootFits({ type: (params.type ?? "plug") as LidType, stackTop: on(params.stackTop) })) {
     return "stackNoFoot had no effect: it leaves out the foot under a lid with stackTop: true, which a flat lid and the kinds without a stacking top do not have.";
   }
   if (action === "hollow_object") {
@@ -113,6 +142,31 @@ export function idleSettingNote(action: string, params: Record<string, unknown>,
   }
   if (action === "jigsaw_puzzle" && params.tray !== true && given(params.trayLines)) {
     return "trayLines had no effect: it draws the cuts into the tray's floor, which is only made with tray: true.";
+  }
+  if (action === "cookie_cutter") {
+    const present = (name: string) => given(params[name]) && !(typeof params[name] === "string" && !params[name].trim());
+    const notes: string[] = [];
+    if (!on(params.stamp)) {
+      const idle = ["stampClearance", "stampThickness", "stampRelief", "stampPattern", "stampHandle", "stampPocketFit"].filter(present);
+      if (idle.length) notes.push(`${idle.join(", ")} had no effect: they only apply when stamp: true.`);
+    } else {
+      const nonZero = (name: string) => present(name) && Number(params[name]) !== 0;
+      const idleInner = [
+        ...(nonZero("plate") ? ["plate"] : []),
+        ...(nonZero("imprint") ? ["imprint"] : []),
+        ...(on(params.innerEdge) ? ["innerEdge"] : []),
+        ...(off(params.inner) ? ["inner"] : []),
+        ...["bridgeCount", "bridge", "bridgeHeight"].filter(present),
+      ];
+      if (idleInner.length) notes.push(`${idleInner.join(", ")} had no effect: with stamp: true the cutter is open inside and the separate stamp replaces inner walls, bridges and plate.`);
+      if (off(params.stampHandle) && present("stampPocketFit")) {
+        notes.push("stampPocketFit had no effect: it only applies when stampHandle is true.");
+      }
+      if (present("stampRelief") && Number(params.stampRelief) === 0 && present("stampPattern")) {
+        notes.push("stampPattern had no effect: it needs stampRelief above 0.");
+      }
+    }
+    if (notes.length) return notes.join(" ");
   }
   if (action === "make_adapter") {
     const joinA = params.joinA === "plug" || params.joinA === "sleeve" ? params.joinA : "none";

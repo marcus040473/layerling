@@ -116,6 +116,7 @@ import {
   normalizeThreadBoltClearance,
   normalizeThreadAxialClearance,
   normalizeThreadStarts,
+  normalizeThreadStartAngle,
   normalizeThreadDepth,
   normalizeThreadFlankAngle,
   threadDepthLimits,
@@ -171,6 +172,7 @@ import {
   threadsPerInchToPitch,
   type ThreadSettings, threadNutShape, threadGripFields, threadGripSettings, threadKnobNotchLimits, threadNutSizeLimits, threadWingWidthLimits } from "@/lib/threadGeometry";
 import { threadMeasuredText } from "@/lib/threadCounterpart";
+import { planThreadMatch, threadMatchFailureKey, type ThreadMatchPlan } from "@/lib/threadMatch";
 import { MAX_KNOB_LOBES, MIN_KNOB_LOBES } from "@/lib/threadOutline";
 import {
   DEFAULT_STAR_INNER_SIZE,
@@ -236,7 +238,7 @@ import { rimPlan, tyreMeshOnly, tyrePlan } from "@/lib/modelWheelPlan";
 import { PANEL_SCALE_FONT, panelScaleResolvedLayout } from "@/lib/panelScaleText";
 import { GRATING_PLATFORM_EDGES, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_RAIL_KEY, gratingPlatformLayout, normalizeGratingPlatformBarsAlong, normalizeGratingPlatformGrating, normalizeGratingPlatformNumber, normalizeGratingPlatformOpening, type GratingPlatformFields, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
-import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_GEAR_MIN_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, BRICK_WALL, BRICK_WALL_LIMITS, BRICK_WALL_TOUCH, brickGearPlan, brickHasFixedHeight, brickHasHollowWalls, brickTakesPins, brickTubesAndPins, normalizeBrickWall, brickFitIsUnder, brickHasBore, brickHasGrip, brickHasNoStuds, brickIsAdapter, brickIsFigure, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickPlatesLimits, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickPlayBore, normalizeBrickPlayUnder, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, BRICK_PITCH_LIMITS, brickFitTestScale, BRICK_SCALE_CHOICES, normalizeBrickPitch, type BrickFields, type BrickNumberKey, type BrickFixedScale } from "@/lib/brick";
+import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_GEAR_MIN_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, BRICK_WALL, BRICK_WALL_LIMITS, BRICK_WALL_TOUCH, brickGearPlan, brickHasFixedHeight, brickHasHollowWalls, brickTubesAndPins, normalizeBrickWall, brickFitIsUnder, brickHasBore, brickHasGrip, brickHasNoStuds, brickIsAdapter, brickIsFigure, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickPlatesLimits, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickPlayBore, normalizeBrickPlayUnder, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, BRICK_PITCH_LIMITS, brickFitTestScale, BRICK_SCALE_CHOICES, normalizeBrickPitch, type BrickFields, type BrickNumberKey, type BrickFixedScale } from "@/lib/brick";
 import { brickSettingsPatch } from "@/lib/brickEdit";
 import { brickFitOf, type BrickFit } from "@/lib/brickFit";
 import { BRAILLE_GRADES, BRAILLE_ISO_DEFAULTS, BRAILLE_ISO_RANGES, BRAILLE_LIMITS, BRAILLE_MAX_TEXT_LENGTH, brailleIsIsoDefault, brailleIsoOutOfRangeKeys, brailleLayout, brailleSettings, normalizeBrailleGrade, normalizeBrailleNumber, normalizeBraillePlate, normalizeBrailleText, type BrailleFields, type BrailleGrade, type BrailleIsoKey } from "@/lib/braille";
@@ -340,6 +342,7 @@ import {
   bentTubeNaturalDimensions,
   bentTubeParameterPatch,
   bentTubeSectionPatch,
+  bentTubeSegmentLeastLength,
   bentTubeProfileRadii,
   bentTubeSelfIntersects,
   bentTubeSettings,
@@ -388,7 +391,6 @@ import { fromPrinterPlay, getPrinterPlay, printerPlayShapeRows, printerPlayStart
 import {
   bellConeAxialLength,
   bentTubeBellPlanFromSettings,
-  bentTubeSegmentMinLength,
   DEFAULT_BELL_CLEARANCE,
   defaultBellDepth,
   MAX_BELL_CLEARANCE,
@@ -833,6 +835,8 @@ import {
   normalizeGridfinityLabelOutside,
   normalizeGridfinityLabelWedgeAngle,
   normalizeGridfinityLabelWedgePull,
+  normalizeGridfinityHalfSideX,
+  normalizeGridfinityHalfSideZ,
   normalizeGridfinityType,
 } from "@/lib/gridfinityGeometry";
 import { gridfinityPlateMagnetHintValues } from "@/lib/gridfinityMagnetHint";
@@ -1515,7 +1519,7 @@ function formatPropertyNumber(value: number, accuracy: MeasurementAccuracy, step
 }
 
 const RELATIVE_SIZE_PROPERTY_IDS = new Set(["width", "height", "length", "diameter", "starOuterSize", "eggWidth", "eggHeight"]);
-const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "arrowAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "pulleyGrooveAngle", "boreRotation", "frenchCleatAngle", "pipeFittingAngle", "panelScaleAngle", "panelScaleRotation", "lithophane.angle", "lithophaneStand.lean", "vaseShade.around", "tyreTreadAngle", "rimSpokeTwist", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle", "vaseFloor.rubberFootStartAngle", "taperAngleWidth", "taperAngleDepth"]);
+const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "arrowAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "pulleyGrooveAngle", "boreRotation", "frenchCleatAngle", "pipeFittingAngle", "panelScaleAngle", "panelScaleRotation", "lithophane.angle", "lithophaneStand.lean", "vaseShade.around", "tyreTreadAngle", "rimSpokeTwist", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle", "vaseFloor.rubberFootStartAngle", "taperAngleWidth", "taperAngleDepth", "threadStartAngle"]);
 /** How long after the last turn of the wheel a field is kept under the pointer. */
 const WHEEL_ANCHOR_MS = 600;
 
@@ -5065,8 +5069,6 @@ function getShapePropertiesWithAppLimits(
       showHint,
       onChange: (value) => set({ [key]: normalizeBrickNumber(key, value) }),
     });
-    // A hole for the underside of a single stud has neither tubes nor pins.
-    const ownPins = brickTakesPins(type) && brickHasGrip(settings);
     const has = brickTubesAndPins(settings);
     const playUnder = (label: MessageKey, hint: string, showHint: boolean): ShapePropertyConfig => ({
       id: "brickPlayUnder",
@@ -5078,7 +5080,7 @@ function getShapePropertiesWithAppLimits(
       hint,
       showHint,
       // The pins that still follow keep the fit they had, so that each of the two sliders moves its own part only.
-      onChange: (value) => set({ brickPlayUnder: normalizeBrickPlayUnder(value), ...(ownPins && settings.brickPlayPins === undefined ? { brickPlayPins: settings.brickPlayUnder ?? settings.brickPlay } : {}) }),
+      onChange: (value) => set({ brickPlayUnder: normalizeBrickPlayUnder(value), ...(has.pins && settings.brickPlayPins === undefined ? { brickPlayPins: settings.brickPlayUnder ?? settings.brickPlay } : {}) }),
     });
     const playPins = (): ShapePropertyConfig => ({
       id: "brickPlayPins",
@@ -5104,7 +5106,7 @@ function getShapePropertiesWithAppLimits(
       showHint: true,
       onChange: (value) => set({ brickPlayBore: normalizeBrickPlayBore(value) }),
     });
-    const ownUnder = settings.brickPlayUnder !== undefined || settings.brickPlayPins !== undefined || (hasBore && settings.brickPlayBore !== undefined);
+    const ownUnder = settings.brickPlayUnder !== undefined || (has.pins && settings.brickPlayPins !== undefined) || (hasBore && settings.brickPlayBore !== undefined);
     // The setting is kept at the normal scale; the panel shows the wall as it is printed.
     const wallScale = brickMeasures(settings).scale;
     const wallShown = (wall: number) => Math.round(wall * wallScale * 100) / 100;
@@ -5208,7 +5210,7 @@ function getShapePropertiesWithAppLimits(
                     id: "brickPlayUnderOwn",
                     label: t("brick.playUnderOwn"),
                     value: ownUnder,
-                    onChange: (value: boolean) => set({ brickPlayUnder: value ? settings.brickPlay : undefined, brickPlayPins: value && brickTakesPins(type) ? settings.brickPlay : undefined, brickPlayBore: undefined }),
+                    onChange: (value: boolean) => set({ brickPlayUnder: value && (has.tubes || !has.pins) ? settings.brickPlay : undefined, brickPlayPins: value && has.pins ? settings.brickPlay : undefined, brickPlayBore: undefined }),
                   } as ShapePropertyConfig,
                   // Only what stands under this brick: a slider for the other would change nothing (Discussion #1865). A
                   // movable figure has neither, its fit underneath is that of the holes in its feet.
@@ -7921,6 +7923,12 @@ function getShapePropertiesWithAppLimits(
     ];
     if (plan.type === "bin") {
       properties.push({ type: "toggle", id: "gridfinityHalfGrid", label: t("prop.gridfinityHalfGrid"), value: plan.halfGrid, onChange: (value) => apply({ halfGrid: value }) });
+      if (plan.halfGrid) {
+        // Half feet only at the edge (Discussion #3249): a side to choose only where an odd cell leaves a half foot.
+        properties.push({ type: "toggle", id: "gridfinityHalfAtEdge", label: t("prop.gridfinityHalfAtEdge"), value: plan.halfAtEdge, hint: t("gridfinity.halfAtEdgeHint"), onChange: (value) => onUpdate({ gridfinityHalfAtEdge: value }) });
+        if (plan.halfAtEdge && plan.count.x % 2 === 1) properties.push({ type: "select", id: "gridfinityHalfAtEdgeX", wide: true, label: t("prop.gridfinityHalfAtEdgeX"), value: normalizeGridfinityHalfSideX(shape.gridfinityHalfAtEdgeX), options: [{ value: "left", label: t("gridfinity.labelSideLeft") }, { value: "right", label: t("gridfinity.labelSideRight") }], onChange: (value) => onUpdate({ gridfinityHalfAtEdgeX: normalizeGridfinityHalfSideX(value) }) });
+        if (plan.halfAtEdge && plan.count.z % 2 === 1) properties.push({ type: "select", id: "gridfinityHalfAtEdgeZ", wide: true, label: t("prop.gridfinityHalfAtEdgeZ"), value: normalizeGridfinityHalfSideZ(shape.gridfinityHalfAtEdgeZ), options: [{ value: "back", label: t("gridfinity.labelSideBack") }, { value: "front", label: t("gridfinity.labelSideFront") }], onChange: (value) => onUpdate({ gridfinityHalfAtEdgeZ: normalizeGridfinityHalfSideZ(value) }) });
+      }
     } else if (plan.type === "baseplate") {
       // An outline wider than a plate without the switch keeps it on (#1061). A padding strip (Discussion #2236) has no
       // grid, padding or puzzle of its own and keeps the pockets the plates beside it left it.
@@ -7989,7 +7997,7 @@ function getShapePropertiesWithAppLimits(
       const maxUnits = Math.max(gridfinityMaxUnits(shape, view.bed), plan.type === "bin" ? Math.max(plan.count.x, plan.count.z) : 0);
       const bedHint = plan.type === "bin" ? t("gridfinity.bedLimitHint", { size: lenText(gridfinityBedReach(view.bed)) }) : undefined;
       properties.push(
-        { id: "gridfinityUnitsX", measures: ["width"], label: t("prop.gridfinityUnitsX"), value: plan.count.x, min: MIN_GRIDFINITY_UNITS, max: maxUnits, step: 1, hint: plan.halfGrid ? t("gridfinity.halfGridHint") : plan.largePlate ? t("gridfinity.largePlateHint") : undefined, onChange: (value) => apply({ x: Math.round(value) }) },
+        { id: "gridfinityUnitsX", measures: ["width"], label: t("prop.gridfinityUnitsX"), value: plan.count.x, min: MIN_GRIDFINITY_UNITS, max: maxUnits, step: 1, hint: plan.halfAtEdge ? t("gridfinity.halfAtEdgeHint") : plan.halfGrid ? t("gridfinity.halfGridHint") : plan.largePlate ? t("gridfinity.largePlateHint") : undefined, onChange: (value) => apply({ x: Math.round(value) }) },
         { id: "gridfinityUnitsZ", measures: ["length"], label: t("prop.gridfinityUnitsZ"), value: plan.count.z, min: MIN_GRIDFINITY_UNITS, max: maxUnits, step: 1, hint: bedHint, onChange: (value) => apply({ z: Math.round(value) }) },
       );
     }
@@ -8082,7 +8090,7 @@ function getShapePropertiesWithAppLimits(
         { type: "toggle", id: "gridfinityLip", label: t("prop.gridfinityLip"), value: plan.lip, onChange: (value) => apply({ lip: value }) },
         // A stop on the lip at every unit line (Discussion #2724), on a bin's lip only: a tray of its size would not seat on a rim
         // with them. A bin of one cell has no unit line, so no row; its setting is kept.
-        ...(plan.lip && !plan.filled ? [lipChamfer(), ...(plan.cells.length >= 2 ? [{ type: "toggle" as const, id: "gridfinityLipStoppers", label: t("prop.gridfinityLipStoppers"), value: shape.gridfinityLipStoppers === true, hint: noStoppers ? t("gridfinity.lipStoppersNone") : t("gridfinity.lipStoppersHint"), showHint: noStoppers, onChange: (value: boolean) => onUpdate({ gridfinityLipStoppers: value }) }] : [])] : []),
+        ...(plan.lip && !plan.filled ? [lipChamfer(), ...(plan.cells.length >= 2 ? [{ type: "toggle" as const, id: "gridfinityLipStoppers", label: t("prop.gridfinityLipStoppers"), value: shape.gridfinityLipStoppers === true, hint: noStoppers ? t("gridfinity.lipStoppersNone") : t(plan.halfAtEdge ? "gridfinity.lipStoppersHalfAtEdgeHint" : "gridfinity.lipStoppersHint"), showHint: noStoppers, onChange: (value: boolean) => onUpdate({ gridfinityLipStoppers: value }) }] : [])] : []),
         { type: "toggle", id: "gridfinityMagnets", label: t("prop.gridfinityMagnets"), value: plan.magnets, onChange: (value) => onUpdate({ gridfinityMagnets: value }) },
         ...magnetRows(),
       );
@@ -10634,6 +10642,7 @@ function getShapePropertiesWithAppLimits(
       next.axialClearance = normalizeThreadAxialClearance(next.axialClearance, next.pitch);
       // A size from the menu is one thread (#1348); otherwise the starts stay, as far as the new measures allow.
       next.starts = normalizeThreadStarts(patch.starts ?? (patch.taper || next.taper ? 1 : next.starts), next.diameter, next.pitch, next.taper);
+      next.startAngle = normalizeThreadStartAngle(next.startAngle);
       // The own profile keeps its proportions when the pitch changes: the depth goes with it, unless it is set in the same step.
       if (patch.pitch !== undefined && patch.depth === undefined && settings.profile === "custom") next.depth = settings.depth * (next.pitch / settings.pitch);
       next.flankAngle = normalizeThreadFlankAngle(next.flankAngle);
@@ -10695,6 +10704,7 @@ function getShapePropertiesWithAppLimits(
         threadDiameter: next.diameter,
         threadPitch: next.pitch,
         threadStarts: next.starts > 1 ? next.starts : undefined,
+        threadStartAngle: next.startAngle > 0 ? next.startAngle : undefined,
         threadClearance: next.clearance,
         threadBoltClearance: next.boltClearance,
         threadAxialClearance: next.axialClearance,
@@ -11002,6 +11012,16 @@ function getShapePropertiesWithAppLimits(
           : t("thread.startsHint"),
         onChange: (starts: number) => applyThread({ starts: Math.round(starts) }),
       }]),
+      {
+        id: "threadStartAngle",
+        label: t("prop.threadStartAngle"),
+        value: settings.startAngle,
+        min: 0,
+        max: 359.99,
+        step: 1,
+        hint: t("thread.startAngleHint"),
+        onChange: (startAngle: number) => applyThread({ startAngle: normalizeThreadStartAngle(startAngle) }),
+      },
       {
         type: "select",
         id: "threadHand",
@@ -13334,7 +13354,7 @@ export function ShapeInspector({
   // A building part's own width, height and relief follow the switch too (Discussion #2855), so it stands under them.
   const keepProportionsAfter = primaryProperties.reduce((last, property, index) => (["height", "width", "length", "diameter", "outerDiameter", "starOuterSize", "screwHoleLengthBelowHead", "archPartWidth", "archPartHeight", "archPartRelief", "eggWidth", "eggHeight", "bearingOuterDiameter", "bearingWidth"].includes(property.id) ? index : last), -1) + 1;
   const threadProperties = isThread
-    ? properties.filter((property) => ["pitch", "threadsPerInch", "threadStarts", "threadHand", "threadProfile", "threadTaper", "threadFlankAngle", "threadDepth", "threadCoreDiameter", "clearance", "axialClearance", "boltClearance", "chamfer", "chamferBottom", "quality"].includes(property.id))
+    ? properties.filter((property) => ["pitch", "threadsPerInch", "threadStarts", "threadStartAngle", "threadHand", "threadProfile", "threadTaper", "threadFlankAngle", "threadDepth", "threadCoreDiameter", "clearance", "axialClearance", "boltClearance", "chamfer", "chamferBottom", "quality"].includes(property.id))
     : [];
   const gearTeethProperties = shape.kind === "gear"
     ? properties.filter((property) => ["gearProfile", "teeth", "gearModule", "gearPressureAngle", "gearBacklash", "gearRim", "wormStarts", "wormDiameterFactor", "wormHand", "wormThroated", "ratchetToothDepth", "ratchetDirection", "toothSize", "toothWidth"].includes(property.id))
@@ -13735,6 +13755,7 @@ export function ShapeInspector({
     // Taken once: opened again, the panel does not go back to an old click over what was chosen in the list since.
     if (!bentTubePick || takenBentTubePicks.has(bentTubePick)) return;
     takenBentTubePicks.add(bentTubePick);
+    if (bentTubePick.shapeId === shape.id && shape.kind === "bentTube" && (bentTubePick.index < 0 || bentTubePick.index >= normalizedBentTubeFields(shape).bentTubeSegments.length)) return;
     // A press in the view takes no focus: a number still in its field belongs to the segment it was typed for.
     commitFocusedField();
     chooseBentTubeSegment(bentTubePick.shapeId, bentTubePick.index);
@@ -13866,11 +13887,14 @@ export function ShapeInspector({
               onChange={(event) => setNameDraft({ shapeId: shape.id, value: event.target.value })}
               onBlur={commitName}
               onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                 if (event.key === "Enter") {
                   event.preventDefault();
                   commitName();
                 } else if (event.key === "Escape") {
                   event.preventDefault();
+                  event.stopPropagation();
+                  markEscapeHandled(event.nativeEvent);
                   setNameDraft(null);
                 }
               }}
@@ -17537,11 +17561,14 @@ function ReferenceImageCard({ shapeId, controls, workspace, locked, onInteractio
                   data-testid="reference-image-distance"
                   onChange={(event) => setDistance(event.currentTarget.value)}
                   onKeyDown={(event) => {
+                    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                     if (event.key === "Enter") {
                       event.preventDefault();
                       apply();
                     } else if (event.key === "Escape") {
                       event.preventDefault();
+                      event.stopPropagation();
+                      markEscapeHandled(event.nativeEvent);
                       controls.onCancelCalibration();
                     }
                   }}
@@ -19532,12 +19559,7 @@ function BentTubeSegments({
   const dovetail = channelDovetailPlan(bentTubeSettings(shape));
   const dovetailOn = dovetail.mode !== "none";
   const branch = channelBranchPlan(bentTubeSettings(shape));
-  const minSegLen = Math.max(
-    bentTubeSegmentMinLength(segments, bellPlan, index),
-    bentTubeSegmentMinLength(segments, { active: dovetailOn, effectiveBellEnd: dovetail.mode, limits: dovetail }, index),
-    // The three ends of a T piece need the channel's whole length, whichever piece of it is shortened.
-    branch.end ? Math.ceil((branch.minLength - branch.length + segment.length) * 100 - 1e-9) / 100 : 0,
-  );
+  const minSegLen = bentTubeSegmentLeastLength(shape, index);
   const tailBendLocked = (dovetail.mode === "end" || dovetail.mode === "both") && index === segments.length - 1;
   const endBendLocked = bellPlan.active && (bellPlan.effectiveBellEnd === "end" || bellPlan.effectiveBellEnd === "both") && index === segments.length - 1;
   // A T piece has no bend, so a radius or a roll would change nothing.
@@ -20377,11 +20399,13 @@ function HexColorField({ color, placeholder, disabled, onCommit, onInteractionAc
       }}
       onKeyDown={(event) => {
         event.stopPropagation();
+        if (event.nativeEvent.isComposing || event.keyCode === 229) return;
         if (event.key === "Enter") {
           event.preventDefault();
           commit();
         } else if (event.key === "Escape") {
           event.preventDefault();
+          markEscapeHandled(event.nativeEvent);
           editingTargetRef.current = null;
           setTyped(null);
           event.currentTarget.blur();
@@ -20707,6 +20731,8 @@ export function RangeProperty({
   const freePosition = id === "positionX" || id === "positionY" || id === "positionZ" || id === "pivotX" || id === "pivotY" || id === "pivotZ";
   // A turn goes round: 216 typed is the same turn as -144, and the wheel carries on past 180 (Discussion #1842).
   const fullTurn = id === "rotateX" || id === "rotateY" || id === "rotateZ";
+  // A helix start angle goes round 0 to 359.99: -10 wraps to 350, 35+5 gives 40, and the wheel carries on past 360.
+  const wrapFullCircle = id === "threadStartAngle";
   const actualValue = freePosition && Number.isFinite(value) ? value : Math.max(minTyped, Number.isFinite(value) ? value : safeMin);
   const controlValue = isLength ? millimetersToDisplay(actualValue, workspace) : actualValue;
   const controlMin = isLength ? millimetersToDisplay(safeMin, workspace) : safeMin;
@@ -20776,7 +20802,7 @@ export function RangeProperty({
     // The formula rides along with the value it set, in the same change; a plain number clears it.
     onFormula?.(formulaToRemember(currentDraft));
     // A size typed beyond the slider stops where a typed position does (100 m, #425): only a guard against a typo such as 1e9.
-    onChange(fullTurn ? signedDegrees(nextModelValue) : freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : clamp(nextModelValue, minTyped, maxTyped));
+    onChange(fullTurn ? signedDegrees(nextModelValue) : wrapFullCircle ? normalizeThreadStartAngle(nextModelValue) : freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : clamp(nextModelValue, minTyped, maxTyped));
     onFormula?.(undefined);
     openedWithRef.current = currentDraft;
     return true;
@@ -20807,9 +20833,9 @@ export function RangeProperty({
   // The wheel stops at the field's lower limit, also for the figure shown: it went on below it, into negative sizes, which the body
   // then kept at the limit and the field showed again as 0.01 only when it was left (#576, prmod3d). Returns the figure to show.
   const setSteppedValue = (turned: number, from: number) => {
-    const crossed = fullTurn ? signedDegrees(turned) : freePosition ? turned : Math.max(acrossGap(turned, from), controlTypedMin);
-    const snapMin = !fullTurn && !freePosition && crossed < from && crossed <= controlTypedMin + STEP_LIMIT_EPS;
-    const snapMax = !fullTurn && !freePosition && crossed > from && crossed >= controlTypedMax - STEP_LIMIT_EPS;
+    const crossed = fullTurn ? signedDegrees(turned) : wrapFullCircle ? normalizeThreadStartAngle(turned) : freePosition ? turned : Math.max(acrossGap(turned, from), controlTypedMin);
+    const snapMin = !fullTurn && !wrapFullCircle && !freePosition && crossed < from && crossed <= controlTypedMin + STEP_LIMIT_EPS;
+    const snapMax = !fullTurn && !wrapFullCircle && !freePosition && crossed > from && crossed >= controlTypedMax - STEP_LIMIT_EPS;
     const nextModelValue = snapMin ? minTyped : snapMax ? maxTyped : toModelValue(crossed);
     const clampedModel = freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : clamp(nextModelValue, minTyped, maxTyped);
     onChange(clampedModel);
@@ -20820,8 +20846,8 @@ export function RangeProperty({
   const controlTypedMin = isLength ? millimetersToDisplay(minTyped, workspace) : minTyped;
   const controlTypedMax = isLength ? millimetersToDisplay(maxTyped, workspace) : maxTyped;
   const controlPosLimit = isLength ? millimetersToDisplay(POSITION_TYPED_LIMIT, workspace) : POSITION_TYPED_LIMIT;
-  const stepLowerLimit = fullTurn ? -Infinity : freePosition ? -controlPosLimit : controlTypedMin;
-  const stepUpperLimit = fullTurn ? Infinity : freePosition ? controlPosLimit : controlTypedMax;
+  const stepLowerLimit = fullTurn || wrapFullCircle ? -Infinity : freePosition ? -controlPosLimit : controlTypedMin;
+  const stepUpperLimit = fullTurn || wrapFullCircle ? Infinity : freePosition ? controlPosLimit : controlTypedMax;
   const readStepStart = () => {
     if (disabled) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
     let current = controlValue;
@@ -21125,7 +21151,7 @@ export function RangeProperty({
     </span>
   );
   const row = (
-    <label className="range-property" data-property={id} data-runs={runs} htmlFor={numberInputId} style={{ "--slider-pos": `${position}%` } as CSSProperties}>
+    <label className="range-property" data-property={id} data-target={target} data-runs={runs} htmlFor={numberInputId} style={{ "--slider-pos": `${position}%` } as CSSProperties}>
       <span className={showStepButtons ? "range-property-header has-step-buttons" : "range-property-header"}>
         <span
           className={`range-property-name${scrubbable ? " scrubbable" : ""}`}
@@ -21742,6 +21768,9 @@ export function SelectionInspector({
   onUpdateShapes,
   onResizeParts,
   onAlignBaseline,
+  onMatchThreads,
+  threadMatchPlan,
+  matchThreadsBusy = false,
   onFitGridfinityOutline,
   onToggleLocked,
   onToggleHidden,
@@ -21780,6 +21809,10 @@ export function SelectionInspector({
   onResizeParts?: (changes: readonly SelectionPartChange[]) => void;
   /** Two or more texts selected: put them on one baseline. */
   onAlignBaseline?: () => void;
+  /** Two threads (or groups holding threads) selected: set one start angle so they mesh tightly in place. */
+  onMatchThreads?: () => void;
+  threadMatchPlan?: ThreadMatchPlan | null;
+  matchThreadsBusy?: boolean;
   /** A baseplate and one other shape selected: fit the plate into what the other stands on (#1061). */
   onFitGridfinityOutline?: (plateId: string, sourceId: string) => Promise<void> | void;
   onToggleLocked: () => void;
@@ -22015,6 +22048,27 @@ export function SelectionInspector({
       {(() => {
         const pairWarning = threadPairPlayWarning(shapes, workspace);
         return pairWarning ? <p className="selection-gear-pair property-warning" role="status" data-testid="selection-thread-play-warning">{pairWarning}</p> : null;
+      })()}
+      {(() => {
+        if (!onMatchThreads || shapes.length !== 2) return null;
+        const plan = threadMatchPlan ?? planThreadMatch(shapes);
+        if (!plan.ok && plan.reason === "noThread") return null;
+        const reason = plan.ok ? undefined : t(threadMatchFailureKey(plan.reason));
+        return (
+          <div className="selection-match-threads" data-testid="selection-match-threads">
+            <button
+              type="button"
+              className="inspector-action-button"
+              disabled={!plan.ok || matchThreadsBusy}
+              title={matchThreadsBusy ? t("status.computing") : reason ?? t("inspector.matchThreadsHint")}
+              {...settingHintProps(t("inspector.matchThreads"), t("inspector.matchThreadsHint"), "match-threads")}
+              onClick={onMatchThreads}
+            >
+              {t("inspector.matchThreads")}
+            </button>
+            {reason ? <p className="selection-gear-pair" role="status">{reason}</p> : null}
+          </div>
+        );
       })()}
       {gearPair ? (
         <p className="selection-gear-pair" role="status">

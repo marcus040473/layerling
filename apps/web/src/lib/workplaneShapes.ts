@@ -1576,6 +1576,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.threadBoltClearance === b.threadBoltClearance &&
     a.threadAxialClearance === b.threadAxialClearance &&
     a.threadStarts === b.threadStarts &&
+    a.threadStartAngle === b.threadStartAngle &&
     a.threadDepth === b.threadDepth &&
     a.threadFlankAngle === b.threadFlankAngle &&
     a.threadQuality === b.threadQuality &&
@@ -1616,6 +1617,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.starQuality === b.starQuality &&
     a.heartTipFillet === b.heartTipFillet &&
     a.heartQuality === b.heartQuality &&
+    Boolean(a.heartTipFront) === Boolean(b.heartTipFront) &&
     a.crescentThickness === b.crescentThickness &&
     a.crescentTipFillet === b.crescentTipFillet &&
     a.crescentQuality === b.crescentQuality &&
@@ -1665,6 +1667,9 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.gridfinityMagnetGap === b.gridfinityMagnetGap &&
     a.gridfinityMagnetShape === b.gridfinityMagnetShape &&
     a.gridfinityHalfGrid === b.gridfinityHalfGrid &&
+    a.gridfinityHalfAtEdge === b.gridfinityHalfAtEdge &&
+    a.gridfinityHalfAtEdgeX === b.gridfinityHalfAtEdgeX &&
+    a.gridfinityHalfAtEdgeZ === b.gridfinityHalfAtEdgeZ &&
     a.gridfinityLargePlate === b.gridfinityLargePlate &&
     a.gridfinitySwallowtail === b.gridfinitySwallowtail &&
     a.gridfinityClipNotches === b.gridfinityClipNotches &&

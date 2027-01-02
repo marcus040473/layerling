@@ -1,0 +1,249 @@
+{
+  "or": "ou",
+  "continued": "{name} (cont.)",
+  "version": "Versão {version}",
+  "macNote": "Mac / iPad: ⌘ (Cmd) = Ctrl · Option = Alt",
+  "hub": {
+    "pageTitle": "layerling — Guias PDF e folhas de referência para imprimir",
+    "metaDescription": "Cada PDF é gerado diretamente do código do layerling no seu idioma. Salve para uso offline, imprima as folhas frente e verso para sua mesa ou distribua em sala de aula.",
+    "claim": "CAD 3D gratuito no navegador — sem conta, sem nuvem",
+    "h1": "Guias PDF e folhas de referência para imprimir",
+    "intro": "Cada PDF é gerado diretamente do código do layerling no seu idioma. Salve para uso offline, imprima as folhas frente e verso para sua mesa ou distribua em sala de aula.",
+    "download": "Baixar PDF",
+    "openEditor": "Abrir layerling",
+    "badgeAllLangs": "28 idiomas",
+    "cards": {
+      "shapes": {
+        "title": "Catálogo de formas",
+        "meta": "~125 páginas · Referência completa",
+        "desc": "Cada forma da biblioteca com ícone, valores iniciais, faixas e dicas."
+      },
+      "tools": {
+        "title": "Ferramentas, configurações e atalhos",
+        "meta": "~22 páginas · Referência completa",
+        "desc": "Todas as nove seções de configurações, propriedades comuns, ferramentas e atalhos."
+      },
+      "cheatsheet": {
+        "title": "Folha rápida de atalhos e mouse",
+        "meta": "2 páginas · Cartão de mesa",
+        "desc": "Os atalhos essenciais, truques da roda do mouse e teclas de esboço em uma folha frente e verso."
+      },
+      "3dprint": {
+        "title": "Guia de impressão 3D e folgas",
+        "meta": "2 páginas · Guia prático",
+        "desc": "Folgas integradas para roscas, dobradiças, caudas de andorinha, rolamentos e ímãs."
+      },
+      "sketch": {
+        "title": "Guia rápido do modo esboço",
+        "meta": "2–3 páginas · 2D para 3D",
+        "desc": "Ferramentas de desenho, curvas Bézier, linhas auxiliares, imagem de fundo, SVG e atalhos."
+      },
+      "quickstart": {
+        "title": "Início rápido e sala de aula",
+        "meta": "2 páginas · Primeira peça em 10 min",
+        "desc": "Passo a passo para iniciantes e escolas: formas, furos, agrupar, alinhar, STL/3MF e Modo simples."
+      },
+      "hardware": {
+        "title": "Referência de peças e normas",
+        "meta": "3–4 páginas · Para paquímetro",
+        "desc": "Medidas integradas: parafusos DIN e arruelas, insertos térmicos, rolamentos, NEMA-17, portas e Gridfinity."
+      }
+    }
+  },
+  "cheatsheet": {
+    "title": "Folha rápida de atalhos e mouse",
+    "subtitle": "Os atalhos essenciais, truques da roda do mouse e teclas de esboço em uma folha frente e verso.",
+    "badge": "Cartão de mesa",
+    "mouseTitle": "Mouse, roda e campos numéricos",
+    "mouseRows": [
+      [
+        "Arrastar + Shift",
+        "Mover em um eixo (X ou Y) · Redimensionar proporcionalmente · Girar em 11,25° / 45°"
+      ],
+      [
+        "Arrastar + Alt",
+        "Arrastar cópia · Redimensionar pelo centro · Pausar o encaixe"
+      ],
+      [
+        "J + Arrastar / Setas",
+        "Mover ao longo dos eixos próprios da forma inclinada"
+      ],
+      [
+        "Roda no campo numérico",
+        "Passo do campo (Shift maior · Ctrl 0,1× · Alt 0,01×)"
+      ],
+      [
+        "Fórmulas em cada campo",
+        "Digite contas como (40+2)/2, porcentagens como 50% ou unidades como 5/8 in"
+      ],
+      [
+        "Shift+Enter / Alt+Enter",
+        "Escalar os três eixos proporcionalmente / crescer a partir do centro"
+      ]
+    ]
+  },
+  "3dprint": {
+    "title": "Guia de impressão 3D e folgas",
+    "subtitle": "Folgas integradas para roscas, dobradiças, caudas de andorinha, rolamentos e ímãs.",
+    "badge": "Guia prático",
+    "clearancesTitle": "Folgas e tolerâncias integradas",
+    "colPart": "Recurso / peça",
+    "colDefault": "Padrão",
+    "colRange": "Faixa / regra",
+    "colTip": "Quando ajustar",
+    "rulesTitle": "Regras práticas para impressão FDM",
+    "checksTitle": "Ferramentas de verificação",
+    "clearanceTips": {
+      "thread": "Folga XY entre rosca externa e interna. 0,25 mm para ajuste firme, 0,5 mm em impressoras mais antigas.",
+      "hinge": "Folga ao redor do pino em dobradiças impressas em uma peça. 0,4 mm solta bem em FDM.",
+      "bearing": "Folga radial entre anéis do rolamento impresso. Aumente um pouco se grudarem.",
+      "dovetail": "Somada em cada lado ao virar Furo para o encaixe deslizar bem.",
+      "gridfinity": "Folga padrão de 0,25 mm na grade de 42 mm; parede padrão de 0,95 mm.",
+      "magnet": "Adiciona 0,2 mm de profundidade e 1 mm de poço de cola; ajuste a folga conforme o encaixe.",
+      "overhang": "Faces mais inclinadas que este ângulo são destacadas na Verificação de impressão."
+    },
+    "rules": [
+      [
+        "Furos horizontais: gota",
+        "Um furo redondo horizontal cede no topo. Use o furo em Gota (teto 45°) sem suportes."
+      ],
+      [
+        "Apoiar plano e na mesa",
+        "Pressione D para baixar peças flutuantes ou use Apoiar em face."
+      ],
+      [
+        "Peças inclinadas: nervura de apoio",
+        "A 45°, uma fina aleta removível estabiliza a peça sem suportes completos."
+      ],
+      [
+        "Verifique antes de fatiar",
+        "Use Verificar folga, Verificar impressão e Análise de impressão camada por camada."
+      ]
+    ]
+  },
+  "sketch": {
+    "title": "Guia rápido do modo esboço",
+    "subtitle": "Ferramentas de desenho, curvas Bézier, linhas auxiliares, imagem de fundo, SVG e atalhos.",
+    "badge": "2D → 3D",
+    "workflowTitle": "Do esboço 2D ao sólido 3D",
+    "toolsTitle": "Ferramentas de esboço",
+    "shortcutsTitle": "Atalhos essenciais de esboço",
+    "colTool": "Ferramenta",
+    "colDesc": "O que faz",
+    "colKeys": "Teclas",
+    "colAction": "Ação",
+    "workflow": [
+      [
+        "1. Iniciar um esboço",
+        "Escolha Extrudar, Revolução ou Varredura, ou clique em Esboço a partir de face."
+      ],
+      [
+        "2. Desenhar e ajustar",
+        "Linha, Arco, Curva Bézier, Curva suave ou formas prontas. Linha auxiliar (6) e do centro (7)."
+      ],
+      [
+        "3. Contornar ou importar SVG",
+        "Adicione uma imagem de referência calibrada ou importe SVG em escala 1:1."
+      ],
+      [
+        "4. Criar e editar sempre",
+        "Concluir esboço cria o sólido 3D. Clique duas vezes no corpo para editar o esboço."
+      ]
+    ]
+  },
+  "quickstart": {
+    "title": "Início rápido e sala de aula",
+    "subtitle": "Passo a passo para iniciantes e escolas: formas, furos, agrupar, alinhar, STL/3MF e Modo simples.",
+    "badge": "Primeira peça em 10 min",
+    "stepsTitle": "Primeira peça em 6 passos",
+    "classroomTitle": "Bom saber para escolas e iniciantes",
+    "keysTitle": "Os 12 atalhos essenciais",
+    "colKeys": "Teclas",
+    "colAction": "Ação",
+    "steps": [
+      [
+        "1. Colocar uma forma",
+        "Arraste uma Caixa ou Cilindro para a mesa e digite os milímetros exatos."
+      ],
+      [
+        "2. Fazer um furo",
+        "Adicione outra forma, pressione H (Furo) e posicione onde deseja cortar."
+      ],
+      [
+        "3. Alinhar com precisão",
+        "Selecione ambas, pressione L (Alinhar) e clique nos pontos centrais."
+      ],
+      [
+        "4. Agrupar em um sólido",
+        "Pressione Ctrl+G (Agrupar) para cortar o furo. Clique duas vezes para editar depois."
+      ],
+      [
+        "5. Arredondar ou pôr texto",
+        "Pressione B (Arredondar) ou Shift+B (Chanfro), ou adicione Texto da biblioteca."
+      ],
+      [
+        "6. Exportar para impressão 3D",
+        "Pressione Ctrl+E, escolha STL ou 3MF e abra no seu fatiador."
+      ]
+    ],
+    "classroom": [
+      [
+        "Sem conta, funciona offline",
+        "Projetos ficam no navegador ou em arquivo .lyl — nada vai para a nuvem."
+      ],
+      [
+        "Modo simples para alunos",
+        "Em Configurações → Aparência: lista curta de formas, botões grandes e tela inicial limpa."
+      ],
+      [
+        "Calculadora em cada campo",
+        "Digite (40+2)/2, 50% ou 5/8 in. Ctrl+Z desfaz sempre e Histórico mostra passos anteriores."
+      ],
+      [
+        "Segurança integrada",
+        "Backups automáticos enquanto trabalha e Verificação de impressão antes de exportar."
+      ]
+    ]
+  },
+  "hardware": {
+    "title": "Referência de peças e normas",
+    "subtitle": "Medidas integradas: parafusos DIN e arruelas, insertos térmicos, rolamentos, NEMA-17, portas e Gridfinity.",
+    "badge": "Para paquímetro",
+    "screwsTitle": "Furos métricos (DIN 912 / 7991) e arruelas ISO 7089",
+    "colSize": "Medida",
+    "colClearance": "Passagem Ø",
+    "colCbHead": "Rebaixo Ø × prof.",
+    "colCsHead": "Escareado Ø (90°)",
+    "colWasher": "Arruela ext. × esp.",
+    "insertsTitle": "Insertos roscados térmicos",
+    "colInsertHole": "Furo Ø",
+    "colInsertDepth": "Prof. mín.",
+    "colInsertWall": "Parede mín.",
+    "bearingsTitle": "Rolamentos padrão e motores NEMA-17",
+    "colName": "Tipo",
+    "colDims": "Dimensões (mm)",
+    "colNotes": "Notas",
+    "portsTitle": "Recortes de conectores e botões",
+    "colPort": "Porta",
+    "colPortSize": "Recorte L × A (mm)",
+    "colPortProfile": "Perfil",
+    "systemsTitle": "Sistemas modulares (Gridfinity e NEMA-17)",
+    "systemsRows": [
+      [
+        "Grade base Gridfinity",
+        "42 × 42 mm · 1U = 7 mm",
+        "Folga 0,25 mm · parede 0,95 mm · base 1,2 mm"
+      ],
+      [
+        "Ímãs Gridfinity",
+        "Ø 6 × 2 mm (13 mm do canto)",
+        "Furos opcionais para ímãs"
+      ],
+      [
+        "Flange NEMA-17",
+        "42,3 × 42,3 mm · furos a 31 mm (M3)",
+        "Piloto Ø 22 mm · eixo Ø 5 mm · comprimentos 20/34/40/48/60 mm"
+      ]
+    ]
+  }
+}

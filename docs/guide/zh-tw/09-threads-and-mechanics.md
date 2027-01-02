@@ -40,6 +40,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 - **{{ui:prop.threadHand}}：** {{ui:thread.right}} 或 {{ui:thread.left}}。
 - **{{ui:prop.threadStarts}}：** 多條螺紋並排，如導螺桿：T8x8 有 4 頭，每頭 2 mm，每條每轉升高 8 mm。此時螺距欄位顯示為{{ui:prop.threadDivision}}：相鄰兩條螺紋之間的距離，決定牙型深度，下方的提示給出導程。清單中的規格和錐螺紋只有一頭。頭數乘以螺距最大可達圓周長，因此螺紋在外徑處的升角最大為 45°：直徑 12 mm、4 頭、每頭 7.75 mm 時，每轉升高 31 mm，就像陡峭的蝸桿。這種螺紋的螺帽還需要一些{{ui:prop.axialClearance}}，約 0.5 mm。
+- **{{ui:prop.threadStartAngle}}：** 僅繞螺紋軸線將螺旋線旋轉 0° 到 359.99°；頭部、驅動槽、凸緣與螺帽本體保持不變。超出範圍的值會自動循環，因此輸入 `-10` 或 `35+5` 同樣有效。
 - **{{ui:prop.threadProfile}}：** {{ui:thread.profileV}} 是公制與英吋螺紋的標準牙型，{{ui:thread.profileWhitworth}} 則是 G 管螺紋的牙型：55°，牙頂與牙底為圓角。{{ui:thread.profileTrapezoidal}} 的牙頂與牙底是平的，{{ui:thread.profileRound}} 則是圓弧形的。這種牙型通常列印更可靠，因為不會留下細薄的牙尖。
 - **{{ui:prop.threadTaper}}：** 螺紋直徑按 1:16 收窄，就像錐管螺紋一樣；此時{{ui:prop.diameter}}是大端的直徑。{{ui:thread.rod}}或{{ui:thread.screw}}朝頂部的末端變細，{{ui:thread.nut}}或{{ui:thread.bore}}朝頂部的入口變寬，所以把錐形螺桿倒過來就能鎖進去。任何牙型都可以做成錐形，錐形螺紋也是精確實體，可用於邊緣工具和 STEP 匯出。使用自訂尺寸時，會有提示說明螺紋是錐形的，點擊{{ui:inspector.threadMakeStraight}}即可關閉。
 - **{{ui:thread.profileCustom}}：** 自行塑造的梯形，牙頂與牙底同寬且平整。{{ui:prop.threadFlankAngle}} 是一顆螺牙兩側牙面之間的夾角：60° 是尖銳的 V 形螺紋，30° 是梯形螺紋；90° 以下時，牙面都不會比 45° 更平，因此螺紋不需支撐即可列印。{{ui:prop.threadDepth}} 與 {{ui:prop.threadCoreDiameter}} 是同一個尺寸的兩種說法：芯徑等於直徑減去兩倍深度，改動其中一個就會改變另一個。新的自訂牙型從 60° 的 V 形螺紋深度開始。深度受角度與螺距限制：不得淺於螺距的十分之一、不得深於直徑的 40%，也不能深到兩側牙面佔去超過十分之九的螺距。改變螺距時，深度按比例跟著變；縮放螺紋時，深度也一樣。間隙與倒角的作用與其他牙型相同。透過 MCP 橋接時，牙型為 `custom`，並帶 `threadFlankAngle` 與 `threadDepth`。
@@ -85,6 +86,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 邊緣工具會把螺紋當作精確實體。你可以在螺紋已就位的情況下，對承載它的零件倒角或倒圓，也可以處理螺絲頭的邊緣，參見[邊的修整與實體抽殼](chapter:edges-and-hollowing)。計算螺紋的邊需要一些時間：M6 幾秒鐘，G1/2 管螺紋約半分鐘。要斷開螺絲頭邊緣，最快的方法仍然是屬性裡的頭部倒角。
 
 **要受力的螺絲：剖開後平躺列印。** 直立列印的螺絲在第一次真正受力時就會沿層斷裂。選取螺絲或螺桿，在屬性中點選 {{ui:inspector.boltSplit}}：它會沿軸線剖成兩半，兩半都以剖切面貼床，放在螺絲原本的位置。平躺時每一圈螺紋都由長線條列印，螺絲強度高出許多倍；牙側從列印平台升起，不需支撐。承載靠黏合面：每一半把自己那份力從頭部經自己的螺紋傳到螺帽，牙側還會把兩半壓在一起。關鍵是兩半要精確對齊，包括軸向，否則螺紋圈對不上，螺帽會卡住。{{ui:inspector.boltSplitPins}} 就負責這個：頭部一根銷，螺紋部分依長度一到三根，裝在垂直於剖切面的孔中，孔以 45° 錐面收尾，因此任何孔都不需要搭橋；銷直立列印。裝上銷後黏合兩半，例如用瞬間膠，壓緊一分鐘。復原會還原帶有全部設定的螺絲。M6 以下的螺絲太細，螺紋裡放不下列印銷釘：打開 {{ui:inspector.boltSplitFilament}}，改用 1.75 mm 線材剪成銷釘。一段放進沿螺紋的槽裡，兩半各嵌一半，讓兩半在橫向對準；螺絲頭有位置時，另一段橫穿螺絲頭，讓兩半在軸向也對準，否則在膠水固化前把兩半的端面推齊。提示訊息會告訴你剪多長。M4 起可用。
+
+**鎖緊後標記對齊的兩個零件。** 將兩個零件按鎖緊後的位置擺放在工作平面上（標記對齊、端面相貼），同時選取兩者，然後在屬性面板、右鍵選單或命令搜尋中執行 {{ui:inspector.matchThreads}}。layerling 會保持第一個選取的零件不變（鎖定的零件永遠不會被修改），並調整另一個零件上的 {{ui:prop.threadStartAngle}}，使消除間隙後承載牙側貼合；包含螺紋的群組也會在原地重建。列印端面、材料擠壓與象腳效應會影響最後幾度，因此建議先列印一對測試件。如果標記相差例如 20°，請從上方俯視工作平面上組裝在一起的兩個零件：若正在修改的零件標記還需順時針旋轉才能對準另一標記，就在 {{ui:prop.threadStartAngle}} 上加 20°；若需逆時針旋轉，則減 20°——如果該螺紋本身在那裡是倒置的（單獨或隨零件一起翻轉過），則加減相反。
 
 ## 齒輪
 
@@ -144,7 +147,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 ## 彎管
 
-一個 {{ui:shape.bentTube}} 最多由十二段組成：一段直管，接著一個彎。每一段你設定 {{ui:prop.bentTubeSegmentLength}}、{{ui:prop.bentTubeBendAngle}}、{{ui:prop.bentTubeBendRadius}} 與 {{ui:prop.bentTubeRoll}}。正在編輯的那一段會以橘色亮起，方便你掌握順序。點擊所選管子的某一段即可選取它進行編輯。滾轉角為 0° 時在工作平面內彎曲，90° 時管子向上彎。輪廓可以是圓形、方形、六邊形或八邊形，內部同樣如此，也可以完全實心。如果管子撞到自己，layerling 會警告你。
+一個 {{ui:shape.bentTube}} 最多由十二段組成：一段直管，接著一個彎。每一段你設定 {{ui:prop.bentTubeSegmentLength}}、{{ui:prop.bentTubeBendAngle}}、{{ui:prop.bentTubeBendRadius}} 與 {{ui:prop.bentTubeRoll}}。正在編輯的那一段會以橘色亮起，方便你掌握順序。點擊所選管子的某一段即可選取它進行編輯。每個開口端上帶橙色圓環的淺色圓點只拉動該端：它的直段變長或變短，彎曲保持不變。滾轉角為 0° 時在工作平面內彎曲，90° 時管子向上彎。輪廓可以是圓形、方形、六邊形或八邊形，內部同樣如此，也可以完全實心。如果管子撞到自己，layerling 會警告你。
 
 圓形截面設定{{ui:prop.outerDiameter}}，方形、六邊形或八邊形截面設定{{ui:prop.bentTubeAcrossFlats}}。內部截面相同時，還會顯示{{ui:prop.innerDiameter}}或{{ui:prop.bentTubeInnerAcrossFlats}}；輸入它，{{ui:prop.bentTubeWall}}會隨之調整。{{ui:prop.quality}}位於尺寸上方，決定圓形截面有幾個角，以及彎曲部分分得多細。{{ui:prop.bentTubeBendAngle}}為 0° 的彎管就是直管，因此也可以用它做出方管、六角管或八角管。
 
@@ -216,6 +219,8 @@ A 端平放於列印平台底部，B 端為出口（雙彎頭右側）或直管�
 
 收納盒也可以做在半尺寸網格上：開啟 {{ui:prop.gridfinityHalfGrid}}，此時 {{ui:prop.gridfinityUnitsX}} 與 {{ui:prop.gridfinityUnitsZ}} 以 21 mm 的格計數，最多 12（與 6 單元相同的 251.5 mm）。每個格都有自己的支腳，頂部寬 20.5 mm，帶有規格中的階梯，四個這樣的支腳站在普通底板的一個插槽裡，所以 1½ 或 2½ 單元的收納盒能與整數單元的並排使用。開啟 {{ui:prop.gridfinityHalfGrid}} 時，收納盒保持其輪廓（2 單元變成 4 格）；關閉時，奇數格會向上取整為整數單元。唇緣照舊跟隨收納盒的輪廓。啟用 {{ui:prop.gridfinityMagnets}} 後，每個支腳得到一個孔，從其中點朝位於 42 mm 網格上的那個格子角落，兩個方向各偏移 2.5 mm，從收納盒左後角算起：當這個角位於網格角上時，這些孔會與 layerling 或其他產生器所做、帶磁鐵的底板孔對齊；奇數格的收納盒還可以轉 180°，讓這個角位於右前方的網格角上。底板仍維持 42 mm 網格。半尺寸網格不屬於規格。
 
+開啟{{ui:prop.gridfinityHalfAtEdge}}後，半尺寸網格上的收納盒會站在 42 mm 的完整底腳上；只有格子數為奇數時，才會留下一排 21 mm 的底腳（Discussion #3249）。寬 3 格的收納盒有一個完整底腳，旁邊是一個半底腳。{{ui:prop.gridfinityHalfAtEdgeX}}和{{ui:prop.gridfinityHalfAtEdgeZ}}決定它們在哪一側。兩個寬 3 格的收納盒，一個半底腳在右側，一個在左側，並排正好佔滿三個單元，並共用中間的插槽。收納盒的尺寸不變。磁鐵孔的位置與底板上的一致：完整底腳四個，半底腳兩個，兩個方向都減半的底腳一個。開啟{{ui:prop.gridfinityLipStoppers}}時，擋塊只出現在兩個底腳相接的地方。同尺寸的收納盒只有半底腳在同一側時才能放穩。
+
 高度 3 單元以上的收納盒，可以沿內壁設定標籤台：以任意組合開啟 {{ui:prop.gridfinityLabelBack}}、{{ui:prop.gridfinityLabelFront}}、{{ui:prop.gridfinityLabelLeft}} 或 {{ui:prop.gridfinityLabelRight}}。每個開啟的標籤台都有自己的 {{ui:prop.gridfinityLabelWidth}}、{{ui:prop.gridfinityLabelLength}}，較短的標籤台還有 {{ui:prop.gridfinityLabelOffset}}；下方的角落設定套用於全部。標籤台頂面平整可貼標籤，前緣有 1.2 mm 的下垂條，底面以 36 度上升。其頂端在每個高度單元 7 mm 下方 0.85 mm，從收納盒底面量起（3 單元為 20.15 mm），所以疊在唇緣上的收納盒支腳會與它保持 0.5 mm 的間隙。低於 3 單元的收納盒不顯示標籤台；回到 3 單元時會回復，{{ui:prop.gridfinityUnitsY}} 下方的提示會說明這一點。標籤台不屬於規格。
 
 {{ui:prop.gridfinityLabelWidth}} 是標籤台伸入收納盒的深度：14 mm，3 單元的收納盒最多 17.2 mm（抬高底面時更少）；1 單元深、2 mm 圓角的收納盒中，兩個相對的標籤台為 16.8 mm。{{ui:prop.gridfinityLabelLength}} 為 0 時，標籤台從一側壁延伸到另一側壁。較短的標籤台至少 10 mm，會顯示 {{ui:prop.gridfinityLabelOffset}}，把它從所在壁的中央移開：在主視圖所示的前壁與後壁上向右移，在側壁上向前移。如果一端距壁在 1 mm 以內（帶堆疊唇緣時為 1.8 mm，因為唇緣的支撐在那裡向內傾斜），或停在該壁的標籤台上，就會繼續延伸進去；兩個在角落相遇的標籤台會合而為一。當標籤台與壁或另一個標籤台相接且空間足夠時，角落會倒圓或倒角：在 {{ui:prop.gridfinityLabelCorner}} 下選擇 {{ui:gridfinity.labelRound}} 或 {{ui:gridfinity.labelChamfer}}，並用 {{ui:prop.gridfinityLabelCornerSize}} 設定尺寸（2 mm，最小 0.5 mm），或選擇 {{ui:gridfinity.labelSquare}} 保持尖銳。收納盒沒有空間做角落時，這兩列會略去。選擇 {{ui:gridfinity.labelRound}} 時，較短標籤台的自由端前角也會倒圓，尺寸相同，但最多為標籤台寬度的一半。
@@ -286,7 +291,7 @@ A 端平放於列印平台底部，B 端為出口（雙彎頭右側）或直管�
 
 {{ui:toolInsert.view}} 下的 {{ui:toolInsert.view.sheet}} 顯示照片，紙張四周有一個邊框。如果邊框的某個角沒對準，或沒有找到紙張，把四個角拖曳到紙張的四個角上。照片中被裁掉的角可以拖到照片周圍的灰色邊框中，放到它實際所在的位置；照片沒有拍到的紙張部分視為空白紙。{{ui:toolInsert.view.pockets}} 顯示擺正後的紙張，上面畫出了凹槽。{{ui:toolInsert.sensitivity}} 決定照片中有多少算作工具：淺色或反光的工具有一部分沒被辨識時調高，陰影被算進去時調低。小斑點會被忽略；工具上的孔（例如梅花扳手的環孔）會被填滿，這樣一件工具就放在一個凹槽裡。
 
-如果把不是工具的東西（污點、陰影、紙上的記號）當成了工具，就在{{ui:toolInsert.clickMode}}中選擇{{ui:toolInsert.clickMode.pocket}}，然後點按它的凹槽：凹槽會畫成虛線，不會做進內襯。再次點按可還原。圖片右上角的按鈕（{{ui:toolInsert.enlarge}}）會在編輯器上方放大顯示圖片，方便精確放置角點和指槽；同一個按鈕或 Esc 可恢復小圖。
+如果把不是工具的東西（污點、陰影、紙上的記號）當成了工具，就在{{ui:toolInsert.clickMode}}中選擇{{ui:toolInsert.clickMode.pocket}}，然後點按它的凹槽：凹槽會畫成虛線，不會做進內襯。再次點按可還原。選好照片、圖形或 PDF 後，視窗會立即變大：左邊是帶縮放按鈕的圖片，右邊是設定。{{ui:toolInsert.shrink}}或 Esc 可恢復小視窗，小圖右上角的按鈕（{{ui:toolInsert.enlarge}}）可再次放大。
 
 如果許多小工具靠得很近，請放大圖片：在圖片上捲動滑鼠滾輪，用兩根手指，或用圖片右邊緣的按鈕。用滑鼠右鍵或中鍵，或用兩根手指拖曳，可移動圖片；{{ui:toolInsert.zoomWhole}}會恢復顯示整張圖片。小圖和大圖中都可以這樣做。
 
@@ -318,6 +323,8 @@ PDF 會依其頁面標明的尺寸讀入，因此掃描一張用筆描出工具�
 設定下方的一行顯示成品尺寸。{{ui:toolInsert.ok}} 會把內襯放到平台中央，它是由托盤和它的孔組成的群組：開啟群組，可以把某一個凹槽加深、移動指槽或修改托盤。列印大的內襯之前，先拿檢視中的一個尺寸與真實工具核對一下。
 
 想在列印大的內襯之前先試配，請開啟按鈕下方的 {{ui:toolInsert.test}}。它會在平台上放置薄片，初始厚度為 1 mm：凹槽做成帶貫穿開口的薄板，內襯的外邊緣做成可以放進盒子或抽屜的窄邊框，或者兩者都要。點擊個別凹槽的編號，就只列印這些凹槽；指槽和標籤可以省略。對於 Gridfinity 收納盒，邊框是底腳上方的尺寸，底腳本身不在測試範圍內。視窗會保持開啟，全部合適後，用 {{ui:toolInsert.ok}} 建立內襯本身。如果想改天繼續，請把內襯也一併建立，之後用 {{ui:toolInsert.edit}} 重新開啟。
+
+要做雙色內襯，請打開下方的{{ui:toolInsert.inlay}}。它會為每個凹槽在列印板上放一塊形狀相同的獨立薄片，四周縮小{{ui:toolInsert.inlayGap}}的數值，用另一種顏色列印後放進凹槽：空位一眼就能看出。工具會墊高一個薄片的厚度，所以請把{{ui:toolInsert.pocketDepth}}加大同樣的量。點擊個別凹槽的編號，可只為它們製作薄片。選擇{{ui:toolInsert.inlayPlate}}時，薄片位於薄板的開口裡，並與薄板一次列印完成。
 
 選擇 {{ui:toolInsert.base.gridfinity}} 時，{{ui:toolInsert.magnets}} 會在底腳下開常用的 6 × 2 mm 磁鐵孔，讓盒子吸在有磁鐵的底板上。要修改做好的內襯，選取它，在屬性面板中按 {{ui:toolInsert.edit}}：視窗會帶著建立時的設定和凹槽重新開啟，{{ui:toolInsert.update}} 在原處重新建立內襯。編輯器開著時，最近三個內襯的照片還在，一切都能改；重新開啟的專案裡只保存了凹槽，所以在重新選擇照片之前，{{ui:toolInsert.clearance}} 和 {{ui:toolInsert.smoothing}} 保持不變。
 

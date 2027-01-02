@@ -26,6 +26,12 @@ Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-
 
 Více: [Dřívější verze](chapter:files-and-saving#drivejsi-verze)
 
+### Proč prohlížeč hlásí, že moje složka záloh obsahuje systémové soubory?
+
+Zpráva pochází od prohlížeče, nikoli od layerlingu, a neznamená, že by s vašimi soubory bylo něco v nepořádku. Chrome a Edge žádné webové stránce neotevřou samotné složky Stažené soubory, Dokumenty ani Plocha, bez ohledu na to, co v nich je. Vytvořte složku uvnitř, například „layerling zálohy“ ve složce Stažené soubory, a zvolte ji v {{ui:backups.folder}}. Ještě bezpečnější je složka na jiném disku nebo synchronizovaná s cloudem, protože přežije i poruchu disku.
+
+Více: [Dřívější verze](chapter:files-and-saving#drivejsi-verze)
+
 ### Jak zálohovat do složky na iPhonu nebo iPadu?
 
 Na iPhonu a iPadu předá {{ui:dashboard.backupAll}} soubor ZIP nabídce sdílení. Zvolte v ní „Uložit do Souborů“ a složku, například na iPadu nebo na iCloud Drive. Pokud balení trvá déle, otevře nabídku až klepnutí na {{ui:status.backupShareNow}} ve zprávě, protože Safari k tomu vyžaduje čerstvé klepnutí. Zavřete-li nabídku bez uložení, zpráva nabídne {{ui:status.saveAsDownload}}. Při stahování se Safari ptá, zda soubor stáhnout „na layerling.com“; myslí se tím: z layerling.com.
@@ -636,6 +642,12 @@ Ano. Oddíl [Všechny tvary na jeden pohled](chapter:shapes#vsechny-tvary-na-jed
 
 Více: [Všechny tvary na jeden pohled](chapter:shapes#vsechny-tvary-na-jeden-pohled)
 
+### Jak zařídit, aby dva sešroubované díly po utažení lícovaly?
+
+Postavte oba díly na pracovní plochu přesně tak, jak mají sedět po utažení, se značkami v jedné linii a dotýkajícími se čely. Vyberte oba díly a spusťte {{ui:inspector.matchThreads}} z panelu vlastností, kontextové nabídky nebo vyhledávání příkazů: layerling upraví {{ui:prop.threadStartAngle}} u jednoho závitu tak, aby nosné boky dosedly po vymezení vůle. Po krátkém zkušebním tisku dolaďte {{ui:prop.threadStartAngle}} o zbývající stupně, pokud vytištěná čela nebo sloní noha doraz mírně posunou.
+
+Více: [Závity pro 3D tisk](chapter:threads-and-mechanics#zavity-pro-3d-tisk)
+
 ## Tisk a export
 
 ### STL, 3MF, OBJ, nebo STEP: co zvolit?
@@ -772,7 +784,7 @@ Více: [Použití layerlingu ve školách a ve výuce](chapter:offline-and-insta
 
 ### Jak nahlásím chybu nebo o něco požádám?
 
-{{ui:editor.bugReport}} v zápatí uloží ZIP s návrhem a krátkým textem o verzi a prohlížeči; nic osobního v něm není. Přiložte ho na fóru nebo v diskusích na GitHubu. Dotazy i přání jsou vítány na obou místech.
+{{ui:editor.bugReport}} v zápatí uloží ZIP s návrhem a krátkým textem o verzi, webové adrese a prohlížeči; nic osobního v něm není, u vlastní kopie je v něm však její webová adresa. Přiložte ho na fóru nebo v diskusích na GitHubu. Dotazy i přání jsou vítány na obou místech.
 
 Více: [Hlášení chyby](chapter:files-and-saving#hlaseni-chyby) a [Pomoc a zpětná vazba](chapter:offline-and-install#pomoc-a-zpetna-vazba)
 

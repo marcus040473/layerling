@@ -395,11 +395,31 @@ export function sectorProfileLoops(
   return [Math.abs(scaleZ - 1) <= 1e-9 ? loop : mapLoop(loop, 1, 0, scaleZ, 0)];
 }
 
+/** Rotate a closed profile loop 180° around the vertical axis (x and z negated), keeping winding and arc radii positive. */
+function rotateLoop180(loop: CadModifierProfileLoop): CadModifierProfileLoop {
+  const segments = loop.segments.map((segment): CadModifierProfileSegment => {
+    if (segment.kind === "line") return { kind: "line", x: -segment.x, z: -segment.z };
+    if (segment.kind === "bezier") {
+      return { kind: "bezier", x: -segment.x, z: -segment.z, controls: segment.controls.map((c) => ({ x: -c.x, z: -c.z })) };
+    }
+    return arcSegment({
+      cx: -segment.cx,
+      cz: -segment.cz,
+      rx: segment.rx,
+      rz: segment.rz,
+      start: segment.start + Math.PI,
+      end: segment.end + Math.PI,
+    });
+  });
+  return { x: -loop.x, z: -loop.z, segments };
+}
+
 /** createHeartGeometry / buildHeartContourPoints: two lobes as true arcs, the tip rounded after fitting. */
-export function heartProfileLoops(width: number, depth: number, options: Pick<WorkplaneShape, "heartTipFillet">) {
+export function heartProfileLoops(width: number, depth: number, options: Pick<WorkplaneShape, "heartTipFillet" | "heartTipFront">) {
   const safeWidth = Math.max(0.01, width);
   const safeDepth = Math.max(0.01, depth);
   const fillet = normalizeHeartTipFillet(options.heartTipFillet);
+  const orient = (loop: CadModifierProfileLoop) => (options.heartTipFront ? rotateLoop180(loop) : loop);
   const R = 0.28;
   const xc = 0.22;
   const yc = 0.18;
@@ -419,7 +439,7 @@ export function heartProfileLoops(width: number, depth: number, options: Pick<Wo
     { start: profileArcPoint(leftLobe, leftLobe.start), end: profileArcPoint(leftLobe, leftLobe.end), arc: leftLobe },
   ]);
   const fitted = fitLoop(raw, safeWidth, safeDepth);
-  if (fillet <= 0.01) return [fitted];
+  if (fillet <= 0.01) return [orient(fitted)];
 
   // The tip lies between the two straight flanks: the loop starts at the tip,
   // its first segment is the right flank, its last one the left flank.
@@ -430,13 +450,13 @@ export function heartProfileLoops(width: number, depth: number, options: Pick<Wo
   const { sinAlpha, tanAlpha } = cornerAngles(leftStart, tipPoint, rightEnd);
   const t = Math.min(edgeLength * 0.45, fillet / tanAlpha);
   const r = t * tanAlpha;
-  if (t <= 0.01 || r <= 0.01) return [fitted];
+  if (t <= 0.01 || r <= 0.01) return [orient(fitted)];
   const rounded = roundedCorner(leftStart, tipPoint, rightEnd, t, r, sinAlpha);
   const arcs = fitted.segments.filter((segment): segment is Extract<CadModifierProfileSegment, { kind: "arc" }> => segment.kind === "arc");
-  return [loopFromCorners([
+  return [orient(loopFromCorners([
     rounded,
     ...arcs.map((arc) => ({ start: profileArcPoint(arc, arc.start), end: profileArcPoint(arc, arc.end), arc })),
-  ])];
+  ]))];
 }
 
 /**
@@ -2347,6 +2367,7 @@ export function cadModifierThreadForShape(shape: WorkplaneShape): CadModifierThr
     threadBoltClearance: shape.threadBoltClearance,
     threadAxialClearance: shape.threadAxialClearance,
     threadStarts: shape.threadStarts,
+    threadStartAngle: shape.threadStartAngle,
     threadDepth: shape.threadDepth,
     threadFlankAngle: shape.threadFlankAngle,
     threadQuality: shape.threadQuality,
@@ -2375,6 +2396,7 @@ export function cadModifierThreadForShape(shape: WorkplaneShape): CadModifierThr
     minor: plan.minor,
     pitch: settings.pitch,
     ...(settings.starts > 1 ? { starts: settings.starts } : {}),
+    ...(settings.startAngle > 0 ? { startAngle: settings.startAngle } : {}),
     hand: plan.handSign === -1 ? -1 : 1,
     height: plan.height,
     shaftBottom: plan.shaftBottom,
@@ -2463,7 +2485,7 @@ export function cadModifierGridfinityForShape(shape: WorkplaneShape): CadModifie
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
   if (![width, depth, shape.height].every((value) => Number.isFinite(value) && value > 0)) return null;
-  const plan = gridfinityPlan({ width, depth, height: shape.height, gridfinityType: shape.gridfinityType, gridfinityLip: shape.gridfinityLip, gridfinityMagnets: shape.gridfinityMagnets, gridfinityMagnetDiameter: shape.gridfinityMagnetDiameter, gridfinityMagnetHeight: shape.gridfinityMagnetHeight, gridfinityMagnetGap: shape.gridfinityMagnetGap, gridfinityMagnetShape: shape.gridfinityMagnetShape, gridfinityHalfGrid: shape.gridfinityHalfGrid, gridfinityLargePlate: shape.gridfinityLargePlate, gridfinitySwallowtail: shape.gridfinitySwallowtail, gridfinityClipNotches: shape.gridfinityClipNotches, gridfinityHalfCells: shape.gridfinityHalfCells, gridfinityPuzzle: shape.gridfinityPuzzle, gridfinityPuzzleSides: shape.gridfinityPuzzleSides, gridfinityPuzzleFit: shape.gridfinityPuzzleFit, gridfinityStrip: shape.gridfinityStrip, gridfinityPaddingBack: shape.gridfinityPaddingBack, gridfinityPaddingFront: shape.gridfinityPaddingFront, gridfinityPaddingLeft: shape.gridfinityPaddingLeft, gridfinityPaddingRight: shape.gridfinityPaddingRight, gridfinityOverhangBack: shape.gridfinityOverhangBack, gridfinityOverhangFront: shape.gridfinityOverhangFront, gridfinityOverhangLeft: shape.gridfinityOverhangLeft, gridfinityOverhangRight: shape.gridfinityOverhangRight, gridfinityOverhangChamfer: shape.gridfinityOverhangChamfer, gridfinityOverhangSolid: shape.gridfinityOverhangSolid, gridfinityOverhangLipOnGrid: shape.gridfinityOverhangLipOnGrid, gridfinityLabelOutsideBack: shape.gridfinityLabelOutsideBack, gridfinityLabelOutsideFront: shape.gridfinityLabelOutsideFront, gridfinityLabelOutsideLeft: shape.gridfinityLabelOutsideLeft, gridfinityLabelOutsideRight: shape.gridfinityLabelOutsideRight, gridfinityLabelOutsideWidthBack: shape.gridfinityLabelOutsideWidthBack, gridfinityLabelOutsideWidthFront: shape.gridfinityLabelOutsideWidthFront, gridfinityLabelOutsideWidthLeft: shape.gridfinityLabelOutsideWidthLeft, gridfinityLabelOutsideWidthRight: shape.gridfinityLabelOutsideWidthRight, gridfinityLabelWedgeAngle: shape.gridfinityLabelWedgeAngle, gridfinityOpenBack: shape.gridfinityOpenBack, gridfinityOpenFront: shape.gridfinityOpenFront, gridfinityOpenLeft: shape.gridfinityOpenLeft, gridfinityOpenRight: shape.gridfinityOpenRight, gridfinityOutline: shape.gridfinityOutline });
+  const plan = gridfinityPlan({ width, depth, height: shape.height, gridfinityType: shape.gridfinityType, gridfinityLip: shape.gridfinityLip, gridfinityMagnets: shape.gridfinityMagnets, gridfinityMagnetDiameter: shape.gridfinityMagnetDiameter, gridfinityMagnetHeight: shape.gridfinityMagnetHeight, gridfinityMagnetGap: shape.gridfinityMagnetGap, gridfinityMagnetShape: shape.gridfinityMagnetShape, gridfinityHalfGrid: shape.gridfinityHalfGrid, gridfinityHalfAtEdge: shape.gridfinityHalfAtEdge, gridfinityHalfAtEdgeX: shape.gridfinityHalfAtEdgeX, gridfinityHalfAtEdgeZ: shape.gridfinityHalfAtEdgeZ, gridfinityLargePlate: shape.gridfinityLargePlate, gridfinitySwallowtail: shape.gridfinitySwallowtail, gridfinityClipNotches: shape.gridfinityClipNotches, gridfinityHalfCells: shape.gridfinityHalfCells, gridfinityPuzzle: shape.gridfinityPuzzle, gridfinityPuzzleSides: shape.gridfinityPuzzleSides, gridfinityPuzzleFit: shape.gridfinityPuzzleFit, gridfinityStrip: shape.gridfinityStrip, gridfinityPaddingBack: shape.gridfinityPaddingBack, gridfinityPaddingFront: shape.gridfinityPaddingFront, gridfinityPaddingLeft: shape.gridfinityPaddingLeft, gridfinityPaddingRight: shape.gridfinityPaddingRight, gridfinityOverhangBack: shape.gridfinityOverhangBack, gridfinityOverhangFront: shape.gridfinityOverhangFront, gridfinityOverhangLeft: shape.gridfinityOverhangLeft, gridfinityOverhangRight: shape.gridfinityOverhangRight, gridfinityOverhangChamfer: shape.gridfinityOverhangChamfer, gridfinityOverhangSolid: shape.gridfinityOverhangSolid, gridfinityOverhangLipOnGrid: shape.gridfinityOverhangLipOnGrid, gridfinityLabelOutsideBack: shape.gridfinityLabelOutsideBack, gridfinityLabelOutsideFront: shape.gridfinityLabelOutsideFront, gridfinityLabelOutsideLeft: shape.gridfinityLabelOutsideLeft, gridfinityLabelOutsideRight: shape.gridfinityLabelOutsideRight, gridfinityLabelOutsideWidthBack: shape.gridfinityLabelOutsideWidthBack, gridfinityLabelOutsideWidthFront: shape.gridfinityLabelOutsideWidthFront, gridfinityLabelOutsideWidthLeft: shape.gridfinityLabelOutsideWidthLeft, gridfinityLabelOutsideWidthRight: shape.gridfinityLabelOutsideWidthRight, gridfinityLabelWedgeAngle: shape.gridfinityLabelWedgeAngle, gridfinityOpenBack: shape.gridfinityOpenBack, gridfinityOpenFront: shape.gridfinityOpenFront, gridfinityOpenLeft: shape.gridfinityOpenLeft, gridfinityOpenRight: shape.gridfinityOpenRight, gridfinityOutline: shape.gridfinityOutline });
   // Label shelves, finger scoops and dividers, an outline plate's sockets, a Swallowtail plate's pockets and half cells in a plate's padding, are in the display mesh only once Manifold has loaded; until then the body would not match it (#455, #554, #1061, Discussion #2078).
   if (!loadedManifoldRuntime() && gridfinityHasPieces({ ...shape, width, depth })) return null;
   // The letters on the shelves (#1308) with the font's own curves, laid out where the display mesh has them.
@@ -2493,6 +2515,9 @@ export function cadModifierGridfinityForShape(shape: WorkplaneShape): CadModifie
     gridfinityMagnetGap: shape.gridfinityMagnetGap,
     gridfinityMagnetShape: shape.gridfinityMagnetShape,
     gridfinityHalfGrid: plan.halfGrid,
+    gridfinityHalfAtEdge: shape.gridfinityHalfAtEdge,
+    gridfinityHalfAtEdgeX: shape.gridfinityHalfAtEdgeX,
+    gridfinityHalfAtEdgeZ: shape.gridfinityHalfAtEdgeZ,
     gridfinityLargePlate: plan.largePlate,
     gridfinitySwallowtail: plan.swallowtail,
     gridfinitySwallowtailCorners: shape.gridfinitySwallowtailCorners,
