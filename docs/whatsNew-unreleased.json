@@ -243,5 +243,20 @@
     "guide": {
       "section": "buildPlates"
     }
+  },
+  {
+    "title": {
+      "en": "Paste: parts land exactly where they were",
+      "de": "Einfügen: Teile landen genau dort, wo sie waren",
+      "da": "Indsæt: dele lander præcis, hvor de var"
+    },
+    "body": {
+      "en": "Copy a part in one design and paste it into another with Ctrl+V: it now lands in exactly the same place, so parts copied over one after another fit together again. The same goes for cutting and pasting.\n\nOnly where an identical part already lies there does the copy move a little aside. Press Ctrl+V several times and each copy lands one step further.",
+      "de": "Kopiere ein Teil in einem Entwurf und füge es mit Strg+V in einen anderen ein: Es landet jetzt genau an derselben Stelle, und nacheinander kopierte Teile passen wieder zusammen. Das gilt auch beim Ausschneiden und Einfügen.\n\nNur wenn dort schon ein gleiches Teil liegt, rückt die Kopie ein Stück zur Seite. Drückst du mehrmals Strg+V, liegt jede Kopie einen Schritt weiter.",
+      "da": "Kopiér en del i ét design og sæt den ind i et andet med Ctrl+V: Den lander nu præcis samme sted, så dele, der kopieres over én efter én, passer sammen igen. Det gælder også, når du klipper og sætter ind.\n\nKun hvis der allerede ligger en identisk del, rykker kopien lidt til side. Tryk flere gange på Ctrl+V, så lander hver kopi ét trin længere fremme."
+    },
+    "guide": {
+      "chapter": "start"
+    }
   }
 ]
