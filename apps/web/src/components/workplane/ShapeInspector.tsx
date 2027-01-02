@@ -3805,7 +3805,7 @@ function getShapePropertiesWithAppLimits(
     const patch = widthPatch(value);
     // A cone on its tip (base radius 0, from MCP or a script) stays on its tip, and its top, the only circle it has,
     // follows the width as it does at the handles.
-    patch.baseRadius = shape.baseRadius === 0 ? 0 : Math.max(MIN_SHAPE_SIZE, (patch.width ?? baseWidth) / 2);
+    patch.baseRadius = shape.baseRadius === 0 ? 0 : Math.max(MIN_SHAPE_SIZE / 2, (patch.width ?? baseWidth) / 2);
     if (shape.baseRadius === 0 && shape.topRadius !== undefined) patch.topRadius = shape.topRadius * ((patch.width ?? baseWidth) / Math.max(MIN_SHAPE_SIZE, baseWidth));
     onUpdate(patch, { resizeAxis: "width" });
   };
@@ -9760,7 +9760,7 @@ function getShapePropertiesWithAppLimits(
             ? { hint: t("prop.coneTopRadiusHint") }
             : {}),
       },
-      { id: "baseRadius", label: t("prop.baseRadius"), value: shape.baseRadius ?? baseWidth / 2, min: MIN_SHAPE_SIZE, max: 80, onChange: setBaseRadius },
+      { id: "baseRadius", label: t("prop.baseRadius"), value: shape.baseRadius ?? baseWidth / 2, min: MIN_SHAPE_SIZE / 2, max: 80, onChange: setBaseRadius },
       { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setDepth },
       { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setConeWidth },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
