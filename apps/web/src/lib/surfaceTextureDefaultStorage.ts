@@ -76,6 +76,7 @@ export const SURFACE_TEXTURE_DEFAULT_LIMITS: Record<string, readonly [number, nu
   tuftCurve: [0, 1],
   tuftPuff: [0, 1],
   tuftSeamWidth: [0.2, 10],
+  tuftRimWidth: [0.8, 30],
   tuftSeamDepth: [0, 1],
   tuftFolds: [0, 1],
   tuftSurfaceSize: [0.4, 20],
@@ -94,7 +95,7 @@ const CHOICE_KEYS = new Set([
   "profile", "bumpGrid", "capStyle", "capEdge", "direction", "projection", "axis", "detail",
   "topoStyle", "crackStyle", "crackStart", "carbonWeave", "brickBond", "sidingBoards",
   "timberBracing", "roofType", "barkType", "woodType", "woodCut", "image", "imageTiling",
-  "tuftStyle", "tuftSeam", "tuftSurface", "tuftButton", "tuftButtonSurface",
+  "tuftStyle", "tuftSeam", "tuftRim", "tuftSurface", "tuftButton", "tuftButtonSurface",
 ]);
 const FREE_TEXT_MAX: Record<string, number> = { textContent: 200, textFont: 120 };
 

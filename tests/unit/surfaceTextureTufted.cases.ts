@@ -10,13 +10,13 @@ import {
   SURFACE_TEXTURE_PATTERNS,
   surfaceTextureShowsImage,
   surfaceTextureValueAt,
-  type SurfaceTextureSettings,
 } from "@/lib/surfaceTexture";
 import { sanitizeStoredSurfaceTextureDefault } from "@/lib/surfaceTextureDefaultStorage";
 import { portableSurfaceTexture } from "@/lib/surfaceTextureMemory";
 import { collapseShortEdges, flipSmoother, prepareSurfaceBase, RANK_FIXED, sliceByField, subdivide, surfaceMeshReport } from "@/lib/surfaceTextureMesh";
 import { SURFACE_TEXTURE_LABELS, surfaceTextureLayersToMake } from "@/lib/surfaceTextureShape";
-import { TUFT_BUTTON_SURFACES, TUFT_BUTTONS, TUFT_SEAMS, TUFT_STYLES, TUFT_SURFACES } from "@/lib/surfaceTextureTufted";
+import { TUFT_BUTTON_SURFACES, TUFT_BUTTONS, TUFT_RIMS, TUFT_SEAMS, TUFT_STYLES, TUFT_SURFACES } from "@/lib/surfaceTextureTufted";
+import { BODIES, lathe, layoutOf, type Settings, type Vec3 } from "./helpers/tuftedHarness";
 import { tools } from "../../scripts/layerling-mcp-tools.mjs";
 
 /*
@@ -25,57 +25,6 @@ import { tools } from "../../scripts/layerling-mcp-tools.mjs";
  */
 
 const it = itOfPart([1, 7, 12]);
-
-type Vec3 = [number, number, number];
-type Settings = Partial<SurfaceTextureSettings>;
-
-/** A lathed body's triangles, y up: `profile` its outline as [radius, height] from the bottom middle to the top. */
-function lathe(profile: [number, number][], n = 64): number[] {
-  const at = ([r, y]: [number, number], k: number): Vec3 => [r * Math.cos((2 * Math.PI * k) / n), y, r * Math.sin((2 * Math.PI * k) / n)];
-  const out: number[] = [];
-  for (let i = 0; i < profile.length - 1; i += 1) {
-    for (let k = 0; k < n; k += 1) {
-      const a = at(profile[i], k), b = at(profile[i], (k + 1) % n), c = at(profile[i + 1], (k + 1) % n), d = at(profile[i + 1], k);
-      if (profile[i][0] > 0) out.push(...a, ...c, ...b);
-      if (profile[i + 1][0] > 0) out.push(...a, ...d, ...c);
-    }
-  }
-  return out;
-}
-
-/** An upright prism over a convex outline [x, z], counterclockwise seen from above, or a pyramid with its tip in the middle. */
-function prism(outline: [number, number][], h: number, tip = false): number[] {
-  const out: number[] = [];
-  const n = outline.length;
-  const low = (k: number): Vec3 => [outline[k % n][0], 0, -outline[k % n][1]], high = (k: number): Vec3 => (tip ? [0, h, 0] : [outline[k % n][0], h, -outline[k % n][1]]);
-  for (let k = 0; k < n; k += 1) {
-    out.push(...low(k), ...low(k + 1), ...high(k + 1));
-    if (!tip) out.push(...low(k), ...high(k + 1), ...high(k));
-    if (k > 0 && k < n - 1) {
-      out.push(...low(0), ...low(k + 1), ...low(k));
-      if (!tip) out.push(...high(0), ...high(k), ...high(k + 1));
-    }
-  }
-  return out;
-}
-
-const ring = (n: number, r: number, turn = 0): [number, number][] => Array.from({ length: n }, (_, k) => [r * Math.cos((2 * Math.PI * k) / n + turn), r * Math.sin((2 * Math.PI * k) / n + turn)]);
-const square = (a: number): [number, number][] => [[a, a], [-a, a], [-a, -a], [a, -a]];
-
-const BODIES: Record<string, number[]> = {
-  box: prism(square(20), 40),
-  cylinder: lathe([[0, 0], [18, 0], [18, 40], [0, 40]]),
-  cup: lathe([[0, 0], [18, 0], [18, 36], [15, 36], [15, 3], [0, 3]]),
-  ball: lathe(Array.from({ length: 33 }, (_, i): [number, number] => [i === 0 || i === 32 ? 0 : 20 * Math.sin((Math.PI * i) / 32), 20 - 20 * Math.cos((Math.PI * i) / 32)])),
-  lampshade: lathe([[26, 0], [14, 36], [12, 36], [24, 0], [26, 0]]),
-  octagon: prism(ring(8, 20, Math.PI / 8), 36),
-  pyramid: prism(square(22), 40, true),
-};
-
-function layoutOf(positions: number[], settings: Settings) {
-  const s = normalizeSurfaceTexture({ pattern: "tufted", ...settings });
-  return { s, ...createSurfaceTextureSession(positions).apply({ ...s }) };
-}
 
 /** The volume of a closed triangle soup or mesh, y up. */
 function volume(at: (corner: number) => Vec3, corners: number) {
@@ -201,16 +150,17 @@ describe("tufting made on bodies", () => {
 describe("the tufted pattern's settings", () => {
   it("is a pattern of its own with a name for every choice, and starts raised with buttons", () => {
     expect(SURFACE_TEXTURE_PATTERNS).toContain("tufted");
-    expect(normalizeSurfaceTexture({ pattern: "tufted" })).toMatchObject({ spacing: 12, depth: 2, direction: "outward", tuftStyle: "diamond", tuftSeam: "crease", tuftButton: "round", tuftSurface: "smooth", tuftButtonSurface: "smooth", tuftButtonPart: false });
+    expect(normalizeSurfaceTexture({ pattern: "tufted" })).toMatchObject({ spacing: 12, depth: 2, direction: "outward", tuftStyle: "diamond", tuftSeam: "crease", tuftButton: "round", tuftSurface: "smooth", tuftButtonSurface: "smooth", tuftButtonPart: false, tuftRim: "plain" });
     expect(Object.keys(SURFACE_TEXTURE_LABELS.tuftStyle)).toEqual([...TUFT_STYLES]);
     expect(Object.keys(SURFACE_TEXTURE_LABELS.tuftSeam)).toEqual([...TUFT_SEAMS]);
+    expect(Object.keys(SURFACE_TEXTURE_LABELS.tuftRim)).toEqual([...TUFT_RIMS]);
     expect(Object.keys(SURFACE_TEXTURE_LABELS.tuftButton)).toEqual([...TUFT_BUTTONS]);
     expect(Object.keys(SURFACE_TEXTURE_LABELS.tuftSurface)).toEqual([...TUFT_BUTTON_SURFACES]);
   });
 
   it("keeps every number within its limits and replaces a choice it does not know", () => {
     const keys = Object.keys(SURFACE_TEXTURE_LIMITS).filter((key) => key.startsWith("tuft")) as (keyof typeof SURFACE_TEXTURE_LIMITS)[];
-    expect(keys).toHaveLength(12);
+    expect(keys).toHaveLength(13);
     const low = normalizeSurfaceTexture({ pattern: "tufted", ...Object.fromEntries(keys.map((key) => [key, -1e6])) }) as unknown as Record<string, number>;
     const high = normalizeSurfaceTexture({ pattern: "tufted", ...Object.fromEntries(keys.map((key) => [key, 1e6])) }) as unknown as Record<string, number>;
     for (const key of keys) expect([low[key], high[key]], key).toEqual([...SURFACE_TEXTURE_LIMITS[key]]);
@@ -222,7 +172,7 @@ describe("the tufted pattern's settings", () => {
     const tool = (tools as unknown as { name: string; inputSchema: { properties: Record<string, Property> } }[]).find((entry) => entry.name === "layerling_texture_surface")!;
     const given = tool.inputSchema.properties;
     expect(given.pattern.enum).toContain("tufted");
-    const choices: Record<string, readonly string[]> = { tuftStyle: TUFT_STYLES, tuftSeam: TUFT_SEAMS, tuftSurface: TUFT_SURFACES, tuftButton: TUFT_BUTTONS, tuftButtonSurface: TUFT_BUTTON_SURFACES };
+    const choices: Record<string, readonly string[]> = { tuftStyle: TUFT_STYLES, tuftSeam: TUFT_SEAMS, tuftRim: TUFT_RIMS, tuftSurface: TUFT_SURFACES, tuftButton: TUFT_BUTTONS, tuftButtonSurface: TUFT_BUTTON_SURFACES };
     for (const [key, values] of Object.entries(choices)) expect(given[key].enum, key).toEqual([...values]);
     const start = normalizeSurfaceTexture({ pattern: "tufted" }) as unknown as Record<string, unknown>;
     for (const key of Object.keys(start).filter((name) => name.startsWith("tuft"))) {
