@@ -2516,8 +2516,25 @@ function skadisPartPlan(options: SkadisGeometryOptions) {
   // The board is as deep as it is built, the board and the bosses behind it: without screw holes (no bosses) or past
   // the bosses' greatest length its depth was the box's, and the board stood off its middle, turning and mirroring
   // round the wrong point (Antigravity round 34). With screw holes inside the bosses' reach it is the same as before.
+  const boardRequestedSpacer = part === "board" && options.skadisBoardHooks !== true
+    ? skadisSpacer({ depth: Math.max(normalizeSkadisBoard(options.skadisBoard), rawDepth), skadisBoard: options.skadisBoard, skadisScrewHoles: options.skadisScrewHoles })
+    : 0;
+  const boardSpacer = boardRequestedSpacer > 0 && skadisBoardPlan({
+    width,
+    height,
+    bed: normalizeSkadisSplitBed(options.skadisSplitBed),
+    clearance: gap,
+    screws: true,
+    corner,
+    open: normalizeSkadisOpenEdges(options.skadisOpenEdges),
+    spacing: normalizeSkadisScrewSpacing(options.skadisScrewSpacing),
+    pieceScrews: options.skadisPieceScrews === true,
+    hooks: false,
+  }).layout.screws.length > 0
+    ? boardRequestedSpacer
+    : 0;
   const depth = part === "board" && options.skadisBoardHooks === true ? skadisBoardHookedDepth({ ...options, width, height })
-    : part === "board" ? normalizeSkadisBoard(options.skadisBoard) + skadisSpacer({ depth: Math.max(normalizeSkadisBoard(options.skadisBoard), rawDepth), skadisBoard: options.skadisBoard, skadisScrewHoles: options.skadisScrewHoles })
+    : part === "board" ? normalizeSkadisBoard(options.skadisBoard) + boardSpacer
     : part === "joiner" ? Math.max(normalizeSkadisBoard(options.skadisBoard) + MIN_SKADIS_JOINER_PLATE, rawDepth)
     : part === "edgeJoiner" ? skadisEdgeJoinerDepth(skadisEdgeJoinerPlate(rawDepth, options.skadisBoard, gap), options.skadisBoard, gap)
     : part === "label" ? Math.max(MIN_SKADIS_LABEL, rawDepth)

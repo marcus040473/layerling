@@ -271,9 +271,11 @@ export function flexiLinePlanePoint(
 }
 
 const HIT_PRIORITY: Record<FlexiLineHit["kind"], number> = { from: 0, to: 0, hinge: 1, line: 2 };
+const FLEXI_LINE_TOUCH_ENDPOINT_PX = 28;
+const flexiEndpointWorld = new THREE.Vector3();
 
 /** Picks an endpoint, hinge, or line from the FlexiLinesOverlay under the pointer. */
-export function pickFlexiLinesOverlay(state: ThreeState, clientX: number, clientY: number): FlexiLineHit | null {
+export function pickFlexiLinesOverlay(state: ThreeState, clientX: number, clientY: number, pointerType = "mouse"): FlexiLineHit | null {
   const group = groups.get(state);
   if (!group || !group.children.length) return null;
   const rect = state.renderer.domElement.getBoundingClientRect();
@@ -301,6 +303,28 @@ export function pickFlexiLinesOverlay(state: ThreeState, clientX: number, client
     if (!best || HIT_PRIORITY[data.kind] < HIT_PRIORITY[best.kind]) {
       best = data;
     }
+  }
+  if (best?.kind === "from" || best?.kind === "to" || best?.kind === "hinge") return best;
+  if (pointerType === "touch") {
+    const px = clientX - rect.left;
+    const py = clientY - rect.top;
+    let nearest: FlexiLineHit | null = null;
+    let nearestDist = FLEXI_LINE_TOUCH_ENDPOINT_PX;
+    group.traverse((child) => {
+      const data = child.userData.flexiLineHit as FlexiLineHit | undefined;
+      if (!data || (data.kind !== "from" && data.kind !== "to")) return;
+      child.getWorldPosition(flexiEndpointWorld);
+      const projected = flexiEndpointWorld.project(state.camera);
+      if (projected.z < -1 || projected.z > 1) return;
+      const sx = ((projected.x + 1) / 2) * rect.width;
+      const sy = ((1 - projected.y) / 2) * rect.height;
+      const dist = Math.hypot(px - sx, py - sy);
+      if (dist <= nearestDist) {
+        nearestDist = dist;
+        nearest = data;
+      }
+    });
+    if (nearest) return nearest;
   }
   return best;
 }
