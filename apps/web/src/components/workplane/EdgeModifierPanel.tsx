@@ -3,7 +3,7 @@
 import { getEditorProfile } from "@/lib/editorProfile";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
+import { focusPanelAfterFieldBlur, MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { StepButton } from "@/components/workplane/StepButton";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { Check, LoaderCircle, Minus, Pencil, Plus, RotateCcw, X } from "lucide-react";
@@ -445,7 +445,9 @@ export function EdgeModifierSlider({
             cancelledRef.current = true;
             setDraft(formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals));
             setEditing(false);
-            event.currentTarget.blur();
+            const field = event.currentTarget;
+            field.blur();
+            focusPanelAfterFieldBlur(field);
           }
         }}
       />
