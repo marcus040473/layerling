@@ -52,7 +52,7 @@ Tetapan lanjut:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} dan {{ui:prop.rimChamfer}}:** Serongan pada hujung supaya ulir bermula dengan kemas dan kepala tiada tepi tajam. Setiap hujung rod, nat atau lubang berulir mempunyai serongan tersendiri, jadi bahagian atas boleh panjang dan bahagian bawah pendek atau tiada. Skru hanya mempunyai satu di hujungnya, berlabel {{ui:prop.chamfer}}. Pada nat atau lubang berulir, serongan ialah ruang mulut yang terbuka melepasi diameter luar; konnya menurun pada 45 darjah terus ke teras ulir, supaya tiada tebing tertinggal pada diameter luar.
 
 Menukar ulir antara {{ui:thread.rod}} dan {{ui:thread.bore}} mengekalkan panjangnya. Nat dan skru bermula daripada ukuran piawainya.
-- **{{ui:prop.quality}}:** Sejauh mana halusnya ulir dikira. Lebih tinggi lebih tepat, tetapi lebih perlahan. Nilainya sehingga 180, dan benang yang lebar menjadi lebih halus dengan sendiri supaya kekal bulat.
+- **{{ui:prop.quality}}:** Sejauh mana halusnya ulir dilukis: bilangan lajur di sekeliling bulatan. Dengan {{ui:prop.qualityFollowsSize}} dihidupkan, seperti pada ulir baharu, bilangan itu mengikut diameter seperti bilangan sisi bentuk bulat, jadi ulir besar juga kekal bulat; ulir kecil kekal pada 48. Matikannya untuk menetapkan nilai anda sendiri, dalam langkah 6 hingga 510. Lebih tinggi lebih halus, tetapi lebih perlahan. Benang yang disimpan dengan versi lebih lama mengekalkan 48 sehingga anda menghidupkan {{ui:prop.qualityFollowsSize}}.
 
 Ulir bercetak ialah satu topik tersendiri. Hasilkan pasangan skru dan nat sebagai ujian terlebih dahulu sebelum anda mencetak bahagian yang besar, dan laraskan kelegaannya mengikut pencetak anda.
 

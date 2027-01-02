@@ -105,6 +105,8 @@ import {
   MAX_THREAD_DIAMETER,
   THREAD_DIAMETER_SLIDER_MAX,
   MAX_THREAD_QUALITY,
+  threadQualityFollowsSize,
+  threadQualityForDiameter,
   MIN_THREAD_CLEARANCE,
   MIN_THREAD_DIAMETER,
   MIN_THREAD_QUALITY,
@@ -10859,8 +10861,9 @@ function getShapePropertiesWithAppLimits(
      * der richtigen Groesse, und der Kopf waechst mit, solange er auf seinem
      * Normmass steht.
      */
-    const applyThread = (patch: Partial<ThreadSettings>, nextLength?: number, resetHeight = false) => {
-      const next: ThreadSettings = { ...settings, ...patch };
+    const applyThread = (patch: Partial<ThreadSettings> & { qualityFollowsSize?: boolean }, nextLength?: number, resetHeight = false) => {
+      const { qualityFollowsSize, ...settingsPatch } = patch;
+      const next: ThreadSettings = { ...settings, ...settingsPatch };
       // "round" is a nut's shape only, as in threadSettings.
       if (next.role === "screw" && next.head === "round") next.head = "cylinder";
       next.diameter = normalizeThreadDiameter(next.diameter);
@@ -10875,8 +10878,13 @@ function getShapePropertiesWithAppLimits(
       if (patch.pitch !== undefined && patch.depth === undefined && settings.profile === "custom") next.depth = settings.depth * (next.pitch / settings.pitch);
       next.flankAngle = normalizeThreadFlankAngle(next.flankAngle);
       next.depth = normalizeThreadDepth(next.depth, next.pitch, next.diameter, next.flankAngle);
-      // Without a quality chosen, a new thread's follows the diameter and profile; one saved before keeps its number.
-      const qualityFields = threadQualityFields(shape, patch.quality, next.diameter, next.profile, next.flankAngle);
+      // The switch "Quality follows size" marks the thread; a number typed in takes the mark off.
+      const chosenQuality = threadQualityFields(shape, patch.quality, next.diameter, next.profile, next.flankAngle);
+      const qualityFields = qualityFollowsSize === undefined
+        ? chosenQuality
+        : qualityFollowsSize
+          ? { threadQuality: threadQualityForDiameter(next.diameter, next.profile, next.flankAngle), threadQualityAuto: true }
+          : { threadQuality: chosenQuality.threadQuality, threadQualityAuto: false };
       next.quality = normalizeThreadQuality(qualityFields.threadQuality);
       next.chamfer = normalizeThreadChamfer(next.chamfer, { role: next.role, diameter: next.diameter, pitch: next.pitch, profile: next.profile, clearance: next.clearance });
       next.chamferLow = normalizeThreadChamfer(next.chamferLow, { role: next.role, diameter: next.diameter, pitch: next.pitch, profile: next.profile, clearance: next.clearance });
@@ -11374,7 +11382,15 @@ function getShapePropertiesWithAppLimits(
         onChange: (chamferLow) => applyThread({ chamferLow }),
       });
     }
+    // Like the side count of a round shape: it follows the diameter until it is set, so a large thread stays round.
+    const qualityFollowsSize = threadQualityFollowsSize(shape);
     properties.push({
+      type: "toggle",
+      id: "qualityFollowsSize",
+      label: t("prop.qualityFollowsSize"),
+      value: qualityFollowsSize,
+      onChange: (follows) => applyThread({ qualityFollowsSize: follows }),
+    }, {
       id: "quality",
       label: t("prop.quality"),
       value: settings.quality,

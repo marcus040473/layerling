@@ -62,6 +62,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Measurements stay when a design opens:** Tape measurements on bodies such as entry stairs, bricks or rims could vanish where the design opened before the geometry kernel was ready.
 
+- **Threads as round as a cylinder (quadcom):** A new thread's **Quality** now follows its diameter by the same rule as the side count of a round body, so a wide thread no longer prints with flat spots: at 156.5 mm, 48 columns left flats 10 mm long. **Quality follows the size** switches that off and on, and **Quality** goes up to 510 by hand. Threads up to about 4.7 mm keep 48. A thread in a saved design keeps the number it had until you switch it on. A wide thread takes longer to calculate for it.
+
 - **A damaged preview image no longer keeps a design closed:** A `.lyl` file or a backup whose small preview picture is damaged now opens, without the picture.
 
 - **Turning knob and surface patterns, small corrections:** Saved defaults of the turning knob no longer hold its width and depth, which follow from its other settings. A surface pattern still being worked out is called off when you switch to another design.

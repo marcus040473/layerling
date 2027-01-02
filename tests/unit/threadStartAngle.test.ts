@@ -122,11 +122,11 @@ describe("threadStartAngle", () => {
   });
 
   it("rotates a plain rod mesh by +a CCW seen from above (exact vertex match at column multiples)", () => {
-    // Default quality 48 => 7.5 deg per column; 45 deg = 6 columns.
+    // Quality 48, not following the size => 7.5 deg per column; 45 deg = 6 columns.
     for (const hand of ["right", "left"] as const) {
       for (const starts of [1, 2, 4]) {
-        const base = makeThread({ threadRole: "rod", threadHand: hand, threadStarts: starts, threadQuality: 48, threadChamfer: 0, threadChamferBottom: 0 });
-        const turned = makeThread({ threadRole: "rod", threadHand: hand, threadStarts: starts, threadQuality: 48, threadChamfer: 0, threadChamferBottom: 0, threadStartAngle: 45 });
+        const base = makeThread({ threadRole: "rod", threadHand: hand, threadStarts: starts, threadQuality: 48, threadQualityAuto: false, threadChamfer: 0, threadChamferBottom: 0 });
+        const turned = makeThread({ threadRole: "rod", threadHand: hand, threadStarts: starts, threadQuality: 48, threadQualityAuto: false, threadChamfer: 0, threadChamferBottom: 0, threadStartAngle: 45 });
         const basePts = positionArray(base);
         const turnedPts = positionArray(turned);
         const rot = new THREE.Matrix4().makeRotationY(THREE.MathUtils.degToRad(45));

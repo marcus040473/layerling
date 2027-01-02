@@ -9762,6 +9762,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.spaceMouseReportSave": "Зберегти звіт",
   "spaceMouseTooFast.title": "3D-миша надто швидка?",
   "spaceMouseTooFast.body": "Можливо, 3DxWare веде камеру крізь сцену в режимі польоту. Для роботи з деталями відкрийте налаштування 3DxWare для Layerling і виберіть режим навігації Object Mode.",
+  "prop.qualityFollowsSize": "Якість залежить від розміру",
   "workspace.spaceMouse3dx": "Через 3DxWare",
   "workspace.spaceMouseStopAtTop": "Зупиняти нахил зверху і знизу",
   "workspace.spaceMouseStopAtTopHint": "Нахил триває через найвищу точку; якщо позначено «Зупиняти нахил зверху і знизу», він закінчується рівно зверху і рівно знизу, як із мишею.",
