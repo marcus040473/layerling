@@ -7610,6 +7610,7 @@ export function LayerlingEditor({
       // Plates of another size (another printer) or in other rows: the bodies on the later plates keep their spot on theirs (#456).
       // Where that step is refused (History view, a locked shape), the plates stay as they are too: they moved away
       // under the bodies before (Antigravity round 33). Undo and Redo put the bodies back themselves (`bodiesAlreadyPlaced`).
+      let historyAmended = false;
       if (!options?.bodiesAlreadyPlaced) {
         if (plateLayoutChangesHistory(workspaceBefore, nextWorkspace)) {
           if (plateResizeRef.current?.(workspaceBefore, nextWorkspace) === false) return;
@@ -7623,10 +7624,12 @@ export function LayerlingEditor({
             }
             historyRef.current = amended;
             setHistory(amended);
+            historyAmended = true;
           }
         }
       }
       workspaceSettingsRef.current = nextWorkspace;
+      if (historyAmended) syncProjectShapes(shapesRef.current, true);
       if (!nextWorkspace.clickToPlaceShapes && (cruiseAssetRef.current || sketchCruisePrimitiveRef.current)) {
         setCruiseAsset(null);
         setSketchCruisePrimitive(null);
@@ -7651,7 +7654,7 @@ export function LayerlingEditor({
         sketchPlacementWorkplane: placementWorkplaneRef.current,
       });
     },
-    [onProjectWorkspaceChange, placementElevation, projectId],
+    [onProjectWorkspaceChange, placementElevation, projectId, syncProjectShapes],
   );
 
   const changeProjectUnits = useCallback((units: string) => {
@@ -7868,7 +7871,9 @@ export function LayerlingEditor({
     }
     historyRef.current = entries;
     setHistory(entries);
-  }, []);
+    // Persist the amended plateChange entry so reload -> Undo -> Redo does not revert to older plate names (Audit gp58-01).
+    syncProjectShapes(shapesRef.current, true);
+  }, [syncProjectShapes]);
 
   // Several build plates side by side (Discussion #456): the bar, the active plate and what its buttons do.
   const buildPlates = useBuildPlates({
