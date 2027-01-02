@@ -11839,7 +11839,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.vaseLampNotchHint": "Ancho de la muesca en el borde inferior para el cable eléctrico; 0 para ninguna.",
   "prop.vaseWaveStyleHint": "Perfil de las ondas alrededor de la sección: suave, en punta, arcos o aletas.",
   "prop.vaseTwistAlongHint": "Gira la sección de manera uniforme con la altura, o siguiendo el contorno exterior curvo.",
-  "prop.vaseInnerShapeHint": "Hace que la pared interior siga el contorno exterior, o la deja redonda.",
+  "prop.vaseInnerShapeHint": "Hace que la pared interior siga el contorno exterior, o la deja redonda. Los patrones quedan solo por fuera.",
   "prop.vaseCutoutEdgeHint": "Corta limpiamente los orificios en los bordes superior e inferior, o deja solo orificios enteros.",
   "prop.vasePatternFitHint": "Repite la imagen por todo el jarrón, o la envuelve una sola vez como banda alrededor.",
   "prop.vasePatternInvertHint": "Intercambia las partes en relieve y hundidas del patrón.",

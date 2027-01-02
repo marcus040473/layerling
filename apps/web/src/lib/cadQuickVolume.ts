@@ -34,7 +34,9 @@ export function quickVolume(kernel: OcctKernel, body: ShapeHandle): number {
   } finally {
     releaseHandles(kernel, faces, failed);
   }
-  if (!kinds.has("plane") || [...kinds].every((kind) => ELEMENTARY_SURFACES.has(kind))) return Math.abs(kernel.getVolume(body));
+  if ((!kinds.has("plane") || [...kinds].every((kind) => ELEMENTARY_SURFACES.has(kind))) && !(kinds.has("revolution") && hasCutTurnedCurve(kernel, body))) {
+    return Math.abs(kernel.getVolume(body));
+  }
   const meshed = meshVolume(kernel, body);
   return meshed === null ? Math.abs(kernel.getVolume(body)) : Math.abs(meshed.volume);
 }
@@ -117,6 +119,40 @@ function hasFaceOf(kernel: OcctKernel, body: ShapeHandle, wanted: (face: ShapeHa
   }
 }
 
+const MERIDIAN_U_TOLERANCE = 1e-4;
+const MERIDIAN_SAMPLES = [0.2, 0.5, 0.8] as const;
+
+/**
+ * Whether a B-spline edge on a revolution face runs across azimuth `u` rather than along a single meridian:
+ * STEP export rewrites a revolved Bezier seam/meridian edge as a B-spline with constant `u`, where the kernel's
+ * own volume is still exact and fast.
+ */
+function isCrossMeridianSpline(kernel: OcctKernel, face: ShapeHandle, edge: ShapeHandle): boolean {
+  if (typeof kernel.curveParameters !== "function" || typeof kernel.curvePointAtParam !== "function" || typeof kernel.uvFromPoint !== "function") {
+    return true;
+  }
+  try {
+    const { first, last } = kernel.curveParameters(edge);
+    if (!Number.isFinite(first) || !Number.isFinite(last) || Math.abs(last - first) <= 1e-9) return false;
+    let baseU: number | null = null;
+    for (const frac of MERIDIAN_SAMPLES) {
+      const point = kernel.curvePointAtParam(edge, first + (last - first) * frac);
+      const { u } = kernel.uvFromPoint(face, point);
+      if (!Number.isFinite(u)) return true;
+      if (baseU === null) {
+        baseU = u;
+      } else {
+        const diff = Math.abs(u - baseU) % (2 * Math.PI);
+        if (Math.min(diff, 2 * Math.PI - diff) > MERIDIAN_U_TOLERANCE) return true;
+      }
+    }
+    return false;
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    return true;
+  }
+}
+
 /**
  * Whether a free curve turned about an axis, as a sketched dome or vase has it, was cut by another wall: an edge of that face
  * is then a free curve of its own. What the kernel reckons over such a face takes it up to twelve seconds and can come out a
@@ -128,7 +164,7 @@ export function hasCutTurnedCurve(kernel: OcctKernel, body: ShapeHandle): boolea
     const edges = kernel.getSubShapes(face, "edge");
     let failed = false;
     try {
-      return edges.some((edge) => kernel.curveType(edge) === "bspline");
+      return edges.some((edge) => kernel.curveType(edge) === "bspline" && isCrossMeridianSpline(kernel, face, edge));
     } catch (error) {
       failed = true;
       throw error;

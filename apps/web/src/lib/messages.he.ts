@@ -12092,7 +12092,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.vaseLampNotchHint": "רוחב החריץ בשוליים התחתונים עבור כבל החשמל; 0 ללא.",
   "prop.vaseWaveStyleHint": "צורת הגלים סביב החתך: רך, מחודד, קשתות או סנפירים.",
   "prop.vaseTwistAlongHint": "מסובב את החתך באופן אחיד עם הגובה, או לאורך הדופן החיצונית המעוקלת.",
-  "prop.vaseInnerShapeHint": "שומר שהדופן הפנימית תעקוב אחרי קו המתאר החיצוני, או הופך אותה לעגולה.",
+  "prop.vaseInnerShapeHint": "שומר שהדופן הפנימית תעקוב אחרי קו המתאר החיצוני, או הופך אותה לעגולה. הדוגמאות נשארות רק בצד החיצוני.",
   "prop.vaseCutoutEdgeHint": "חותך חורים בצורה נקייה בגבול העליון והתחתון, או משאיר חורים שלמים בלבד.",
   "prop.vasePatternFitHint": "חוזר על התמונה על כל שטח האגרטל, או עוטף אותה פעם אחת כרצועה מסביב.",
   "prop.vasePatternInvertHint": "מחליף בין האזורים הבולטים והשקועים של הדוגמה.",

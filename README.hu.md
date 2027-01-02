@@ -67,6 +67,8 @@ Ingyenes, fiók nélkül, semmit sem kell telepíteni: nyisd meg a **https://lay
 
 **[Minden alakzat és beállításai (PDF)](https://layerling.com/downloads/layerling-shapes-hu.pdf)** – a könyvtár minden alakzata az összes beállítással, azok tartományával és hatásával.
 
+**[Nyomtatható PDF útmutatók és puskák (28 nyelv)](https://layerling.com/pdfs.html?lang=hu)** – Eszközök, beállítások és gyorsbillentyűk, Alakzatkatalógus, Gyorsbillentyű- és egérpuska, 3D nyomtatás és illesztések, Vázlat mód gyorsútmutató, Gyors kezdés és iskolai útmutató, Kötőelem- és szabványtáblázat.
+
 > **Egy MI is építhet veled együtt.** A layerling MCP-szervert is tartalmaz: a Claude, a Codex, az Antigravity és más MI-kliensek látják
 > a megnyitott szerkesztődet, és építenek benne, miközben te nézed – alakzatokat adnak hozzá, méreteket módosítanak, éleket kerekítenek, visszaolvassák a jelenetet. Ehhez egy
 > általad futtatott példány kell; a layerling.com-on az MI-kapcsolat ki van kapcsolva. Beállítás: [layerling MCP Skill](#layerling-mcp-skill). A legegyszerűbb

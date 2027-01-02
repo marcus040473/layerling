@@ -225,6 +225,7 @@ Fai clic su una linea o su un punto.
 => Lo schizzo mostra la lunghezza della linea oppure, per un punto, le lunghezze delle linee che vi si incontrano.
 {{ui:sketch.showMeasurements}} nella barra della vista a sinistra nasconde e mostra queste misure quando sono d’intralcio, per esempio mentre modelli le curve. Con il puntatore fermo su un punto, una piccola etichetta accanto mostra X e Y del punto, nell’unità dell’area di lavoro, a partire dall’origine dello schizzo, e segue il punto mentre lo trascini; il pulsante nasconde anche questa etichetta.
 {{ui:camera.tapeTools}} nella barra della vista a sinistra misura la distanza tra due punti; continua a funzionare anche con le misure nascoste.
+L'interruttore **mm | in** accanto a {{ui:inspector.snapGrid}} in basso a destra (e nel menu del clic centrale) cambia l'unità del progetto direttamente nello schizzo e nella vista 3D.
 :::
 
 ![Un contorno a forma di L. Nel punto d’angolo selezionato in alto a sinistra sono indicate in millimetri le lunghezze delle due linee e, in gradi, l’angolo tra loro.](shot:sketch-outline)

@@ -67,6 +67,8 @@ You can also **run it yourself**: install it as an app (it then starts without i
 
 **[All shapes and their settings (PDF)](https://layerling.com/downloads/layerling-shapes.pdf)** – every shape of the library with every setting, its range and what it does.
 
+**[Printable PDFs in 28 languages](https://layerling.com/pdfs.html)** – seven PDFs to look up and hand out: tools, settings & shortcuts, shapes, a two-page shortcut card, 3D printing & clearances, sketch mode, a quick start for beginners and schools, and standard parts.
+
 > **An AI can build along with you.** layerling ships an MCP server: Claude, Codex, Antigravity and other AI clients see your open
 > editor and build in it while you watch – add shapes, change measurements, round edges, read the scene back. It runs on a copy
 > you run yourself; on layerling.com the AI connection is off. Setup: [layerling MCP Skill](#layerling-mcp-skill). The easiest

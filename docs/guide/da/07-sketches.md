@@ -225,6 +225,7 @@ Klik på en linje eller et punkt.
 => Skitsen viser længden af linjen, eller for et punkt længden af de linjer der mødes dér.
 {{ui:sketch.showMeasurements}} i visningsbjælken til venstre skjuler og viser disse dimensioner når de er i vejen, for eksempel mens du former kurver. Når markøren hviler på et punkt, viser en lille etiket ved siden af punktets X og Y, i arbejdsområdets enhed, fra skitsens nulpunkt, og følger med mens punktet trækkes; knappen skjuler også denne etiket.
 {{ui:camera.tapeTools}} i visningsbjælken til venstre måler afstanden mellem to punkter; det bliver ved med at virke med dimensionerne skjult.
+Skifteren **mm | in** ved siden af {{ui:inspector.snapGrid}} nederst til højre (og i menuen ved midterklik) skifter designets enhed direkte i skitsen og i 3D-visningen.
 :::
 
 ![Et L-formet omrids. Ved det valgte hjørnepunkt, øverst til venstre, vises længderne af de to linjer i millimeter, og vinklen mellem dem i grader.](shot:sketch-outline)

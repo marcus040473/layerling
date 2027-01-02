@@ -11814,7 +11814,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.vaseLampNotchHint": "Larghezza dell'intaglio sul bordo inferiore per il cavo elettrico; 0 per nessuno.",
   "prop.vaseWaveStyleHint": "Profilo delle onde attorno alla sezione: morbide, appuntite, archi o pinne.",
   "prop.vaseTwistAlongHint": "Ruota la sezione in modo uniforme con l'altezza, oppure seguendo il contorno esterno curvo.",
-  "prop.vaseInnerShapeHint": "Fa seguire la forma esterna alla parete interna, oppure la rende arrotondata.",
+  "prop.vaseInnerShapeHint": "Fa seguire la forma esterna alla parete interna, oppure la rende arrotondata. I motivi restano solo all'esterno.",
   "prop.vaseCutoutEdgeHint": "Taglia nettamente le aperture sui bordi superiore e inferiore, oppure mantiene solo aperture complete.",
   "prop.vasePatternFitHint": "Ripete l'immagine ovunque sul vaso, oppure la avvolge una volta a fascia tutto intorno.",
   "prop.vasePatternInvertHint": "Scambia le parti in rilievo e incavate del motivo.",

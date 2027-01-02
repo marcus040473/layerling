@@ -208,7 +208,7 @@ QR 코드는 다른 바디와 마찬가지로 이동, 회전, 크기 조정(코�
 텍스트 대신 {{ui:lightLetters.source.outline}}을 사용할 수도 있습니다. 먼저 하트, 스케치, 가져온 로고 같은 평평한 바디를 선택하고 {{ui:lightLetters.useSelection}} 버튼을 클릭하거나, SVG 파일을 선택하세요.
 
 - **{{ui:lightLetters.depth}}:** LED가 커버에 너무 가까우면 점이 하나하나 보입니다. 경험상, LED에서 커버까지의 거리는 LED 사이의 간격 이상이어야 합니다. 1 m당 LED 60개면 약 17 mm, 120개면 약 8 mm입니다. COB 스트립은 점이 보이지 않으므로 더 가까워도 됩니다. 그림 아래의 안내에 지금 만드는 간판에 맞춰 계산한 값이 나옵니다.
-- **{{ui:lightLetters.section.cover}}:** {{ui:lightLetters.cover.on}} 얹으면 옆면까지 빛나고, {{ui:lightLetters.cover.in}} 끼우면 벽과 높이가 같아지면서 어두운 테두리가 생깁니다. 흰색이나 반투명 필라멘트로 1~2 mm 두께로 출력하세요. {{ui:lightLetters.cover.fused}} 방식은 여러 색상을 쓰는 프린터용입니다. 커버와 벽이 한 부품으로 나오고, 스트립을 붙인 뒤판을 뒤에서 눌러 끼웁니다.
+- **{{ui:lightLetters.section.cover}}:** {{ui:lightLetters.cover.on}} 얹으면 옆면까지 빛나고, {{ui:lightLetters.cover.in}} 끼우면 벽과 높이가 같아지면서 어두운 테두리가 생깁니다. 흰색이나 반투명 필라멘트로 1~2 mm 두께로 출력하세요. {{ui:lightLetters.cover.fused}} 방식은 여러 색상을 쓰는 프린터용입니다. 커버와 벽이 한 부품으로 나오고, 스트립을 붙인 뒤판을 뒤에서 눌러 끼웁니다. {{ui:lightLetters.cover.none}}은 앞면을 열어 두어 직접 만든 덮개를 쓰거나 LED 스트립을 그대로 보이게 둘 때 사용합니다.
 - **{{ui:lightLetters.clearance}}** 및 **{{ui:lightLetters.grip}}:** 여유는 [끼워맞춤 테스트](chapter:printing)로 프린터 유격을 재 두었다면 그 값에서 시작합니다. 커버의 작은 리브가 접착제 없이 커버를 고정합니다. 먼저 글자 하나만 출력해 보세요. 커버가 너무 빡빡하면 여유를 늘리고, 헐거우면 고정력을 높이세요.
 - **{{ui:lightLetters.section.strip}}:** 너비를 고르세요. 대부분 8 mm 또는 10 mm입니다. 눕혀 놓으면 빛이 커버를 똑바로 비추지만, 일반 스트립은 옆으로 휘지 않으므로 굽은 곳에서는 절단 표시를 따라 자르세요. {{ui:lightLetters.stripPlace.wall}} 붙이면 모든 곡선을 따라가고 더 가는 글자에도 들어갑니다. 홈이나 낮은 가이드로 스트립이 놓일 자리를 표시할 수도 있습니다. 하트처럼 넓은 모양에서는 여러 줄로 지나갑니다.
 - **{{ui:lightLetters.section.mounting}}:** 첫 글자나 모든 글자에 뚫는 케이블 구멍, 글자 사이의 통로, 그리고 뒤판의 나사 구멍이나 열쇠 구멍을 정합니다. {{ui:lightLetters.base}} 설정은 글자를 뒤쪽 막대, 윤곽을 따라가는 판 또는 직사각형 판으로 이어 줍니다. 연결하지 않으면 글자마다 독립된 바디가 되므로 프린트 베드보다 큰 간판에 알맞습니다.

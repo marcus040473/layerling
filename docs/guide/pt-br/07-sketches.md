@@ -225,6 +225,7 @@ Clique em uma linha ou em um ponto.
 => O esboço mostra o comprimento da linha ou, para um ponto, os comprimentos das linhas que se encontram ali.
 O botão {{ui:sketch.showMeasurements}} na barra de visualização à esquerda oculta e exibe essas medidas quando atrapalham, por exemplo ao modelar curvas. Com o ponteiro parado sobre um ponto, uma pequena etiqueta ao lado mostra o X e o Y do ponto, na unidade da área de trabalho, a partir da origem do esboço, e acompanha o ponto enquanto ele é arrastado; o botão também oculta essa etiqueta.
 A {{ui:camera.tapeTools}} na barra de visualização à esquerda mede a distância entre dois pontos; ela continua funcionando com as medidas ocultas.
+O seletor **mm | in** ao lado de {{ui:inspector.snapGrid}} no canto inferior direito (e no menu do clique do meio) muda a unidade do projeto direto no esboço e na vista 3D.
 :::
 
 ![Um contorno em L. No ponto de canto selecionado, no alto à esquerda, aparecem os comprimentos das duas linhas em milímetros e o ângulo entre elas em graus.](shot:sketch-outline)

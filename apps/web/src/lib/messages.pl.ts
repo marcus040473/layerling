@@ -12398,7 +12398,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.vaseLampNotchHint": "Szerokość wycięcia na dolnej krawędzi na przewód zasilający; 0 oznacza brak.",
   "prop.vaseWaveStyleHint": "Profil fal na przekroju: łagodna, szpiczasta, łuki lub płetwy.",
   "prop.vaseTwistAlongHint": "Obraca przekrój równomiernie wraz z wysokością lub wzdłuż zakrzywionej ściany zewnętrznej.",
-  "prop.vaseInnerShapeHint": "Utrzymuje wewnętrzną ściankę w kształcie zewnętrznej lub czyni ją okrągłą.",
+  "prop.vaseInnerShapeHint": "Utrzymuje wewnętrzną ściankę w kształcie zewnętrznej lub czyni ją okrągłą. Wzory pozostają tylko na zewnątrz.",
   "prop.vaseCutoutEdgeHint": "Równo przycina otwory przy górnej i dolnej granicy albo pozostawia tylko całe otwory.",
   "prop.vasePatternFitHint": "Powtarza obrazek na całym wazonie lub owija go raz jako pas dookoła.",
   "prop.vasePatternInvertHint": "Zamienia wypukłe i wklęsłe części wzoru.",

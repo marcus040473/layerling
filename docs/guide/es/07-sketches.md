@@ -225,6 +225,7 @@ Haz clic en una línea o un punto.
 => El boceto muestra la longitud de la línea o, en un punto, las longitudes de las líneas que se juntan en él.
 {{ui:sketch.showMeasurements}} en la barra de vista de la izquierda oculta y muestra estas medidas cuando estorban, por ejemplo mientras das forma a curvas. Con el puntero sobre un punto, una pequeña etiqueta a su lado muestra la X y la Y del punto, en la unidad del espacio de trabajo, desde el origen del boceto, y lo acompaña mientras lo arrastras; el botón también oculta esta etiqueta.
 La {{ui:camera.tapeTools}} de la barra de vista de la izquierda mide la distancia entre dos puntos; sigue funcionando con las medidas ocultas.
+El interruptor **mm | in** junto a {{ui:inspector.snapGrid}} abajo a la derecha (y en el menú del clic central) cambia la unidad del diseño directamente en el boceto y en la vista 3D.
 :::
 
 ![Un contorno en forma de L. En el punto de esquina seleccionado, arriba a la izquierda, aparecen las longitudes de las dos líneas en milímetros y el ángulo entre ellas en grados.](shot:sketch-outline)

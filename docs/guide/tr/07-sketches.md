@@ -225,6 +225,7 @@ Bir çizgiye veya noktaya tıklayın.
 => Çizim, çizginin uzunluğunu ya da bir nokta için orada buluşan çizgilerin uzunluklarını gösterir.
 Eğrileri şekillendirirken bu ölçüler engel oluyorsa soldaki görünüm çubuğundaki {{ui:sketch.showMeasurements}} bunları gizler ve gösterir. İşaretçi bir noktanın üzerinde beklediğinde yanındaki küçük bir etiket noktanın çizimin başlangıç noktasından çalışma alanının birimi cinsinden X ve Y değerlerini gösterir ve sürüklenirken noktayı takip eder; bu düğme bu etiketi de gizler.
 Soldaki görünüm çubuğundaki {{ui:camera.tapeTools}} iki nokta arasındaki mesafeyi ölçer; ölçüler gizliyken de çalışmaya devam eder.
+Sağ alttaki {{ui:inspector.snapGrid}} yanındaki (ve orta tıklama menüsündeki) **mm | in** anahtarı, tasarımın birimini doğrudan çizimde ve 3B görünümde değiştirir.
 :::
 
 ![L şeklinde bir dış hat. Sol üstte seçili köşe noktasında iki çizginin uzunlukları milimetre cinsinden ve aralarındaki açı derece cinsinden gösteriliyor.](shot:sketch-outline)

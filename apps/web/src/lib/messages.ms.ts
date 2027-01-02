@@ -11802,7 +11802,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.vaseLampNotchHint": "Lebar takuk pada tepi bawah untuk kabel kuasa; 0 untuk tiada.",
   "prop.vaseWaveStyleHint": "Profil gelombang di sekeliling keratan rentas: lembut, runcing, lengkungan atau sirip.",
   "prop.vaseTwistAlongHint": "Memutar keratan rentas secara seragam mengikut ketinggian, atau mengikut kontur dinding luar yang melengkung.",
-  "prop.vaseInnerShapeHint": "Mengekalkan dinding dalaman mengikut garis luar, atau menjadikannya bulat.",
+  "prop.vaseInnerShapeHint": "Mengekalkan dinding dalaman mengikut garis luar, atau menjadikannya bulat. Corak kekal di bahagian luar sahaja.",
   "prop.vaseCutoutEdgeHint": "Memotong lubang dengan kemas pada tepi atas dan bawah, atau mengekalkan lubang penuh sahaja.",
   "prop.vasePatternFitHint": "Mengulang gambar di seluruh permukaan pasu, atau membalutnya sekali sebagai satu jalur mengelilingi.",
   "prop.vasePatternInvertHint": "Menukar bahagian timbul dan tenggelam pada corak.",

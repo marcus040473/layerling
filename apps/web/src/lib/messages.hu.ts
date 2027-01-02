@@ -11808,7 +11808,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.vaseLampNotchHint": "A tápkábel alsó peremén lévő bevágás szélessége; 0 esetén nincs.",
   "prop.vaseWaveStyleHint": "A keresztmetszet körüli hullámok alakja: lágy, hegyes, ívek vagy bordák.",
   "prop.vaseTwistAlongHint": "A keresztmetszetet a magassággal egyenletesen vagy az ívelt külső körvonal mentén csavarja.",
-  "prop.vaseInnerShapeHint": "A belső fal követi a külső körvonalat, vagy egyszerűen kerek marad.",
+  "prop.vaseInnerShapeHint": "A belső fal követi a külső körvonalat, vagy egyszerűen kerek marad. A minták csak a külső oldalon maradnak.",
   "prop.vaseCutoutEdgeHint": "A felső és alsó szélen tisztán levágja a lyukakat, vagy csak egész lyukakat hagy meg.",
   "prop.vasePatternFitHint": "Mindenhol ismétli a képet a vázán, vagy egyszer, körbefutó sávként helyezi fel.",
   "prop.vasePatternInvertHint": "Felcseréli a minta kiemelkedő és bemélyedő részeit.",

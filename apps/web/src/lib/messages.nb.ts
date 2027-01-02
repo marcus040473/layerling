@@ -11802,7 +11802,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.vaseLampNotchHint": "Bredden på sporet i underkanten for strømkabelen; 0 for ingen.",
   "prop.vaseWaveStyleHint": "Profilen på bølgene rundt tverrsnittet: myk, spiss, buer eller finner.",
   "prop.vaseTwistAlongHint": "Vrir tverrsnittet jevnt med høyden, eller langs den buede ytterveggen.",
-  "prop.vaseInnerShapeHint": "Lar innerveggen følge omrisset, eller gjør den rund.",
+  "prop.vaseInnerShapeHint": "Lar innerveggen følge omrisset, eller gjør den rund. Mønstre blir bare på utsiden.",
   "prop.vaseCutoutEdgeHint": "Kutter hull rent ved topp- og bunnkanten, eller beholder bare hele hull.",
   "prop.vasePatternFitHint": "Gjentar bildet over hele vasen, eller legger det én gang som et bånd hele veien rundt.",
   "prop.vasePatternInvertHint": "Bytter om på opphøyde og nedsenkede deler av mønsteret.",

@@ -614,7 +614,7 @@ Více: [Vyříznutí jednoho tělesa z druhého](chapter:solids-and-holes#cuttin
 
 ### Existuje seznam všech tvarů a jejich nastavení?
 
-Ano. [Katalog tvarů (PDF)](https://layerling.com/downloads/layerling-shapes-cs.pdf) uvádí každý tvar z knihovny se všemi nastaveními: výchozí hodnotu, rozsah a účinek. Vytváří se znovu při každém vydání.
+Ano. [Katalog tvarů (PDF)](https://layerling.com/downloads/layerling-shapes-cs.pdf) uvádí každý tvar z knihovny se všemi nastaveními: výchozí hodnotu, rozsah a účinek. Vytváří se znovu při každém vydání. Vedle něj nabízí stránka [PDF k tisku](https://layerling.com/pdfs.html?lang=cs) (odkaz **PDFs** v zápatí) dalších šest PDF ve všech 28 jazycích: všechny nástroje, nastavení a zkratky, dvoustránkovou kartu zkratek, 3D tisk a vůle, režim náčrtu, rychlý start pro začátečníky a školy a normované díly s rozměry.
 
 Více: [Všechny tvary na jeden pohled](chapter:shapes#vsechny-tvary-na-jeden-pohled)
 

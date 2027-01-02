@@ -67,6 +67,8 @@
 
 **[모든 도형과 설정(PDF)](https://layerling.com/downloads/layerling-shapes-ko.pdf)** – 라이브러리의 모든 도형과 각 설정, 범위, 기능을 담았습니다.
 
+**[인쇄용 PDF 가이드 및 요약표 (28개 언어)](https://layerling.com/pdfs.html?lang=ko)** – 도구, 설정 및 단축키, 도형 카탈로그, 단축키 및 마우스 요약표, 3D 프린팅 및 공차 가이드, 스케치 모드 빠른 가이드, 빠른 시작 및 수업 가이드, 규격 부품 및 치수 참고표.
+
 > **AI가 함께 제작을 도와줄 수 있습니다.** layerling은 MCP 서버를 기본 제공합니다. Claude, Codex, Antigravity 같은 AI 클라이언트가 열려 있는
 > 에디터를 보고, 사용자가 지켜보는 동안 그 안에서 작업합니다. 도형을 추가하고, 치수를 바꾸고, 모서리를 둥글게 다듬고, 장면을 다시 읽어 옵니다.
 > 직접 실행하는 사본에서 쓸 수 있으며, layerling.com에서는 AI 연결이 꺼져 있습니다. 설정 방법은 [layerling MCP 스킬](#layerling-mcp-스킬)을 참고하세요. 가장

@@ -6,6 +6,26 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Cookie cutter with many outlines: several times faster:** A cutter around dozens of outlines, such as a whole line of text or a pattern, had become slower since 2.0. It is now built several times faster, with the same walls and rim.
+
+- **STEP export: sketched domes and vases in about a second:** A free curve revolved into a body and cut by a hole or another part could take minutes to write, and now takes about a second. Lost or doubled pieces in such a cut are found more reliably.
+
+- **Keyboard: the focus stays where you work:** Tool windows take the keyboard when they open and give it back to their button when they close, also where that button sits in a folded group or in the shape library. Escape in a field leaves the field but stays in the window. The handles in the preview of the light letters show which one is selected.
+
+- **User guide brought up to 2.1:** Some chapters showed placeholders such as `{unit}` instead of text. The printable PDFs, the roof gutter's forms, light letters without a cover, threads up to 500 mm, the unit switch in the sketch, the brick's own fits underneath and the sorting of folders are now described, in every language.
+
+- **Printable PDFs corrected:** The standard parts PDF listed counterbore and countersink sizes for screws that have none, such as an M24 countersink; these rows now show a dash. The 3D printing PDF names the range for a bearing's clearance. In Arabic and Hebrew, formulas, shortcuts and units read in the right order, and Thai uses the right word for a dovetail. These PDFs were replaced on layerling.com without a release.
+
+- **Easier to read:** Stronger contrast for **Back up now**, for the labels of the selection fields and for the unit at a sketch's corner size, buttons that stayed white in the dark look, and a visible focus ring in the command search.
+
+- **Small gaps in inches:** The gap of a U channel's own lid and the bridge layer of a counterbore showed as 0 in a workplane in inches. They now show their value, such as 0.0079.
+
+- **AI tools, small corrections:** New number settings of 2.1 refuse text instead of ignoring it, an object named twice counts once, a light sign changed from an outline to text takes the middle of the strokes again, settings that do not fit the kind of sign are named in the answer, and a cancelled thread match says so.
+
+- **Lampshade, vase and plant pot: the help of Inner wall is clearer (Discussion #3246, asked by btTeddy):** It now says that the inner wall follows the outline, while patterns such as grooves stay on the outside only.
+
+## 2.1.0
+
 - **Printable PDFs in 28 languages, on a page of their own:** Six new PDFs join the shape catalogue: **Tools, Settings & Shortcuts**, a two-page shortcut and mouse card, 3D printing and clearances, sketch mode, a quick start for beginners and schools, and standard parts with their sizes. They are written from the program's own texts and values, so they match the version in use. The page is linked as **PDFs** in the footer of the start page and of the user guide and found by the command search; the settings and the keyboard shortcuts have a button for theirs. Every PDF opens in a new tab, from the user guide as well.
 
 - **Two tabs: work that was not saved is kept as a copy:** Where the browser could not store a design and another tab stored a newer state of it, the state that was only in the open page was lost without a word. It now stays as a design of its own in the same folder, with "unsaved" and the time in its name, also when a sketch, a group or a drag was still open. The start page marks every design whose newest state is not stored yet with **Not saved**.

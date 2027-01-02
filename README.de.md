@@ -67,6 +67,8 @@ Du kannst es auch **selbst betreiben**: als App installieren (dann startet es oh
 
 **[Alle Formen und ihre Einstellungen (PDF)](https://layerling.com/downloads/layerling-shapes-de.pdf)** – jede Form der Bibliothek mit jeder Einstellung, ihrem Bereich und was sie bewirkt.
 
+**[PDFs zum Ausdrucken in 28 Sprachen](https://layerling.com/pdfs.html?lang=de)** – sieben PDFs zum Nachschlagen und Austeilen: Werkzeuge, Einstellungen & Tastenkürzel, Formen, zweiseitige Tastenkarte, 3D-Druck & Passungen, Skizzenmodus, Kurzstart für Einsteiger und Schulen sowie Normteile.
+
 > **Eine KI kann mitbauen.** layerling bringt einen MCP-Server mit: Claude, Codex, Antigravity und andere KI-Programme sehen deinen
 > offenen Editor und bauen darin, während du zuschaust – Formen anlegen, Maße ändern, Kanten verrunden, die Szene zurücklesen. Das
 > läuft auf einer Kopie, die du selbst betreibst; auf layerling.com ist die KI-Anbindung aus. Einrichtung:

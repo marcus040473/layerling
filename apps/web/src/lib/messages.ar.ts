@@ -12665,7 +12665,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.vaseLampNotchHint": "عرض الشق في الحافة السفلية لسلك الكهرباء؛ 0 لعدم وجود شق.",
   "prop.vaseWaveStyleHint": "شكل التموجات حول المقطع العرضي: ناعم أو مدبب أو أقواس أو زعانف.",
   "prop.vaseTwistAlongHint": "يدير المقطع العرضي بانتظام مع الارتفاع، أو بمحاذاة الجدار الخارجي المنحني.",
-  "prop.vaseInnerShapeHint": "يجعل الجدار الداخلي يتبع الحد الخارجي أو مستديرًا.",
+  "prop.vaseInnerShapeHint": "يجعل الجدار الداخلي يتبع الحد الخارجي أو مستديرًا. تبقى النقوش على الجهة الخارجية فقط.",
   "prop.vaseCutoutEdgeHint": "يقطع الفتحات بنظافة عند الحافتين العلوية والسفلية، أو يُبقي الفتحات الكاملة فقط.",
   "prop.vasePatternFitHint": "يكرر الصورة في كل مكان على المزهرية، أو يلفها مرة واحدة كشريط حولها.",
   "prop.vasePatternInvertHint": "يبادل بين الأجزاء البارزة والغائرة في النقش.",

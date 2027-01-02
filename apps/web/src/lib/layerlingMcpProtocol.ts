@@ -402,7 +402,7 @@ export function mcpExplicitIds(value: unknown, label = "object ids", name = "ids
   if (list.length === 0 || list.some((entry) => typeof entry !== "string" || entry.length === 0)) {
     throw new Error(`${name} must be a list of ${label}, and not an empty one`);
   }
-  return list as string[];
+  return [...new Set(list as string[])];
 }
 
 /** Validates an explicit MCP object id / ids parameter against the current pool of objects. */
@@ -490,6 +490,7 @@ const MCP_BLANK_LEFT_OUT: Record<string, readonly string[]> = {
     "autoParting", "keys", "sprue", "vents", "ears", "prySlots", "pins", "screws", "bands", "wick", "seal", "shellSplit", "drain", "ownOpenings",
   ],
   align_objects: ["middleOnSide", "anchorId"],
+  build_plates: ["others"],
 };
 const isBlank = (value: unknown) => typeof value === "string" && !value.trim();
 

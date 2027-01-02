@@ -11830,7 +11830,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.vaseLampNotchHint": "Largeur de l'encoche au bord inférieur pour le câble d'alimentation ; 0 pour aucune.",
   "prop.vaseWaveStyleHint": "Profil des vagues autour de la section : douce, pointue, arcs ou lamelles.",
   "prop.vaseTwistAlongHint": "Fait pivoter la section régulièrement selon la hauteur, ou en suivant le contour courbe extérieur.",
-  "prop.vaseInnerShapeHint": "Fait suivre la forme extérieure à la paroi intérieure, ou la rend ronde.",
+  "prop.vaseInnerShapeHint": "Fait suivre la forme extérieure à la paroi intérieure, ou la rend ronde. Les motifs restent uniquement à l'extérieur.",
   "prop.vaseCutoutEdgeHint": "Coupe proprement les trous aux bords supérieur et inférieur, ou ne conserve que des trous entiers.",
   "prop.vasePatternFitHint": "Répète l'image partout sur le vase, ou l'enroule une fois en bande tout autour.",
   "prop.vasePatternInvertHint": "Inverse les parties en relief et en creux du motif.",

@@ -11831,7 +11831,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.vaseLampNotchHint": "Bredd på urtaget i nederkanten för strömkabeln; 0 för inget.",
   "prop.vaseWaveStyleHint": "Profil på vågorna runt tvärsnittet: mjuk, spetsig, bågar eller fenor.",
   "prop.vaseTwistAlongHint": "Vrider tvärsnittet jämnt med höjden, eller längs den svängda ytterväggen.",
-  "prop.vaseInnerShapeHint": "Låter innerväggen följa konturen på utsidan, eller gör den rund.",
+  "prop.vaseInnerShapeHint": "Låter innerväggen följa konturen på utsidan, eller gör den rund. Mönster stannar bara på utsidan.",
   "prop.vaseCutoutEdgeHint": "Kapar hål rent vid de övre och nedre gränserna, eller behåller endast hela hål.",
   "prop.vasePatternFitHint": "Upprepar bilden över hela vasen, eller lägger den en gång som ett band runt om.",
   "prop.vasePatternInvertHint": "Byter plats på upphöjda och försänkta delar av mönstret.",

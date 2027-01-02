@@ -841,7 +841,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - {{ui:brick.studs}}：{{ui:brick.studs.none}} 得到平滑板，{{ui:brick.studs.center}} 得到錯位板。{{ui:brick.hollow}} 產生抓住下方凸點的圓管；關閉後底面是實心的，和底板一樣。
 - {{ui:brick.scale}}：{{ui:brick.scale.large}} 把一切放大一倍，{{ui:brick.scale.mini}} 縮小一半。{{ui:brick.scale.free}}：{{ui:brick.pitchHint}}
 - {{ui:brick.play}} 讓配合適應你的印表機：先列印一塊 2 × 2 的磚，在你已有的積木上試一試。太緊就增加 0.05，太鬆就減小。{{ui:brick.playForAll}}：{{ui:brick.playForAllHint}}
-- {{ui:brick.playUnderOwn}}：{{ui:brick.playUnderHint}}數值在 {{ui:brick.playTubes}} / {{ui:brick.playPins}} 中設定。
+- {{ui:brick.playUnderOwn}} 適合底部與頂部凸點需要不同配合值的印表機：開啟後，{{ui:brick.playTubes}} 調整較寬積木底部的圓管，{{ui:brick.playPins}} 調整單凸點寬積木底部的細柱，{{ui:brick.play}} 只調整頂部凸點。面板只顯示目前積木具備的配合項（單凸點寬只顯示 {{ui:brick.playPins}}，較寬積木顯示 {{ui:brick.playTubes}} 和 {{ui:brick.playBore}}），調整尺寸時會保留已隱藏項的數值。未開啟時底部沿用 {{ui:brick.play}}。凸點孔和切出底面沒有凸點配合，只有底面配合。
 - {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} 數值為 0 時，標準尺寸下孔寬 4.8 mm；它不隨 {{ui:brick.play}} 變化。開啟 {{ui:brick.playUnderOwn}} 即可看到此項。
 - {{ui:brick.wall}}：{{ui:brick.wallHint}}標準尺寸下通常為 1.2 mm，從 1.5 mm 起壁面會接觸到下方的凸點。先拿一塊積木試試：壁越厚，積木越難拔開。{{ui:brick.playForAll}} 也會一併傳遞壁厚。
 - {{ui:workspace.fitTestMake}}：{{ui:brick.fitTestHint}}

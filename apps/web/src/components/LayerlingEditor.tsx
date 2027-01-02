@@ -11294,7 +11294,7 @@ export function LayerlingEditor({
     } catch (error) {
       if (runAbort.signal.aborted) {
         if (noticeRef.current === t("status.computing")) dismissNotice();
-        return { ok: false as const, reason: "cancelled" as const, message: t("common.cancel") };
+        return { ok: false as const, reason: "cancelled" as const, message: "Matching threads was cancelled" };
       }
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) {
         if (historyViewStateRef.current) setNotice(t("status.historyViewBlocksEdits"), true);
@@ -11313,7 +11313,7 @@ export function LayerlingEditor({
     if (runAbort.signal.aborted || geometryAbortRef.current?.signal.aborted || historyViewStateRef.current) {
       if (historyViewStateRef.current) setNotice(t("status.historyViewBlocksEdits"), true);
       else if (noticeRef.current === t("status.computing")) dismissNotice();
-      return { ok: false as const, reason: "cancelled" as const, message: t(historyViewStateRef.current ? "status.historyViewBlocksEdits" : runAbort.signal.aborted ? "common.cancel" : "status.groupChanged") };
+      return { ok: false as const, reason: "cancelled" as const, message: historyViewStateRef.current ? t("status.historyViewBlocksEdits") : runAbort.signal.aborted ? "Matching threads was cancelled" : t("status.groupChanged") };
     }
     if (
       projectInfoRef.current.projectId !== sourceProjectId ||
@@ -27847,7 +27847,7 @@ export function LayerlingEditor({
       }
 
       if (command.action === "create_shape") {
-        mcpCheckFiniteNumbers(params, ["width", "depth", "height", "size", "x", "z", "elevation", "rotation", "rotationX", "rotationZ"]);
+        mcpCheckFiniteNumbers(params, ["width", "depth", "height", "size", "x", "z", "elevation", "rotation", "rotationX", "rotationZ", "threadStartAngle", "gridfinityMagnetDiameter", "gridfinityMagnetHeight", "gridfinityMagnetGap", "screwHoleBridge"]);
         checkShapeSettingWords(params);
         if (params.kind !== undefined && params.kind !== null && (typeof params.kind !== "string" || !params.kind.trim())) throw new Error("kind must be a shape kind");
         const rawKind = mcpString(params.kind, "box");
@@ -28423,7 +28423,7 @@ export function LayerlingEditor({
           }
         }
         const patch: ShapeUpdatePatch = {};
-        mcpCheckFiniteNumbers(params, ["x", "z", "elevation", "width", "depth", "height", "size", "rotation", "rotationX", "rotationZ"]);
+        mcpCheckFiniteNumbers(params, ["x", "z", "elevation", "width", "depth", "height", "size", "rotation", "rotationX", "rotationZ", "threadStartAngle", "gridfinityMagnetDiameter", "gridfinityMagnetHeight", "gridfinityMagnetGap", "screwHoleBridge"]);
         checkShapeSettingWords(params);
         const rotationWasRequested = [params.rotation, params.rotationX, params.rotationZ].some(
           (value) => typeof value === "number" && Number.isFinite(value),
@@ -34386,6 +34386,8 @@ export function LayerlingEditor({
         // The build plates of the design (Discussion #456), as the plate bar handles them. Plates count from 1 here.
         mcpCheckEnum(params.action, ["list", "add", "rename", "remove", "move", "move_objects", "arrange", "layout", "show", "hide"], "action");
         const op = params.action === undefined ? "list" : mcpString(params.action, "list");
+        const { others } = mcpReadSwitches(params, ["others"]);
+        if (others === true && op !== "hide") throw new Error('others only applies to action "hide"');
         const plateArg = (value: unknown, name: string) => {
           const number = mcpCoordinate(value);
           if (!Number.isInteger(number) || number < 1 || number > buildPlateCount(workspaceSettingsRef.current)) throw new Error(`${name} must be a plate number from 1 to ${buildPlateCount(workspaceSettingsRef.current)}`);
@@ -34428,10 +34430,9 @@ export function LayerlingEditor({
           if (!Number.isInteger(perRow) || perRow < 0 || perRow >= MAX_BUILD_PLATES) throw new Error(`perRow must be a whole number from 0 (all plates in one row) to ${MAX_BUILD_PLATES - 1}`);
           buildPlates.setPerRow(perRow);
         } else if (op === "hide") {
-          if (params.others !== undefined && typeof params.others !== "boolean") throw new Error("others must be true or false");
           const index = plateArg(params.plate, "plate");
           commitRefusalRef.current = null;
-          if (params.others === true) {
+          if (others === true) {
             const result = buildPlates.toggleOtherPlatesHidden(index, true);
             if (result.noOthers) throw new Error(t("plates.noOtherBodies"));
             if (commitRefusalRef.current) throw new Error(commitRefusalRef.current);

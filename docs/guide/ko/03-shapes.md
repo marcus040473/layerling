@@ -841,7 +841,7 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 - {{ui:brick.studs}}: {{ui:brick.studs.none}}은 타일, {{ui:brick.studs.center}}는 어긋난 플레이트가 됩니다. {{ui:brick.hollow}}는 아래 돌기를 잡아 주는 튜브를 만듭니다. 끄면 베이스판처럼 아랫면이 꽉 찹니다.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}}는 모든 것을 2배로, {{ui:brick.scale.mini}}는 절반으로 만듭니다. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}}는 프린터에 맞게 맞춤을 조정합니다. 먼저 2 × 2 블록을 출력해 가지고 있는 블록에 끼워 보세요. 너무 꽉 끼면 0.05 올리고, 너무 헐거우면 내립니다. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
-- {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} 값은 {{ui:brick.playTubes}} / {{ui:brick.playPins}}에서 설정합니다.
+- {{ui:brick.playUnderOwn}}은 위쪽 돌기와 아랫면에 다른 값이 필요한 프린터를 위한 옵션입니다. 켜면 {{ui:brick.playTubes}}는 넓은 브릭 아래의 튜브를, {{ui:brick.playPins}}는 너비 1돌기 브릭 아래의 얇은 핀을, {{ui:brick.play}}는 위쪽 돌기만 조절합니다. 선택한 브릭에 있는 항목만 표시되며(1돌기 너비는 {{ui:brick.playPins}}만, 더 넓은 브릭은 {{ui:brick.playTubes}}와 {{ui:brick.playBore}} 표시), 크기를 바꿔도 숨겨진 값은 유지됩니다. 켜기 전에는 아랫면이 {{ui:brick.play}}를 따릅니다. 돌기 구멍과 아랫면 컷아웃에는 돌기 맞춤이 없고 아랫면 맞춤만 있습니다.
 - {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} 0이면 구멍의 너비는 기본 크기에서 4.8 mm이며, {{ui:brick.play}} 값을 따르지 않습니다. 이 항목을 보려면 {{ui:brick.playUnderOwn}} 항목을 켜세요.
 - {{ui:brick.wall}}: {{ui:brick.wallHint}} 일반 크기에서는 1.2 mm가 보통이며, 1.5 mm부터는 벽이 아래 돌기에 닿습니다. 먼저 블록 하나로 시험해 보세요. 벽이 두꺼울수록 블록을 떼어 내기 어려워집니다. {{ui:brick.playForAll}} 기능은 벽 두께도 함께 전달합니다.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
