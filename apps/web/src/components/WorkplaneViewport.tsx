@@ -181,6 +181,7 @@ import { latchedDragAxis, type DragAxis } from "@/lib/dragAxisLatch";
 import { moveFrame, movesAlongShapeAxes, shapeGivingAxes, shapeMoveWorkplane } from "@/lib/keyboardNudge";
 import { dragAxisLock, frameBox, frameCoordinates, framePointInWorld, shapeDragFrame, shapeWorkplanePreview, showsShapeWorkplane, snappedFrameMove, turnedAlike, type FrameBox } from "@/lib/shapeAxisDrag";
 import { shapeAxisKeyHeld, useShapeAxisKey, useShapeAxisKeyHeld } from "@/lib/shapeAxisKey";
+import { bentTubeEndPatch, bentTubeEnds, bentTubeEndSegment, isBentTubeEndKey } from "@/lib/bentTubeEnds";
 import { dragHasStarted } from "@/lib/dragStart";
 import { axisLockedPoint, circleOfEdgePoints, perpendicularFootOnSegment, pointAcrossCircle, pointOnCircle, resizedRoundEdge, tapeAxisLengthShift, tapeLengthShift } from "@/lib/tapeCircle";
 import { TAPE_SCENE_AXIS, tapeLengthMcpRefusal, type TapeAxis, type TapeLengthTypedRefusal, type TapeMeasurementsAnswer, type TapeMeasurementsRequest } from "@/lib/tapeLengthEdit";
@@ -2683,7 +2684,7 @@ function sectionCameraPosition(state: { camera: THREE.Camera; controls: { target
 export function finishPaintDragPointer(args: {
   event: { pointerId: number; pointerType: string; currentTarget: { hasPointerCapture(id: number): boolean; releasePointerCapture(id: number): void } };
   cancelled: boolean;
-  paintBrushRef: { current: { pointerId: number; samples: PaintBrushSample[]; marks: Array<{ x: number; y: number; width: number }>; press?: LayFlatPick; fill?: PaintFillDrag } | null };
+  paintBrushRef: { current: { mode?: PaintToolMode | "pick"; pointerId: number; samples: PaintBrushSample[]; marks: Array<{ x: number; y: number; width: number }>; press?: LayFlatPick; fill?: PaintFillDrag } | null };
   paintLassoRef: { current: { pointerId: number; points: Array<[number, number]>; region?: LayFlatPick } | null };
   touchPointersRef: { current: Map<number, { x: number; y: number }> };
   cameraTouchRef: { current: boolean };
@@ -4069,7 +4070,7 @@ export function WorkplaneViewport({
   // with its width in pixels, for the line drawn over the view until it is laid.
   // With the circle, a press that is not dragged lays one round patch where it landed (`press`). So it does with the fill,
   // whose samples are one for every area the pointer came over (`fill`, paintFillDrag.ts).
-  const paintBrushRef = useRef<{ pointerId: number; samples: PaintBrushSample[]; marks: Array<{ x: number; y: number; width: number }>; press?: LayFlatPick; fill?: PaintFillDrag } | null>(null);
+  const paintBrushRef = useRef<{ mode: PaintToolMode | "pick"; pointerId: number; samples: PaintBrushSample[]; marks: Array<{ x: number; y: number; width: number }>; press?: LayFlatPick; fill?: PaintFillDrag } | null>(null);
   const [paintBrushMarks, setPaintBrushMarks] = useState<Array<{ x: number; y: number; width: number }> | null>(null);
   // The magnetic lasso being laid: its clicks and the line along the edges between them (paintMagnet.ts), and the line
   // ahead to the pointer. The view stays where it is meanwhile, as the clicks are places in it.
@@ -4132,7 +4133,8 @@ export function WorkplaneViewport({
    * press said the editor was busy, so this says it is free again, or undo, Escape and saving stayed blocked.
    */
   const dropPaintStroke = useCallback((which: "brush" | "lasso") => {
-    if (which === "brush" ? !paintBrushRef.current : !paintLassoRef.current) return false;
+    const active = which === "brush" ? paintBrushRef.current : paintLassoRef.current;
+    if (!active) return false;
     if (which === "brush") {
       if (paintBrushRef.current?.fill) {
         clearPaintFillDrag(threeRef.current);
@@ -4144,6 +4146,8 @@ export function WorkplaneViewport({
       paintLassoRef.current = null;
       setPaintLassoPoints(null);
     }
+    const host = hostRef.current;
+    if (host?.hasPointerCapture?.(active.pointerId)) host.releasePointerCapture(active.pointerId);
     const state = threeRef.current;
     if (state) state.controls.enabled = true;
     onInteractionActiveChangeRef.current?.(false);
@@ -4151,7 +4155,7 @@ export function WorkplaneViewport({
   }, []);
   // The tool closed or turned to another mode: a brush line or a magnetic lasso half drawn goes with it.
   useEffect(() => {
-    if (paintBrushRef.current?.fill ? paintPick?.mode !== "fill" : paintPick?.mode !== "brush" && paintPick?.mode !== "circle" && paintPick?.mode !== "smooth") dropPaintStroke("brush");
+    if (paintBrushRef.current && paintBrushRef.current.mode !== paintPick?.mode) dropPaintStroke("brush");
     if (paintPick?.mode !== "magnet" && paintMagnetRef.current) endPaintMagnet(false);
   }, [dropPaintStroke, endPaintMagnet, paintPick?.mode]);
   // What a drag with the fill has lit shows the colour, the angle and the bodies it began with: with others it is thrown away.
@@ -4825,7 +4829,7 @@ export function WorkplaneViewport({
       return;
     }
     // The slope's dot changes no size: it leaves the anchor of the last resize as it was.
-    if (handleKey === "slope-end" || handleKey === "narrow-end" || handleKey.startsWith("corner-radius") || handleKey === "end-radius" || handleKey.startsWith("bulge-")) return;
+    if (handleKey === "slope-end" || handleKey === "narrow-end" || handleKey.startsWith("corner-radius") || handleKey === "end-radius" || handleKey.startsWith("bulge-") || isBentTubeEndKey(handleKey)) return;
     if (kind === "height") {
       lastResizeAnchorRef.current = {
         shapeId,
@@ -6512,14 +6516,24 @@ export function WorkplaneViewport({
   // objects given, or on every visible one when the list is empty, and comes last.
   useEffect(() => {
     window.layerlingSavedViews = (request = {}) => {
+      // Check every condition before saving or changing the view so a refused call leaves saved views and camera untouched.
+      const needsCamera = request.save !== undefined || request.show !== undefined || request.startView === "save" || request.ontoWorkplane || Boolean(request.frame);
+      if (needsCamera && !threeRef.current) throw new Error("The view is not ready yet");
+      if (request.show !== undefined && request.show !== request.save && !readSavedViews(projectIdRef.current)[request.show]) {
+        throw new Error(`No view is saved under ${SAVED_VIEW_KEYS[request.show]}; save one first with save: "${SAVED_VIEW_KEYS[request.show]}"`);
+      }
+      if (request.frame) {
+        const state = threeRef.current!;
+        const chosen = request.frame.length ? request.frame : [...state.shapeRecords.keys()].filter((id) => state.shapeRecords.get(id)?.object.visible);
+        if (!withPartsApart(state, () => selectionBounds(state, chosen))) throw new Error(request.frame.length ? "None of these objects is drawn in the view" : "There is no visible object to frame");
+      }
       if (request.save !== undefined && !saveView(request.save)) throw new Error("The view is not ready yet");
       const shown = request.show !== undefined ? showSavedView(request.show) : undefined;
       if (request.startView === "save" && !saveStartView()) throw new Error("The view is not ready yet");
       if (request.startView === "reset") resetStartView();
       if (request.ontoWorkplane && !lookOntoWorkplane()) throw new Error("The view is not ready yet");
       if (request.frame) {
-        const state = threeRef.current;
-        if (!state) throw new Error("The view is not ready yet");
+        const state = threeRef.current!;
         if (!withPartsApart(state, () => frameObjects(state, request.frame!))) throw new Error(request.frame.length ? "None of these objects is drawn in the view" : "There is no visible object to frame");
         syncViewCube(state, viewCubeRef.current);
       }
@@ -7648,6 +7662,9 @@ export function WorkplaneViewport({
       const narrowAxis = handleKey === "narrow-end"
         ? (slopeAlongWidth(normalizeSlopeSide(shape.kind, shape.narrowSide)) ? dotFrame.zAxis : dotFrame.xAxis).clone().normalize()
         : handleKey.startsWith("corner-radius") ? dotFrame.xAxis.clone().normalize() : null;
+      // A bent tube's end is pulled along the tube, out of its opening.
+      const tubeEnd = isBentTubeEndKey(handleKey) ? bentTubeEnds(shape).find((entry) => entry.key === handleKey) : undefined;
+      if (isBentTubeEndKey(handleKey) && !tubeEnd) return;
       // An X or Y arrow (Discussion #1434) moves the selection along that axis of the workplane. The way is
       // measured on a plane through the axis that faces the camera, as for the lift arrow, so it follows the
       // pointer along a line and does not run off into the distance in a low view as a drag on the plane does.
@@ -7660,13 +7677,13 @@ export function WorkplaneViewport({
       const slideFromBelow = Boolean(state && cameraLooksUp(state.camera, lift.axis));
       const liftAxis = slideVector
         ? new THREE.Vector3(slideVector.x, slideVector.y, slideVector.z).normalize()
-        : kind === "lift" ? lift.axis : narrowAxis ?? (kind === "height" ? dotFrame.yAxis.clone().normalize() : undefined);
+        : kind === "lift" ? lift.axis : tubeEnd?.way.clone() ?? narrowAxis ?? (kind === "height" ? dotFrame.yAxis.clone().normalize() : undefined);
       const liftHandlePoint = liftAxis
         ? (kind === "slide"
             ? lift.pointAt(slideFromBelow ? lift.low : lift.high).add(arrowShift)
             : kind === "lift"
               ? lift.pointAt(handlesLowerSide ? lift.low : lift.high).add(arrowShift).addScaledVector(liftAxis, liftOffset)
-              : framePoint(dotFrame, 0, handlesLowerSide ? dotFrame.min.y : dotFrame.max.y, 0).addScaledVector(liftAxis, liftOffset))
+              : tubeEnd ? tubeEnd.point.clone() : framePoint(dotFrame, 0, handlesLowerSide ? dotFrame.min.y : dotFrame.max.y, 0).addScaledVector(liftAxis, liftOffset))
         : undefined;
       const liftPlane = state && liftAxis && liftHandlePoint
         ? axisDragPlaneForCamera(state, liftAxis, liftHandlePoint)
@@ -8052,6 +8069,20 @@ export function WorkplaneViewport({
           const nextWidth = clamp(startWidth + 2 * (snapValue(rawDelta, step) + nudge), 0, full);
           // The full width is no narrowing and stays unset, as in the panel: a number would narrow the body once it is made wider.
           onUpdateShape(start.id, { narrowEnd: nextWidth >= full - 1e-6 ? undefined : Math.round(nextWidth * 1e4) / 1e4, narrowSide: normalizeSlopeSide(start.kind, start.narrowSide) });
+          return true;
+        }
+        // A bent tube's end: the straight piece at that end, its length on the grid, with the length beside it.
+        if (isBentTubeEndKey(transform.handleKey)) {
+          const key = transform.handleKey;
+          const end = bentTubeEnds(transform.startShape).find((entry) => entry.key === key);
+          const pulled = end ? bentTubeEndPatch(transform.startShape, key, snapValue(end.length + rawDelta / end.factor, step) + nudge) : null;
+          const view = threeRef.current;
+          if (!end || !pulled) return false;
+          onUpdateShape(transform.id, pulled.patch);
+          if (view) {
+            const at = projectToScreen(end.point.clone().addScaledVector(end.way, (pulled.length - end.length) * end.factor), view);
+            setRotationReadout({ x: at.x + 28, y: at.y - 30, text: formatMeasure(pulled.length, workspaceRef.current.accuracy) });
+          }
           return true;
         }
         // The bulge's dot: one face of a shaped cylinder bulges out or dishes in, the wall stays as high as it is.
@@ -8556,6 +8587,13 @@ export function WorkplaneViewport({
     if (event.type === "pointercancel" || event.type === "lostpointercapture") {
       cancelActiveDragRef.current();
       return;
+    }
+    // A click on a bent tube's end picks its segment, as one on the tube does. Pulled, the panel stays at the segment it
+    // showed, so its bend angle still turns the same bend.
+    if (!transform.hasMoved && isBentTubeEndKey(transform.handleKey)) {
+      const { id: shapeId } = transform.startShape;
+      const index = bentTubeEndSegment(transform.startShape, transform.handleKey);
+      if (index !== null) setBentTubePick((current) => ({ shapeId, index, selected: true, count: (current?.count ?? 0) + 1 }));
     }
     // A turn with Alt is made on the copies, which the editor bakes itself (#2403).
     const bakeRotatedShapes = transform.kind === "rotate" && transform.hasMoved && !transform.duplicate ? movingItems(transform).map((item) => item.id) : [];
@@ -10986,6 +11024,7 @@ export function WorkplaneViewport({
           const pressure = event.pointerType === "pen" ? event.pressure : null;
           dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event));
           paintBrushRef.current = {
+            mode: paintPickRef.current.mode,
             pointerId: event.pointerId,
             samples: [{ point: pick.point, normal: pick.normal, pressure, shapeId: pick.shapeId }],
             marks: [{ x: event.clientX - rect.left, y: event.clientY - rect.top, width: brushWidthInView(state, pick.point, paint, pressure) }],
@@ -11062,6 +11101,7 @@ export function WorkplaneViewport({
           lightPaintFillArea(state, fill, { shapeIds: paint.shapeIds, color: paint.color ?? null, angle: paint.angle ?? PAINT_DEFAULT_ANGLE, shapes: shapesRef.current }, pick);
           dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event));
           paintBrushRef.current = {
+            mode: "fill",
             pointerId: event.pointerId,
             samples: [{ point: pick.point, normal: pick.normal, shapeId: pick.shapeId }],
             marks: [],
@@ -11380,7 +11420,9 @@ export function WorkplaneViewport({
         return;
       }
       // A click that stays a click picks the segment under it (finishDrag); a drag moves the tube as ever.
-      const tubeSpot = shape?.kind === "bentTube" && !shape.bentTubeLid && !additive && !held && !event.altKey
+      // Part of a multi-selection stays selected together on click, so its single-shape panel does not open.
+      const staysInMulti = selectedIdsSnapshot.length > 1 && selectedIdsSnapshot.includes(id);
+      const tubeSpot = shape?.kind === "bentTube" && !shape.bentTubeLid && !additive && !held && !event.altKey && !staysInMulti
         ? pressedSpotOf(state, shapesRef.current, event.clientX, event.clientY, event.pointerType, id)
         : null;
       bentTubePressRef.current = shape && tubeSpot

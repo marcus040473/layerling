@@ -8556,7 +8556,7 @@ html[data-theme="dark"] .sketch-revolve-preview-reset:focus-visible {
 
 .sketch-shape-options .unit {
   margin-left: -4px;
-  color: #988672;
+  color: #6b5a48;
   font-size: 12px;
 }
 
@@ -8743,9 +8743,13 @@ html[data-theme="dark"] .sketch-shape-options .unit {
 .sketch-stroke-note {
   display: block;
   margin-top: 4px;
-  color: #7a6e60;
+  color: #685c4f;
   font-size: 11px;
   line-height: 1.35;
+}
+
+html[data-theme="dark"] .sketch-stroke-note {
+  color: #c7b49e;
 }
 
 .sketch-segments path {
@@ -9280,6 +9284,11 @@ html[data-theme="dark"] .sketch-shape-options .unit {
   backdrop-filter: blur(14px) saturate(1.15);
 }
 
+/* Keep section/tape popovers inside .camera-controls above .plate-bar (z-index: 11), which comes later in the DOM. */
+.camera-controls:has(.section-tool-popover, .tape-tool-popover) {
+  z-index: 15;
+}
+
 .camera-controls button {
   position: relative;
   display: grid;
@@ -9572,18 +9581,21 @@ html[data-theme="dark"] .panel-grip:hover {
   border-radius: 999px;
   border: 1px solid #d2c8be;
   background: #f4efe9;
-  color: #7a6e60;
+  color: #685c4f;
   cursor: pointer;
   transition: all 120ms ease;
   width: auto;
-  height: 24px;
+  min-height: 24px;
+  height: auto;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .camera-controls .section-tool-popover .section-toggle-btn.active {
-  background: #d27009;
-  border-color: #b75e05;
+  background: #b05a06;
+  border-color: #9c4f04;
   color: #ffffff;
-  box-shadow: 0 1px 4px rgba(210, 112, 9, 0.35);
+  box-shadow: 0 1px 4px rgba(176, 90, 6, 0.35);
 }
 
 .camera-controls .section-tool-popover .section-popover-close {
@@ -9735,7 +9747,7 @@ html[data-theme="dark"] .panel-grip:hover {
 .section-slider-scale {
   min-width: 34px;
   font-size: 11px;
-  color: #8b7d6e;
+  color: #685c4f;
 }
 
 .section-slider {
@@ -9816,7 +9828,7 @@ html[data-theme="dark"] .panel-grip:hover {
 
 .section-unit {
   font-size: 11px;
-  color: #8b7d6e;
+  color: #685c4f;
 }
 
 .section-popover-footer {
@@ -11729,6 +11741,15 @@ html[data-theme="dark"] .mirror-handle.axis-z, html[data-theme="dark"] .mirror-g
   border-radius: 50%;
   background: #e0873a;
   border-color: #6b3a12;
+}
+
+/* A bent tube's open ends: on the tube itself, so light with a ring, to be seen on any colour (Discussion #2929). */
+.transform-handle.slope-end.tube-end {
+  width: 15px;
+  height: 15px;
+  background: #fffdf8;
+  border: 3.5px solid #e0702a;
+  box-shadow: 0 0 0 1.5px #433629;
 }
 
 .transform-handle.edge,
@@ -18829,6 +18850,15 @@ html[data-theme="dark"] .split-panel-target {
   border-color: #53412f;
 }
 
+html[data-theme="dark"] .split-axis-control legend,
+html[data-theme="dark"] .split-position-control > span > strong {
+  color: #d4c0ab;
+}
+
+html[data-theme="dark"] .split-position-value small {
+  color: #c3ae97;
+}
+
 html[data-theme="dark"] .split-connector-summary {
   color: #e7c896;
 }
@@ -18945,8 +18975,10 @@ html[data-theme="dark"] .section-tool-popover .section-popover-close:hover {
   color: #ffffff;
 }
 
-html[data-theme="dark"] .section-label {
-  color: #a89787;
+html[data-theme="dark"] .section-label,
+html[data-theme="dark"] .section-unit,
+html[data-theme="dark"] .section-slider-scale {
+  color: #bfaea0;
 }
 
 html[data-theme="dark"] .section-axis-buttons {
@@ -19013,7 +19045,7 @@ html[data-theme="dark"] .section-tool-popover .section-action-btn:hover {
 }
 
 html[data-theme="dark"] .section-checkbox-label {
-  color: #a89787;
+  color: #bfaea0;
 }
 
 html[data-theme="dark"] .section-measure-row {
@@ -22733,7 +22765,7 @@ html[data-theme="dark"] .edge-modifier-panel > .edge-modifier-error:has(+ .edge-
 
 .icon-tag-width small {
   grid-column: 1 / -1;
-  color: #8e7a66;
+  color: #725e4a;
   font-size: 11px;
   font-weight: 700;
 }
@@ -22766,6 +22798,10 @@ html[data-theme="dark"] .icon-tag-width input {
 
 html[data-theme="dark"] .icon-tag-width {
   color: #f0e7d9;
+}
+
+html[data-theme="dark"] .icon-tag-width small {
+  color: #c7b49e;
 }
 
 html[data-theme="dark"] .top-action-body .icon-tag-ok {
@@ -22895,7 +22931,8 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
   border-color: #d07210;
 }
 
-/* The zoom buttons (#3084): at the picture's right edge, in the small one under the button that shows it large. */
+/* The zoom buttons (#3084): in the small window at the picture's right edge, under the button that shows it large; in the
+   large one at the left, where the sketch has them (#2427). */
 .tool-insert-zoom {
   display: flex;
   gap: 4px;
@@ -22911,6 +22948,8 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
 
 .tool-insert-large-picture > .tool-insert-zoom {
   top: 6px;
+  right: auto;
+  left: 6px;
 }
 
 .top-action-body .tool-insert-zoom > button,
@@ -22943,27 +22982,39 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
   cursor: grabbing;
 }
 
-.tool-insert-shown-large {
-  padding: 0 24px;
-  color: #8a7663;
-  font-size: 12px;
-  text-align: center;
-}
-
-/* The picture shown large over the editor (#2427), to set the grip recesses exactly. */
-.tool-insert-large {
-  position: fixed;
+/* The window large over the editor (#2427), once there is a picture to work in: the picture at the left with its hints
+   above it, the settings in a narrow column of their own at the right. */
+.tool-insert-panel.tool-insert-large {
   inset: 3vh 3vw;
   z-index: 70;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  gap: 8px;
-  padding: 10px 12px 12px;
+  grid-template-columns: minmax(0, 1fr) 322px;
+  width: auto;
+  max-height: none;
+  overflow: hidden;
   color: var(--foreground);
-  background: #fffdf9;
-  border: 1px solid #ebe1cf;
   border-radius: 10px;
   box-shadow: 0 18px 48px rgba(43, 30, 16, 0.28);
+}
+
+.tool-insert-large > header {
+  grid-column: 1 / -1;
+}
+
+.tool-insert-large > .top-action-body {
+  max-height: none;
+  min-height: 0;
+  border-inline-start: 1px solid #f0e8db;
+}
+
+.tool-insert-large-work {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px 12px 12px;
 }
 
 .tool-insert-large-bar {
@@ -22979,22 +23030,13 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
   font-size: 12px;
 }
 
-.tool-insert-large-bar .shell-openings {
-  flex: 0 1 auto;
+.tool-insert-large-bar .icon-tag-error {
+  flex: 1 1 100%;
+  margin: 0;
 }
 
-.tool-insert-large-bar > button {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  margin-left: auto;
-  padding: 0;
-  color: #523c26;
-  background: #fff;
-  border: 1px solid #ebe1cf;
-  border-radius: 6px;
-  cursor: pointer;
+.tool-insert-large-bar .shell-openings {
+  flex: 0 1 auto;
 }
 
 .tool-insert-large-picture {
@@ -23012,6 +23054,26 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
   height: 100%;
   touch-action: none;
   user-select: none;
+}
+
+/* On a narrow screen the settings go under the picture, which keeps the upper part. */
+@media (max-width: 760px) {
+  .tool-insert-panel.tool-insert-large {
+    inset: 8px;
+    grid-template-rows: auto minmax(0, 11fr) minmax(0, 9fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tool-insert-large > .top-action-body {
+    border-block-start: 1px solid #f0e8db;
+    border-inline-start: 0;
+  }
+
+  /* The room is the picture's: the small window has the hint. */
+  .tool-insert-large-bar small,
+  .tool-insert-large-bar .shell-openings > span {
+    display: none;
+  }
 }
 
 .tool-insert-preview > svg {
@@ -23600,21 +23662,18 @@ html[data-theme="dark"] .tool-insert-panel .tool-insert-clash {
   color: #ff9c8f;
 }
 
-html[data-theme="dark"] .tool-insert-large {
-  background: #2a2017;
+html[data-theme="dark"] .tool-insert-large > .top-action-body {
   border-color: #5e4c3a;
 }
 
-html[data-theme="dark"] .tool-insert-large-bar small,
-html[data-theme="dark"] .tool-insert-shown-large {
+html[data-theme="dark"] .tool-insert-large-bar small {
   color: #bba893;
 }
 
 html[data-theme="dark"] .top-action-body .tool-insert-enlarge,
 html[data-theme="dark"] .top-action-body .tool-insert-zoom > button,
 html[data-theme="dark"] .tool-insert-large-picture .tool-insert-zoom > button,
-html[data-theme="dark"] .tool-insert-large-bar .tool-insert-clear,
-html[data-theme="dark"] .tool-insert-large-bar > button {
+html[data-theme="dark"] .tool-insert-large-bar .tool-insert-clear {
   color: #ddccb9;
   background: #35281b;
   border-color: #5e4c3a;
@@ -24172,22 +24231,22 @@ html[data-focus-mode="on"] body:has(.history-memory-meter.over-view):has(.plate-
   min-width: 0;
 }
 
-/* The chips scroll before a tool is pushed out of the bar. */
+/* The chips scroll before a tool is pushed out of the bar; once chips hit their readable floor (with 2+ plates), tools scroll too so 12 plates at 1200px never crush chips. */
 .plate-bar-tools {
-  flex: 0 0 auto;
-}
-
-@media (max-width: 860px) {
-  .plate-bar-tools {
-    flex: 0 1 auto;
-    overflow-x: auto;
-    scrollbar-width: thin;
-  }
+  flex: 0 1 auto;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
 
 .plate-bar-chips {
+  flex: 0 10000 auto;
+  min-width: 96px;
   overflow-x: auto;
   scrollbar-width: thin;
+}
+
+.plate-bar-chips:has(.plate-bar-chip:nth-of-type(2)) {
+  min-width: 136px;
 }
 
 .plate-bar-chip,
@@ -24223,8 +24282,8 @@ html[data-focus-mode="on"] body:has(.history-memory-meter.over-view):has(.plate-
 
 .plate-bar-chip.active {
   color: #fff;
-  background: #bf6508;
-  border-color: #bf6508;
+  background: #b05a06;
+  border-color: #b05a06;
 }
 
 .plate-bar-chip.is-hidden {
@@ -24288,10 +24347,41 @@ html[data-focus-mode="on"] body:has(.history-memory-meter.over-view):has(.plate-
   }
 }
 
+/* Between 701 and 1199px, stay clear of the docked inspector on the right, the snap grid control when the inspector is minimized/floating, and a two-column view bar on the left. */
+@media (min-width: 701px) and (max-width: 1199px) {
+  .workplane-stage:has(> .shape-inspector:not(.floating):not(.minimized)) .plate-bar {
+    left: calc(50% - 128px);
+    max-width: calc(100% - 400px);
+  }
+
+  .workplane-stage:has(> .shape-inspector:not(.floating):not(.minimized)):has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not([style*="left"])) .plate-bar {
+    left: calc(50% - 112px);
+    max-width: calc(100% - 432px);
+  }
+
+  .workplane-stage:has(> .shape-inspector:not(.floating):not(.minimized)) .plate-bar-text span {
+    display: none;
+  }
+
+  .workplane-stage:has(> .shape-inspector:not(.floating):not(.minimized)) .plate-bar-chips:has(.plate-bar-chip:nth-of-type(2)) {
+    min-width: 96px;
+  }
+
+  .workplane-stage:not(:has(> .shape-inspector:not(.floating):not(.minimized))) .plate-bar {
+    left: calc(50% - 80px);
+    max-width: calc(100% - 304px);
+  }
+
+  .workplane-stage:not(:has(> .shape-inspector:not(.floating):not(.minimized))):has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not([style*="left"])) .plate-bar {
+    left: calc(50% - 64px);
+    max-width: calc(100% - 336px);
+  }
+}
+
 .plate-bar-per-row {
   flex: 0 0 auto;
   height: 32px;
-  max-width: 130px;
+  max-width: 210px;
   padding: 0 6px;
   color: inherit;
   background: transparent;
@@ -25297,6 +25387,10 @@ html[data-theme="dark"] .layer-view-play label {
 
 html[data-theme="dark"] .layer-check-remedy {
   color: #f0b46c;
+}
+
+html[data-theme="dark"] .layer-check-clear {
+  color: #5fd47c;
 }
 
 .tool-plain-section > strong {

@@ -1,4 +1,4 @@
-import { MOULDING_CURVE_MESSAGE, MOULDING_FAILED_MESSAGE, MOULDING_TOO_LARGE_MESSAGE } from "@/lib/cadMoulding";
+import { GUTTER_EDGE_MESSAGE, MOULDING_CURVE_MESSAGE, MOULDING_FAILED_MESSAGE, MOULDING_TOO_LARGE_MESSAGE } from "@/lib/cadMoulding";
 import { MOULDING_NO_OUTLINE_MESSAGE } from "@/lib/mouldingProfile";
 import { MOULDING_NO_SKETCH_MESSAGE, type MouldingSettings } from "@/lib/mouldingSettings";
 import { CONCAVE_FILLET_STRAIGHT_MESSAGE } from "@/lib/cadConcaveFillet";
@@ -150,6 +150,245 @@ function isIdentityCadTransform(transform: number[]) {
   return transform.every((value, index) => Math.abs(value - identity[index]) < 1e-9);
 }
 
+/** From this many poles on, OCCT's generalTransform stalls for seconds and can corrupt degree-14 offset walls. */
+const HEAVY_BSPLINE_POLES = 2000;
+
+function releaseOwnedHandles(cad: OcctKernel, handles: readonly ShapeHandle[], inError: boolean) {
+  for (const handle of new Set(handles)) {
+    try {
+      cad.release(handle);
+    } catch (error) {
+      if (!inError && isKernelMemoryFault(error)) throw error;
+    }
+  }
+}
+
+/** Whether a solid is inside out: a point far outside its box then counts as inside. It is valid all the same, and a hole cut into it comes out wrong. */
+function solidInsideOut(cad: OcctKernel, solid: ShapeHandle) {
+  // Loose box: on heavy B-spline walls the exact extremum box takes ~5 s while any point beyond the control-point hull is already far outside.
+  const box = cad.getBoundingBox(solid, { precise: false });
+  const reach = 1 + 2 * (box.xmax - box.xmin + box.ymax - box.ymin + box.zmax - box.zmin);
+  return cad.classifyPoint(solid, { x: box.xmax + reach, y: box.ymax + reach * 0.7, z: box.zmax + reach * 0.4 }, 1e-7) === "in";
+}
+
+/**
+ * Applies an affine 3x4 transform to a solid (or a solid-only compound containing at least one heavy-walled solid) that
+ * holds a heavy B-spline wall (such as an offset wall written out at degree 14 with thousands of poles) by transforming
+ * the heavy B-spline's control points directly — NURBS surfaces are affine-invariant, so this is geometrically exact,
+ * avoids OCCT's BRepBuilderAPI_GTransform degree-14 corruption that fails STEP read-back, and runs several times
+ * faster. Returns null when no solid has such a face or anything does not close cleanly, so the caller falls back to
+ * cad.generalTransform.
+ */
+function generalTransformPreservingHeavyWalls(cad: OcctKernel, shape: ShapeHandle, transform: number[]): ShapeHandle | null {
+  if (
+    typeof cad.isSolid !== "function"
+    || typeof cad.getSubShapes !== "function"
+    || typeof cad.subShapeCount !== "function"
+    || typeof cad.surfaceType !== "function"
+    || typeof cad.surfaceData !== "function"
+    || typeof cad.nurbsSurface !== "function"
+    || typeof cad.outerWire !== "function"
+    || typeof cad.fixWireOnFace !== "function"
+    || typeof cad.makeFaceOnSurface !== "function"
+    || typeof cad.healFace !== "function"
+    || typeof cad.sewAndSolidify !== "function"
+    || typeof cad.uvBounds !== "function"
+    || typeof cad.surfaceNormal !== "function"
+    || typeof cad.reverseShape !== "function"
+    || typeof cad.classifyPoint !== "function"
+    || typeof cad.getBoundingBox !== "function"
+    || typeof cad.isValid !== "function"
+  ) {
+    return null;
+  }
+  const det =
+    transform[0] * (transform[5] * transform[10] - transform[6] * transform[9])
+    - transform[1] * (transform[4] * transform[10] - transform[6] * transform[8])
+    + transform[2] * (transform[4] * transform[9] - transform[5] * transform[8]);
+  if (!Number.isFinite(det) || Math.abs(det) <= 1e-18) return null;
+
+  const owned: ShapeHandle[] = [];
+  const own = (handle: ShapeHandle) => {
+    owned.push(handle);
+    return handle;
+  };
+  let result: ShapeHandle | null = null;
+  let handedOn = false;
+  let failed = false;
+  try {
+    const canAddHoles = typeof cad.addHolesInFace === "function" && typeof cad.isSame === "function";
+    // Cofactor matrix of the linear 3x3 part, scaled by sign(det), transforms outward face normals for both det > 0 and det < 0.
+    const sgn = det < 0 ? -1 : 1;
+    const c00 = transform[5] * transform[10] - transform[6] * transform[9];
+    const c01 = -(transform[4] * transform[10] - transform[6] * transform[8]);
+    const c02 = transform[4] * transform[9] - transform[5] * transform[8];
+    const c10 = -(transform[1] * transform[10] - transform[2] * transform[9]);
+    const c11 = transform[0] * transform[10] - transform[2] * transform[8];
+    const c12 = -(transform[0] * transform[9] - transform[1] * transform[8]);
+    const c20 = transform[1] * transform[6] - transform[2] * transform[5];
+    const c21 = -(transform[0] * transform[6] - transform[2] * transform[4]);
+    const c22 = transform[0] * transform[5] - transform[1] * transform[4];
+
+    const rebuildSolid = (target: ShapeHandle): ShapeHandle | null => {
+      // sewAndSolidify only builds a single-shell solid; bail out early on cavity solids before rebuilding faces.
+      if (cad.subShapeCount(target, "shell") !== 1) return null;
+
+      const faces = cad.getSubShapes(target, "face");
+      owned.push(...faces);
+      const heavyData = faces.map((face) => {
+        if (cad.surfaceType(face) !== "bspline") return null;
+        const wireCount = cad.subShapeCount(face, "wire");
+        if (wireCount < 1 || (wireCount > 1 && !canAddHoles)) return null;
+        const data = cad.surfaceData(face);
+        if (data.kind !== "bspline") return null;
+        const poleCount = data.bspline.poles.length * (data.bspline.poles[0]?.length ?? 0);
+        return poleCount >= HEAVY_BSPLINE_POLES ? { bspline: data.bspline, wireCount } : null;
+      });
+      if (!heavyData.some((entry) => entry !== null)) return null;
+
+      const outFaces: ShapeHandle[] = [];
+      for (let i = 0; i < faces.length; i += 1) {
+        const face = faces[i];
+        const heavy = heavyData[i];
+        if (!heavy) {
+          outFaces.push(own(cad.generalTransform(face, transform)));
+          continue;
+        }
+        const { bspline, wireCount } = heavy;
+        const poles = bspline.poles.map((row) =>
+          row.map((p) => ({
+            x: transform[0] * p.x + transform[1] * p.y + transform[2] * p.z + transform[3],
+            y: transform[4] * p.x + transform[5] * p.y + transform[6] * p.z + transform[7],
+            z: transform[8] * p.x + transform[9] * p.y + transform[10] * p.z + transform[11],
+          })),
+        );
+        const surf = own(cad.nurbsSurface({ ...bspline, poles }));
+        const wire = own(cad.outerWire(face));
+        const movedWire = own(cad.generalTransform(wire, transform));
+        const fixedWire = own(cad.fixWireOnFace(movedWire, surf, 1e-4));
+        let made = own(cad.makeFaceOnSurface(surf, fixedWire));
+        if (wireCount > 1) {
+          const allWires = cad.getSubShapes(face, "wire");
+          owned.push(...allWires);
+          const holeWires: ShapeHandle[] = [];
+          for (const candidate of allWires) {
+            if (cad.isSame(candidate, wire)) continue;
+            const movedHole = own(cad.generalTransform(candidate, transform));
+            holeWires.push(own(cad.fixWireOnFace(movedHole, surf, 1e-4)));
+          }
+          if (holeWires.length !== wireCount - 1) return null;
+          made = own(cad.addHolesInFace(made, holeWires));
+        }
+        let healed = own(cad.healFace(made, 1e-4));
+        if (!cad.isValid(healed) || cad.subShapeCount(healed, "wire") !== wireCount) return null;
+        const { uMin, uMax, vMin, vMax } = cad.uvBounds(face);
+        const uMid = (uMin + uMax) / 2;
+        const vMid = (vMin + vMax) / 2;
+        const nOrig = cad.surfaceNormal(face, uMid, vMid);
+        const nExpX = sgn * (c00 * nOrig.x + c01 * nOrig.y + c02 * nOrig.z);
+        const nExpY = sgn * (c10 * nOrig.x + c11 * nOrig.y + c12 * nOrig.z);
+        const nExpZ = sgn * (c20 * nOrig.x + c21 * nOrig.y + c22 * nOrig.z);
+        const nNew = cad.surfaceNormal(healed, uMid, vMid);
+        if (nExpX * nNew.x + nExpY * nNew.y + nExpZ * nNew.z < 0) {
+          healed = own(cad.reverseShape(healed));
+        }
+        outFaces.push(healed);
+      }
+
+      const sewed = cad.sewAndSolidify(outFaces, 1e-4);
+      if (!cad.isSolid(sewed) || !cad.isValid(sewed) || cad.subShapeCount(sewed, "face") !== faces.length) {
+        own(sewed);
+        return null;
+      }
+      // Mirrored, generalTransform turns some of the light faces over and others not, and the sewn solid follows the first.
+      try {
+        if (!solidInsideOut(cad, sewed) || solidInsideOut(cad, target)) return sewed;
+      } catch (error) {
+        own(sewed);
+        throw error;
+      }
+      return cad.reverseShape(own(sewed));
+    };
+
+    if (cad.isSolid(shape)) {
+      result = rebuildSolid(shape);
+      if (result === null) return null;
+      handedOn = true;
+      return result;
+    }
+
+    if (
+      typeof cad.isCompound !== "function"
+      || typeof cad.makeCompound !== "function"
+      || !cad.isCompound(shape)
+    ) {
+      return null;
+    }
+    const solidCount = cad.subShapeCount(shape, "solid");
+    if (solidCount < 1) return null;
+    const solids = cad.getSubShapes(shape, "solid");
+    owned.push(...solids);
+    if (solids.length !== solidCount) return null;
+    let totalFaces = 0;
+    let totalShells = 0;
+    let totalEdges = 0;
+    let totalVertices = 0;
+    for (const solid of solids) {
+      totalFaces += cad.subShapeCount(solid, "face");
+      totalShells += cad.subShapeCount(solid, "shell");
+      totalEdges += cad.subShapeCount(solid, "edge");
+      totalVertices += cad.subShapeCount(solid, "vertex");
+    }
+    if (
+      totalFaces !== cad.subShapeCount(shape, "face")
+      || totalShells !== cad.subShapeCount(shape, "shell")
+      || totalEdges < cad.subShapeCount(shape, "edge")
+      || totalVertices < cad.subShapeCount(shape, "vertex")
+    ) {
+      return null;
+    }
+
+    const rebuilt: Array<ShapeHandle | null> = [];
+    for (const solid of solids) {
+      let moved: ShapeHandle | null = null;
+      try {
+        moved = rebuildSolid(solid);
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
+      }
+      if (moved !== null) own(moved);
+      rebuilt.push(moved);
+    }
+    if (!rebuilt.some((moved) => moved !== null)) return null;
+
+    const packed: ShapeHandle[] = [];
+    let allChildrenValid = true;
+    for (let i = 0; i < solids.length; i += 1) {
+      const moved = rebuilt[i];
+      if (moved !== null) {
+        packed.push(moved);
+      } else {
+        const plain = own(cad.generalTransform(solids[i], transform));
+        if (!cad.isValid(plain)) allChildrenValid = false;
+        packed.push(plain);
+      }
+    }
+    result = cad.makeCompound(packed);
+    if (cad.subShapeCount(result, "solid") !== solids.length || (allChildrenValid && !cad.isValid(result))) {
+      return null;
+    }
+    handedOn = true;
+    return result;
+  } catch (error) {
+    failed = true;
+    if (isKernelMemoryFault(error)) throw error;
+    return null;
+  } finally {
+    releaseOwnedHandles(cad, owned, failed);
+    if (result !== null && !handedOn) releaseOwnedHandles(cad, [result], failed);
+  }
+}
+
 /**
  * Places a body by its 3x4 transform. A move, a turn or an even scale stays a rigid transform and
  * keeps planes and cylinders what they are; only a stretch needs the general transform, which turns
@@ -159,13 +398,13 @@ function isIdentityCadTransform(transform: number[]) {
 export function applyCadTransform(cad: OcctKernel, shape: ShapeHandle, transform: number[] | undefined) {
   if (transform?.length !== 12 || !transform.every(Number.isFinite) || isIdentityCadTransform(transform)) return shape;
   if (cadTransformRequiresGeneralTransform(transform)) {
-    return cad.generalTransform(shape, transform);
+    return generalTransformPreservingHeavyWalls(cad, shape, transform) ?? cad.generalTransform(shape, transform);
   }
   try {
     return cad.transform(shape, transform);
   } catch (error) {
     if (isKernelMemoryFault(error)) throw error;
-    return cad.generalTransform(shape, transform);
+    return generalTransformPreservingHeavyWalls(cad, shape, transform) ?? cad.generalTransform(shape, transform);
   }
 }
 
@@ -560,6 +799,7 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
     return t("edge.outwardFlatFaceOnly");
   }
   if (rawError.includes(MOULDING_CURVE_MESSAGE)) return t("moulding.errorCurve");
+  if (rawError.includes(GUTTER_EDGE_MESSAGE)) return t("moulding.errorGutterEdge");
   if (rawError.includes(MOULDING_TOO_LARGE_MESSAGE)) return t("moulding.errorTooLarge");
   if (rawError.includes(MOULDING_FAILED_MESSAGE)) return t("moulding.errorFailed");
   if (rawError.includes(MOULDING_NO_OUTLINE_MESSAGE)) return t("moulding.errorNoOutline");

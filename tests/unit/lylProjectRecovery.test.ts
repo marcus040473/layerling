@@ -416,6 +416,7 @@ function buildOpenLylHarness(overrides: {
     OPENING_SLOW_NOTICE_MS: 60_000,
     t: (key: string) => key,
     localizedError: (msg: string) => msg,
+    localizedThrownError: (error: unknown, fallback: string) => (error instanceof Error && error.message ? error.message : fallback),
     shouldProbeLylRecovery,
     setDashboardNotice: (text: string, wrong?: boolean) => { notices.push({ text, wrong }); },
     setDashboardNoticeAction: (action: { notice: string; label: string; run: () => void } | null) => {
@@ -458,6 +459,7 @@ function buildOpenLylHarness(overrides: {
     isDesignDeleted: () => () => false,
     deletedProjectIdsRef: { current: new Set() },
     claimStoredWriteRevision: async (_id: string, now: number) => now,
+    releaseStoredWriteClaim: () => undefined,
     newProject: (name: string) => ({ id: "new-id", name, shapes: 0 }),
     openFolderId: null,
     takeBackDesignStorage: () => undefined,
@@ -507,6 +509,7 @@ function buildStoredDesignCatchHarness(overrides: {
     canceled: false,
     projectShapesByIdRef: { current: {} },
     localizedError: (msg: string) => msg,
+    localizedThrownError: (error: unknown, fallback: string) => (error instanceof Error && error.message ? error.message : fallback),
     t: (key: string) => key,
     setDashboardNotice: () => undefined,
     shouldProbeLylRecovery,

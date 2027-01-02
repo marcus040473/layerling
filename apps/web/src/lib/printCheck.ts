@@ -211,7 +211,7 @@ export function measureThinWalls(
   positions: ArrayLike<number>,
   indices: ArrayLike<number>,
   minimumWall: number,
-  options: { owners?: ArrayLike<number>; minArea?: number; rayBudget?: number; skipOwners?: ReadonlySet<number>; footOwners?: ReadonlySet<number>; bridgeLayers?: readonly BridgeLayer[] } = {},
+  options: { owners?: ArrayLike<number>; minArea?: number; rayBudget?: number; skipOwners?: ReadonlySet<number>; footOwners?: ReadonlySet<number>; bridgeLayers?: readonly BridgeLayer[]; minY?: number } = {},
 ): ThinWallMeasurement {
   const minArea = options.minArea ?? PRINT_CHECK_MIN_THIN_AREA_MM2;
   const budget = options.rayBudget ?? PRINT_CHECK_RAY_BUDGET;
@@ -263,8 +263,28 @@ export function measureThinWalls(
     const top = footTop.get(Number(options.owners[tri]));
     return top !== undefined && Math.max(corners[tri * 9 + 1], corners[tri * 9 + 4], corners[tri * 9 + 7]) <= top;
   };
-  // Triangles of an owner that is thin on purpose (a support rib) get no rays: they are never a thin place.
-  const skipped = (tri: number) => Boolean(options.skipOwners?.size && options.owners && options.skipOwners.has(Number(options.owners[tri]))) || inFoot(tri);
+  // Triangles wholly below `minY` (unprinted sub-plate geometry) or of an owner that is thin on purpose get no rays.
+  const minY = options.minY;
+  const belowMinY = (tri: number) => minY !== undefined && Math.max(corners[tri * 9 + 1], corners[tri * 9 + 4], corners[tri * 9 + 7]) < minY;
+  const skipped = (tri: number) => belowMinY(tri) || Boolean(options.skipOwners?.size && options.owners && options.skipOwners.has(Number(options.owners[tri]))) || inFoot(tri);
+  // Where a piece is looked at: its middle; or, where that lies below `minY` but the piece reaches well above it (a
+  // tall wall sunk deep has pieces of several millimetres), halfway up what stands above, towards its highest corner.
+  // `shown` is the share of the piece that counts, 0 for none.
+  const spot = { x: 0, y: 0, z: 0, shown: 1 };
+  const spotOf = (a0: number, a1: number, a2: number, b0: number, b1: number, b2: number, c0: number, c1: number, c2: number) => {
+    spot.x = (a0 + b0 + c0) / 3;
+    spot.y = (a1 + b1 + c1) / 3;
+    spot.z = (a2 + b2 + c2) / 3;
+    spot.shown = 1;
+    if (minY === undefined || spot.y >= minY) return;
+    const top = Math.max(a1, b1, c1);
+    spot.shown = top > minY + PRINT_CHECK_TOUCH_MM ? (top - minY) / (top - Math.min(a1, b1, c1)) : 0;
+    if (!spot.shown) return;
+    const up = ((minY + top) / 2 - spot.y) / (top - spot.y);
+    spot.x += ((a1 === top ? a0 : b1 === top ? b0 : c0) - spot.x) * up;
+    spot.z += ((a1 === top ? a2 : b1 === top ? b2 : c2) - spot.z) * up;
+    spot.y = (minY + top) / 2;
+  };
   let target = minimumWall;
   for (let attempt = 0; attempt < 8; attempt += 1) {
     let total = 0;
@@ -278,6 +298,7 @@ export function measureThinWalls(
   }
   const offsets = new Uint32Array(triangles + 1);
   for (let tri = 0; tri < triangles; tri += 1) offsets[tri + 1] = offsets[tri] + splits[tri] * splits[tri];
+  if (offsets[triangles] === 0) return empty;
 
   const posArray = positions instanceof Float32Array ? positions : new Float32Array(positions);
   const idxArray = indices instanceof Uint32Array ? indices : new Uint32Array(indices);
@@ -311,7 +332,9 @@ export function measureThinWalls(
       const baseOffset = offsets[tri];
       let index = 0;
       const castPiece = (pieceIndex: number, a0: number, a1: number, a2: number, b0: number, b1: number, b2: number, c0: number, c1: number, c2: number) => {
-        ray.origin.set((a0 + b0 + c0) / 3 - nx * RAY_OFFSET, (a1 + b1 + c1) / 3 - ny * RAY_OFFSET, (a2 + b2 + c2) / 3 - nz * RAY_OFFSET);
+        spotOf(a0, a1, a2, b0, b1, b2, c0, c1, c2);
+        if (!spot.shown) return;
+        ray.origin.set(spot.x - nx * RAY_OFFSET, spot.y - ny * RAY_OFFSET, spot.z - nz * RAY_OFFSET);
         const hit = bvh.raycastFirst(ray, THREE.DoubleSide, RAY_OFFSET, minimumWall);
         if (!hit?.face || hit.faceIndex === local) return;
         // The far face leaves the material (it faces along the ray) and runs nearly parallel to this one.
@@ -502,7 +525,8 @@ export function measureThinWalls(
     const gatherPiece = (pieceIndex: number, a0: number, a1: number, a2: number, b0: number, b1: number, b2: number, c0: number, c1: number, c2: number) => {
       const across = thickness[offsets[tri] + pieceIndex];
       if (!across) return;
-      found.areaMm2 += share;
+      spotOf(a0, a1, a2, b0, b1, b2, c0, c1, c2);
+      found.areaMm2 += share * spot.shown;
       const bMin = found.box.min, bMax = found.box.max;
       bMin[0] = Math.min(bMin[0], a0, b0, c0);
       bMin[1] = Math.min(bMin[1], a1, b1, c1);
@@ -512,7 +536,7 @@ export function measureThinWalls(
       bMax[2] = Math.max(bMax[2], a2, b2, c2);
       if (across < found.thinnestMm) {
         found.thinnestMm = across;
-        found.point = [(a0 + b0 + c0) / 3, (a1 + b1 + c1) / 3, (a2 + b2 + c2) / 3];
+        found.point = [spot.x, spot.y, spot.z];
         found.owner = options.owners ? Number(options.owners[tri]) : -1;
       }
     };
@@ -858,7 +882,7 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
     result.wallTriangles = whole.numTri();
     if (result.wallTriangles > PRINT_CHECK_WALL_TRIANGLE_LIMIT) {
       result.thinWalls = null;
-    } else {
+    } else if (result.wallTriangles > 0) {
       const mesh = whole.getMesh();
       try {
         const positions = mesh.numProp === 3
@@ -874,7 +898,8 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
         const ribs = new Set(owners.flatMap((shape, index) => (isSupportRib(shape) ? [index] : [])));
         // A breakaway base's socket floor is one layer thick, on purpose (#1633).
         const onBase = new Set(owners.flatMap((shape, index) => (standsOnBreakawayBase(shape) ? [index] : [])));
-        const measured = measureThinWalls(positions, mesh.triVerts, result.minimumWallMm, { owners: triangleOwners(mesh, ownerOf), skipOwners: ribs, footOwners: onBase, bridgeLayers: bridgeLayersOf(source) });
+        // Only faces at or above the plate (y >= 0) print; skip thin-wall rays on sub-plate geometry.
+        const measured = measureThinWalls(positions, mesh.triVerts, result.minimumWallMm, { owners: triangleOwners(mesh, ownerOf), skipOwners: ribs, footOwners: onBase, bridgeLayers: bridgeLayersOf(source), minY: -TOUCH_TOLERANCE });
         result.thinWalls = {
           places: measured.places.map((place) => {
             const shape = owners[place.owner];

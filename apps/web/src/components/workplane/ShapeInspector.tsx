@@ -236,7 +236,7 @@ import { rimPlan, tyreMeshOnly, tyrePlan } from "@/lib/modelWheelPlan";
 import { PANEL_SCALE_FONT, panelScaleResolvedLayout } from "@/lib/panelScaleText";
 import { GRATING_PLATFORM_EDGES, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_RAIL_KEY, gratingPlatformLayout, normalizeGratingPlatformBarsAlong, normalizeGratingPlatformGrating, normalizeGratingPlatformNumber, normalizeGratingPlatformOpening, type GratingPlatformFields, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
-import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_GEAR_MIN_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, BRICK_WALL, BRICK_WALL_LIMITS, BRICK_WALL_TOUCH, brickGearPlan, brickHasFixedHeight, brickHasHollowWalls, brickTakesPins, brickTubesAndPins, normalizeBrickWall, brickFitIsUnder, brickHasBore, brickHasGrip, brickHasNoStuds, brickIsAdapter, brickIsFigure, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickPlatesLimits, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickPlayBore, normalizeBrickPlayUnder, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, BRICK_PITCH_LIMITS, brickFitTestScale, BRICK_SCALE_CHOICES, normalizeBrickPitch, type BrickFields, type BrickNumberKey, type BrickFixedScale } from "@/lib/brick";
+import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_GEAR_MIN_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, BRICK_WALL, BRICK_WALL_LIMITS, BRICK_WALL_TOUCH, brickGearPlan, brickHasFixedHeight, brickHasHollowWalls, brickTubesAndPins, normalizeBrickWall, brickFitIsUnder, brickHasBore, brickHasGrip, brickHasNoStuds, brickIsAdapter, brickIsFigure, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickPlatesLimits, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickPlayBore, normalizeBrickPlayUnder, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, BRICK_PITCH_LIMITS, brickFitTestScale, BRICK_SCALE_CHOICES, normalizeBrickPitch, type BrickFields, type BrickNumberKey, type BrickFixedScale } from "@/lib/brick";
 import { brickSettingsPatch } from "@/lib/brickEdit";
 import { brickFitOf, type BrickFit } from "@/lib/brickFit";
 import { BRAILLE_GRADES, BRAILLE_ISO_DEFAULTS, BRAILLE_ISO_RANGES, BRAILLE_LIMITS, BRAILLE_MAX_TEXT_LENGTH, brailleIsIsoDefault, brailleIsoOutOfRangeKeys, brailleLayout, brailleSettings, normalizeBrailleGrade, normalizeBrailleNumber, normalizeBraillePlate, normalizeBrailleText, type BrailleFields, type BrailleGrade, type BrailleIsoKey } from "@/lib/braille";
@@ -340,6 +340,7 @@ import {
   bentTubeNaturalDimensions,
   bentTubeParameterPatch,
   bentTubeSectionPatch,
+  bentTubeSegmentLeastLength,
   bentTubeProfileRadii,
   bentTubeSelfIntersects,
   bentTubeSettings,
@@ -388,7 +389,6 @@ import { fromPrinterPlay, getPrinterPlay, printerPlayShapeRows, printerPlayStart
 import {
   bellConeAxialLength,
   bentTubeBellPlanFromSettings,
-  bentTubeSegmentMinLength,
   DEFAULT_BELL_CLEARANCE,
   defaultBellDepth,
   MAX_BELL_CLEARANCE,
@@ -833,6 +833,8 @@ import {
   normalizeGridfinityLabelOutside,
   normalizeGridfinityLabelWedgeAngle,
   normalizeGridfinityLabelWedgePull,
+  normalizeGridfinityHalfSideX,
+  normalizeGridfinityHalfSideZ,
   normalizeGridfinityType,
 } from "@/lib/gridfinityGeometry";
 import { gridfinityPlateMagnetHintValues } from "@/lib/gridfinityMagnetHint";
@@ -5065,8 +5067,6 @@ function getShapePropertiesWithAppLimits(
       showHint,
       onChange: (value) => set({ [key]: normalizeBrickNumber(key, value) }),
     });
-    // A hole for the underside of a single stud has neither tubes nor pins.
-    const ownPins = brickTakesPins(type) && brickHasGrip(settings);
     const has = brickTubesAndPins(settings);
     const playUnder = (label: MessageKey, hint: string, showHint: boolean): ShapePropertyConfig => ({
       id: "brickPlayUnder",
@@ -5078,7 +5078,7 @@ function getShapePropertiesWithAppLimits(
       hint,
       showHint,
       // The pins that still follow keep the fit they had, so that each of the two sliders moves its own part only.
-      onChange: (value) => set({ brickPlayUnder: normalizeBrickPlayUnder(value), ...(ownPins && settings.brickPlayPins === undefined ? { brickPlayPins: settings.brickPlayUnder ?? settings.brickPlay } : {}) }),
+      onChange: (value) => set({ brickPlayUnder: normalizeBrickPlayUnder(value), ...(has.pins && settings.brickPlayPins === undefined ? { brickPlayPins: settings.brickPlayUnder ?? settings.brickPlay } : {}) }),
     });
     const playPins = (): ShapePropertyConfig => ({
       id: "brickPlayPins",
@@ -5104,7 +5104,7 @@ function getShapePropertiesWithAppLimits(
       showHint: true,
       onChange: (value) => set({ brickPlayBore: normalizeBrickPlayBore(value) }),
     });
-    const ownUnder = settings.brickPlayUnder !== undefined || settings.brickPlayPins !== undefined || (hasBore && settings.brickPlayBore !== undefined);
+    const ownUnder = settings.brickPlayUnder !== undefined || (has.pins && settings.brickPlayPins !== undefined) || (hasBore && settings.brickPlayBore !== undefined);
     // The setting is kept at the normal scale; the panel shows the wall as it is printed.
     const wallScale = brickMeasures(settings).scale;
     const wallShown = (wall: number) => Math.round(wall * wallScale * 100) / 100;
@@ -5208,7 +5208,7 @@ function getShapePropertiesWithAppLimits(
                     id: "brickPlayUnderOwn",
                     label: t("brick.playUnderOwn"),
                     value: ownUnder,
-                    onChange: (value: boolean) => set({ brickPlayUnder: value ? settings.brickPlay : undefined, brickPlayPins: value && brickTakesPins(type) ? settings.brickPlay : undefined, brickPlayBore: undefined }),
+                    onChange: (value: boolean) => set({ brickPlayUnder: value && (has.tubes || !has.pins) ? settings.brickPlay : undefined, brickPlayPins: value && has.pins ? settings.brickPlay : undefined, brickPlayBore: undefined }),
                   } as ShapePropertyConfig,
                   // Only what stands under this brick: a slider for the other would change nothing (Discussion #1865). A
                   // movable figure has neither, its fit underneath is that of the holes in its feet.
@@ -7921,6 +7921,12 @@ function getShapePropertiesWithAppLimits(
     ];
     if (plan.type === "bin") {
       properties.push({ type: "toggle", id: "gridfinityHalfGrid", label: t("prop.gridfinityHalfGrid"), value: plan.halfGrid, onChange: (value) => apply({ halfGrid: value }) });
+      if (plan.halfGrid) {
+        // Half feet only at the edge (Discussion #3249): a side to choose only where an odd cell leaves a half foot.
+        properties.push({ type: "toggle", id: "gridfinityHalfAtEdge", label: t("prop.gridfinityHalfAtEdge"), value: plan.halfAtEdge, hint: t("gridfinity.halfAtEdgeHint"), onChange: (value) => onUpdate({ gridfinityHalfAtEdge: value }) });
+        if (plan.halfAtEdge && plan.count.x % 2 === 1) properties.push({ type: "select", id: "gridfinityHalfAtEdgeX", wide: true, label: t("prop.gridfinityHalfAtEdgeX"), value: normalizeGridfinityHalfSideX(shape.gridfinityHalfAtEdgeX), options: [{ value: "left", label: t("gridfinity.labelSideLeft") }, { value: "right", label: t("gridfinity.labelSideRight") }], onChange: (value) => onUpdate({ gridfinityHalfAtEdgeX: normalizeGridfinityHalfSideX(value) }) });
+        if (plan.halfAtEdge && plan.count.z % 2 === 1) properties.push({ type: "select", id: "gridfinityHalfAtEdgeZ", wide: true, label: t("prop.gridfinityHalfAtEdgeZ"), value: normalizeGridfinityHalfSideZ(shape.gridfinityHalfAtEdgeZ), options: [{ value: "back", label: t("gridfinity.labelSideBack") }, { value: "front", label: t("gridfinity.labelSideFront") }], onChange: (value) => onUpdate({ gridfinityHalfAtEdgeZ: normalizeGridfinityHalfSideZ(value) }) });
+      }
     } else if (plan.type === "baseplate") {
       // An outline wider than a plate without the switch keeps it on (#1061). A padding strip (Discussion #2236) has no
       // grid, padding or puzzle of its own and keeps the pockets the plates beside it left it.
@@ -7989,7 +7995,7 @@ function getShapePropertiesWithAppLimits(
       const maxUnits = Math.max(gridfinityMaxUnits(shape, view.bed), plan.type === "bin" ? Math.max(plan.count.x, plan.count.z) : 0);
       const bedHint = plan.type === "bin" ? t("gridfinity.bedLimitHint", { size: lenText(gridfinityBedReach(view.bed)) }) : undefined;
       properties.push(
-        { id: "gridfinityUnitsX", measures: ["width"], label: t("prop.gridfinityUnitsX"), value: plan.count.x, min: MIN_GRIDFINITY_UNITS, max: maxUnits, step: 1, hint: plan.halfGrid ? t("gridfinity.halfGridHint") : plan.largePlate ? t("gridfinity.largePlateHint") : undefined, onChange: (value) => apply({ x: Math.round(value) }) },
+        { id: "gridfinityUnitsX", measures: ["width"], label: t("prop.gridfinityUnitsX"), value: plan.count.x, min: MIN_GRIDFINITY_UNITS, max: maxUnits, step: 1, hint: plan.halfAtEdge ? t("gridfinity.halfAtEdgeHint") : plan.halfGrid ? t("gridfinity.halfGridHint") : plan.largePlate ? t("gridfinity.largePlateHint") : undefined, onChange: (value) => apply({ x: Math.round(value) }) },
         { id: "gridfinityUnitsZ", measures: ["length"], label: t("prop.gridfinityUnitsZ"), value: plan.count.z, min: MIN_GRIDFINITY_UNITS, max: maxUnits, step: 1, hint: bedHint, onChange: (value) => apply({ z: Math.round(value) }) },
       );
     }
@@ -8082,7 +8088,7 @@ function getShapePropertiesWithAppLimits(
         { type: "toggle", id: "gridfinityLip", label: t("prop.gridfinityLip"), value: plan.lip, onChange: (value) => apply({ lip: value }) },
         // A stop on the lip at every unit line (Discussion #2724), on a bin's lip only: a tray of its size would not seat on a rim
         // with them. A bin of one cell has no unit line, so no row; its setting is kept.
-        ...(plan.lip && !plan.filled ? [lipChamfer(), ...(plan.cells.length >= 2 ? [{ type: "toggle" as const, id: "gridfinityLipStoppers", label: t("prop.gridfinityLipStoppers"), value: shape.gridfinityLipStoppers === true, hint: noStoppers ? t("gridfinity.lipStoppersNone") : t("gridfinity.lipStoppersHint"), showHint: noStoppers, onChange: (value: boolean) => onUpdate({ gridfinityLipStoppers: value }) }] : [])] : []),
+        ...(plan.lip && !plan.filled ? [lipChamfer(), ...(plan.cells.length >= 2 ? [{ type: "toggle" as const, id: "gridfinityLipStoppers", label: t("prop.gridfinityLipStoppers"), value: shape.gridfinityLipStoppers === true, hint: noStoppers ? t("gridfinity.lipStoppersNone") : t(plan.halfAtEdge ? "gridfinity.lipStoppersHalfAtEdgeHint" : "gridfinity.lipStoppersHint"), showHint: noStoppers, onChange: (value: boolean) => onUpdate({ gridfinityLipStoppers: value }) }] : [])] : []),
         { type: "toggle", id: "gridfinityMagnets", label: t("prop.gridfinityMagnets"), value: plan.magnets, onChange: (value) => onUpdate({ gridfinityMagnets: value }) },
         ...magnetRows(),
       );
@@ -13735,6 +13741,7 @@ export function ShapeInspector({
     // Taken once: opened again, the panel does not go back to an old click over what was chosen in the list since.
     if (!bentTubePick || takenBentTubePicks.has(bentTubePick)) return;
     takenBentTubePicks.add(bentTubePick);
+    if (bentTubePick.shapeId === shape.id && shape.kind === "bentTube" && (bentTubePick.index < 0 || bentTubePick.index >= normalizedBentTubeFields(shape).bentTubeSegments.length)) return;
     // A press in the view takes no focus: a number still in its field belongs to the segment it was typed for.
     commitFocusedField();
     chooseBentTubeSegment(bentTubePick.shapeId, bentTubePick.index);
@@ -13866,11 +13873,14 @@ export function ShapeInspector({
               onChange={(event) => setNameDraft({ shapeId: shape.id, value: event.target.value })}
               onBlur={commitName}
               onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                 if (event.key === "Enter") {
                   event.preventDefault();
                   commitName();
                 } else if (event.key === "Escape") {
                   event.preventDefault();
+                  event.stopPropagation();
+                  markEscapeHandled(event.nativeEvent);
                   setNameDraft(null);
                 }
               }}
@@ -17537,11 +17547,14 @@ function ReferenceImageCard({ shapeId, controls, workspace, locked, onInteractio
                   data-testid="reference-image-distance"
                   onChange={(event) => setDistance(event.currentTarget.value)}
                   onKeyDown={(event) => {
+                    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                     if (event.key === "Enter") {
                       event.preventDefault();
                       apply();
                     } else if (event.key === "Escape") {
                       event.preventDefault();
+                      event.stopPropagation();
+                      markEscapeHandled(event.nativeEvent);
                       controls.onCancelCalibration();
                     }
                   }}
@@ -19532,12 +19545,7 @@ function BentTubeSegments({
   const dovetail = channelDovetailPlan(bentTubeSettings(shape));
   const dovetailOn = dovetail.mode !== "none";
   const branch = channelBranchPlan(bentTubeSettings(shape));
-  const minSegLen = Math.max(
-    bentTubeSegmentMinLength(segments, bellPlan, index),
-    bentTubeSegmentMinLength(segments, { active: dovetailOn, effectiveBellEnd: dovetail.mode, limits: dovetail }, index),
-    // The three ends of a T piece need the channel's whole length, whichever piece of it is shortened.
-    branch.end ? Math.ceil((branch.minLength - branch.length + segment.length) * 100 - 1e-9) / 100 : 0,
-  );
+  const minSegLen = bentTubeSegmentLeastLength(shape, index);
   const tailBendLocked = (dovetail.mode === "end" || dovetail.mode === "both") && index === segments.length - 1;
   const endBendLocked = bellPlan.active && (bellPlan.effectiveBellEnd === "end" || bellPlan.effectiveBellEnd === "both") && index === segments.length - 1;
   // A T piece has no bend, so a radius or a roll would change nothing.
@@ -20377,11 +20385,13 @@ function HexColorField({ color, placeholder, disabled, onCommit, onInteractionAc
       }}
       onKeyDown={(event) => {
         event.stopPropagation();
+        if (event.nativeEvent.isComposing || event.keyCode === 229) return;
         if (event.key === "Enter") {
           event.preventDefault();
           commit();
         } else if (event.key === "Escape") {
           event.preventDefault();
+          markEscapeHandled(event.nativeEvent);
           editingTargetRef.current = null;
           setTyped(null);
           event.currentTarget.blur();
@@ -21125,7 +21135,7 @@ export function RangeProperty({
     </span>
   );
   const row = (
-    <label className="range-property" data-property={id} data-runs={runs} htmlFor={numberInputId} style={{ "--slider-pos": `${position}%` } as CSSProperties}>
+    <label className="range-property" data-property={id} data-target={target} data-runs={runs} htmlFor={numberInputId} style={{ "--slider-pos": `${position}%` } as CSSProperties}>
       <span className={showStepButtons ? "range-property-header has-step-buttons" : "range-property-header"}>
         <span
           className={`range-property-name${scrubbable ? " scrubbable" : ""}`}

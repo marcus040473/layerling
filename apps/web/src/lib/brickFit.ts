@@ -1,4 +1,4 @@
-import { BRICK_DEFAULTS, BRICK_WALL, brickFitIsUnder, brickHasBore, brickHasGrip, brickHasHollowWalls, brickSettings, brickTakesPins, normalizeBrickNumber, normalizeBrickPlayBore, normalizeBrickPlayUnder, normalizeBrickWall, type BrickSettings } from "@/lib/brick";
+import { BRICK_DEFAULTS, BRICK_WALL, brickFitIsUnder, brickHasBore, brickHasGrip, brickHasHollowWalls, brickSettings, brickTubesAndPins, normalizeBrickNumber, normalizeBrickPlayBore, normalizeBrickPlayUnder, normalizeBrickWall, type BrickSettings } from "@/lib/brick";
 import { brickSettingsPatch } from "@/lib/brickEdit";
 import { numberLocale, t } from "@/lib/i18n";
 import { withShapeDefaults } from "@/lib/shapeDefaults";
@@ -28,14 +28,18 @@ export type BrickFit = { play?: number; under?: number | null; pins?: number | n
 /** The fit a brick has to give to the others. */
 export function brickFitOf(settings: BrickSettings): BrickFit {
   // A single stud has walls and no grips, a round one a socket and no walls, so each is asked for on its own.
+  // Tubes and pins are handed on only where this brick has them, matching the panel (Discussion #1865).
   const grips = brickHasGrip(settings);
+  const has = brickTubesAndPins(settings);
+  const hasUnder = has.tubes || !has.pins;
+  const underFit = brickFitIsUnder(settings.brickType);
   const own = {
-    ...(grips && brickTakesPins(settings.brickType) ? { pins: settings.brickPlayPins ?? null } : {}),
+    ...(has.pins ? { pins: settings.brickPlayPins ?? settings.brickPlayUnder ?? (underFit ? settings.brickPlay : null) } : {}),
     ...(brickHasBore(settings) ? { bore: settings.brickPlayBore ?? null } : {}),
     ...(brickHasHollowWalls(settings) ? { wall: settings.brickWall ?? null } : {}),
   };
-  if (brickFitIsUnder(settings.brickType)) return { under: settings.brickPlayUnder ?? settings.brickPlay, ...own };
-  return { play: settings.brickPlay, ...(grips ? { under: settings.brickPlayUnder ?? null } : {}), ...own };
+  if (underFit) return { ...(hasUnder ? { under: settings.brickPlayUnder ?? settings.brickPlay } : {}), ...own };
+  return { play: settings.brickPlay, ...(grips && hasUnder ? { under: settings.brickPlayUnder ?? null } : {}), ...own };
 }
 
 /** The fit new bricks start with, as the shape defaults keep it; the app's own when none is kept. */
@@ -57,7 +61,10 @@ export function withBrickFit(defaults: ShapeCustomizationMap, fit: BrickFit): Sh
     else entry.brickPlayUnder = under;
   }
   if (fit.pins !== undefined) {
-    const pins = normalizeBrickPlayUnder(fit.pins);
+    // Pins following `play` while an earlier `brickPlayUnder` stays for tubes: keep them on `play` rather than that underside fit.
+    const pins = fit.pins === null && fit.under === undefined && fit.play !== undefined && entry.brickPlayUnder !== undefined
+      ? normalizeBrickPlayUnder(fit.play)
+      : normalizeBrickPlayUnder(fit.pins);
     if (pins === undefined) delete entry.brickPlayPins;
     else entry.brickPlayPins = pins;
   }
@@ -120,15 +127,20 @@ export function brickFitChanges(shapes: readonly WorkplaneShape[], fit: BrickFit
     ...(fit.bore !== undefined ? { brickPlayBore: normalizeBrickPlayBore(fit.bore) } : {}),
     ...(fit.wall !== undefined ? { brickWall: normalizeBrickWall(fit.wall) } : {}),
   };
+  const pinsFollowPlay = fit.pins === null && fit.under === undefined && change.brickPlay !== undefined;
   return shapes.flatMap((shape) => {
     // A brick turned into place keeps the settings it is built from beside its mesh, as the panel reads it.
     const brick = shapeWithParametricSource(shape);
     if (brick.kind !== "brick" || shape.locked || holdsShapeLock(shape)) return [];
     if (shape.cadBrep || shape.groupedShapes?.length || (shape.importedMesh && !shape.parametricSource)) return [];
     const before = brickSettings(brick);
-    const after = brickSettings({ ...brick, ...change });
+    // Where a brick keeps its own `brickPlayUnder` for tubes, pins asked to follow `play` need `play` explicitly so they do not inherit `brickPlayUnder`.
+    const brickChange = pinsFollowPlay && before.brickPlayUnder !== undefined
+      ? { ...change, brickPlayPins: normalizeBrickPlayUnder(change.brickPlay) }
+      : change;
+    const after = brickSettings({ ...brick, ...brickChange });
     if (FIT_KEYS.every((key) => before[key] === after[key])) return [];
-    return [{ id: shape.id, patch: brickSettingsPatch(brick, change) }];
+    return [{ id: shape.id, patch: brickSettingsPatch(brick, brickChange) }];
   });
 }
 
@@ -141,7 +153,7 @@ export function brickFitMessage(fit: BrickFit, scale = 1): string {
   const own = (label: "brick.playPins" | "brick.playBore" | "brick.wall", value: number) => `${t(label)}: ${(value || 0).toLocaleString(numberLocale(), { maximumFractionDigits: 2 })}`;
   return [
     fitMessage(fit),
-    ...(typeof fit.pins === "number" ? [own("brick.playPins", normalizeBrickNumber("brickPlay", fit.pins))] : []),
+    ...(typeof fit.pins === "number" && (fit.play !== undefined || typeof fit.under === "number") ? [own("brick.playPins", normalizeBrickNumber("brickPlay", fit.pins))] : []),
     ...(typeof fit.bore === "number" ? [own("brick.playBore", normalizeBrickNumber("brickPlay", fit.bore))] : []),
     ...(typeof fit.wall === "number" ? [own("brick.wall", normalizeBrickWall(fit.wall)! * scale)] : []),
   ].join(" · ");
@@ -149,7 +161,10 @@ export function brickFitMessage(fit: BrickFit, scale = 1): string {
 
 function fitMessage(fit: BrickFit): string {
   const written = (value: number) => (normalizeBrickNumber("brickPlay", value) || 0).toLocaleString(numberLocale(), { maximumFractionDigits: 2 });
-  if (typeof fit.under !== "number") return t("brick.playForAllStatus", { value: written(fit.play ?? 0) });
+  if (typeof fit.under !== "number") {
+    if (fit.play === undefined && typeof fit.pins === "number") return t("brick.playUnderForAllStatus", { value: written(fit.pins) });
+    return t("brick.playForAllStatus", { value: written(fit.play ?? 0) });
+  }
   if (fit.play === undefined) return t("brick.playUnderForAllStatus", { value: written(fit.under) });
   return t("brick.playBothForAllStatus", { value: written(fit.play), under: written(fit.under) });
 }

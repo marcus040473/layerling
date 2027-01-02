@@ -1131,16 +1131,25 @@ function planned(tools: Tools, input: LightLettersSettings, outline: LightOutlin
     const chosenByHand = byHand.some((spots) => spots.length);
     // A bar holds its letters together: the first and the last carry it.
     const carriers = built.map((_, index) => index).filter((index) => !base || index === 0 || index === built.length - 1);
+    const lugReach = wide + LUG_RIM + LUG_CLEAR + 1;
+    const lugReachZ = Math.max(wide, screwHole + (settings.mount === "keyholes" ? slot : 0)) + LUG_RIM + LUG_CLEAR + 1;
     built.forEach((letter, index) => {
       if (chosenByHand ? !byHand[index].length : !carriers.includes(index)) return;
       // The hole lies just off the wall, and off every other letter as far as its rim reaches.
-      const others = built.filter((_, other) => other !== index).map(({ region }) => region);
       const near = kept(letter.region, LUG_CLEAR);
-      const blocked = others.length ? kept(tools.union(others), LUG_RIM + LUG_CLEAR) : null;
+      const nearBox = near.bounds();
+      const others = built
+        .filter((other, otherIndex) => otherIndex !== index
+          && other.box.maxX + lugReach >= nearBox.min[0]
+          && other.box.minX - lugReach <= nearBox.max[0]
+          && other.box.maxZ + lugReachZ >= nearBox.min[1]
+          && other.box.minZ - lugReach <= nearBox.max[1])
+        .map(({ region }) => region);
+      const blockedRings = others.length ? tools.rings(kept(tools.union(others), LUG_RIM + LUG_CLEAR)) : null;
       const edge = tools.rings(near).flatMap((ring) => {
         const line: LightRing = [...ring, ring[0]];
         return placesAlong(line, 2).map(({ x, z }) => ({ x, z }));
-      }).filter(({ x, z }) => !blocked || !insideRings(tools.rings(blocked), x, z));
+      }).filter(({ x, z }) => !blockedRings || !insideRings(blockedRings, x, z));
       if (!edge.length) {
         withoutMount.push(letter.label);
         return;
@@ -1301,7 +1310,15 @@ function planned(tools: Tools, input: LightLettersSettings, outline: LightOutlin
   const ribLayer = (rings: LightRing[], from: number, to: number): LightLayer => ({ op: "add", rings, from, to });
   const cut = (rings: LightRing[], from: number, to: number): LightLayer => ({ op: "cut", rings, from, to });
   const barred = (letter: Built) => Boolean(letter.tube) && settings.channelFloor === "bars" && settings.base === "letters";
-  const backHoles = (index: number) => [...mountShapes[index].flatMap((shape) => tools.rings(shape)), ...(barred(built[index]) ? [] : cableRings[index])].map((ring) => cut([ring], -1, Math.max(floor, built[index].lugs.length ? LUG_HEIGHT : 0) + 0.5));
+  const backHoles = (index: number) => {
+    // Channel lugs sit outside the channel room, so a thicker bar or stand foot overlapping a lug must be cut through too.
+    const mountTop = Math.max(floor, built[index].lugs.length ? Math.max(LUG_HEIGHT, joined ? settings.baseThickness : 0, footRings[index].length ? feetTo : 0) : 0) + 0.5;
+    const cableTop = Math.max(floor, built[index].lugs.length ? LUG_HEIGHT : 0) + 0.5;
+    return [
+      ...mountShapes[index].flatMap((shape) => tools.rings(shape)).map((ring) => cut([ring], -1, mountTop)),
+      ...(barred(built[index]) ? [] : cableRings[index].map((ring) => cut([ring], -1, cableTop))),
+    ];
+  };
   const lugLayers = (letter: Built) => letter.lugs.map((ring): LightLayer => ({ op: "add", rings: [ring], from: 0, to: Math.min(depth, Math.max(floor, LUG_HEIGHT)) }));
   /** What is left out of the floor of a channel between its bars, its cable holes with it: each bar joins both walls. */
   const floorGaps = (index: number): LightLayer[] => {
@@ -1313,7 +1330,13 @@ function planned(tools: Tools, input: LightLettersSettings, outline: LightOutlin
     const gaps = tools.grown(tools.grown(tools.minus(tools.grown(letter.room, -Math.max(FLOOR_EDGE, settings.grip > 0 ? press + 0.3 : 0)), tools.from(bars, "NonZero")), -THIN / 2), THIN / 2);
     // A cable hole at the edge of a gap opens into it: no sliver stays between the two, nor a point where they meet.
     const open = tools.union([gaps, ...cableRings[index].map((ring) => tools.from([ring]))]);
-    const through = tools.tidy(tools.grown(tools.grown(tools.grown(open, THIN / 2), -THIN), THIN / 2), 0.005);
+    let through = tools.tidy(tools.grown(tools.grown(tools.grown(open, THIN / 2), -THIN), THIN / 2), 0.005);
+    if (!through.isEmpty()) {
+      // Where two channels merge into a wider room, a bar across one line can miss both walls and stay floating inside the gap.
+      const walls = tools.minus(letter.region, letter.room);
+      const detached = tools.pieces(tools.minus(letter.region, through)).filter((piece) => tools.common(piece, walls).isEmpty());
+      if (detached.length) through = tools.tidy(tools.union([through, ...detached.map((piece) => tools.grown(piece, 0.05))]), 0.005);
+    }
     return through.isEmpty() ? [] : [cut(tools.rings(through), -1, floor + 0.5)];
   };
   /** Small ribs on the walls of a channel, which press on the tube and keep it in. */
