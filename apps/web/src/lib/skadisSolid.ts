@@ -365,7 +365,7 @@ function buildSkadisRailPegSolid(cad: OcctKernel, own: OwnShape, { profile, heig
  * The Nordic Box and the Nordic Cup as exact bodies, from the same plan as their meshes (skadisPartSolid in
  * skadisGeometry.ts): the outside with the hooks and a box's label holder joined to it, then the inside and the grip
  * notches cut out, then the snap lock. Round corners are true cylinders, the cup's walls true elliptic ones. A box with
- * a loose divider insert comes out as two solids, as its mesh is two bodies.
+ * a loose insert comes out as two solids, as its mesh is two bodies.
  *
  * Built in the shape's own frame (y up, the bottom at y = 0, centred on x and z).
  */
@@ -422,19 +422,19 @@ function buildSkadisHolderSolid(cad: OcctKernel, own: OwnShape, fields: SkadisCa
         ...dividers.xs.map((x) => box(x - half, x + half, bottom - HOLDER_CUT_REACH, dividers.top, inside.z0 - HOLDER_CUT_REACH, inside.z1 + HOLDER_CUT_REACH)),
         ...dividers.zs.map((z) => box(inside.x0 - HOLDER_CUT_REACH, inside.x1 + HOLDER_CUT_REACH, bottom - HOLDER_CUT_REACH, dividers.top, z - half, z + half)),
       ];
-      return own(cad.cutAll(space, walls));
+      return walls.length > 0 ? own(cad.cutAll(space, walls)) : space;
     };
     cutters.push(fields.insert ? upright(roomOutline(cad, own, room), floor, height + HOLDER_CUT_REACH) : roomCutter(room, floor));
     const outside = { front: fields.face + HOLDER_CUT_REACH, side: fields.width / 2 + HOLDER_CUT_REACH };
     // Through the wall only, so that a divider which ends there stays whole.
     for (const notch of fields.notches) cutters.push(notchCutter(cad, own, notch, height, notch.side === "front" ? [room.z1, outside.front] : [room.x1, outside.side]));
     if (fields.insert) {
-      const { outer, inner, bottom } = fields.insert;
+      const { outer, inner, bottom, notched } = fields.insert;
       const tray = own(cad.cut(upright(roomOutline(cad, own, outer), bottom, dividers!.top), roomCutter(inner, dividers!.bottom)));
-      // As in the mesh, a notch takes all of the insert's wall that it meets from the middle outwards.
+      // As in the mesh, a notch takes all of the insert's wall that it meets from the middle outwards, or nothing of it.
       const middle = (fields.plateBack + fields.face) / 2;
       const from = fields.snapLock ? Math.max(middle, fields.plateBack + fields.back) : middle;
-      const bands = fields.notches.map((notch) => {
+      const bands = (notched ? fields.notches : []).map((notch) => {
         const cutter = notchCutter(cad, own, notch, height, notch.side === "front" ? [from, outside.front] : [0, outside.side]);
         return own(cad.cut(cutter, upright(roomOutline(cad, own, inner), -HOLDER_CUT_REACH, height + 2)));
       });

@@ -364,7 +364,7 @@ PDF 會依其頁面標明的尺寸讀入，因此掃描一張用筆描出工具�
 
 {{ui:prop.skadisHookMarks}} 讓你自己選擇背面的哪個槽放掛鉤、銷或什麼都不放，掛鉤板和盒子、杯子都可以。開啟後，網格從正面顯示每個位置，最上面一排在上方，依零件原來的樣子填好；點一下，掛鉤變成銷，銷變成空，空又變回掛鉤。掛鉤在板後有唇，承擔零件的重量；銷只是放在槽裡，讓零件不傾斜。寬度下面的一行隨後統計掛鉤、銷和空位的數量，如果一個掛鉤都沒有，面板會提醒你。把零件拉大後，新位置得到零件自己會放的東西；關閉後，零件又自己放置全部位置。
 
-{{ui:prop.skadisDividersAcross}} 和 {{ui:prop.skadisDividersAlong}} 把盒子分成格子，就像 {{ui:editor.tool.hollow}} 對抽殼的盒子所做的那樣：盒底上每個方向最多 30 塊隔板，平均分布，橫向的從後到前，縱向的從一側到另一側。它們沿著圓角的前角和標籤夾的口袋走，下面一行顯示有多少格以及每格多大。{{ui:prop.skadisDividerThickness}} 不改時為 1.2 mm，{{ui:prop.skadisDividerHeight}} 不調低時到達盒緣。開啟 {{ui:prop.skadisDividerInsert}} 後，隔板變成一個可單獨取出的托盤，帶有薄底和薄壁，四周比內部小 0.25 mm：它放在盒子裡，{{ui:inspector.separateParts}} 會把它擺好以便列印。指扣缺口也會穿過托盤的壁。
+{{ui:prop.skadisDividersAcross}} 和 {{ui:prop.skadisDividersAlong}} 把盒子分成格子，就像 {{ui:editor.tool.hollow}} 對抽殼的盒子所做的那樣：盒底上每個方向最多 30 塊隔板，平均分布，橫向的從後到前，縱向的從一側到另一側。它們沿著圓角的前角和標籤夾的口袋走，下面一行顯示有多少格以及每格多大。{{ui:prop.skadisDividerThickness}} 不改時為 1.2 mm，{{ui:prop.skadisDividerHeight}} 不調低時到達盒緣。開啟 {{ui:prop.skadisDividerInsert}} 後，隔板變成一個可單獨取出的托盤，帶有薄底和薄壁，四周比內部小 0.25 mm：它放在盒子裡，{{ui:inspector.separateParts}} 會把它擺好以便列印。指扣缺口也會穿過托盤的壁。不加任何隔板也可以使用內襯：盒子留在板上，只取出托盤。開啟 {{ui:prop.skadisNotchBoxOnly}} 後，托盤的壁在缺口處保持完整，可以在那裡捏住它。
 
 {{ui:prop.skadisCompartmentWidths}}可以在同一個掛架上並排做出不同大小的盒子：從左到右為每個格子輸入一個數字，用空格分開，例如 60 90 30。隔板會移動，使內部按此比例分配，下方一行顯示每個格子的寬度。數字之和等於那裡給出的淨寬時，就會與輸入的完全一致。每個格子至少需要 1 mm。開啟{{ui:prop.skadisNotchFront}}時，這些格子各有自己的缺口，寬度為{{ui:prop.skadisNotchWidth}}的值，或以格子容許的為限。在{{ui:prop.skadisDividersAcross}}中輸入新的數量會讓隔板重新均勻分布，留空也一樣。
 

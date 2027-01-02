@@ -1079,6 +1079,8 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
         skadisDividerThickness: shape.skadisDividerThickness,
         skadisDividerHeight: shape.skadisDividerHeight,
         skadisDividerInsert: shape.skadisDividerInsert,
+        skadisInsert: shape.skadisInsert,
+        skadisNotchBoxOnly: shape.skadisNotchBoxOnly,
         skadisCompartmentWidths: shape.skadisCompartmentWidths,
         skadisOpenEdges: shape.skadisOpenEdges,
         skadisRailSlot: shape.skadisRailSlot,

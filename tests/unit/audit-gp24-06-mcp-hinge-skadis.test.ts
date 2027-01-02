@@ -156,6 +156,14 @@ describe("Audit gp24-06: MCP update_object for hinge and skadis (plus bearing/br
     expect(noDividers.skadisDividersX).toBeUndefined();
     expect(noDividers.skadisDividerThickness).toBeUndefined();
     expect(noDividers.skadisDividerInsert).toBeUndefined();
+    // An insert asked for without dividers stays with its wall (Discussion #3354), and either switch takes it away.
+    const tray = applySkadisMcp(bin, { skadisDividersX: 0, skadisInsert: true });
+    expect(tray).toMatchObject({ skadisInsert: true, skadisDividerThickness: 3 });
+    expect(tray.skadisDividerInsert).toBeUndefined();
+    for (const off of [{ skadisInsert: false }, { skadisDividerInsert: false }]) for (const from of [tray, bin]) {
+      const none = applySkadisMcp(from, off);
+      expect([none.skadisInsert, none.skadisDividerInsert].filter(Boolean)).toEqual([]);
+    }
 
     // Moving a part whose other-part fields were kept by ShapeInspector's part switch must not drop them.
     const boardAfterHookSwitch = canonicalizeShape({

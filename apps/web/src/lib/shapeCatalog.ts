@@ -252,7 +252,7 @@ import {
   normalizeDovetailNeckWidth,
 } from "@/lib/dovetailGeometry";
 import { DEFAULT_SKADIS_PATTERN_RIB, normalizeSkadisBoardPattern, normalizeSkadisPatternRib, type SkadisBoardPattern } from "@/lib/skadisBoardPattern";
-import { skadisBoardHookedDepth, skadisTakesSnapLock, normalizeSkadisRailSlot, normalizeSkadisHookMarks, normalizeSkadisHookCount, normalizeSkadisDividers, normalizeSkadisDividerThickness, skadisCompartmentShares, skadisCompartmentWidthsPatch, normalizeSkadisCompartmentWidths, MIN_SKADIS_DIVIDER_HEIGHT, normalizeTClipSeatWall, DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, DEFAULT_SKADIS_JOINER_PLATE, skadisEdgeJoinerDepth, skadisPartWithoutHooks, normalizeSkadisArm, normalizeSkadisArmThickness, normalizeSkadisForkGap, normalizeSkadisOpening, normalizeSkadisTip, normalizeSkadisFillet, normalizeSkadisRound, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisBoard, normalizeSkadisClearance, normalizeSkadisCornerRadius, normalizeSkadisFloor, normalizeSkadisPart, normalizeSkadisHookStyle, skadisArmReach, normalizeSkadisWall, normalizeSkadisNotchWidth, normalizeSkadisNotchDepth, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, normalizeSkadisScrewSpacing, normalizeSkadisScrewSize, DEFAULT_SKADIS_SCREW_SIZE, normalizeSkadisOpenEdges, skadisOpenEdgesValue, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, SKADIS_PART_START, skadisDepthForHolder, skadisDepthForPlate, skadisSnapLockBox, snapPegSize, type SkadisPart } from "@/lib/skadisGeometry";
+import { skadisBoardHookedDepth, skadisTakesSnapLock, normalizeSkadisRailSlot, normalizeSkadisHookMarks, normalizeSkadisHookCount, normalizeSkadisDividers, normalizeSkadisDividerThickness, skadisCompartmentShares, skadisHasInsert, skadisCompartmentWidthsPatch, normalizeSkadisCompartmentWidths, MIN_SKADIS_DIVIDER_HEIGHT, normalizeTClipSeatWall, DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, DEFAULT_SKADIS_JOINER_PLATE, skadisEdgeJoinerDepth, skadisPartWithoutHooks, normalizeSkadisArm, normalizeSkadisArmThickness, normalizeSkadisForkGap, normalizeSkadisOpening, normalizeSkadisTip, normalizeSkadisFillet, normalizeSkadisRound, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisBoard, normalizeSkadisClearance, normalizeSkadisCornerRadius, normalizeSkadisFloor, normalizeSkadisPart, normalizeSkadisHookStyle, skadisArmReach, normalizeSkadisWall, normalizeSkadisNotchWidth, normalizeSkadisNotchDepth, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, normalizeSkadisScrewSpacing, normalizeSkadisScrewSize, DEFAULT_SKADIS_SCREW_SIZE, normalizeSkadisOpenEdges, skadisOpenEdgesValue, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, SKADIS_PART_START, skadisDepthForHolder, skadisDepthForPlate, skadisSnapLockBox, snapPegSize, type SkadisPart } from "@/lib/skadisGeometry";
 import {
   DEFAULT_HINGE_CLEARANCE,
   DEFAULT_HINGE_DEPTH,
@@ -2209,6 +2209,8 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     skadisDividerThickness: shape.skadisDividerThickness,
     skadisDividerHeight: shape.skadisDividerHeight,
     skadisDividerInsert: shape.skadisDividerInsert,
+    skadisInsert: shape.skadisInsert,
+    skadisNotchBoxOnly: shape.skadisNotchBoxOnly,
     skadisCompartmentWidths: shape.skadisCompartmentWidths,
     skadisOpenEdges: shape.skadisOpenEdges,
     skadisRailSlot: shape.skadisRailSlot,
@@ -3441,8 +3443,9 @@ export function makeShapeFromAsset(
     skadisNotchWidth: (skadisPart === "bin" || skadisPart === "cup") && customization.skadisNotchWidth !== undefined ? normalizeSkadisNotchWidth(customization.skadisNotchWidth) : undefined,
     skadisNotchDepth: (skadisPart === "bin" || skadisPart === "cup") && customization.skadisNotchDepth !== undefined ? normalizeSkadisNotchDepth(customization.skadisNotchDepth) : undefined,
   } : null,
-  // The Nordic Box's dividers (Discussion #2751), only on the box and only with at least one divider.
-  skadisPart === "bin" && skadisDividersAcross + normalizeSkadisDividers(customization.skadisDividersZ) > 0
+  // The Nordic Box's dividers (Discussion #2751), only on the box and only with at least one divider or a loose insert
+  // (Discussion #3354).
+  skadisPart === "bin" && (customization.skadisInsert === true || skadisDividersAcross + normalizeSkadisDividers(customization.skadisDividersZ) > 0)
     ? {
       // Widths of their own for the compartments (Discussion #3303), only with as many of them as compartments.
       skadisCompartmentWidths: skadisCompartmentShares({ ...customization, skadisPart, skadisDividersX: skadisDividersAcross })?.join(" "),
@@ -3451,6 +3454,8 @@ export function makeShapeFromAsset(
       skadisDividerThickness: customization.skadisDividerThickness !== undefined ? normalizeSkadisDividerThickness(customization.skadisDividerThickness) : undefined,
       skadisDividerHeight: Number.isFinite(customization.skadisDividerHeight) ? Math.max(MIN_SKADIS_DIVIDER_HEIGHT, customization.skadisDividerHeight as number) : undefined,
       skadisDividerInsert: customization.skadisDividerInsert === true ? true : undefined,
+      skadisInsert: customization.skadisInsert === true ? true : undefined,
+      skadisNotchBoxOnly: customization.skadisNotchBoxOnly === true && skadisHasInsert({ ...customization, skadisPart }) ? true : undefined,
     }
     : null,
   {

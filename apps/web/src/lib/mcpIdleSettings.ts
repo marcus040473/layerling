@@ -9,7 +9,7 @@ import { normalizeScrewHoleBridge } from "@/lib/screwHoleGeometry";
 import { normalizeShaftBoreForm } from "@/lib/shaftBore";
 import { normalizeShellGrid, shellGridMagnetHole } from "@/lib/shellGridLimits";
 import { shelfConnectorPlan } from "@/lib/shelfConnector";
-import { normalizeSkadisPart, skadisBoardHookPlaces, skadisDividerPlan } from "@/lib/skadisGeometry";
+import { normalizeSkadisPart, skadisBoardHookPlaces, skadisDividerPlan, skadisNotches } from "@/lib/skadisGeometry";
 import { channelBranchPlan, channelDovetailPlan } from "@/lib/uChannelDovetail";
 import { shapeDepth, shapeSupportsTaper, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -238,7 +238,13 @@ export function idleSettingNote(action: string, params: Record<string, unknown>,
       }
     }
     if (params.skadisDividerInsert === true && shape?.kind === "skadis" && !skadisDividerPlan(shape)) {
-      notes.push("skadisDividerInsert had no effect: the insert is made of the dividers of a Nordic Box (skadisPart bin with skadisDividersX or skadisDividersZ), and this one has none, or no room for them.");
+      notes.push("skadisDividerInsert had no effect: the insert is made of the dividers of a Nordic Box (skadisPart bin with skadisDividersX or skadisDividersZ; skadisInsert makes one without dividers), and this one has none, or no room for them.");
+    }
+    if (params.skadisInsert === true && shape?.kind === "skadis" && !skadisDividerPlan(shape)?.insert) {
+      notes.push("skadisInsert had no effect: it needs a Nordic Box (skadisPart bin) with room for the insert and its dividers.");
+    }
+    if (params.skadisNotchBoxOnly === true && shape?.kind === "skadis" && (!skadisDividerPlan(shape)?.insert || skadisNotches(shape).length === 0)) {
+      notes.push("skadisNotchBoxOnly had no effect: it needs a Nordic Box with a loose insert (skadisInsert) and a grip notch (skadisNotchLeft, skadisNotchFront or skadisNotchRight).");
     }
     if (shape?.kind === "shelfConnector" && params.shelfConnectorCountersinkInside === true) {
       const plan = shelfConnectorPlan(shape);
