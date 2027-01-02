@@ -559,7 +559,10 @@ export function patchKeepingConeRound(shape: WorkplaneShape, patch: Partial<Work
   // Both set but apart (a pull at a corner): the one that moved further wins.
   const diameter = !depthSet || (widthSet && Math.abs(nextWidth - width) >= Math.abs(nextDepth - width)) ? nextWidth : nextDepth;
   const next: Partial<WorkplaneShape> = { ...patch, width: diameter, depth: diameter, size: diameter };
-  if (shape.baseRadius !== 0 && !("baseRadius" in patch)) next.baseRadius = diameter / 2;
+  if (shape.baseRadius !== 0 && !("baseRadius" in patch && patch.baseRadius !== undefined)) next.baseRadius = diameter / 2;
+  if (shape.topRadius !== undefined && !("topRadius" in patch && patch.topRadius !== undefined)) {
+    next.topRadius = Math.max(0, shape.topRadius * (diameter / Math.max(MIN_TAPER_DIMENSION, width)));
+  }
   return next;
 }
 

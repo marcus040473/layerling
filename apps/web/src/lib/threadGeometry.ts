@@ -997,9 +997,9 @@ export function threadQualityForDiameter(diameter: number, profile: ThreadProfil
   return Math.max(least, automaticThreadQuality(diameter));
 }
 
-/** Whether a thread's quality follows its size: marked so, or stored without any number. */
+/** Whether a thread's quality follows its size: only when explicitly marked so on a new thread. */
 export function threadQualityFollowsSize(shape: Pick<ThreadShapeFields, "threadQuality" | "threadQualityAuto">) {
-  return shape.threadQualityAuto ?? shape.threadQuality === undefined;
+  return shape.threadQualityAuto === true;
 }
 
 /** The columns of a thread: by its diameter and profile while its quality follows them (`threadQualityAuto`), else as stored. */
@@ -1024,8 +1024,8 @@ export function threadQualityFields(
   profile: ThreadProfile = DEFAULT_THREAD_PROFILE,
   flankAngle: number = DEFAULT_THREAD_FLANK_ANGLE,
 ): Pick<ThreadShapeFields, "threadQuality" | "threadQualityAuto"> {
-  const marked = shape.threadQualityAuto !== undefined || shape.threadQuality === undefined;
-  if (chosen === undefined) return { threadQuality: threadShapeQuality(shape, diameter, profile, flankAngle), ...(marked ? { threadQualityAuto: threadQualityFollowsSize(shape) } : {}) };
+  const marked = shape.threadQualityAuto !== undefined;
+  if (chosen === undefined) return { threadQuality: threadShapeQuality(shape, diameter, profile, flankAngle), ...(marked ? { threadQualityAuto: shape.threadQualityAuto } : {}) };
   const quality = normalizeThreadQuality(chosen);
   return { threadQuality: quality, ...(marked ? { threadQualityAuto: quality === threadQualityForDiameter(diameter, profile, flankAngle) } : {}) };
 }
@@ -2702,7 +2702,7 @@ export function threadFootprintPatch(shape: ThreadShapeFields & { width?: number
     threadDepth: scaled.depth,
     threadFlankAngle: scaled.flankAngle,
     threadQuality: scaled.quality,
-    ...(shape.threadQualityAuto === undefined && shape.threadQuality !== undefined ? {} : { threadQualityAuto: threadQualityFollowsSize(shape) }),
+    ...(shape.threadQualityAuto === undefined ? {} : { threadQualityAuto: shape.threadQualityAuto }),
     threadHeadHeight: scaled.headHeight,
     threadChamfer: scaled.chamfer,
     threadChamferBottom: scaled.chamferLow,

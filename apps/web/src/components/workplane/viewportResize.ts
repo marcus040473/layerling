@@ -997,7 +997,9 @@ function resizeShapeFromFrameHandleBox(
   // its proportions where those are asked for.
   const unmoved = Math.abs(nextWidth - width) < 1e-9 && Math.abs(nextDepth - depth) < 1e-9;
   const ovalStays = isOvalFootprint(shape) && (unmoved || (signs.x && signs.z ? shiftKey : keepOnSides));
-  if (!lying && (keepsRoundFootprint(shape) || (staysRoundWhenSized(shape) && !ovalStays)) && (signs.x || signs.z)) {
+  // A round cone stays round on every side or corner handle; an already-oval cone keeps pulling each direction on its own.
+  const roundCone = shape.kind === "cone" && !isOvalFootprint(shape);
+  if (!lying && (keepsRoundFootprint(shape) || roundCone || (staysRoundWhenSized(shape) && !ovalStays)) && (signs.x || signs.z)) {
     const diameter = signs.x && signs.z ? (nextWidth + nextDepth) / 2 : signs.x ? nextWidth : nextDepth;
     nextWidth = diameter;
     nextDepth = diameter;

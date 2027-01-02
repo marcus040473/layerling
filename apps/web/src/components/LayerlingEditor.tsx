@@ -53,7 +53,7 @@ import { clearPendingHistoryMeshRelief } from "@/lib/historyMeshRelief";
 import { clearDecodedImagePlates, forgetGroupDisplayMeshes } from "@/components/workplane/viewportShapeObjects";
 import type { JigsawPreviewLines } from "./workplane/JigsawPreviewOverlay";
 import { coloredGroupAsPaintedBody, lostItsColors, meshExportFileInColors as meshExportFileOffThread, movesEveryFace, readyForGroupColors, separateMeshPartsInColors as separateMeshParts, splitShapesByPlaneInColors as splitShapesByPlaneOffThread, withGroupColorBack, withGroupColorsAsPaint, withPaintedColorBack, withPaintSince } from "@/components/workplane/groupColorsAsPaint";
-import { DEFAULT_THREAD_PROFILE, defaultThreadHeadHeight, normalizeThreadHeadHeight, threadHeadHeightAfter, type ThreadSettings, threadCollarFields, threadCollarSettings, threadGripFields, threadQualityFollowsSize, threadGripSettings, threadDriveFields, threadDriveSettings, threadDriveSizeAfter, threadNaturalFootprint, threadNaturalHeight, threadSettings, threadStandardSize } from "@/lib/threadGeometry";
+import { DEFAULT_THREAD_PROFILE, defaultThreadHeadHeight, normalizeThreadHeadHeight, threadHeadHeightAfter, type ThreadSettings, threadCollarFields, threadCollarSettings, threadGripFields, threadGripSettings, threadDriveFields, threadDriveSettings, threadDriveSizeAfter, threadNaturalFootprint, threadNaturalHeight, threadSettings, threadStandardSize } from "@/lib/threadGeometry";
 import { cableTagWallParts, holdsCutCable, isCutCableTag, offsetThroughOutlines } from "@/lib/outlineOffset";
 import { denseBodyMessage, MeshTooDenseError } from "@/lib/meshTooDense";
 import { curvedTextCentredOn, curvedTextCircleCentre, curvedTextPatch, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_SPACING, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_SPACING, textPathAsDrawn, textPathMiddle } from "@/lib/textGeometry";
@@ -297,7 +297,6 @@ import { ShapeContextMenu, type ShapeContextMenuItem } from "./workplane/ShapeCo
 import { NewDesignFromSelectionDialog } from "./workplane/NewDesignFromSelectionDialog";
 import { buildDesignFromSelection, defaultSelectionDesignName, isPlusSelectionModifier, planSelectionRemovalAfterCopy } from "@/lib/newDesignFromSelection";
 import { renderMyShapeThumbnail } from "@/lib/myShapeThumbnail";
-import { xrayLook } from "@/lib/xrayView";
 import { nextSelectionTransparency, rebuiltGroupTransparency, transparencySetting } from "@/lib/selectionTransparency";
 import { applyOffsetResultsToShapes, finishOffsetCopy, hollowedBesideOriginal, resolveOffsetCopyRole, type OffsetCopyRole } from "@/lib/offsetCopy";
 import { shapesBeforeDragWithStep } from "@/lib/dragCancelWithStep";
@@ -3688,7 +3687,6 @@ function applyMcpThreadSettings(
     threadDepth: settings.depth,
     threadFlankAngle: settings.flankAngle,
     threadQuality: settings.quality,
-    ...(shape.threadQuality === undefined ? { threadQualityAuto: threadQualityFollowsSize(shape) } : {}),
     threadHeadHeight: settings.headHeight,
     threadChamfer: settings.chamfer,
     threadChamferBottom: settings.chamferLow,
@@ -6695,7 +6693,6 @@ export function LayerlingEditor({
       const ghosts = shown.map((shape) => (operands.has(shape.id) && !shape.hole ? { ...shape, transparent: true } : shape));
       shown = intersectPreviewShape ? [...ghosts, intersectPreviewShape] : ghosts;
     }
-    if (xrayView) shown = shown.map(xrayLook);
     if (splitSeeThrough && splitTargetKey) {
       const cutIds = new Set(splitTargetKey.split("\0"));
       shown = shown.map((shape) => (cutIds.has(shape.id) && !shape.hole ? { ...shape, transparent: true } : shape));
@@ -6704,7 +6701,7 @@ export function LayerlingEditor({
       shown = [...shown.map((shape) => (clearanceGhostIds.has(shape.id) ? { ...shape, transparent: true } : shape)), ...clearanceOverlapShapes];
     }
     return shown;
-  }, [baseViewportShapes, cablePreviewShapes, cableTool, clearanceGhostIds, clearanceOverlapShapes, clearanceStale, intersectPreviewIds, intersectPreviewShape, splitSeeThrough, splitTargetKey, vaseSteps, xrayView]);
+  }, [baseViewportShapes, cablePreviewShapes, cableTool, clearanceGhostIds, clearanceOverlapShapes, clearanceStale, intersectPreviewIds, intersectPreviewShape, splitSeeThrough, splitTargetKey, vaseSteps]);
   // A revolve sketch on the base plate is a side view: the bodies are shown from the front, as the profile is drawn (#525).
   // Opened again to edit a body that stands upright, it is the same side view: that body stands at its height, not on the plate's workplane.
   const editedRevolveBody = sketchActive && sketchOperation === "revolve" && editingSketchShapeId ? shapes.find((shape) => shape.id === editingSketchShapeId) : undefined;
@@ -39305,7 +39302,7 @@ export function LayerlingEditor({
       }
 
       // Alt+Z: X-ray, as in Blender - every body see-through, a group's parts each in its colour, for the view only.
-      if (event.altKey && !shortcut && !event.shiftKey && (key === "z" || event.code === "KeyZ")) {
+      if (event.altKey && !shortcut && !event.shiftKey && isLetterPressed(event, "z")) {
         event.preventDefault();
         if (!event.repeat) setXrayView((current) => !current);
         return;

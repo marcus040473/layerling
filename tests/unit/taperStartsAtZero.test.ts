@@ -1,8 +1,14 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ShapeInspector } from "@/components/workplane/ShapeInspector";
+import { resizeAnchorPointForFrame, resizeShapeFromFrameHandle, resizeSignsForHandle, type TransformDragState } from "@/components/workplane/viewportResize";
+import { shapeCenter } from "@/components/workplane/ViewportOverlays";
+import { selectionFrameForShapes } from "@/components/workplane/viewportShapeObjects";
+import { mcpConeRoundPatch, mcpFootprintSizePatch } from "@/lib/mcpShapeSettings";
+import { footprintFollowerPatch } from "@/lib/scaleByPercent";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import {
   canonicalizeShape,
@@ -84,18 +90,111 @@ describe("a size change keeps the taper", () => {
 });
 
 describe("a round cone stays round", () => {
-  it("takes a width alone both ways, its bottom radius along", () => {
+  function pull(shape: WorkplaneShape, handleKey: string, by: THREE.Vector3) {
+    const frame = selectionFrameForShapes([shape], [shape.id])!;
+    const signs = resizeSignsForHandle(handleKey);
+    const start = frame.center.clone().add(new THREE.Vector3((signs.x * frame.width) / 2, 0, (signs.z * frame.depth) / 2));
+    const transform = {
+      startShape: shape,
+      items: [{ id: shape.id, startShape: shape, startCenter: shapeCenter(shape), startQuaternion: new THREE.Quaternion() }],
+      selectionFrame: frame,
+      scaleStartPoint: start,
+      scaleSigns: signs,
+      scaleAnchorPoint: resizeAnchorPointForFrame(frame, signs),
+    } as unknown as TransformDragState;
+    const patch = resizeShapeFromFrameHandle(transform, start.clone().add(by), handleKey, false, false, 0, 1000);
+    return changed(shape, patch);
+  }
+
+  it("takes a width alone both ways, its bottom and top radii along", () => {
     const cone = shapeOf("cone", { baseRadius: 20, topRadius: 5 });
     const wider = changed(cone, { width: 60, size: 60 });
     expect(wider.width).toBe(60);
     expect(wider.depth).toBe(60);
     expect(wider.baseRadius).toBe(30);
-    expect(wider.topRadius).toBe(5);
+    expect(wider.topRadius).toBeCloseTo(7.5, 6);
+    // An explicitly set topRadius or baseRadius in the same patch wins.
+    expect(changed(cone, { width: 60, topRadius: 5 }).topRadius).toBe(5);
+    expect(changed(cone, { width: 60, baseRadius: 25 }).baseRadius).toBe(25);
   });
 
-  it("leaves an oval cone from an older design to each direction", () => {
+  it("gives the same radii across dragging, 3D dimension mark, patchKeepingConeRound and MCP (normal and tip-down)", () => {
+    const frustum = shapeOf("cone", { width: 20, depth: 20, size: 20, baseRadius: 10, topRadius: 5 });
+    const tipDown = shapeOf("cone", { width: 20, depth: 20, size: 20, baseRadius: 0, topRadius: 10 });
+    for (const [cone, expected] of [
+      [frustum, { width: 40, depth: 40, baseRadius: 20, topRadius: 10 }],
+      [tipDown, { width: 40, depth: 40, baseRadius: 0, topRadius: 20 }],
+    ] as const) {
+      // 1. Dragging Z side, X side, and corner: diameter applies both ways, opposite edge stays anchored.
+      const draggedZ = pull(cone, "near", new THREE.Vector3(0, 0, 20));
+      expect(draggedZ).toMatchObject(expected);
+      expect(draggedZ.z).toBeCloseTo(10, 6);
+      expect(draggedZ.x).toBeCloseTo(0, 6);
+
+      const draggedX = pull(cone, "right", new THREE.Vector3(20, 0, 0));
+      expect(draggedX).toMatchObject(expected);
+      expect(draggedX.x).toBeCloseTo(10, 6);
+      expect(draggedX.z).toBeCloseTo(0, 6);
+
+      const draggedCorner = pull(cone, "near-right", new THREE.Vector3(10, 0, 30));
+      expect(draggedCorner).toMatchObject(expected);
+      expect(draggedCorner.x).toBeCloseTo(10, 6);
+      expect(draggedCorner.z).toBeCloseTo(10, 6);
+
+      // 2. patchKeepingConeRound (width or depth alone)
+      expect(changed(cone, { width: 40 })).toMatchObject(expected);
+      expect(changed(cone, { depth: 40 })).toMatchObject(expected);
+
+      // 3. 3D dimension mark (width and depth, round cone path in WorkplaneViewport)
+      for (const _axis of ["width", "depth"] as const) {
+        const markPatch: Partial<WorkplaneShape> = {
+          width: 40,
+          depth: 40,
+          size: 40,
+          ...footprintFollowerPatch(cone, 40 / 20, 40 / 20),
+          baseRadius: cone.baseRadius === 0 ? 0 : 40 / 2,
+        };
+        expect(changed(cone, markPatch)).toMatchObject(expected);
+      }
+
+      // 4. MCP (mcpConeRoundPatch + mcpFootprintSizePatch): not double-scaled
+      for (const params of [{ width: 40 }, { depth: 40 }] as const) {
+        const patch: Partial<WorkplaneShape> = { ...params };
+        Object.assign(patch, mcpConeRoundPatch(cone, patch));
+        Object.assign(patch, mcpFootprintSizePatch(cone, patch, params));
+        expect(canonicalizeShape({ ...cone, ...patch } as WorkplaneShape)).toMatchObject(expected);
+      }
+    }
+  });
+
+  it("leaves an oval cone from an older design to each direction, also when dragged", () => {
     const oval = shapeOf("cone", { width: 160, depth: 175, baseRadius: 80, topRadius: 40 });
     expect(patchKeepingConeRound(oval, { width: 170 })).toEqual({ width: 170 });
+    const draggedZ = pull(oval, "near", new THREE.Vector3(0, 0, 25));
+    expect(draggedZ.width).toBeCloseTo(160, 6);
+    expect(draggedZ.depth).toBeCloseTo(200, 6);
+  });
+
+  it("inspector radius fields do not change the other radius", () => {
+    const cone = shapeOf("cone", { width: 40, depth: 40, size: 40, baseRadius: 20, topRadius: 5 });
+    const { container, onUpdate } = renderInspector(cone);
+    const typeIn = (id: string, value: string) => {
+      const input = row(container, id)!.querySelector<HTMLInputElement>('input[type="text"]')!;
+      act(() => input.focus());
+      act(() => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      act(() => input.blur());
+    };
+    typeIn("baseRadius", "30");
+    const afterBase = changed(cone, onUpdate.mock.calls[0][0]);
+    expect(afterBase.baseRadius).toBe(30);
+    expect(afterBase.topRadius).toBe(5);
+    typeIn("topRadius", "12");
+    const afterTop = changed(cone, onUpdate.mock.calls[1][0]);
+    expect(afterTop.topRadius).toBe(12);
+    expect(afterTop.baseRadius).toBe(20);
   });
 });
 

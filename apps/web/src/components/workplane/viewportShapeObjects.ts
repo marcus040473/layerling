@@ -10,6 +10,7 @@ import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
 import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
 import { groupShowsPartPaint } from "@/lib/groupPaint";
 import { toldOpaque } from "@/lib/selectionTransparency";
+import { xrayLook } from "@/lib/xrayView";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
@@ -3549,8 +3550,25 @@ export function withColorPreviewSuspended<T>(state: ThreeState | null, run: () =
   }
 }
 
+const xrayViewByState = new WeakMap<ThreeState, boolean>();
+const lastDrawArgs = new WeakMap<ThreeState, Parameters<typeof drawShapes> extends [ThreeState | null, ...infer Rest] ? Rest : never>();
+
+export function isXrayView(state: ThreeState | null) {
+  return Boolean(state && xrayViewByState.get(state));
+}
+
+/** Switches X-ray on or off for this view and syncs its drawn bodies immediately. */
+export function setXrayView(state: ThreeState | null, active: boolean) {
+  if (!state) return;
+  if (Boolean(xrayViewByState.get(state)) === active) return;
+  xrayViewByState.set(state, active);
+  const args = lastDrawArgs.get(state);
+  if (args) rebuildShapes(state, ...args);
+}
+
 export function rebuildShapes(...[state, shapes, ...rest]: Parameters<typeof drawShapes>) {
   if (!state) return;
+  lastDrawArgs.set(state, [shapes, ...rest]);
   if (drawnDesign !== shapes) {
     drawnDesign = shapes;
     drawnDesignIdsFor = null;
@@ -3667,8 +3685,9 @@ function drawShapes(
   }
 
   const selected = new Set(selectedIds);
-  const visibleShapes = shapes.filter((shape) => !shape.hidden);
-  const shapeRank = flushDepthRanks(shapes, selected, UNSELECTED_DEPTH_BIAS_LEVELS);
+  const drawnShapes = isXrayView(state) ? shapes.map(xrayLook) : shapes;
+  const visibleShapes = drawnShapes.filter((shape) => !shape.hidden);
+  const shapeRank = flushDepthRanks(drawnShapes, selected, UNSELECTED_DEPTH_BIAS_LEVELS);
   // Measurements hang on bodies that are not drawn, too.
   state.undrawnShapes = new Map((useOfficialModifierRendering ? shapes : shapes.filter((shape) => shape.hidden)).map((shape) => [shape.id, shape]));
 

@@ -12,7 +12,8 @@ import { cadModifierProfileForShape } from "@/lib/cadProfileExtrusion";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { clipboardShape, libraryShapeAssets, makeShapeFromAsset, toolbarShapeAssets, type ShapeCustomization } from "@/lib/shapeCatalog";
 import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
-import { createThreadGeometry, threadFootprintPatch, threadQualityForDiameter, threadSettings } from "@/lib/threadGeometry";
+import { threadCounterpartShape } from "@/lib/threadCounterpart";
+import { createThreadGeometry, threadFootprintPatch, threadQualityForDiameter, threadSettings, threadWithDiameter } from "@/lib/threadGeometry";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { canonicalizeShape, workplaneShapesEqual } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -202,6 +203,55 @@ describe("the panel and the AI tool", () => {
     type("quality", "72");
     expect(latest.threadQuality).toBe(72);
     expect(latest.threadQualityAuto).toBeUndefined();
+  });
+
+  it("keeps a legacy thread without threadQuality or threadQualityAuto at 48 columns triangle for triangle, while a new thread and its counterpart follow diameter", () => {
+    const base = make({ threadDiameter: 80, threadPitch: 3 });
+    const { threadQuality: _q, threadQualityAuto: _a, ...bare } = base;
+    const legacy = bare as WorkplaneShape;
+    const explicit48 = saved(base, 48);
+    expect(threadSettings(legacy).quality).toBe(48);
+    expect(meshForShape(legacy)).toEqual(meshForShape(explicit48));
+
+    const grown = threadWithDiameter(base, 120);
+    expect(grown.threadQualityAuto).toBe(true);
+    expect(grown.threadQuality).toBe(threadQualityForDiameter(120));
+
+    const counterpart = threadCounterpartShape(base);
+    expect(counterpart.threadQualityAuto).toBe(true);
+    expect(counterpart.threadQuality).toBe(threadQualityForDiameter(80));
+    const counterpartGrown = threadWithDiameter(counterpart, 120);
+    expect(counterpartGrown.threadQualityAuto).toBe(true);
+    expect(counterpartGrown.threadQuality).toBe(threadQualityForDiameter(120));
+  });
+
+  it("renders the qualityFollowsSize switch right before quality and toggles it off and back on", () => {
+    for (const threadRole of ["screw", "rod", "nut", "bore"] as const) {
+      open(make({ threadRole, threadDiameter: 40, threadPitch: 3 }));
+      const qualityRow = row("quality");
+      expect(qualityRow).not.toBeNull();
+      let prev = qualityRow.previousElementSibling as HTMLElement | null;
+      while (prev?.matches("p.property-hint")) prev = prev.previousElementSibling as HTMLElement | null;
+      const toggle = prev?.querySelector<HTMLInputElement>('input[type="checkbox"][role="switch"]') ?? null;
+      expect(toggle).not.toBeNull();
+      expect(toggle!.checked).toBe(true);
+
+      act(() => toggle!.click());
+      expect(toggle!.checked).toBe(false);
+      expect(latest.threadQualityAuto).toBe(false);
+      type("diameter", "80");
+      expect(latest.threadQuality).toBe(threadQualityForDiameter(40));
+
+      act(() => toggle!.click());
+      expect(toggle!.checked).toBe(true);
+      expect(latest.threadQualityAuto).toBe(true);
+      expect(latest.threadQuality).toBe(threadQualityForDiameter(80));
+
+      act(() => root?.unmount());
+      host?.remove();
+      root = null;
+      host = null;
+    }
   });
 
   it("the AI tool marks a quality it is asked for as chosen, before the thread's measures are read", () => {

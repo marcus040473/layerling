@@ -28,7 +28,8 @@ import type { ThreadRole, WorkplaneShape } from "@/types/layerling";
 const sagitta = (radius: number, columns: number) => radius * (1 - Math.cos(Math.PI / columns));
 
 function thread(role: ThreadRole, diameter: number, pitch: number, height: number, extra: ThreadShapeFields = {}) {
-  const fields: ThreadShapeFields = { threadRole: role, threadDiameter: diameter, threadPitch: pitch, threadChamfer: 0, threadChamferBottom: 0, ...extra };
+  const auto = extra.threadQuality === undefined && extra.threadQualityAuto === undefined ? { threadQualityAuto: true } : {};
+  const fields: ThreadShapeFields = { threadRole: role, threadDiameter: diameter, threadPitch: pitch, threadChamfer: 0, threadChamferBottom: 0, ...auto, ...extra };
   const footprint = threadNaturalFootprint(threadSettings(fields));
   return createThreadGeometry({ ...fields, width: footprint.width, depth: footprint.depth, height });
 }
@@ -73,7 +74,7 @@ describe("thread quality that follows the size", () => {
 
   it("gives a rod, a bore, a nut and a screw of one diameter the same columns", () => {
     const roles: ThreadRole[] = ["rod", "bore", "nut", "screw"];
-    const qualities = roles.map((role) => threadSettings({ threadRole: role, threadDiameter: 156.5, threadPitch: 2.5, threadClearance: 0.4 }).quality);
+    const qualities = roles.map((role) => threadSettings({ threadRole: role, threadDiameter: 156.5, threadPitch: 2.5, threadClearance: 0.4, threadQualityAuto: true }).quality);
     expect(new Set(qualities)).toEqual(new Set([288]));
   });
 
@@ -99,7 +100,7 @@ describe("thread quality that follows the size", () => {
   it("makes a 300 mm and a 500 mm thread as round and exactly as wide as asked", () => {
     for (const diameter of [300, 500]) {
       const geometry = thread("rod", diameter, 3, 6);
-      const settings = threadSettings({ threadRole: "rod", threadDiameter: diameter, threadPitch: 3 });
+      const settings = threadSettings({ threadRole: "rod", threadDiameter: diameter, threadPitch: 3, threadQualityAuto: true });
       expect(sagitta(diameter / 2, settings.quality)).toBeLessThanOrEqual(ROUND_DEVIATION_TOLERANCE + 1e-12);
       geometry.computeBoundingBox();
       const box = geometry.boundingBox!;
@@ -109,26 +110,30 @@ describe("thread quality that follows the size", () => {
     }
   });
 
-  it("follows the size on a thread saved without a Quality, and a set Quality stays set", async () => {
+  it("follows the size on a new thread, while a legacy thread without quality or mark stays at 48", async () => {
     const asset = toolbarShapeAssets.find((entry) => entry.kind === "thread")!;
     const made = makeShapeFromAsset(asset, { x: 0, z: 0 });
-    // As my-mod saved one before upstream's mark (threadQualityAuto): no Quality at all.
+    expect(made.threadQualityAuto).toBe(true);
+    expect(threadSettings(made).quality).toBe(automaticThreadQuality(made.threadDiameter!));
+    // A legacy design saved before threadQualityAuto existed: no Quality and no mark stays at 48.
     const { threadQuality: _quality, threadQualityAuto: _mark, ...unset } = made;
-    const fresh = unset as WorkplaneShape;
-    expect(threadSettings(fresh).quality).toBe(automaticThreadQuality(fresh.threadDiameter!));
-    const saved48 = canonicalizeShape({ ...fresh, threadQuality: 48 });
+    const legacy = unset as WorkplaneShape;
+    expect(threadSettings(legacy).quality).toBe(DEFAULT_THREAD_QUALITY);
+    const saved48 = canonicalizeShape({ ...legacy, threadQuality: 48 });
     expect(saved48.threadQuality).toBe(48);
     // A shape default of its own still reaches a new thread.
     expect(makeShapeFromAsset(asset, { x: 0, z: 0 }, { threadQuality: 60 }).threadQuality).toBe(60);
 
-    // Pulled twice as wide: an unset Quality follows the new diameter, a set one stays.
+    // Pulled twice as wide: a new thread follows the new diameter, a legacy or set one stays at 48.
     const pulled = (shape: WorkplaneShape) => threadFootprintPatch({ ...shape, width: shape.width * 2, depth: shape.depth * 2 });
-    expect(pulled(fresh).threadQualityAuto).toBe(true);
-    expect(threadSettings(pulled(fresh)).quality).toBe(automaticThreadQuality(pulled(fresh).threadDiameter!));
+    expect(pulled(made).threadQualityAuto).toBe(true);
+    expect(threadSettings(pulled(made)).quality).toBe(automaticThreadQuality(pulled(made).threadDiameter!));
+    expect(pulled(legacy).threadQuality).toBe(48);
+    expect(pulled(legacy).threadQualityAuto).toBeUndefined();
     expect(pulled(saved48).threadQuality).toBe(48);
 
-    const fine = { ...fresh, id: "fine", threadQuality: 300 };
-    const shapes = [fresh, saved48 as WorkplaneShape, fine].map((shape, index) => ({ ...shape, id: `thread-${index}` }));
+    const fine = { ...legacy, id: "fine", threadQuality: 300 };
+    const shapes = [made, legacy, saved48 as WorkplaneShape, fine].map((shape, index) => ({ ...shape, id: `thread-${index}` }));
     const bytes = await exportLylProject({
       projectId: "project-thread-quality",
       projectName: "Threads",
@@ -143,7 +148,8 @@ describe("thread quality that follows the size", () => {
       placementElevation: 0,
     });
     const restored = await importLylProject(bytes);
-    expect(restored.shapes.map((shape) => threadSettings(shape).quality)).toEqual([automaticThreadQuality(fresh.threadDiameter!), 48, 300]);
-    expect(restored.shapes[0].threadQualityAuto ?? restored.shapes[0].threadQuality === undefined).toBe(true);
+    expect(restored.shapes.map((shape) => threadSettings(shape).quality)).toEqual([automaticThreadQuality(made.threadDiameter!), 48, 48, 300]);
+    expect(restored.shapes[0].threadQualityAuto).toBe(true);
+    expect(restored.shapes[1].threadQualityAuto).toBeUndefined();
   });
 });

@@ -3,7 +3,7 @@ import { cameraSceneSpanOf, fitCameraDepthRange, pictureBounds } from "@/compone
 import { withPartsApart } from "@/components/workplane/partsApart";
 import { renderFrame } from "@/components/workplane/renderFrame";
 import { withLensCentred } from "@/components/workplane/viewCentre";
-import { applySectionClipping, overhangUniforms, RENDER_LAYER_MODIFIERS, RENDER_LAYER_PREVIEWS, tagsShownTurnedNow, turnTagsShown, withColorPreviewSuspended } from "@/components/workplane/viewportShapeObjects";
+import { applySectionClipping, isXrayView, overhangUniforms, RENDER_LAYER_MODIFIERS, RENDER_LAYER_PREVIEWS, setXrayView, tagsShownTurnedNow, turnTagsShown, withColorPreviewSuspended } from "@/components/workplane/viewportShapeObjects";
 import { RENDER_LAYER_HELPERS, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { layPresentationText, presentationTextPicture } from "@/lib/presentationTextDrawing";
 import type { PresentationText } from "@/lib/presentationText";
@@ -62,11 +62,14 @@ export function showWholeDesign(state: ThreeState) {
   const lowerCut = state.renderer.clippingPlanes;
   const overhangs = overhangUniforms.uOverhangOn.value;
   const cutFace = state.sectionCapGroup?.visible ? state.sectionCapGroup : null;
+  const xray = isXrayView(state);
   const showAids = hideViewAids(state, state.camera, true);
   let cutCleared = false;
   let lowerCutCleared = false;
+  let xrayCleared = false;
   const restore = () => {
     try {
+      if (xrayCleared) setXrayView(state, true);
       if (cutFace) cutFace.visible = true;
       overhangUniforms.uOverhangOn.value = overhangs;
       try {
@@ -80,6 +83,10 @@ export function showWholeDesign(state: ThreeState) {
     }
   };
   try {
+    if (xray) {
+      xrayCleared = true;
+      setXrayView(state, false);
+    }
     if (cut) {
       cutCleared = true;
       applySectionClipping(state, null);
