@@ -456,7 +456,7 @@ import {
   validateBellEndMcpParams,
 } from "@/lib/tubeBell";
 import { assertMcpChannelBranchResult, assertMcpChannelDovetailResult, CHANNEL_BRANCH_FIELDS, channelBranchFields, channelBranchHasSocket, channelBranchPlan, channelBranchSocket, channelDovetailPlan, normalizeChannelBranch, validateChannelBranchMcpParams, validateChannelDovetailMcpParams } from "@/lib/uChannelDovetail";
-import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpGemstonePatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpLatchSizePatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisCupRowSize, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
+import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpGemstonePatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeOpenWidthPatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpLatchSizePatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisCupRowSize, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, notesWithTyped, referencePoints } from "@/lib/workplaneNotes";
 import { activePlateSpan, GUIDE_LINE_EDGES, guideLinesForBox, type GuideLineEdge, type GuideLineSegment } from "@/lib/guideLines";
@@ -28991,6 +28991,9 @@ export function LayerlingEditor({
           // The latch takes its own size from its settings (Discussion #2063), unless a size is asked for.
           if (shape.kind === "latch" && params.width === undefined && params.depth === undefined && params.height === undefined && params.size === undefined) {
             shape = { ...shape, ...(shape.latchSpacing !== undefined ? { latchSpacing: latchPlan(shape).measures.spacing } : {}), ...latchBox(shape) };
+          }
+          if (shape.kind === "hinge" && (params.height !== undefined || params.depth !== undefined || params.size !== undefined)) {
+            shape = { ...shape, ...mcpHingeOpenWidthPatch(shape) };
           }
           if (shape.kind === "snapFit") {
             shape = { ...shape, ...mcpSnapFitPatch(shape, {}, params, true) };

@@ -34,7 +34,7 @@ import { DEFAULT_GEAR_RIM, DEFAULT_GEAR_TEETH, gearModuleOf, gearSizeForModule, 
 import { normalizeHirthTeeth, normalizeHirthToothHeight } from "@/lib/hirthGeometry";
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
 import { normalizeKeyholeLip, normalizeKeyholeShank } from "@/lib/keyholeShape";
-import { hingePlan } from "@/lib/hingeGeometry";
+import { hingeMinOpenWidth, hingePlan } from "@/lib/hingeGeometry";
 import { DEFAULT_SKADIS_SCREW_SIZE, DEFAULT_SKADIS_SPACER, skadisHasInsert, skadisCompartmentWidthsPatch, skadisCompartmentWidthsSetting, skadisCupDiametersSetting, skadisCupRowHolder, skadisCupRowInside, skadisCupRowIsRound, skadisCupRowPatch, skadisDepthForHolder, skadisHolderDepth, normalizeSkadisBoard, normalizeSkadisDividers, normalizeSkadisHookCount, normalizeSkadisPart, normalizeSkadisScrewSize, normalizeSkadisScrewSpacing, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, skadisBoardHookedDepth, skadisHasSnapLock, skadisSnapLockBox, skadisTakesSnapLock, snapPegSize } from "@/lib/skadisGeometry";
 import { DEFAULT_SKADIS_PATTERN_RIB, normalizeSkadisPatternRib } from "@/lib/skadisBoardPattern";
 
@@ -1030,6 +1030,17 @@ export function mcpGearHirthPatch(target: WorkplaneShape, patch: Partial<Workpla
  * unsent pin/leaf values intact so geometry clamps at build time), and clamps pin diameter /
  * leaf thickness only when sent in the same update using hingePlan's own clearance and leaf style.
  */
+/** Raises a hinge's open width (depth) to at least its knuckle diameter / leaf clearance when size changes via MCP. */
+export function mcpHingeOpenWidthPatch(shape: WorkplaneShape): Partial<WorkplaneShape> {
+  if (shape.kind !== "hinge") return {};
+  const depth = shapeDepth(shape);
+  const plan = hingePlan({ ...shape, depth });
+  const minOpen = hingeMinOpenWidth(plan.height, plan.leaf, plan.clearance, plan.lift);
+  if (depth >= minOpen - 1e-9) return {};
+  const width = shapeWidth(shape);
+  return { depth: minOpen, size: Math.max(width, minOpen) };
+}
+
 export function mcpHingeUpdatePatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
   if (target.kind !== "hinge") return {};
   const out: Partial<WorkplaneShape> = {};
@@ -1063,6 +1074,9 @@ export function mcpHingeUpdatePatch(target: WorkplaneShape, patch: Partial<Workp
     if (params.hingeLeafThickness !== undefined && patch.hingeLeafThickness !== undefined) {
       if (Math.abs(plan.leaf - patch.hingeLeafThickness) > 1e-9) out.hingeLeafThickness = plan.leaf;
     }
+  }
+  if (params.height !== undefined || params.depth !== undefined || params.size !== undefined) {
+    Object.assign(out, mcpHingeOpenWidthPatch({ ...target, ...patch, ...out } as WorkplaneShape));
   }
   return out;
 }

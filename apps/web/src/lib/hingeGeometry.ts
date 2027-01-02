@@ -280,6 +280,15 @@ export function minimumHingeDepth(height: number, leaf: number, clearance: numbe
 }
 
 /**
+ * Smallest open width (depth) enforced when editing or creating a hinge: at least the knuckle diameter (`height`)
+ * and enough room for the leaves to clear the opposite knuckle (`minimumHingeDepth`). Saved designs stay untouched
+ * because `hingePlan` keeps using `minimumHingeDepth`.
+ */
+export function hingeMinOpenWidth(height: number, leaf: number, clearance: number, lift = 0) {
+  return Math.max(height, minimumHingeDepth(height, leaf, clearance, lift));
+}
+
+/**
  * The largest cone radius on knuckles `length` long: at least 0.3 where the knuckle takes it, but the recess round it
  * (as much wider and deeper than the cone as the gap is wider than the clearance) stays inside the knuckle's round end
  * and short of the middle, where the recess from the other end comes; deeper, the two met and came out the far side
