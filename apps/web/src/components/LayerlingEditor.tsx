@@ -4508,6 +4508,7 @@ export function LayerlingEditor({
   const lidApplyRunRef = useRef(0);
   // Stops what the tool window at work has in the workers when it is told to cancel (callOffToolWork).
   const toolWorkAbortRef = useRef<AbortController | null>(null);
+  const callOffToolWorkForHistoryRef = useRef<(() => boolean) | null>(null);
   const flexiApplyRunRef = useRef(0);
   const jigsawApplyRunRef = useRef(0);
   const faceToolApplyRunRef = useRef(0);
@@ -11814,6 +11815,12 @@ export function LayerlingEditor({
     shellRunRef.current += 1;
     shellCancelAbortRef.current?.abort();
     shellCancelAbortRef.current = null;
+    // Cancel any in-flight tool window apply (Flexi, Lid, Mold, Hole Pattern, etc.) so Undo/Redo never leaves a
+    // panel stuck busy on an obsolete worker run or leaves a stale Flexi/Lid/Mold error standing after body changes.
+    callOffToolWorkForHistoryRef.current?.();
+    setFlexiTool((current) => (current && (current.error || current.errorJoint !== null) ? { ...current, error: null, errorJoint: null } : current));
+    setLidTool((current) => (current && current.error ? { ...current, error: null } : current));
+    setMoldTool((current) => (current && current.error ? { ...current, error: null } : current));
     shapesRef.current = resolved.shapes;
     selectedIdsRef.current = resolved.selectedIds;
     notesRef.current = resolved.notes;
@@ -23504,14 +23511,14 @@ export function LayerlingEditor({
    * Cancel, the x or Escape while a tool window calculates: its result is dropped and the window stays with its settings,
    * as Offset, Hollow, Delete face and Split do it. False where none is at work: the window closes then.
    */
-  const callOffToolWork = useCallback(() => {
+  const cancelBusyToolWork = useCallback((notify: boolean) => {
     const atWork: [boolean | undefined, { current: number }, () => void][] = [
       [lidTool?.busy, lidApplyRunRef, () => setLidTool((current) => current && { ...current, busy: false, error: null })],
       [moldTool?.busy, moldApplyRunRef, () => setMoldTool((current) => current && { ...current, busy: false, error: null })],
       [cableTool?.busy, cableApplyRunRef, () => setCableTool((current) => current && { ...current, busy: false, error: null })],
       [cutOutTool?.busy, cutOutRunRef, () => setCutOutTool((current) => current && { ...current, busy: false, error: null })],
       [punchTool?.busy, punchRunRef, () => setPunchTool((current) => current && { ...current, busy: false, error: null })],
-      [flexiTool?.busy, flexiApplyRunRef, () => setFlexiTool((current) => current && { ...current, busy: false, error: null })],
+      [flexiTool?.busy, flexiApplyRunRef, () => setFlexiTool((current) => current && { ...current, busy: false, error: null, errorJoint: null })],
       [jigsawTool?.busy, jigsawApplyRunRef, () => setJigsawTool((current) => current && { ...current, busy: false, error: null })],
       [cookieCutterTool?.busy, cookieCutterRunRef, () => setCookieCutterTool((current) => current && { ...current, busy: false, error: null })],
       [adapterTool?.busy, adapterRunRef, () => setAdapterTool((current) => current && { ...current, busy: false, error: null })],
@@ -23524,11 +23531,16 @@ export function LayerlingEditor({
     run.current += 1;
     toolWorkAbortRef.current?.abort();
     toolWorkAbortRef.current = null;
-    if (moldTool?.busy) moldApplyAbortRef.current?.abort();
+    if (moldTool?.busy) {
+      moldApplyAbortRef.current?.abort();
+      moldApplyAbortRef.current = null;
+    }
     free();
-    setNotice(t("status.dragCancelled"));
+    if (notify) setNotice(t("status.dragCancelled"));
     return true;
   }, [adapterTool?.busy, cableTool?.busy, cookieCutterTool?.busy, cutOutTool?.busy, flexiTool?.busy, jigsawTool?.busy, holePatternTool?.busy, lidTool?.busy, moldTool?.busy, punchTool?.busy]);
+  const callOffToolWork = useCallback(() => cancelBusyToolWork(true), [cancelBusyToolWork]);
+  callOffToolWorkForHistoryRef.current = () => cancelBusyToolWork(false);
   // Closed at work by its toolbar button: nothing goes on for it either. Under the History view the run goes on to its end,
   // which says there why it was not laid in (droppedUnderHistory).
   const toolWindowOpen = Boolean(lidTool || cableTool || cutOutTool || punchTool || flexiTool || jigsawTool || cookieCutterTool || adapterTool || holePatternTool);
