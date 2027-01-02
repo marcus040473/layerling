@@ -416,7 +416,9 @@ export function useBuildPlates({
   /** How many plates stand in a row, 0 for all of them (Discussion #2073); the bodies move with their plates. */
   const setPerRow = useCallback((perRow: number) => {
     const wantedPerRow = perRow > 0 && perRow < MAX_BUILD_PLATES ? Math.round(perRow) : undefined;
-    selectionFollowSuppressedRef.current = true;
+    // Do not set selectionFollowSuppressedRef here: real row-count changes already trigger `layoutChanged`
+    // via `prevLayout.perRow !== nextPerRow`, while a no-op or refused updateWorkspace does not re-run the
+    // effect and would leak the suppression flag onto the user's next selection (Audit gp58-35).
     updateWorkspace({ workspace: { ...workspaceRef.current, platesPerRow: wantedPerRow }, snap: snapGridRef.current });
     setWanted(true);
     setHidden(false);
