@@ -50,9 +50,11 @@ describe("the thread insert and magnet pocket tools for several spots", () => {
   });
 
   it("open from the shape library without a selection and are kept under Recently used", () => {
-    expect(toolbar).toContain("if (canHolePattern || threadInsertActive || !hasSelection) {");
+    expect(toolbar).toContain("const canOpenLibraryTool = canHolePattern || threadInsertActive || !hasSelection;");
+    expect(toolbar).toContain("if (canOpenLibraryTool) {");
     expect(toolbar).toContain("storeRecentShape(shape.id);");
-    expect(toolbar).toContain("disabled={LIBRARY_TOOL_IDS.has(shape.id) && !canHolePattern && !threadInsertActive && hasSelection}");
+    expect(toolbar).toContain("const disabled = isLibraryTool && !canOpenLibraryTool;");
+    expect(toolbar).toContain("aria-disabled={disabled ? true : undefined}");
   });
 
   const keys = ["threadInsert.step.next", "threadInsert.done", "threadInsert.status.pickPart", "magnetPocket.step.next", "magnetPocket.status.pickPart"];

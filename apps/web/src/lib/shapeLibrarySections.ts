@@ -25,7 +25,7 @@ export type ShapeLibraryPanelSectionId = ShapeLibraryExtraSectionId | ShapeLibra
 /** Sections whose folded state is kept in CLOSED_SECTIONS_STORAGE_KEY (Custom shapes keeps its own key). */
 export type ShapeLibraryFoldableSectionId = "recent" | "favorites" | ShapeLibrarySectionId;
 
-/** Library entries that open a tool on the selected body instead of adding a shape, so they cannot be favourites. */
+/** Library entries that open a tool on the selected body instead of adding a shape, so they are clicked rather than dragged. */
 export const LIBRARY_TOOL_IDS: ReadonlySet<string> = new Set(["threadInsert", "magnetPocket", "drillJig"]);
 
 export type LibraryShape = { id: string; name: string };
@@ -171,7 +171,7 @@ export const FAVORITE_SHAPE_PREFIX = "shape-";
 
 /**
  * Resolves the library shapes among `favoriteIds` (`shape-<id>`), keeping the favorites bar's order,
- * mapping merged library ids, deduplicating and silently dropping non-shape tools and unknown ids (Discussion #2809).
+ * mapping merged library ids, deduplicating and silently dropping ribbon tools and unknown ids (Discussion #2809, #2963).
  */
 export function resolveFavoriteShapes<T extends LibraryShape>(
   favoriteIds: readonly string[],
@@ -183,7 +183,7 @@ export function resolveFavoriteShapes<T extends LibraryShape>(
   for (const entry of favoriteIds) {
     if (!entry.startsWith(FAVORITE_SHAPE_PREFIX)) continue;
     const bare = mergedLibraryId(entry.slice(FAVORITE_SHAPE_PREFIX.length));
-    if (LIBRARY_TOOL_IDS.has(bare) || seen.has(bare)) continue;
+    if (seen.has(bare)) continue;
     const shape = byId.get(bare);
     if (!shape) continue;
     seen.add(bare);
