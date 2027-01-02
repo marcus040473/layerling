@@ -22,7 +22,7 @@ import {
 import { PANEL_SCALE_KEYS, panelScaleDialShowsNumbers, panelScaleLinearNumberSide, panelScaleSettings, panelScaleWords } from "@/lib/panelScale";
 import { bentTubeBellPlanFromSettings, tubeBellPlan } from "@/lib/tubeBell";
 import { bentTubeSettings, uChannelLidHookPlay } from "@/lib/bentTubeGeometry";
-import { channelBranchPlan, channelDovetailPlan } from "@/lib/uChannelDovetail";
+import { CHANNEL_BRANCH_FIELDS, channelBranchHasSocket, channelBranchPlan, channelDovetailPlan } from "@/lib/uChannelDovetail";
 import { CUSTOM_THREAD_INSERT } from "@/lib/threadInsert";
 import { corrugatedLayout } from "@/lib/corrugatedSheet";
 import { gemstoneLayout } from "@/lib/gemstone";
@@ -256,19 +256,23 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
     if (dovetail.mode !== "none") {
       settings.channelDovetail = dovetail.mode;
       // Only a socket carries the gap.
-      if (dovetail.mode === "end" && branch.end !== "socket") delete settings.channelDovetailGap;
+      if (dovetail.mode === "end" && !channelBranchHasSocket(branch)) delete settings.channelDovetailGap;
       else settings.channelDovetailGap = dovetail.gap;
     } else {
       delete settings.channelDovetail;
-      if (branch.end === "socket") settings.channelDovetailGap = dovetail.gap;
+      if (channelBranchHasSocket(branch)) settings.channelDovetailGap = dovetail.gap;
       else delete settings.channelDovetailGap;
     }
     if (branch.end) {
       settings.channelBranch = branch.end;
       settings.channelBranchLength = branch.branchLength;
+      settings.channelBranchForm = branch.form;
+      if (branch.form === "wye") settings.channelBranchAngle = branch.angle;
+      else delete settings.channelBranchAngle;
+      if (branch.opposite) settings.channelBranchOpposite = branch.opposite;
+      else delete settings.channelBranchOpposite;
     } else {
-      delete settings.channelBranch;
-      delete settings.channelBranchLength;
+      for (const key of CHANNEL_BRANCH_FIELDS) delete settings[key];
     }
   }
   // So do a corrugated sheet and a profile bar: the stored measures may be more than the section takes.

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import {
-  bentTubeBranchOpening,
+  bentTubeBranchOpenings,
   bentTubeLocalPlacement,
   bentTubeParameterPatch,
   bentTubeSegmentLeastLength,
@@ -20,7 +20,7 @@ import type { WorkplaneShape } from "@/types/layerling";
  * tube stands. The size handles round it stretch the whole body instead.
  */
 
-export type BentTubeEndKey = "tube-start" | "tube-end" | "tube-branch";
+export type BentTubeEndKey = "tube-start" | "tube-end" | "tube-branch" | "tube-opposite";
 
 export type BentTubeEnd = {
   key: BentTubeEndKey;
@@ -33,15 +33,15 @@ export type BentTubeEnd = {
   length: number;
   min: number;
   max: number;
-  /** The segment it belongs to, null for the side branch. An end right after a bend gets a straight segment of its own. */
+  /** The segment it belongs to, null for a side branch: a Y piece has two. An end right after a bend gets a straight segment of its own. */
   segment: number | null;
 };
 
 export function isBentTubeEndKey(key: string): key is BentTubeEndKey {
-  return key === "tube-start" || key === "tube-end" || key === "tube-branch";
+  return key === "tube-start" || key === "tube-end" || key === "tube-branch" || key === "tube-opposite";
 }
 
-/** The existing segment an open end belongs to, or null for the side branch or an end right after a bend. */
+/** The existing segment an open end belongs to, or null for a side branch or an end right after a bend. */
 export function bentTubeEndSegment(shape: WorkplaneShape, key: BentTubeEndKey, shapes?: readonly WorkplaneShape[]): number | null {
   const segment = bentTubeEnds(shape, shapes).find((entry) => entry.key === key)?.segment ?? null;
   return segment !== null && segment < bentTubeSettings(shape).segments.length ? segment : null;
@@ -80,15 +80,16 @@ function endsOf(shape: WorkplaneShape): BentTubeEnd[] {
   const least = (index: number) => Math.max(bentTubeSegmentLeastLength(shape, index), something(index) ? 0 : 1);
   const ends = [end("tube-start", first.point, first.tangent.map((value) => -value), { length: segments[0].length, min: least(0), max: MAX_BENT_TUBE_SEGMENT_LENGTH, segment: 0 })];
   const lastIndex = segments.length - 1;
-  if (Math.abs(segments[lastIndex].bendAngle) <= 1e-9) {
+  const plan = channelBranchPlan(settings);
+  if (plan.end && plan.form === "wye") {
+    // The channel ends where the branches part: its open end is the second branch.
+  } else if (Math.abs(segments[lastIndex].bendAngle) <= 1e-9) {
     ends.push(end("tube-end", last.point, last.tangent, { length: segments[lastIndex].length, min: least(lastIndex), max: MAX_BENT_TUBE_SEGMENT_LENGTH, segment: lastIndex }));
   } else if (segments.length < MAX_BENT_TUBE_SEGMENTS) {
     ends.push(end("tube-end", last.point, last.tangent, { length: 0, min: 0, max: MAX_BENT_TUBE_SEGMENT_LENGTH, segment: lastIndex + 1 }));
   }
-  const branch = bentTubeBranchOpening(settings);
-  if (branch) {
-    const plan = channelBranchPlan(settings);
-    ends.push(end("tube-branch", branch.point, branch.way, { length: plan.branchLength, min: plan.minBranchLength, max: MAX_CHANNEL_BRANCH_LENGTH, segment: null }));
+  for (const { key, point, way } of bentTubeBranchOpenings(settings)) {
+    ends.push(end(`tube-${key}`, point, way, { length: plan.branchLength, min: plan.minBranchLength, max: Math.max(MAX_CHANNEL_BRANCH_LENGTH, plan.minBranchLength), segment: null }));
   }
   return ends;
 }

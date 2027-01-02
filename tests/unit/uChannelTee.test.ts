@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   bentTubeCadSweepPieces,
@@ -58,6 +59,18 @@ describe("U channel with a side branch, a T piece", () => {
     expect(bentTubeNaturalDimensions(fields)).toMatchObject({ width: 70, height: 10 });
     expect(bentTubeNaturalDimensions(fields).depth).toBeCloseTo(50.8, 6);
     expect(volume({ ...fields, channelDovetail: undefined, channelBranch: "plain", bentTubeLid: { of: "c", play: 0.2 } })).toBeCloseTo(3442.9, 0);
+  });
+
+  it("numbers its faces as it always has, so that saved roundings stay on their edges", () => {
+    // Worked edges are stored by number, and the kernel numbers them by the order of the faces and of their corners.
+    const order = (fields: BentTubeShapeFields) => {
+      const pieces = bentTubeCadSweepPieces(bentTubeSettings(channel(fields))) as unknown as Array<{ faces: number[][][]; turned: Array<{ a: number[]; b: number[] }> }>;
+      const said = (point: number[]) => point.map((value) => (Math.round(value * 1e3) / 1e3 + 0).toFixed(3)).join(" ");
+      return createHash("sha1").update(pieces.flatMap(({ faces, turned }) => [...faces.map((face) => face.map(said).join(",")), ...turned.map(({ a, b }) => `${said(a)},${said(b)}`)]).join("\n")).digest("hex").slice(0, 12);
+    };
+    // Taken from the version the T piece came with.
+    expect(order({ channelDovetail: "both", channelBranch: "tail" })).toBe("64c0a434c2dc");
+    expect(order({ channelBranch: "plain", bentTubeLid: { of: "c", play: 0.2 } })).toBe("26b673d7d3da");
   });
 
   it("needs a straight channel with room for its corners, and leaves the others as they were", () => {

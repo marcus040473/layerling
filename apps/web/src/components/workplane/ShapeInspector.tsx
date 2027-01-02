@@ -344,6 +344,8 @@ import {
   bentTubeNaturalDimensions,
   bentTubeParameterPatch,
   bentTubeSectionPatch,
+  channelBranchFormPatch,
+  channelBranchRemovedPatch,
   bentTubeSegmentLeastLength,
   bentTubeProfileRadii,
   bentTubeSelfIntersects,
@@ -366,7 +368,7 @@ import { comboLabel } from "@/lib/keyNames";
 import { lazyPanel, loadProgramPart } from "@/lib/lazyPanel";
 import { localizedError, pictureFailure } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
-import { channelTeeAsset, displayShapeName, lampshadeAsset, makeShapeFromAsset, planterAsset, renamedShapeName, ropePulleyAsset, shapeAssetDefaultDimensions, shapeKindLabel, toolbarShapeAssets, typedNamePatch, washerAsset } from "@/lib/shapeCatalog";
+import { channelPieceAssets, displayShapeName, lampshadeAsset, makeShapeFromAsset, planterAsset, renamedShapeName, ropePulleyAsset, shapeAssetDefaultDimensions, shapeKindLabel, toolbarShapeAssets, typedNamePatch, washerAsset } from "@/lib/shapeCatalog";
 import { foldTyped } from "@/lib/commandSearch";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { copiedSurfaceTexture, onSurfaceTextureDefaultChanged, onSurfaceTextureRemembered, pastedSurfaceTexture, portableSurfaceTexture, rememberSurfaceTexture, resetSurfaceTextureDefault, saveSurfaceTextureDefault, savedSurfaceTextureDefault, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
@@ -407,7 +409,7 @@ import {
   tubeBellValuePatch,
   type BellEndMode,
 } from "@/lib/tubeBell";
-import { channelBranchPlan, channelDovetailPlan, MAX_CHANNEL_BRANCH_LENGTH, MAX_CHANNEL_DOVETAIL_GAP, MIN_CHANNEL_DOVETAIL_GAP, type ChannelBranchEnd, type ChannelDovetailMode } from "@/lib/uChannelDovetail";
+import { CHANNEL_BRANCH_ENDS, CHANNEL_BRANCH_FORMS, channelBranchHasSocket, channelBranchPlan, channelDovetailPlan, MAX_CHANNEL_BRANCH_ANGLE, MAX_CHANNEL_BRANCH_LENGTH, MAX_CHANNEL_DOVETAIL_GAP, MIN_CHANNEL_BRANCH_ANGLE, MIN_CHANNEL_DOVETAIL_GAP, type ChannelBranchEnd, type ChannelBranchForm, type ChannelDovetailMode } from "@/lib/uChannelDovetail";
 import { halfToothBoreRotation, MAX_BORE_CLEARANCE, MAX_BORE_TEETH, MIN_BORE_TEETH, normalizeBoreClearance, normalizeBoreFlat, normalizeBoreKeyWidth, normalizeBoreRotation, normalizeBoreTeeth, normalizeShaftBoreForm, SHAFT_BORE_FORMS, SHAFT_PRESETS, shaftDiameterLimit, shaftPresetOf, type ShaftBoreForm } from "@/lib/shaftBore";
 import { usePrinterPlay } from "@/lib/usePrinterPlay";
 import { MAX_SCREW_HOLE_ANGLE, MIN_SCREW_HOLE_ANGLE, DEFAULT_SCREW_HOLE_BRIDGE, MIN_SCREW_HOLE_BRIDGE, maxScrewHoleBridge, normalizeScrewHoleBridge, maxScrewHoleChamfer, maxScrewHoleRecess, normalizeScrewHoleAngle, normalizeScrewHoleChamfer, normalizeScrewHoleHeadDepth, normalizeScrewHoleRecess, normalizeScrewHoleShaft, screwHoleHeightForLengthBelowHead, screwHoleLengthBelowHead, screwHoleSlotMeasures } from "@/lib/screwHoleGeometry";
@@ -1535,7 +1537,7 @@ function formatPropertyNumber(value: number, accuracy: MeasurementAccuracy, step
 }
 
 const RELATIVE_SIZE_PROPERTY_IDS = new Set(["width", "height", "length", "diameter", "starOuterSize", "eggWidth", "eggHeight"]);
-const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "arrowAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "pulleyGrooveAngle", "boreRotation", "frenchCleatAngle", "pipeFittingAngle", "panelScaleAngle", "panelScaleRotation", "lithophane.angle", "lithophaneStand.lean", "vaseShade.around", "tyreTreadAngle", "rimSpokeTwist", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle", "vaseFloor.rubberFootStartAngle", "taperAngleWidth", "taperAngleDepth", "threadStartAngle"]);
+const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "arrowAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "pulleyGrooveAngle", "boreRotation", "frenchCleatAngle", "pipeFittingAngle", "channelBranchAngle", "panelScaleAngle", "panelScaleRotation", "lithophane.angle", "lithophaneStand.lean", "vaseShade.around", "tyreTreadAngle", "rimSpokeTwist", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle", "vaseFloor.rubberFootStartAngle", "taperAngleWidth", "taperAngleDepth", "threadStartAngle"]);
 /** How long after the last turn of the wheel a field is kept under the pointer. */
 const WHEEL_ANCHOR_MS = 600;
 
@@ -3776,6 +3778,32 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
   return rows;
 }
 
+/**
+ * What the branches make of the channel, and what only that form has: a Y piece's angle, the end of an X piece's second
+ * branch. A lid has plain ends only, so nothing to choose there.
+ */
+function channelBranchFormProperties(shape: WorkplaneShape, branch: ReturnType<typeof channelBranchPlan>, tooSmall: string | null, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
+  if (!branch.end) return [];
+  return [
+    {
+      type: "select", id: "channelBranchForm", label: t("prop.channelBranchForm"), value: branch.form, hint: shape.bentTubeLid ? "" : t("prop.channelBranchFormHint"),
+      options: CHANNEL_BRANCH_FORMS.map((value) => ({ value, label: t(`channelBranch.${value}`) })),
+      onChange: (value) => onUpdate(channelBranchFormPatch(shape, { channelBranchForm: value as ChannelBranchForm })),
+    },
+    ...(branch.form === "wye" ? [{
+      id: "channelBranchAngle", label: t("prop.channelBranchAngle"), value: branch.angle, min: MIN_CHANNEL_BRANCH_ANGLE, max: MAX_CHANNEL_BRANCH_ANGLE,
+      typedMax: MAX_CHANNEL_BRANCH_ANGLE, step: 1, hint: t("prop.channelBranchAngleHint"),
+      onChange: (value: number) => onUpdate(channelBranchFormPatch(shape, { channelBranchAngle: value })),
+    }] : []),
+    ...(branch.opposite && !shape.bentTubeLid ? [{
+      type: "select" as const, id: "channelBranchOpposite", label: t("prop.channelBranchOpposite"), value: branch.opposite,
+      hint: tooSmall ?? t("prop.channelBranchOppositeHint"), ...(tooSmall ? { disabled: true, showHint: true } : {}),
+      options: CHANNEL_BRANCH_ENDS.filter((value) => !tooSmall || value === "plain").map((value) => ({ value, label: t(`channelBranch.${value}`) })),
+      onChange: (value: string) => onUpdate(bentTubeParameterPatch(shape, { channelBranchOpposite: value as ChannelBranchEnd })),
+    }] : []),
+  ];
+}
+
 /** The settings of a U channel's lid on its own: what it fits, its path, and its gap to the ridges. The height stays its
  * channel's: the lid is the same for every height that leaves room for the ridge. */
 function uChannelOwnLidProperties(
@@ -3788,6 +3816,7 @@ function uChannelOwnLidProperties(
   const wallLimits = bentTubeWallLimits("uChannel", fields.bentTubeInnerProfile, fields.bentTubeSize, fields.bentTubeQuality, fields.bentTubeProfileWidth);
   const branch = channelBranchPlan(bentTubeSettings(shape));
   const branchFits = branch.straight && branch.longEnough;
+  const mostBranchLength = Math.max(MAX_CHANNEL_BRANCH_LENGTH, branch.minBranchLength);
   const maxPlay = uChannelLidMaxPlay(fields.bentTubeSize, fields.bentTubeWall);
   const play = Math.min(maxPlay, bentTubeSettings(shape).lidPlay ?? DEFAULT_U_CHANNEL_LID_PLAY);
   const update = (changes: Parameters<typeof bentTubeParameterPatch>[1]) => onUpdate(bentTubeParameterPatch(shape, changes));
@@ -3802,11 +3831,12 @@ function uChannelOwnLidProperties(
       options: [{ value: "none", label: t("bellEnd.none") }, ...(branchFits ? [{ value: "plain", label: t("channelBranch.plain") }] : [])],
       disabled: !branchFits,
       ...(branchFits ? {} : { hint: t("channelBranch.needsStraight", { length: lenText(branch.minLength, 2) }), showHint: true }),
-      onChange: (value) => update(value === "none" ? { channelBranch: undefined, channelBranchLength: undefined } : { channelBranch: "plain", channelBranchLength: branch.branchLength }),
+      onChange: (value) => (value === "none" ? onUpdate(channelBranchRemovedPatch(shape)) : update({ channelBranch: "plain", channelBranchLength: branch.branchLength })),
     },
+    ...channelBranchFormProperties(shape, branch, null, onUpdate),
     ...(branch.end ? [{
-      id: "channelBranchLength", label: t("prop.channelBranchLength"), value: branch.branchLength, min: branch.minBranchLength, max: Math.max(200, branch.minBranchLength + 50),
-      typedMax: MAX_CHANNEL_BRANCH_LENGTH, step: 0.5, hint: t("prop.channelBranchLengthHint"),
+      id: "channelBranchLength", label: t("prop.channelBranchLength"), value: branch.branchLength, min: branch.minBranchLength, max: Math.min(Math.max(200, branch.minBranchLength + 50), mostBranchLength),
+      typedMax: mostBranchLength, step: 0.5, hint: t("prop.channelBranchLengthHint"),
       onChange: (value: number) => update({ channelBranchLength: clamp(value, branch.minBranchLength, MAX_CHANNEL_BRANCH_LENGTH) }),
     }] : []),
     // Switched off the lid goes, as on the channel.
@@ -6953,7 +6983,7 @@ function getShapePropertiesWithAppLimits(
       const dovetail = channelDovetailPlan(bentTubeSettings(shape));
       const { canStart, canEnd, canBoth } = dovetail;
       const branch = channelBranchPlan(bentTubeSettings(shape));
-      const jointed = dovetail.mode !== "none" || branch.end === "socket" || branch.end === "tail";
+      const jointed = dovetail.mode !== "none" || (branch.end ?? "plain") !== "plain" || (branch.opposite ?? "plain") !== "plain";
       const dovetailReason = !dovetail.wideEnough || !dovetail.highEnough
         ? t("channelDovetail.tooSmall", { width: lenText(dovetail.minWidth, 2), height: lenText(dovetail.minHeight, 2) })
         : canStart && canEnd && !canBoth
@@ -6977,10 +7007,10 @@ function getShapePropertiesWithAppLimits(
         ...(dovetailReason ? { showHint: true } : {}),
         ...(jointed && bentTubeStretched(shape) ? { note: t("channelDovetail.stretched", { segments: t("inspector.bentTubeSegments") }) } : {}),
         onChange: (value) => update(value === "none"
-          ? { channelDovetail: undefined, ...(branch.end === "socket" ? {} : { channelDovetailGap: undefined }) }
+          ? { channelDovetail: undefined, ...(channelBranchHasSocket(branch) ? {} : { channelDovetailGap: undefined }) }
           : { channelDovetail: value as ChannelDovetailMode, channelDovetailGap: dovetail.gap }),
       });
-      // A side branch makes a T piece of a straight channel; its end is one of its own.
+      // A side branch makes a T, Y or X piece of a straight channel; its end is one of its own.
       const jointFits = dovetail.wideEnough && dovetail.highEnough;
       const branchFits = branch.straight && branch.longEnough;
       properties.push({
@@ -6996,25 +7026,27 @@ function getShapePropertiesWithAppLimits(
         disabled: !branchFits,
         hint: branchFits ? t("prop.channelBranchHint") : t("channelBranch.needsStraight", { length: lenText(branch.minLength, 2) }),
         ...(branchFits ? {} : { showHint: true }),
-        onChange: (value) => update(value === "none"
-          ? { channelBranch: undefined, channelBranchLength: undefined }
-          : { channelBranch: value as ChannelBranchEnd, channelBranchLength: branch.branchLength }),
+        onChange: (value) => (value === "none"
+          ? onUpdate(channelBranchRemovedPatch(shape))
+          : update({ channelBranch: value as ChannelBranchEnd, channelBranchLength: branch.branchLength })),
       });
+      properties.push(...channelBranchFormProperties(shape, branch, jointFits ? null : dovetailReason ?? null, onUpdate));
       if (branch.end) {
+        const mostBranchLength = Math.max(MAX_CHANNEL_BRANCH_LENGTH, branch.minBranchLength);
         properties.push({
           id: "channelBranchLength",
           label: t("prop.channelBranchLength"),
           value: branch.branchLength,
           min: branch.minBranchLength,
-          max: Math.max(200, branch.minBranchLength + 50),
-          typedMax: MAX_CHANNEL_BRANCH_LENGTH,
+          max: Math.min(Math.max(200, branch.minBranchLength + 50), mostBranchLength),
+          typedMax: mostBranchLength,
           step: 0.5,
           hint: t("prop.channelBranchLengthHint"),
           onChange: (value) => update({ channelBranchLength: clamp(value, branch.minBranchLength, MAX_CHANNEL_BRANCH_LENGTH) }),
         });
       }
       // Only a socket carries the gap, so a tail alone has nothing to set.
-      if (dovetail.mode === "start" || dovetail.mode === "both" || branch.end === "socket") {
+      if (dovetail.mode === "start" || dovetail.mode === "both" || channelBranchHasSocket(branch)) {
         properties.push({
           id: "channelDovetailGap",
           label: t("prop.channelDovetailGap"),
@@ -13494,11 +13526,11 @@ export function ShapeInspector({
   const springForm = shape.kind === "spring" ? (shape.springForm === "flat" ? shape.springPattern === "spiral" ? "spiral" as const : "flat" as const : "coil" as const) : undefined;
   const pulleyGroove = shape.kind === "pulley" ? normalizePulleyGroove(shape.pulleyGroove) : undefined;
   const vasePurpose = shape.kind === "vase" && (shape.vase?.purpose === "topf" || shape.vase?.purpose === "lampe") ? shape.vase.purpose : undefined;
-  // A T piece is held to a new one of its own, not to the plain bent tube.
-  const channelTee = shape.kind === "bentTube" && shape.channelBranch !== undefined;
+  // A T, Y or X piece is held to a new one of its own, not to the plain bent tube.
+  const channelPiece = shape.kind === "bentTube" && shape.channelBranch !== undefined ? shape.channelBranchForm ?? "tee" : undefined;
   const wheelStartKey = isWheelKind(shape.kind) ? JSON.stringify(wheelPresetStart(shape)) : "";
   const wheelStart = useMemo((): WheelFields | undefined => (wheelStartKey ? JSON.parse(wheelStartKey) as WheelFields : undefined), [wheelStartKey]);
-  const propertyDefaults = useMemo(() => shapePropertyDefaults(shape.kind, workspace, shape.kind === "gridfinity" ? normalizeGridfinityType(shape.gridfinityType) : undefined, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose, sheet, wheelStart, channelTee), [shape.kind, workspace, shape.gridfinityType, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose, sheet, wheelStart, channelTee]);
+  const propertyDefaults = useMemo(() => shapePropertyDefaults(shape.kind, workspace, shape.kind === "gridfinity" ? normalizeGridfinityType(shape.gridfinityType) : undefined, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose, sheet, wheelStart, channelPiece), [shape.kind, workspace, shape.gridfinityType, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose, sheet, wheelStart, channelPiece]);
   const savedDefaults = workspace.shapeCustomizations[shape.kind];
   const defaultsToSave = shapeDefaultsFromShape(shape, workspace.shapeCustomizations, printerPlay);
   const sameDefaults = JSON.stringify(defaultsToSave ?? null) === JSON.stringify(savedDefaults && Object.keys(savedDefaults).length > 0 ? savedDefaults : null);
@@ -19909,7 +19941,7 @@ function BentTubeSegments({
   const minSegLen = bentTubeSegmentLeastLength(shape, index);
   const tailBendLocked = (dovetail.mode === "end" || dovetail.mode === "both") && index === segments.length - 1;
   const endBendLocked = bellPlan.active && (bellPlan.effectiveBellEnd === "end" || bellPlan.effectiveBellEnd === "both") && index === segments.length - 1;
-  // A T piece has no bend, so a radius or a roll would change nothing.
+  // A T, Y or X piece has no bend, so a radius or a roll would change nothing.
   const unbent = branch.end ? { disabled: true, hint: t("channelBranch.bendLockedHint") } : {};
   const lenTextSeg = (mm: number) => formatLengthWithUnit(mm, { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy });
   const properties: ShapePropertyConfig[] = [
@@ -20284,8 +20316,8 @@ function withFitTestNotes(properties: ShapePropertyConfig[], kind: WorkplaneShap
  * different things in them. Null for a shape that is not made from the toolbar: a sketch,
  * a mesh, a group.
  */
-function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: WorkplaneWorkspaceSettings, gridfinityType?: GridfinityType, printerPlay: number | null = null, washer = false, vesaSpacing?: number, eggParts?: EggParts, bar?: WorkplaneShape, skadisPart?: SkadisPart, spring?: "coil" | "flat" | "spiral", pulleyGroove?: ReturnType<typeof normalizePulleyGroove>, vasePurpose?: "topf" | "lampe", sheet?: WorkplaneShape, wheel?: WheelFields, channelTee = false) {
-  const asset = washer && (kind === "tube" || kind === "ring") ? washerAsset : kind === "pulley" && pulleyGroove === "round" ? ropePulleyAsset : kind === "bentTube" && channelTee ? channelTeeAsset : kind === "vase" && vasePurpose === "topf" ? planterAsset : kind === "vase" && vasePurpose === "lampe" ? lampshadeAsset : wheel ? toolbarShapeAssets.find((entry) => entry.kind === kind) ?? null : shapeDefaultsAsset(kind, vesaSpacing);
+function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: WorkplaneWorkspaceSettings, gridfinityType?: GridfinityType, printerPlay: number | null = null, washer = false, vesaSpacing?: number, eggParts?: EggParts, bar?: WorkplaneShape, skadisPart?: SkadisPart, spring?: "coil" | "flat" | "spiral", pulleyGroove?: ReturnType<typeof normalizePulleyGroove>, vasePurpose?: "topf" | "lampe", sheet?: WorkplaneShape, wheel?: WheelFields, channelPiece?: ChannelBranchForm) {
+  const asset = washer && (kind === "tube" || kind === "ring") ? washerAsset : kind === "pulley" && pulleyGroove === "round" ? ropePulleyAsset : kind === "bentTube" && channelPiece ? channelPieceAssets[channelPiece] : kind === "vase" && vasePurpose === "topf" ? planterAsset : kind === "vase" && vasePurpose === "lampe" ? lampshadeAsset : wheel ? toolbarShapeAssets.find((entry) => entry.kind === kind) ?? null : shapeDefaultsAsset(kind, vesaSpacing);
   if (!asset) return null;
   try {
     // A tray (#837) is held to a tray made new, its floor starting at 1.2 mm, and a bin or baseplate to its own type
@@ -20447,11 +20479,14 @@ function PropertySection({ title, alert = false, children }: { title: string; al
   );
 }
 
+/** Lists that leave out what the part has no room for. */
+const FITTING_SELECT_IDS = new Set(["gridfinityMagnetSize", "channelBranch", "channelBranchOpposite"]);
+
 /** What a row's reset arrow sets: its default within the row's range as typing reaches it, or for a row with `startsWith` one within its slider's, none below it. */
 function propertyFallback(property: ShapePropertyConfig, defaults?: PropertyDefaultValues | null) {
   const saved = defaults?.get(property.id);
-  // A magnet size that does not fit this part is not in the list, so there is none to go back to.
-  if (property.type === "select" && property.id === "gridfinityMagnetSize" && !property.options.some((option) => option.value === saved)) return undefined;
+  // A magnet size that does not fit this part is not in the list, so there is none to go back to. Nor is there a dovetail for a branch too small for one.
+  if (property.type === "select" && FITTING_SELECT_IDS.has(property.id) && !property.options.some((option) => option.value === saved)) return undefined;
   if (property.type === "text" || property.type === "select" || property.type === "toggle" || property.type === "color" || !defaults) return saved;
   // A default the part has no room for changed nothing when the arrow was pressed, and the arrow stayed.
   if (property.startsWith === undefined) {

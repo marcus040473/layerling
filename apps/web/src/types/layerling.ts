@@ -929,9 +929,15 @@ export type ShapeCustomization = {
   channelDovetail?: "none" | "start" | "end" | "both";
   /** With channelDovetail only: the socket's room per side round the tail in mm (0 to 0.3). */
   channelDovetailGap?: number;
-  /** U channel only, a straight one: a side branch from its middle (a T piece), by what its end is, and how far it reaches from the middle. */
+  /** U channel only, a straight one: a side branch (a T piece from its middle), by what its end is, and how far it reaches from there. */
   channelBranch?: "plain" | "socket" | "tail";
   channelBranchLength?: number;
+  /** With channelBranch only: a Y piece, two branches parting at the channel's end, or an X piece, a second branch opposite the first. Left out, a T piece (Discussion #3344). */
+  channelBranchForm?: "tee" | "wye" | "cross";
+  /** A Y piece only: how far each of its two branches turns aside from straight on, in degrees (20 to 80). */
+  channelBranchAngle?: number;
+  /** An X piece only: what the end of the second branch is. */
+  channelBranchOpposite?: "plain" | "socket" | "tail";
   /** T-Clip seat that cuts its own hole: how thick the part's wall is from the seat's back to its front, in mm (default 10). */
   tClipSeatWall?: number;
   /** Hinge: the knuckles are at most this wide in mm and their number follows; left out, the count of `hingeKnuckles` stands (#907). */
@@ -3031,9 +3037,15 @@ export type WorkplaneShape = {
   channelDovetail?: "none" | "start" | "end" | "both";
   /** With channelDovetail only: the socket's room per side round the tail in mm (0 to 0.3). */
   channelDovetailGap?: number;
-  /** U channel only, a straight one: a side branch from its middle (a T piece), by what its end is, and how far it reaches from the middle. */
+  /** U channel only, a straight one: a side branch (a T piece from its middle), by what its end is, and how far it reaches from there. */
   channelBranch?: "plain" | "socket" | "tail";
   channelBranchLength?: number;
+  /** With channelBranch only: a Y piece, two branches parting at the channel's end, or an X piece, a second branch opposite the first. Left out, a T piece (Discussion #3344). */
+  channelBranchForm?: "tee" | "wye" | "cross";
+  /** A Y piece only: how far each of its two branches turns aside from straight on, in degrees (20 to 80). */
+  channelBranchAngle?: number;
+  /** An X piece only: what the end of the second branch is. */
+  channelBranchOpposite?: "plain" | "socket" | "tail";
   /** T-Clip seat that cuts its own hole: how thick the part's wall is from the seat's back to its front, in mm (default 10). */
   tClipSeatWall?: number;
   /**
