@@ -17,7 +17,7 @@ import { isToothedPulleyGroove } from "@/lib/pulleyBelts";
 import { normalizePulleyGroove, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { footprintFollowerPatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
-import { cleanNearZero, isNonSolidShape, keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeTaperDimensions, shapeWidth, staysRoundWhenSized } from "@/lib/workplaneShapes";
+import { cleanNearZero, isNonSolidShape, keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeTaperDimensions, shapeWidth, staysRoundWhenSized, patchKeepingConeRound } from "@/lib/workplaneShapes";
 import { polygonFlatAngle, regularPolygonAspect } from "@/lib/regularPolygonFootprint";
 import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
 import { normalizeTrapezohedronFlat, normalizeTrapezohedronSides, trapezohedronSizeForSides } from "@/lib/trapezohedronShape";
@@ -557,6 +557,16 @@ export function mcpRoundSizePatch(target: WorkplaneShape | null, next: Workplane
   const kept = (value: number | undefined, own: number) => value === undefined || Math.abs(value - own) < 1e-6;
   if (target && staysRoundWhenSized(target) && kept(width, shapeWidth(target)) && kept(depth, shapeDepth(target))) return none;
   return { patch: { width: diameter, depth: diameter, size: diameter }, depthNotTaken: depth !== undefined && Math.abs(depth - diameter) > 1e-6 };
+}
+
+/**
+ * A width or a depth given alone on a round cone sets both, as a size typed in the view does (PR #3378). Given
+ * together they stay as asked, so an oval cone is still to be had that way.
+ */
+export function mcpConeRoundPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (target.kind !== "cone" || (patch.width === undefined) === (patch.depth === undefined)) return {};
+  const { width, depth, size } = patchKeepingConeRound(target, patch);
+  return width !== undefined && width === depth ? { width, depth, size } : {};
 }
 
 /**

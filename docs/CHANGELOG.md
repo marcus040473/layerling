@@ -19,6 +19,8 @@ code still carries it - so a lower number further down is older, not newer.
 - **Flexi joints: hinges on lines you draw yourself (Discussion #3362, idea by obezanka):** With **Links move** set to **Up and down**, **Where the joints go** has a fourth choice, **Own lines**. Draw lines at any angle across a flat body, for example over the wings of a butterfly, and each becomes a cut with one or more folding hinges. Ends, whole lines and single hinges can be dragged; angle, position, hinge size (thin, medium, thick) and number of hinges can be typed, and a line can be duplicated or mirrored. A line that does not work turns red and says why. MCP: `lines` in `layerling_flexi_joints`.
 - **Flexi joints: links that bend in all directions (Discussion #3358, idea by Romeo26222):** Under **Links move** there is a third choice, **In all directions**. One link ends in a ball with a bar inside, and a ring on the next link runs round that bar, so the links bend sideways, up and down and hold together. The angle can be set from 10° to 35° (25° by default), the ball's size follows the body or is set by hand. The body should be about 6 mm high and 7.5 mm wide where a joint goes. MCP: `bend: "any"` in `layerling_flexi_joints`.
 
+- **X-ray: see through everything, Alt+Z (PR #3374 by @quadcom):** A new button with glasses in the view bar, and Alt+Z, draw every body see-through, so what sits inside or behind shows. A group shows its parts, each in its own colour. Only the view changes: the design, its saved file and its exports stay as they are, and the next time you open it X-ray is off.
+
 - **Flexi joints: place every joint yourself, with a preview on the body (Discussion #3358, idea by Romeo26222):** While the window is open, translucent planes with numbered marks show where each joint will sit. Drag a mark along the body to move its joint, with the snap grid, or choose **One by one** and type the distances; joints can be added, removed and spread evenly again. A joint that does not fit is shown in red. MCP: `positions` in `layerling_flexi_joints`.
 - **Joining sketched domes, and STEP files with many equal parts, faster again:** Uniting two domes or vases turned from a sketch takes about half as long. A STEP file with many equal plates, such as 25 Gridfinity baseplates, is checked once per kind of plate instead of once per plate.
 - **Undo while something is open or being built:** Undo with the Hollow window open closes it; it used to hollow the body after all and throw the redo steps away. A library part, QR code or picture still being built when you undo is no longer added at the cost of your redo steps, and says so. Names of build plates and added plates survive reloading and undoing.
@@ -67,9 +69,13 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Favourites: magnet pocket, thread insert and drilling jig too (Discussion #2963, reported by uggyuggy):** These three cards of the shape library open a tool instead of adding a shape and could not be favourites. Right click or a long press now adds them like any shape, also while the selection does not fit; they stand in the favourites bar and in the library's Favourites section, greyed out with the reason when the tool needs another selection.
 
+- **3D mouse report: half a minute instead of ten seconds (PR #3375 by @quadcom):** **Report for a problem** in the 3D mouse settings now records for 30 seconds. Ten were over before every direction had been tried, and trouble that builds up, such as a slow roll, did not show in the recording.
+
 - **Sketch: mirrored and moved lines now close the outline (Discussion #3360, reported by bobrrr1967):** An end that a mirrored or moved part laid exactly on a free end stayed a second point on top of it, so the sketch counted as open although it looked closed. Such ends now become one point. And a straight line between two curves can be curved: before, it was refused because the handles were taken, although the sketch had room for it.
 
 - **Cut out: a building of many walls leaves clean slots in a plate (comment on PR #2758, Tournesol01):** Cutting a group of touching walls out of a plate could leave thin triangular skins across the slots, and whole walls looked as if they had not been cut. The slots are now open and clean, in the view and in STL files, also with the plate or the building turned.
+
+- **Section view: its button puts the panel away and keeps the cut (PR #3376 by @quadcom):** Pressing **Section view** again closed the panel and turned the cut off as well. Now it only closes the panel, as the X and Esc do, so you can work on the cut model without the panel in the way. The button stays lit while the cut is on, and the switch in the panel's title bar turns it off.
 
 - **Cookie cutter with many outlines: several times faster:** A cutter around dozens of outlines, such as a whole line of text or a pattern, had become slower since 2.0. It is now built several times faster, with the same walls and rim.
 
@@ -79,9 +85,13 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **User guide brought up to 2.1:** Some chapters showed placeholders such as `{unit}` instead of text. The printable PDFs, the roof gutter's forms, light letters without a cover, threads up to 500 mm, the unit switch in the sketch, the brick's own fits underneath and the sorting of folders are now described, in every language.
 
+- **Cone: top radius, bottom radius and height are the whole cone (PR #3378 by @quadcom):** Its **Length** and **Width** are gone from the properties. They were the bottom circle told a second way, and setting one made the cone oval without a word. A size typed in the view or over MCP, or a pull at one side, keeps a round cone round. An older cone that is oval or carries a taper of its own shows a button **Make round**, which keeps the sizes you see. On every body with a taper, a new width or length now keeps the taper's share of the body instead of leaving its old millimetres behind.
+
 - **Stretching upholstery keeps the buttons' colour:** A body with its surface pattern as a part of its own, such as upholstery with buttons in another colour, came out of **Stretch** in one colour. It now keeps both.
 
 - **Measurements stay when a design opens:** Tape measurements on bodies such as entry stairs, bricks or rims could vanish where the design opened before the geometry kernel was ready.
+
+- **Threads as round as a cylinder (PR #3379 by @quadcom):** A new thread's **Quality** now follows its diameter by the same rule as the side count of a round body, so a wide thread no longer prints with flat spots: at 156.5 mm, 48 columns left flats 10 mm long. **Quality follows the size** switches that off and on, and **Quality** goes up to 510 by hand. Threads up to about 4.7 mm keep 48. A thread in a saved design keeps the number it had until you switch it on. A wide thread takes longer to calculate for it.
 
 - **A damaged preview image no longer keeps a design closed:** A `.lyl` file or a backup whose small preview picture is damaged now opens, without the picture.
 

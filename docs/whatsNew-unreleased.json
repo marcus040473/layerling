@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Sketches and lofts: smoother curved walls in the print",
+      "de": "Skizzen und Übergänge: glattere Wölbungen im Druck",
+      "da": "Skitser og overgange: glattere buede flader i printet"
+    },
+    "body": {
+      "en": "Large, gently curved bodies, such as a wing section between two sketches, could show flat facets in the print. Extruded sketches and lofts now have the Smoothness setting too: Standard, Fine or Extra fine. You find it in the panel on the right when the body is selected.\n\nSet it before you split the body, so the pieces are fine as well. Finer means more triangles, so use it where you can see the facets.",
+      "de": "Große, sanft gewölbte Körper, etwa ein Flügelstück zwischen zwei Skizzen, konnten im Druck flache Facetten zeigen. Hochgezogene Skizzen und Übergänge haben jetzt auch die Einstellung Glätte: Standard, Fein oder Sehr fein. Du findest sie rechts im Fenster, wenn der Körper ausgewählt ist.\n\nStelle sie ein, bevor du den Körper teilst, dann sind auch die Stücke fein. Feiner heißt mehr Dreiecke, nimm es also dort, wo man die Facetten sieht.",
+      "da": "Store, svagt buede legemer, for eksempel et vingestykke mellem to skitser, kunne vise flade facetter i printet. Ekstruderede skitser og overgange har nu også indstillingen for glathed med tre trin. Du finder den i panelet til højre, når legemet er valgt.\n\nIndstil den, før du deler legemet, så stykkerne også bliver fine. Finere betyder flere trekanter, så brug det dér, hvor facetterne kan ses."
+    },
+    "guide": {
+      "section": "intersection"
+    }
+  },
+  {
+    "title": {
       "en": "Drawer cabinet: printed flat, slotted together",
       "de": "Schubladenschrank: flach gedruckt, zusammengesteckt",
       "da": "Skuffeskab: printet fladt og samlet i riller"
@@ -257,6 +272,71 @@
     },
     "guide": {
       "chapter": "start"
+    }
+  },
+  {
+    "title": {
+      "en": "X-ray: see through every body",
+      "de": "Röntgen: durch jeden Körper sehen",
+      "da": "Røntgen: se gennem alle legemer"
+    },
+    "body": {
+      "en": "Press Alt+Z or the button with the glasses in the view bar, and every body becomes see-through. You can check whether a nut sits right on its thread or what is inside a closed box, without hiding anything. A group shows each part in its own colour.\n\nOnly the view changes, your design stays as it is.",
+      "de": "Drücke Alt+Z oder den Knopf mit der Brille in der Ansichtsleiste, und jeder Körper wird durchsichtig. So siehst du, ob eine Mutter richtig auf dem Gewinde sitzt oder was in einer geschlossenen Dose steckt, ohne etwas auszublenden. Eine Gruppe zeigt jedes Teil in seiner Farbe.\n\nNur die Ansicht ändert sich, dein Entwurf bleibt, wie er ist.",
+      "da": "Tryk på Alt+Z eller på knappen med brillerne i visningslinjen, og alle legemer bliver gennemsigtige. Så kan du se, om en møtrik sidder rigtigt på gevindet, eller hvad der er inde i en lukket æske, uden at skjule noget. En gruppe viser hver del i sin egen farve.\n\nKun visningen ændres, dit design bliver, som det er."
+    },
+    "guide": {
+      "chapter": "view"
+    },
+    "image": {
+      "file": "xray-view.jpg",
+      "width": 1200,
+      "height": 750
+    }
+  },
+  {
+    "title": {
+      "en": "Threads: wide threads come out round",
+      "de": "Gewinde: weite Gewinde werden richtig rund",
+      "da": "Gevind: brede gevind bliver helt runde"
+    },
+    "body": {
+      "en": "Wide threads could print with flat spots. The quality of a new thread now follows its diameter, so a wide one is as round as a cylinder.\n\nThreads in saved designs stay as they were. Switch on “Quality follows the size” to make them rounder too. Wide threads take a little longer to calculate.",
+      "de": "Weite Gewinde konnten beim Drucken flache Stellen bekommen. Die Qualität eines neuen Gewindes folgt jetzt seinem Durchmesser, ein weites wird so rund wie ein Zylinder.\n\nGewinde in gespeicherten Entwürfen bleiben, wie sie waren. Mit „Qualität folgt der Größe“ werden auch sie runder. Weite Gewinde brauchen dafür etwas länger beim Berechnen.",
+      "da": "Brede gevind kunne få flade steder, når de blev printet. Kvaliteten af et nyt gevind følger nu diameteren, så et bredt gevind bliver lige så rundt som en cylinder.\n\nGevind i gemte designs bliver, som de var. Slå “Kvalitet følger størrelsen” til for at gøre dem rundere. Brede gevind tager lidt længere tid at beregne."
+    },
+    "guide": {
+      "section": "threads"
+    }
+  },
+  {
+    "title": {
+      "en": "Cone: two radii and a height",
+      "de": "Kegel: zwei Radien und eine Höhe",
+      "da": "Kegle: to radier og en højde"
+    },
+    "body": {
+      "en": "A cone is now set by its top radius, its bottom radius and its height, and it stays round when you change its size. An older cone that became oval shows the button “Make round”.\n\nAny body with a taper now keeps its look when you make it wider or longer.",
+      "de": "Einen Kegel stellst du jetzt mit Radius oben, Radius unten und Höhe ein, und er bleibt rund, wenn du seine Größe änderst. Ein älterer Kegel, der oval geworden ist, zeigt den Knopf „Rund machen“.\n\nJeder Körper mit Verjüngung behält jetzt sein Aussehen, wenn du ihn breiter oder länger machst.",
+      "da": "En kegle indstilles nu med topradius, bundradius og højde, og den forbliver rund, når du ændrer størrelsen. En ældre kegle, der er blevet oval, viser knappen “Gør rund”.\n\nEthvert legeme med tilspidsning beholder nu sit udseende, når du gør det bredere eller længere."
+    },
+    "guide": {
+      "section": "shapeSettings"
+    }
+  },
+  {
+    "title": {
+      "en": "Section view: close the panel, keep the cut",
+      "de": "Schnittansicht: Fenster zu, Schnitt bleibt",
+      "da": "Snitvisning: luk vinduet, behold snittet"
+    },
+    "body": {
+      "en": "Press the section view button a second time and only its panel closes. The cut stays, so you can work on the open model. To turn the cut off, use the switch at the top of the panel.",
+      "de": "Klickst du ein zweites Mal auf den Knopf der Schnittansicht, schließt sich nur noch das Fenster. Der Schnitt bleibt, und du kannst am aufgeschnittenen Modell weiterarbeiten. Ausschalten kannst du ihn mit dem Schalter oben im Fenster.",
+      "da": "Når du trykker på knappen til snitvisningen igen, lukkes kun vinduet. Snittet bliver, så du kan arbejde videre på den åbne model. Slå snittet fra med kontakten øverst i vinduet."
+    },
+    "guide": {
+      "section": "sectionView"
     }
   },
   {

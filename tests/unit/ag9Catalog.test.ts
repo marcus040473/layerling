@@ -51,7 +51,8 @@ describe("a new shape's fields", () => {
     // A hole keeps its key between the colour and the place, whether the shape started as one or was made one later.
     const hole = { ...makeShapeFromAsset(asset("cylinder")), hole: true };
     expect(stored(hole)).toEqual([...start, "hole", ...box, "bevel", "segments", "locked", "hidden"]);
-    // A thread's measures are filled in by canonicalizeShape: they stay among the thread's other fields.
+    // A thread's measures are filled in by canonicalizeShape: they stay among the thread's other fields. Its Quality
+    // stays unset and follows the diameter.
     expect(stored(makeShapeFromAsset(asset("thread")))).toEqual([
       ...start, ...box, "threadRole", "threadHead", "threadHand", "threadProfile", "threadDiameter", "threadPitch", "threadClearance", "threadBoltClearance",
       "threadAxialClearance", "threadDepth", "threadFlankAngle", "threadQuality", "threadQualityAuto", "threadHeadHeight", "threadChamfer", "threadChamferBottom", "threadHeadChamfer", "locked", "hidden",

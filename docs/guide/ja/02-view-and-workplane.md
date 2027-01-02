@@ -27,7 +27,7 @@ summary: シーンの中を動きまわったり、まっすぐ正面から見�
 
 **3D マウス。** SpaceMouse などの 3D マウスを使うと、3D ビューの回転、移動、ズームができます。キャップを向こうへおすと拡大し、横にすべらせるとビューが移動し、前後にかたむけるとビューがかたむき、ひねるとビューが回ります。ビューはつねに水平に保たれるため、キャップを左右にかたむけても動きません。設定の{{ui:workspace.controls}}にある{{ui:workspace.spaceMouseConnect}}をクリックし、ブラウザーが開くウィンドウで機器を選びます。ブラウザーが選んだ機器をおぼえておくので、この操作は 1 回だけですみます。これは、そうした機器につなげる Chrome と Edge で使え、Firefox と Safari では使えません。もし動きの向きが逆に感じたら、ボタンの下にある項目（横の移動、上下の移動、ズーム、かたむき、ひねり）にチェックを入れてください。3D マウスの中には、ブラウザーがゲームコントローラーとして見つけるものもあります。そのとき、キャップを動かすとすぐに layerling が自動でそのマウスを使い始めるので、再起動したあとに{{ui:workspace.spaceMouseConnect}}をクリックする必要はありません。ゲームコントローラーとして使われたマウスは、{{ui:workspace.spaceMouseConnect}}のあとで使うときとは別にチェックした向きを記憶します。そちらでは反対向きに動く機器があるためです。マウスがその方法で読みとられているときは、チェックボックスの下の 1 行に表示されます。ビューを動かす速さはチェックボックスの下のスライダー{{ui:workspace.spaceMouseSpeed}}で設定します。{{ui:workspace.zoomSpeed}}と{{ui:workspace.panSpeed}}はふつうのマウスだけに効きます。
 
-**3DxWare 経由の 3D マウス。** 3Dconnexion のドライバー 3DxWare があれば、3D マウスは Firefox や Safari も含め、どのブラウザーでも使えます。{{ui:workspace.controls}}で{{ui:workspace.spaceMouse3dx}}にチェックを入れます。Firefox と Safari では最初から入っています。その下の行に、3DxWare が見つかったかどうかが出ます。動いているのに見つからないときは、その行に出るページを一度開いて、証明書を受け入れてください。3DxWare につながっているあいだは 3DxWare がビューを動かし、ほかの方法でマウスを重ねて読むことはありません。反転した方向と{{ui:workspace.spaceMouseSpeed}}は 3DxWare 自身の設定に上乗せで効きます。このうち反転した方向はこの方法用に別に保存されます。マウスのボタンで layerling のコマンドを実行できます。3DxWare の設定の Layerling で割り当てると、ツールバーのコマンドや、上面ビューなどのビューが選べます。3DxWare 自身のビューボタンは、ビューキューブと同じようにビューを回します。動きがおかしい場合は、同じ場所の{{ui:workspace.spaceMouseReport}}が役立ちます。{{ui:workspace.spaceMouseReportRecord}}を押して10秒間マウスを動かし、{{ui:workspace.spaceMouseReportSave}}を押して、ファイルを不具合報告に添付してください。{{ui:workspace.spaceMouse3dx}}にチェックを入れた状態と外した状態で1回ずつ記録します。3DxWare の Layerling 用の設定では、部品の作業に適したナビゲーションモードは Object Mode です。ほかのモードはカメラをシーンの中で飛ばすため、速すぎることがあります。3DxWare がビューを速く動かしすぎると、お知らせが表示されます。傾きは真上をこえても続きます。{{ui:workspace.spaceMouseStopAtTop}}にチェックを入れると、マウスと同じように真上と真下で止まります。
+**3DxWare 経由の 3D マウス。** 3Dconnexion のドライバー 3DxWare があれば、3D マウスは Firefox や Safari も含め、どのブラウザーでも使えます。{{ui:workspace.controls}}で{{ui:workspace.spaceMouse3dx}}にチェックを入れます。Firefox と Safari では最初から入っています。その下の行に、3DxWare が見つかったかどうかが出ます。動いているのに見つからないときは、その行に出るページを一度開いて、証明書を受け入れてください。3DxWare につながっているあいだは 3DxWare がビューを動かし、ほかの方法でマウスを重ねて読むことはありません。反転した方向と{{ui:workspace.spaceMouseSpeed}}は 3DxWare 自身の設定に上乗せで効きます。このうち反転した方向はこの方法用に別に保存されます。マウスのボタンで layerling のコマンドを実行できます。3DxWare の設定の Layerling で割り当てると、ツールバーのコマンドや、上面ビューなどのビューが選べます。3DxWare 自身のビューボタンは、ビューキューブと同じようにビューを回します。動きがおかしい場合は、同じ場所の{{ui:workspace.spaceMouseReport}}が役立ちます。{{ui:workspace.spaceMouseReportRecord}}を押して30秒間マウスを動かし、{{ui:workspace.spaceMouseReportSave}}を押して、ファイルを不具合報告に添付してください。{{ui:workspace.spaceMouse3dx}}にチェックを入れた状態と外した状態で1回ずつ記録します。3DxWare の Layerling 用の設定では、部品の作業に適したナビゲーションモードは Object Mode です。ほかのモードはカメラをシーンの中で飛ばすため、速すぎることがあります。3DxWare がビューを速く動かしすぎると、お知らせが表示されます。傾きは真上をこえても続きます。{{ui:workspace.spaceMouseStopAtTop}}にチェックを入れると、マウスと同じように真上と真下で止まります。
 
 ![設定の「操作」ページを 3D マウスの項目までスクロールしたところ：「問題のレポート」にファイルに入る内容が書かれ、その下に「記録」ボタンがあります。](shot:space-mouse-report)
 
@@ -73,6 +73,7 @@ summary: シーンの中を動きまわったり、まっすぐ正面から見�
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | 面の上にある作業平面をかくします（ベースプレートのいつもの位置にないときだけ） |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | 作業平面をベースプレートにもどします（ベースプレートのいつもの位置にないときだけ） | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | ビューを切り開いて中を見ます |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | 点やエッジのあいだの距離を測ります |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | 角に目盛りつきの直角定規を置きます |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | 点や面のあいだの角度、または軸に対する線の角度を測ります |  |
@@ -136,7 +137,7 @@ summary: シーンの中を動きまわったり、まっすぐ正面から見�
 
 ツールウィンドウはボタンにくっついています。何かのじゃまになるときは、タイトルバーをつかんで作業平面の好きな場所へドラッグしてください。次もその場所から開きます。タイトルバーをダブルクリックするか、ボタンのところへもどすと元におさまります。
 
-「×」ボタンと [[Esc]] でツールウィンドウを閉じます。計測をしている最中なら、[[Esc]] は先に計測を終わらせます。切断面は、{{ui:camera.sectionActive}}でオフにするか、ウィンドウが開いているあいだにバーのボタンをクリックするか、デザインの一覧（スタートページ）にもどるまでそのまま残ります。オンのあいだはボタンに色がついたままになります。切り取られた側に置いたものは、断面表示をオフにして初めて見えます。タブレットには [[Esc]] キーがないため、タブレットのツールウィンドウにはボタンが 2 つ多くあります：{{ui:camera.sectionBack}}は計測中なら計測を終わらせ、そうでなければツールウィンドウを閉じます。{{ui:camera.sectionConfirm}}は一度でツールウィンドウを閉じます。パソコンではこれらは表示されません。
+「×」ボタン、[[Esc]]、およびバーのボタンでツールウィンドウを閉じます。計測をしている最中なら、[[Esc]] は先に計測を終わらせます。切断面は、{{ui:camera.sectionActive}}でオフにするか、デザインの一覧（スタートページ）にもどるまでそのまま残ります。オンのあいだはボタンに色がついたままになります。切り取られた側に置いたものは、断面表示をオフにして初めて見えます。タブレットには [[Esc]] キーがないため、タブレットのツールウィンドウにはボタンが 2 つ多くあります：{{ui:camera.sectionBack}}は計測中なら計測を終わらせ、そうでなければツールウィンドウを閉じます。{{ui:camera.sectionConfirm}}は一度でツールウィンドウを閉じます。パソコンではこれらは表示されません。
 
 ## 作業平面
 

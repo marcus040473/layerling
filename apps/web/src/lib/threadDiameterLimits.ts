@@ -11,5 +11,8 @@ export const MAX_THREAD_DIAMETER = 500;
 export const THREAD_DIAMETER_SLIDER_MAX = 160;
 
 export const MIN_THREAD_QUALITY = 12;
-/** A 500 mm thread needs 180 columns to lie as close to its circle as one of 160 mm does with 96. */
-export const MAX_THREAD_QUALITY = 180;
+/**
+ * Nearly as fine as a round shape may be set (MAX_HIGH_RESOLUTION_SIDES, 512), on the steps of six. A 500 mm thread needs
+ * 504 columns to keep within ROUND_DEVIATION_TOLERANCE of its circle, as a cylinder of that size does.
+ */
+export const MAX_THREAD_QUALITY = 510;

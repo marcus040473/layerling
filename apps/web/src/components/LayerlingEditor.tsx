@@ -304,7 +304,7 @@ import { nextSelectionTransparency, rebuiltGroupTransparency, transparencySettin
 import { applyOffsetResultsToShapes, finishOffsetCopy, hollowedBesideOriginal, resolveOffsetCopyRole, type OffsetCopyRole } from "@/lib/offsetCopy";
 import { shapesBeforeDragWithStep } from "@/lib/dragCancelWithStep";
 import { shapesWithPatchesInTurn } from "@/lib/shapePatchesInTurn";
-import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cloneWorkplaneShapesWithFreshIds, normalizeGroupResize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, preservesEdgeTreatmentSize, relinkCrossBodyLinks, serializeShapesForSync, shapeDepth, shapeExtrudeDeformPatch, shapeHasShapeDeform, shapeHasTaper, shapeHasExtrudeDeform, shapeTaperPatch, resizedShapeSize, shapeTransformShouldRemainEditable, shapeWidth, shapeWithParametricSource, patchTouchesBodyParameters, withHoleMode, workplaneShapesEqual, shellNeedingRebuild, shellRebuildEntry, shellSizingBody, hollowStretchSincePicture, shellRebuildReference, edgeTreatmentsAfterShell } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cloneWorkplaneShapesWithFreshIds, normalizeGroupResize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, preservesEdgeTreatmentSize, relinkCrossBodyLinks, serializeShapesForSync, shapeDepth, shapeExtrudeDeformPatch, shapeHasShapeDeform, shapeHasTaper, shapeHasExtrudeDeform, shapeTaperPatch, resizedShapeSize, shapeTransformShouldRemainEditable, shapeWidth, shapeWithParametricSource, patchTouchesBodyParameters, withHoleMode, workplaneShapesEqual, shellNeedingRebuild, shellRebuildEntry, shellSizingBody, hollowStretchSincePicture, shellRebuildReference, edgeTreatmentsAfterShell, patchKeepingConeRound, patchKeepingTaper } from "@/lib/workplaneShapes";
 import { normalizeRibStyle, ribFootSwitch, ribGussetWallKeepingPlace, ribLengthKeepingPatch, ribThicknessOnFootPatch } from "@/lib/rib";
 import { pasteAtShift, pasteCenteringShift, pasteNudged, type PasteSpot } from "@/lib/pasteCentering";
 import { faceWorkplaneCenteringShift, workplaneCenteringOffset, workplaneFootprintBounds } from "@/lib/workplaneCentering";
@@ -460,7 +460,7 @@ import {
   validateBellEndMcpParams,
 } from "@/lib/tubeBell";
 import { assertMcpChannelBranchResult, assertMcpChannelDovetailResult, CHANNEL_BRANCH_FIELDS, channelBranchFields, channelBranchHasSocket, channelBranchPlan, channelBranchSocket, channelDovetailPlan, normalizeChannelBranch, validateChannelBranchMcpParams, validateChannelDovetailMcpParams } from "@/lib/uChannelDovetail";
-import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpGemstonePatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGearMinSizePatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeOpenWidthPatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpLatchSizePatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisCupRowSize, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpTorusLimitsPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
+import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpGemstonePatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGearMinSizePatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeOpenWidthPatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpLatchSizePatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpConeRoundPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisCupRowSize, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpTorusLimitsPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, notesWithTyped, referencePoints } from "@/lib/workplaneNotes";
 import { activePlateSpan, GUIDE_LINE_EDGES, guideLinesForBox, type GuideLineEdge, type GuideLineSegment } from "@/lib/guideLines";
@@ -1983,9 +1983,11 @@ function shapeWithInspectorPatch(shape: WorkplaneShape, cleanedPatch: Partial<Wo
   // Unlocking the shape (#2517) clears every shape lock nested inside a group too.
   const base = cleanedPatch.shapeLocked === false ? clearShapeLock(shape) : shape;
   // A hinge sized the same in all three directions takes its pin and leaf along, from whatever way the size came (#2845).
-  const sized = hingeScaledPatch(base, cleanedPatch.shapeLocked === false ? { ...cleanedPatch, shapeLocked: undefined } : cleanedPatch);
-  // Sides at a typed angle keep it: the ends of the taper follow a new size (Discussion #3292).
-  const patch = withTaperAngles(shapeWithParametricSource(base), sized);
+  const sized = patchKeepingConeRound(base, hingeScaledPatch(base, cleanedPatch.shapeLocked === false ? { ...cleanedPatch, shapeLocked: undefined } : cleanedPatch));
+  // Sides at a typed angle keep it: the ends of the taper follow a new size (Discussion #3292). A taper without one keeps
+  // its share of the body.
+  const atAngle = [base.taperAngleWidth, base.taperAngleDepth, sized.taperAngleWidth, sized.taperAngleDepth].some((angle) => angle !== undefined);
+  const patch = withTaperAngles(shapeWithParametricSource(base), atAngle ? sized : patchKeepingTaper(base, sized));
   // Ein Bauwert an einem gedrehten Koerper heisst: neu bauen, nicht
   // das Netz verbiegen. Ein Zug am Anfasser trifft dagegen nur den
   // Rahmen und laesst das gebackene Netz in Ruhe.
@@ -4482,6 +4484,8 @@ export function LayerlingEditor({
   const [splitSession, setSplitSession] = useState<SplitSession | null>(null);
   /** Split tool: the parts to cut are shown see-through (view only, the project is not touched; Discussion #2653). */
   const [splitSeeThrough, setSplitSeeThrough] = useState(false);
+  // X-ray: only the view, never saved; Alt+Z or its button in the view bar.
+  const [xrayView, setXrayView] = useState(false);
   const [mirrorPreviewAxis, setMirrorPreviewAxis] = useState<AlignAxis | null>(null);
   // The pivot belongs to the selection it was set for; another selection
   // turns around its own centre again.
@@ -30339,6 +30343,7 @@ export function LayerlingEditor({
           depth: params.depth !== undefined || params.size !== undefined ? patch.depth : undefined,
         });
         Object.assign(patch, roundSize.patch);
+        Object.assign(patch, mcpConeRoundPatch(target, patch));
         // A cone's radii, a pyramid's top, a lean and a taper follow a new width or depth, as a typed measure moves them.
         Object.assign(patch, mcpFootprintSizePatch(target, patch, params));
         // Sides at an angle (Discussion #3292), given in this call or kept from before: the taper's ends follow.
@@ -39549,6 +39554,13 @@ export function LayerlingEditor({
         return;
       }
 
+      // Alt+Z: X-ray, as in Blender - every body see-through, a group's parts each in its colour, for the view only.
+      if (event.altKey && !shortcut && !event.shiftKey && isLetterPressed(event, "z")) {
+        event.preventDefault();
+        if (!event.repeat) setXrayView((current) => !current);
+        return;
+      }
+
       // Alt+C and Alt+V copy and paste a texture (Discussion #2333), like a format painter: click a body, press the key.
       // Alt+X takes the texture off the selected bodies.
       const textureKey = surfaceTextureClipboardKey(event);
@@ -41048,6 +41060,9 @@ export function LayerlingEditor({
           placementWorkplane={historyViewState ? historyViewState.placementWorkplane : placementWorkplane}
           workplaneHidden={workplaneHidden || viewMode.mode === "presentation"}
           presentationMode={viewMode.mode === "presentation"}
+          // The presentation shows the design as it is.
+          xrayView={xrayView && !presentationOn}
+          onToggleXray={() => setXrayView((current) => !current)}
           presentationPlates={plateIds}
           onToggleWorkplaneHidden={() => {
             const next = !workplaneHiddenRef.current;

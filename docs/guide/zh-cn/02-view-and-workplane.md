@@ -27,7 +27,7 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 
 **3D 鼠标。** SpaceMouse 或其他 3D 鼠标可以旋转、平移和缩放 3D 视图：把帽往前推即可放大，滑动它平移视图，前后倾斜它来倾斜视图，扭转它旋转视图。视图始终保持水平，因此左右倾斜帽不会移动视图。在设置的 {{ui:workspace.controls}} 下点击 {{ui:workspace.spaceMouseConnect}}，并在浏览器打开的窗口中选择设备；浏览器会记住这个选择，所以只需做一次。这在能访问此类设备的 Chrome 和 Edge 中可用；Firefox 和 Safari 不行。如果某个方向的操作反了，请在按钮下方勾选它：左右平移、上下平移、缩放、倾斜或扭转。有些 3D 鼠标浏览器也会当作游戏手柄找到；这时只要你一动球帽，layerling 就会自动使用它，重启后无需再点击{{ui:workspace.spaceMouseConnect}}。当作游戏手柄使用的鼠标，其勾选的方向与点击{{ui:workspace.spaceMouseConnect}}后使用的方向分开保存，因为有些设备在这种方式下方向相反；复选框下方会有一行文字说明鼠标正以这种方式读取。它移动视图的速度用复选框下方的滑块 {{ui:workspace.spaceMouseSpeed}} 设置；{{ui:workspace.zoomSpeed}} 和 {{ui:workspace.panSpeed}} 只用于普通鼠标。
 
-**通过 3DxWare 使用 3D 鼠标。** 有了 3Dconnexion 的驱动程序 3DxWare，3D 鼠标可在所有浏览器中使用，包括 Firefox 和 Safari。在 {{ui:workspace.controls}} 下勾选 {{ui:workspace.spaceMouse3dx}}；在 Firefox 和 Safari 中它一开始就已勾选。下面一行会显示是否找到了 3DxWare；如果它正在运行却找不到，请打开该行给出的页面一次并接受其证书。3DxWare 连接期间由它移动视图，不会再通过其他方式重复读取鼠标。反转的方向和 {{ui:workspace.spaceMouseSpeed}} 叠加在 3DxWare 自己的设置之上；其中反转的方向会为这种方式单独保存。鼠标按键可以运行 layerling 的命令：在 3DxWare 设置中的 Layerling 下设置，那里提供工具栏的命令和视图，例如顶视图。3DxWare 自带的视图按键会像视图立方体一样转动视图。如果移动有问题，同一位置的{{ui:workspace.spaceMouseReport}}会有帮助：按{{ui:workspace.spaceMouseReportRecord}}，移动鼠标10秒，然后按{{ui:workspace.spaceMouseReportSave}}，把文件附到问题报告中；勾选{{ui:workspace.spaceMouse3dx}}时录制一次，不勾选时再录制一次。在 3DxWare 中 Layerling 的设置里，适合处理零件的导航模式是 Object Mode：其他模式会让相机在场景中飞行，可能快得多。如果 3DxWare 移动视图太快，会有提示说明。倾斜会越过最高点继续；勾选{{ui:workspace.spaceMouseStopAtTop}}后，会像鼠标一样停在正上方和正下方。
+**通过 3DxWare 使用 3D 鼠标。** 有了 3Dconnexion 的驱动程序 3DxWare，3D 鼠标可在所有浏览器中使用，包括 Firefox 和 Safari。在 {{ui:workspace.controls}} 下勾选 {{ui:workspace.spaceMouse3dx}}；在 Firefox 和 Safari 中它一开始就已勾选。下面一行会显示是否找到了 3DxWare；如果它正在运行却找不到，请打开该行给出的页面一次并接受其证书。3DxWare 连接期间由它移动视图，不会再通过其他方式重复读取鼠标。反转的方向和 {{ui:workspace.spaceMouseSpeed}} 叠加在 3DxWare 自己的设置之上；其中反转的方向会为这种方式单独保存。鼠标按键可以运行 layerling 的命令：在 3DxWare 设置中的 Layerling 下设置，那里提供工具栏的命令和视图，例如顶视图。3DxWare 自带的视图按键会像视图立方体一样转动视图。如果移动有问题，同一位置的{{ui:workspace.spaceMouseReport}}会有帮助：按{{ui:workspace.spaceMouseReportRecord}}，移动鼠标30秒，然后按{{ui:workspace.spaceMouseReportSave}}，把文件附到问题报告中；勾选{{ui:workspace.spaceMouse3dx}}时录制一次，不勾选时再录制一次。在 3DxWare 中 Layerling 的设置里，适合处理零件的导航模式是 Object Mode：其他模式会让相机在场景中飞行，可能快得多。如果 3DxWare 移动视图太快，会有提示说明。倾斜会越过最高点继续；勾选{{ui:workspace.spaceMouseStopAtTop}}后，会像鼠标一样停在正上方和正下方。
 
 ![设置的“操作”页面，已滚动到 3D 鼠标：“问题报告”说明文件中会包含什么，下方是“录制”按钮。](shot:space-mouse-report)
 
@@ -73,6 +73,7 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | 隐藏面上的工作平面（仅当它不在底板上的正常位置时） |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | 把工作平面放回底板（仅当它不在底板上的正常位置时） | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | 剖开视图查看内部 |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | 测量点和边之间的距离 |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | 在角上放置带刻度的直角尺 |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | 测量点或面之间的角度，或线相对于坐标轴的角度 |  |
@@ -136,7 +137,7 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 
 工具窗口附着在它的按钮上。如果它挡住了东西，可以抓住标题栏把它拖到工作平面上的任意位置；下次也会在那里打开。双击标题栏或把它拖回按钮处即可复原。
 
-X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量。切口会一直保留，直到你用 {{ui:camera.sectionActive}} 将其关闭，或回到设计总览。开启时，它的按钮保持高亮。放在被切掉那一侧的任何东西，只有关闭切口后才会显示。平板没有 [[Esc]]，所以那里的窗口多两个按钮：{{ui:camera.sectionBack}} 在测量进行时结束测量，否则关闭窗口；{{ui:camera.sectionConfirm}} 一步关闭窗口。电脑上不显示这两个按钮。
+X、[[Esc]] 以及栏中的对应按钮都会关闭窗口；如果正在测量，[[Esc]] 会先结束测量。切口会一直保留，直到你用 {{ui:camera.sectionActive}} 将其关闭，或回到设计总览。开启时，它的按钮保持高亮。放在被切掉那一侧的任何东西，只有关闭切口后才会显示。平板没有 [[Esc]]，所以那里的窗口多两个按钮：{{ui:camera.sectionBack}} 在测量进行时结束测量，否则关闭窗口；{{ui:camera.sectionConfirm}} 一步关闭窗口。电脑上不显示这两个按钮。
 
 ## 工作平面
 

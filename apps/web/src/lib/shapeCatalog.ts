@@ -133,7 +133,6 @@ import {
   DEFAULT_THREAD_HEAD,
   DEFAULT_THREAD_PITCH,
   DEFAULT_THREAD_PROFILE,
-  DEFAULT_THREAD_QUALITY,
   DEFAULT_THREAD_ROLE,
   normalizeThreadClearance,
   normalizeThreadBoltClearance,
@@ -1576,7 +1575,7 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
       threadClearance: DEFAULT_THREAD_CLEARANCE,
       threadBoltClearance: DEFAULT_THREAD_BOLT_CLEARANCE,
       threadAxialClearance: DEFAULT_THREAD_AXIAL_CLEARANCE,
-      threadQuality: DEFAULT_THREAD_QUALITY,
+      // No Quality: a new thread's follows its diameter (automaticThreadQuality), so a large one stays round.
       threadChamfer: defaultThreadChamfer(DEFAULT_THREAD_PITCH, DEFAULT_THREAD_PROFILE, DEFAULT_THREAD_ROLE),
       threadHeadChamfer: 0,
     };

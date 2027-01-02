@@ -22,7 +22,7 @@ import { applyOnPressOutside, blurActiveTextField, keepFocusFromPress, releaseCo
 import { useNewNoteInView } from "@/lib/useNewNoteInView";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { shouldOpenRightClickMenu, startRightPress, trackRightPressMove, type RightPress } from "@/lib/rightClick";
-import { ArrowDownToLine, Axis3d, Check, SquareDashedMousePointer, ChevronLeft, Crosshair, Cuboid, Cylinder, Download, Eye, EyeOff, FlipHorizontal, FoldHorizontal, GripVertical, Home, Layers, Lock, Minus, Move, MousePointer2, PanelsTopLeft, Pointer, ScanEye, PencilLine, PictureInPicture2, Plus, PointerOff, Rotate3d, RotateCcw, RotateCw, Ruler, RulerDimensionLine, Scaling, Scan, Slice, Spline, Trash2, X } from "lucide-react";
+import { ArrowDownToLine, Axis3d, Check, SquareDashedMousePointer, ChevronLeft, Crosshair, Cuboid, Cylinder, Download, Eye, EyeOff, FlipHorizontal, FoldHorizontal, GripVertical, Home, Layers, Lock, Minus, Move, MousePointer2, PanelsTopLeft, Pointer, ScanEye, PencilLine, PictureInPicture2, Plus, PointerOff, Rotate3d, RotateCcw, RotateCw, Ruler, RulerDimensionLine, Scaling, Scan, Slice, Spline, Trash2, X, Glasses } from "lucide-react";
 import { loadTouchHandleMode, nextTouchHandleMode, saveTouchHandleMode, touchModeMovesBody, type TouchHandleMode, type TransformHandleMode } from "@/lib/touchHandleMode";
 import { gridfinitySizeLabelArrows } from "@/lib/gridfinitySizeLabel";
 import type { ThreadMatchPlan } from "@/lib/threadMatch";
@@ -149,7 +149,7 @@ import { brickFitChanges, brickFitMessage, saveBrickFitForNewDesigns, withBrickF
 import { brickResizesFreely } from "@/lib/brickResize";
 import { withShapeDefaults } from "@/lib/shapeDefaults";
 import { WORKPLANE_LINE_ELEVATION } from "@/lib/workplaneGrid";
-import { hasFixedSize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, isOvalFootprint, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth, shapeWithParametricSource, staysRoundWhenSized } from "@/lib/workplaneShapes";
+import { hasFixedSize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, isOvalFootprint, isRoundCone, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth, shapeWithParametricSource, staysRoundWhenSized } from "@/lib/workplaneShapes";
 import type { LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
 import { ownHeightSidePressed, ownSideForMark } from "@/lib/dimensionSides";
 import { SelectionCounter } from "@/components/workplane/SelectionCounter";
@@ -195,7 +195,7 @@ import { useViewportKeyboardHooks } from "@/components/workplane/viewportKeyboar
 import { pasteWorkplaneAt, useViewportDoubleClick, viewCentreAt } from "@/components/workplane/useViewportDoubleClick";
 import { aimPickRay, firstShapeHit, intersectShapeLayer, liftedDragWorkplane, moveSnapWalls, paintLassoInView, pickImagePoint, pickLayFlatFace, pickMateFace, pickPaintFace, pickFaceCentre, pickRotationPivot, pickShapeAt, pickShownColor, pointerRayFor, pressedSpotOf, shapesUnderPointer, rayPointOnRotationPlane, RENDER_LAYER_SHAPES, splitAxisParameter, splitPlanePointUnder, usePickOnlyPointer, WALL_RAYS_ACROSS, WALL_RAYS_UP, wallRaySkip, wallSnapForSelection, worldTrianglePositions, type LayFlatPick, type PickOnlySelection } from "@/components/workplane/viewportPicking";
 import { RENDER_LAYER_HELPERS, setObjectRenderLayer, activeClippingPlanes, hasActiveClipping, pointCutAway, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, viewScreenSize, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, syncUnselectedPivotsOverlay, UnselectedPivotsOverlay, type UnselectedPivotsOverlayState, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, measuredRulerMatch, measuredShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
-import { bentTubeSegmentUnder, MIN_SHAPE_SIZE, partColorsDrawn, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setHoleColor, setFlushFaces, syncFlushHatchOverlay, setTextureLookShape, setRulerUnitLabel, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, turnCentreForFrame, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, setShapeColorPreview, syncSectionCapColorPreview, withColorPreviewSuspended, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById, tapeShapeTopologyKey } from "./workplane/viewportShapeObjects";
+import { bentTubeSegmentUnder, MIN_SHAPE_SIZE, partColorsDrawn, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setHoleColor, setFlushFaces, syncFlushHatchOverlay, setTextureLookShape, setRulerUnitLabel, setXrayView, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, turnCentreForFrame, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, setShapeColorPreview, syncSectionCapColorPreview, withColorPreviewSuspended, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById, tapeShapeTopologyKey } from "./workplane/viewportShapeObjects";
 import { getPresentationBackground, subscribeToPresentationBackground } from "@/lib/presentationBackground";
 import { subscribeToCornerRulerColor } from "@/lib/cornerRulerColor";
 import { getExplodedView, setExplodedView, subscribeToExplodedView } from "@/lib/explodedView";
@@ -318,6 +318,9 @@ type WorkplaneViewportProps = {
   /** What stands on each build plate where there are several, for the presentation's exploded view. */
   presentationPlates?: () => readonly (readonly string[])[] | undefined;
   onToggleWorkplaneHidden?: () => void;
+  /** X-ray: every body drawn see-through, a group's parts each in its colour; only the view. Alt+Z. */
+  xrayView?: boolean;
+  onToggleXray?: () => void;
   workplaneMode: boolean;
   /** The workplane tool's click starts "Sketch from face" instead (#2127). */
   faceSketchPick?: boolean;
@@ -2954,6 +2957,8 @@ export function WorkplaneViewport({
   presentationMode = false,
   presentationPlates,
   onToggleWorkplaneHidden,
+  xrayView = false,
+  onToggleXray,
   workplaneMode,
   faceSketchPick = false,
   onToggleFaceSketchTool,
@@ -5209,6 +5214,14 @@ export function WorkplaneViewport({
   // The view that goes away takes the look with it.
   useEffect(() => () => void setTextureLookShape(null), []);
 
+  const xrayViewRef = useRef(xrayView);
+  xrayViewRef.current = xrayView;
+  useEffect(() => {
+    setXrayView(threeRef.current, xrayView);
+    // Alt+Z in the middle of a drag: what is dragged stays under the pointer.
+    refreshDragPreviewObjects(threeRef.current, dragRef.current);
+  }, [xrayView]);
+
   useEffect(() => {
     shapesRef.current = shapes;
     if (prevShapesForColorPreviewRef.current !== shapes) {
@@ -6249,6 +6262,7 @@ export function WorkplaneViewport({
     };
     perfRef.current.lastSample = performance.now();
     resetCamera(state);
+    if (xrayViewRef.current) setXrayView(state, true);
     rebuildShapes(state, shapesRef.current, shapeOutlineIds(), false, placementWorkplaneRef.current);
     syncSplitPlane(state, splitPlaneRef.current, false, selectedIdsRef.current, splitConnectorMarksRef.current, splitStretchLengthRef.current, splitStretchFlippedRef.current);
 
@@ -8969,7 +8983,7 @@ export function WorkplaneViewport({
     const customLimit = workspaceRef.current.shapeCustomizations[shape.kind]?.maxDimension;
     const nextValue = Math.min(customLimit ?? Number.POSITIVE_INFINITY, Math.max(MIN_SHAPE_SIZE, value));
     // One diameter: width and depth both take the value. An oval one keeps its proportions where those are asked for.
-    const round = staysRoundWhenSized(shape) && !(keepProportions && isOvalFootprint(shape));
+    const round = (staysRoundWhenSized(shape) && !(keepProportions && isOvalFootprint(shape))) || isRoundCone(shape);
     const rememberedAnchor = isCornerRulerMidpoint ? null : lastResizeAnchorRef.current;
     // The held edge was pressed in the workplane's frame; the patch below reads it in the shape's own.
     const convertedAnchor = rememberedAnchor && ownSide && rememberedAnchor.shapeId === shape.id
@@ -9033,6 +9047,9 @@ export function WorkplaneViewport({
           ? { width: nextValue, depth: nextValue, size: nextValue }
           : { depth: nextValue, size: resizedShapeSize(shapeWidth(shape), nextValue) };
         Object.assign(patch, footprintFollowerPatch(shape, patch.width === undefined ? 1 : nextValue / Math.max(MIN_SHAPE_SIZE, shapeWidth(shape)), nextValue / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape))));
+        if (shape.kind === "cone" && round) {
+          patch.baseRadius = shape.baseRadius === 0 ? 0 : nextValue / 2;
+        }
         // A star's points grow with it, as on the width.
         if (shape.kind === "star") {
           Object.assign(patch, starSettingsForSize({ ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) }, nextValue, nextValue));
@@ -9291,7 +9308,7 @@ export function WorkplaneViewport({
     edit.entries.forEach((entry) => {
       if (!editedAxes.has(entry.axis)) return;
       // Both typed on an oval screw hole, sector or curved arrow standing up: it has one diameter from now on, and the width gives it.
-      if (merged.width !== undefined && merged.depth !== undefined && staysRoundWhenSized(shape) && ownAxisForMark(shape, "width") !== "height" && ownAxisForMark(shape, "depth") !== "height") return;
+      if (merged.width !== undefined && merged.depth !== undefined && (isRoundCone(shape) || staysRoundWhenSized(shape)) && ownAxisForMark(shape, "width") !== "height" && ownAxisForMark(shape, "depth") !== "height") return;
       const patch = dimensionPatchFor(working, entry.axis, entry.value);
       if (!patch) return;
       working = { ...working, ...patch };
@@ -13581,11 +13598,10 @@ export function WorkplaneViewport({
             offset: bounds.center,
           }));
         }
-      } else {
-        // The button closes its open panel and turns the cut off with it, as an off switch would; the X and Esc only
-        // hide the panel and keep the cut (#1101).
-        setSectionSettings((prev) => (prev.enabled ? { ...prev, enabled: false } : prev));
       }
+      // Pressed again, the button only puts its panel away and the cut stays, as with the X and Esc: the panel stood in
+      // the way of the work it was opened for. The switch in the panel's title bar turns the cut off; the button stays
+      // lit while it is on. (#1101 had the button turn it off as well.)
       return next;
     });
   }, []);
@@ -15012,7 +15028,7 @@ export function WorkplaneViewport({
               <ViewScrollbarsIcon size={24} strokeWidth={2.15} aria-hidden="true" />
             </button> : null}
             </div> : null}
-            {barShows("plates", "detail", "section") || workplaneButtonsShown ? <div className="camera-group">
+            {barShows("plates", "detail", "section", "xray") || workplaneButtonsShown ? <div className="camera-group">
             {barShows("plates") ? <div className="workplane-display-control-group">
               <button
                 className={workplaneLayerHidden ? "active" : ""}
@@ -15121,6 +15137,18 @@ export function WorkplaneViewport({
               ) : null}
             </div> : null}
             {barShows("section") ? sectionGroup : null}
+            {onToggleXray && barShows("xray") ? (
+              <button
+                className={xrayView ? "active" : ""}
+                data-tool-card="view-xray"
+                aria-label={t("camera.xray")}
+                aria-pressed={xrayView}
+                title={`${t("camera.xrayHint")} (Alt+Z)`}
+                onClick={onToggleXray}
+              >
+                <Glasses size={22} strokeWidth={2.1} aria-hidden="true" />
+              </button>
+            ) : null}
             </div> : null}
             {viewBars.measureBar || !barShows("tape", "cornerRuler", "protractor") ? null : measureGroup}
             {onNoteTool && onToggleNotes && barShows("note", "noteVisible") ? (

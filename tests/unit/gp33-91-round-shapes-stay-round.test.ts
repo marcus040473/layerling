@@ -170,7 +170,7 @@ describe("a size typed at a mark on the body", () => {
   const source = readFileSync(resolve(__dirname, "../../apps/web/src/components/WorkplaneViewport.tsx"), "utf8");
   it("goes to width and depth alike, and the height handle knows that the body is pulled alone", () => {
     const typed = source.slice(source.indexOf("const dimensionSizePatchFor = useCallback("), source.indexOf("const dimensionPatchFor = useCallback("));
-    expect(typed).toContain("const round = staysRoundWhenSized(shape) && !(keepProportions && isOvalFootprint(shape));");
+    expect(typed).toContain("const round = (staysRoundWhenSized(shape) && !(keepProportions && isOvalFootprint(shape))) || isRoundCone(shape);");
     expect(typed.match(/= round\r?\n\s+\? \{ width: nextValue, depth: nextValue, size: nextValue \}/g)).toHaveLength(2);
     expect(typed).not.toContain("keepsRoundFootprint");
     expect(source).toContain("nextFrameHeight, resizingFromBottom, transform.items.length === 1)");

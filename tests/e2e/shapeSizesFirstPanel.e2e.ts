@@ -38,12 +38,16 @@ function names(kind: WorkplaneShape["kind"]) {
 }
 
 describe("the sizes come first in the settings of the plain shapes", () => {
-  it.each(["box", "roundedBox", "ellipse", "polygon", "slot", "cone", "curvedCone", "pyramid", "trapezohedron", "wedge", "sphere", "halfSphere", "paraboloid", "torus", "roundRoof", "heart", "crescent", "head"] as const)("%s: length, width, height", (kind) => {
+  it.each(["box", "roundedBox", "ellipse", "polygon", "slot", "curvedCone", "pyramid", "trapezohedron", "wedge", "sphere", "halfSphere", "paraboloid", "torus", "roundRoof", "heart", "crescent", "head"] as const)("%s: length, width, height", (kind) => {
     expect(names(kind).slice(0, 3)).toEqual(["Length", "Width", "Height"]);
   });
 
   it.each(["cylinder", "sector"] as const)("%s: diameter, height", (kind) => {
     expect(names(kind).slice(0, 2)).toEqual(["Diameter", "Height"]);
+  });
+
+  it("a cone starts with its height and its two radii, which are the whole cone (#3378)", () => {
+    expect(names("cone").slice(0, 3)).toEqual(["Height", "Top Radius", "Bottom Radius"]);
   });
 
   it("an egg starts with the closed egg's width and height", () => {
