@@ -251,7 +251,10 @@
     padding-right: 118px;
   }
 
-  .shape-menu-icons-only .my-shape-tile .shape-menu-item,
+  .shape-menu-icons-only .my-shape-tile .shape-menu-item {
+    padding-right: 5px;
+  }
+
   .shape-menu-icons-only .my-shape-tile .shape-menu-item:has(+ .my-shape-tile-actions[data-count]) {
     padding-right: 5px;
   }
