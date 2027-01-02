@@ -1677,11 +1677,11 @@ function lowestY(positions: ArrayLike<number>) {
  */
 export const MAX_3MF_COLOR_PARTS = 64;
 /**
- * Separate bodies a single 3MF may split into at most, matching OBJ (MAX_OBJ_OBJECT_PARTS = 1000).
+ * Separate bodies a single 3MF may split into at most. More than the OBJ's 1000: a mosaic of a few thousand tiles has always come in tile by tile.
  * A file with thousands of tiny <item> parts would otherwise stall the scene, object list and history;
  * above this limit the file comes in as one combined body.
  */
-export const MAX_3MF_OBJECT_PARTS = 1000;
+export const MAX_3MF_OBJECT_PARTS = 3000;
 
 /** Ein Name aus dem Slicer ohne die Endung der Quelldatei ("tray.step" -> "tray"). */
 function itemLabel(name: string | undefined) {
@@ -1792,7 +1792,7 @@ function shapesOfTriangles(fileName: string, triangles: ReturnType<typeof readPa
     groupOf[index] = group;
     sizes[group] += 1;
   });
-  // Too many separate objects/colour parts to add individually: combine into one body, matching OBJ's 1,000-part cap.
+  // Too many separate objects/colour parts to add individually: combine into one body.
   if (order.length > MAX_3MF_OBJECT_PARTS) {
     const distinctKeys = new Set(order.map((entry) => entry.key).filter(Boolean));
     const singleKey = distinctKeys.size === 1 && order.every((entry) => entry.key === firstKey) ? firstKey : "";

@@ -49,6 +49,12 @@ describe("Audit gp58-06: SVG preflight runs before DOM scaling and embedded-pict
     expect(performance.now() - t1).toBeLessThan(1000);
   });
 
+  it("still finds the picture in an Illustrator file, which names its namespaces as entities", () => {
+    const picture = "data:image/png;base64,iVBORw0KGgo=";
+    const svg = `<?xml version="1.0"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [<!ENTITY ns_svg "http://www.w3.org/2000/svg"><!ENTITY ns_xlink "http://www.w3.org/1999/xlink">]><svg xmlns="&ns_svg;" xmlns:xlink="&ns_xlink;" width="10" height="10"><image width="10" height="10" xlink:href="${picture}"/></svg>`;
+    expect(svgEmbeddedPicture(svg)).toBe(picture);
+  });
+
   it("does not DOM-parse SVGs with DTD entities in svgEmbeddedPicture", () => {
     const entityImage = `<!DOCTYPE svg [<!ENTITY x "bad">]><svg xmlns="http://www.w3.org/2000/svg"><image href="data:image/png;base64,AA=="/></svg>`;
     expect(svgEmbeddedPicture(entityImage)).toBeNull();
