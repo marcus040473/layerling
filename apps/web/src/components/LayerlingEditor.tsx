@@ -10084,7 +10084,13 @@ export function LayerlingEditor({
       } : point),
     };
     // An open end dropped on another open end becomes one point with it, so a gap closes (#698).
-    commitSketchProfile(joinOpenEnds(next, id) ?? next, t("status.sketchPointMoved"), undefined, false, true);
+    const merged = new Map<string, string>();
+    const committed = joinOpenEnds(next, id, { merged }) ?? next;
+    if (!commitSketchProfile(committed, t("status.sketchPointMoved"), undefined, false, true)) return;
+    if (merged.size > 0) {
+      setSketchSelection((selection) => remapSketchSelection(selection, merged, committed));
+      setSketchActivePointId((active) => (active && merged.has(active) ? merged.get(active)! : active));
+    }
   }, [commitSketchProfile, sketchProfile]);
 
   const transformSketchPoints = useCallback((points: SketchPoint[], message = "Sketch geometry transformed", keyRunKey?: string, images?: SketchImagePlace[]) => {

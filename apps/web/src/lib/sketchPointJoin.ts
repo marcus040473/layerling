@@ -223,7 +223,7 @@ function protectedAnchorsForJoin(profile: SketchProfile, pointA: string, pointB:
 export function joinOpenEnds(
   profile: SketchProfile,
   pointId: string,
-  options?: { targetId?: string; tolerance?: number },
+  options?: { targetId?: string; tolerance?: number; merged?: Map<string, string> },
 ): SketchProfile | null {
   const target = options?.targetId
     ? openEndsUnder(profile, pointId, { allowedTargetIds: new Set([options.targetId]), tolerance: options.tolerance })[0] ?? null
@@ -333,6 +333,7 @@ export function joinOpenEnds(
     }),
   };
   withoutSmoothSidesAt(result, new Set([targetPoint.id]));
+  options?.merged?.set(pointId, targetPoint.id);
   return result;
 }
 
