@@ -614,7 +614,7 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 ### すべての図形とその設定の一覧はありますか？
 
-はい。[図形カタログ（PDF）](https://layerling.com/downloads/layerling-shapes-ja.pdf)には、ライブラリのすべての図形について、各設定の初期値、範囲、働きが載っています。リリースのたびに作り直されます。
+はい。[図形カタログ（PDF）](https://layerling.com/downloads/layerling-shapes-ja.pdf)には、ライブラリのすべての図形について、各設定の初期値、範囲、働きが載っています。リリースのたびに作り直されます。 これに加えて、[印刷用PDF](https://layerling.com/pdfs.html?lang=ja)ページ（フッターの**PDFs**リンク）には全28言語のさらに6種類のPDFがあります。全ツール・設定・ショートカット、2ページのショートカットカード、3Dプリントとクリアランス、スケッチモード、初心者・学校向けクイックスタート、規格部品の寸法一覧です。
 
 くわしくは：[すべてのシェイプ一覧](chapter:shapes#all-shapes-at-a-glance)
 

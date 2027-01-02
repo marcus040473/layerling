@@ -614,7 +614,7 @@ Bővebben: [Egy test kivágása egy másikból](chapter:solids-and-holes#cutting
 
 ### Van lista az összes alakzatról és a beállításaikról?
 
-Igen. Az [alakzatkatalógus (PDF)](https://layerling.com/downloads/layerling-shapes-hu.pdf) a könyvtár minden alakzatát felsorolja az összes beállítással: a kezdőértékkel, a tartománnyal és a hatással. Minden kiadáskor újra elkészül.
+Igen. Az [alakzatkatalógus (PDF)](https://layerling.com/downloads/layerling-shapes-hu.pdf) a könyvtár minden alakzatát felsorolja az összes beállítással: a kezdőértékkel, a tartománnyal és a hatással. Minden kiadáskor újra elkészül. Mellette a [nyomtatható PDF-ek](https://layerling.com/pdfs.html?lang=hu) oldala (a láblécben **PDFs** néven) hat további PDF-et kínál mind a 28 nyelven: az összes eszközt, beállítást és gyorsbillentyűt, egy kétoldalas billentyűkártyát, a 3D nyomtatást és illesztéseket, a vázlat módot, egy gyors útmutatót kezdőknek és iskoláknak, valamint a szabványos alkatrészek méreteit.
 
 Bővebben: [Minden alakzat egy pillantással](chapter:shapes#minden-alakzat-egy-pillantassal)
 

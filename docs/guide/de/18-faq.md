@@ -614,7 +614,7 @@ Mehr dazu: [Körper ausschneiden](chapter:solids-and-holes#koerper-ausschneiden)
 
 ### Gibt es eine Liste aller Formen mit ihren Einstellungen?
 
-Ja. Der [Formenkatalog (PDF)](https://layerling.com/downloads/layerling-shapes-de.pdf) führt jede Form der Bibliothek mit allen Einstellungen auf: womit sie beginnt, wie weit sie reicht und was sie bewirkt. Er wird bei jedem Release neu erzeugt.
+Ja. Der [Formenkatalog (PDF)](https://layerling.com/downloads/layerling-shapes-de.pdf) führt jede Form der Bibliothek mit allen Einstellungen auf: womit sie beginnt, wie weit sie reicht und was sie bewirkt. Er wird bei jedem Release neu erzeugt. Daneben bündelt die Seite [PDFs zum Ausdrucken](https://layerling.com/pdfs.html?lang=de) (über **PDFs** in der Fußzeile) sechs weitere PDFs in allen 28 Sprachen: alle Werkzeuge, Einstellungen und Tastenkürzel, eine zweiseitige Tastenkarte, 3D-Druck und Passungen, den Skizzenmodus, einen Kurzstart für Einsteiger und Schulen sowie Normteile mit ihren Maßen.
 
 Mehr dazu: [Alle Formen auf einen Blick](chapter:shapes#alle-formen-auf-einen-blick)
 
