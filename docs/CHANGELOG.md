@@ -53,6 +53,7 @@ code still carries it - so a lower number further down is older, not newer.
 - **Flexi joints on drawn lines:** A piece that stays loose is blamed on the line that lacks a hinge, and a stretch too narrow names the least width that works. Escape and a second finger call off a line being drawn, and the active **Draw line** button shows in the dark theme.
 - **Checks in inches, feet, centimetres and metres:** **Check print**, **Check clearance**, the layer view, the mold window and the overhang line give areas and volumes in the units of the work area. The nozzle stays in millimetres.
 - **Sketch drafts that cannot be stored:** When the browser has no room for the sketch you are drawing, a line below says so once, and goes when the draft is stored again.
+- **My shapes:** In Arabic and Hebrew the buttons of a tile no longer cover its picture, and renaming, deleting and moving have room in a narrow shape list that shows pictures only.
 - **Keyboard focus:** With folded toolbar groups, or the library opened from the favourites, closing a window puts the focus back on the button you can see.
 
 - **Favourites: magnet pocket, thread insert and drilling jig too (Discussion #2963, reported by uggyuggy):** These three cards of the shape library open a tool instead of adding a shape and could not be favourites. Right click or a long press now adds them like any shape, also while the selection does not fit; they stand in the favourites bar and in the library's Favourites section, greyed out with the reason when the tool needs another selection.
