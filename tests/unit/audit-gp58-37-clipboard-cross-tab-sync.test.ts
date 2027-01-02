@@ -119,7 +119,7 @@ describe("Audit gp58-37: clipboardStore cross-tab failure, clear, and dead-tab l
     const read = await tab2.readIfNewer(0);
     const elapsed = Date.now() - start;
     expect(read).toBeNull();
-    expect(elapsed).toBeLessThan(1000);
+    expect(elapsed).toBeLessThan(2000);
     expect(tab2.hasLargeCopy(0)).toBe(false);
 
     tab2.dispose();

@@ -29,8 +29,8 @@ const PAYLOAD_KEY = "latest";
 const PACK_CHUNK_FLOATS = 450_000;
 const DB_OPEN_TIMEOUT_MS = 10_000;
 const CROSS_TAB_FLUSH_WAIT_MS = 4_000;
-/** How long to wait for a live copying tab to acknowledge `flush` before assuming it closed or failed. */
-const CROSS_TAB_FLUSH_ACK_MS = 250;
+/** How long a copying tab has to answer `flush` before it counts as closed: one busy with the copy answers late. */
+const CROSS_TAB_FLUSH_ACK_MS = 1_000;
 
 export type ImportedMeshResource = NonNullable<WorkplaneShape["importedMesh"]>;
 
