@@ -103,7 +103,7 @@ describe("a lithophane's exact stand (Discussion #2976)", () => {
 
   it("builds a round base with true round walls, for every light", () => {
     for (const light of LITHOPHANE_STAND_LIGHTS) {
-      const faces = checkExact(stand({ form: "round", light }), light);
+      const faces = checkExact(stand({ form: "round", light }, { width: 100, depth: 100 }), light);
       // The outside, the groove's two walls and the pocket; under a socket the hollow foot as well.
       expect(faces.cylinder, light).toBe(light === "none" ? 3 : light === "e27" || light === "e14" ? 5 : 4);
       expect(Object.keys(faces).sort(), light).toEqual(["cylinder", "plane"]);
@@ -117,6 +117,18 @@ describe("a lithophane's exact stand (Discussion #2976)", () => {
       checkExact(stand({ form, wall: 15, play: 2, grip: 30, corner: 100 }), `${form}, the thickest wall`);
       checkExact(stand({ form, light: "own", opening: 200 }, { width: 300, depth: 300, height: 60 }), `${form}, the largest pocket`);
     }
+  });
+
+  it("builds a curved foot with a round pocket for a puck light, whatever the bend", () => {
+    const faces = checkExact(stand({ form: "curved" }), "as it starts");
+    // The foot's four round walls, the arms against the inner one leave it three stretches, and the pocket's two rounds.
+    expect(faces.cylinder).toBeGreaterThanOrEqual(6);
+    expect(Object.keys(faces).sort()).toEqual(["cylinder", "plane"]);
+    for (const settings of [{ light: "none" }, { angle: 20, radius: 600 }, { angle: 180, radius: 110 }, { angle: 300, radius: 120 }, { puck: 20, puckDepth: 5, radius: 20 }, { wall: 8, play: 0, grip: 2 }, { angle: 60, radius: 120, distance: 300 }] as const) {
+      checkExact(stand({ form: "curved", ...settings }), JSON.stringify(settings));
+    }
+    checkExact(stand({ form: "curved" }, { x: 18, z: -12, elevation: 4, rotation: 40, rotationX: 15, mirrorX: true }), "turned and mirrored");
+    checkExact(placed({ ...lithophaneStandFor(lithophane({ form: "curved", detail: 1.5 }))!, id: "made" }), "made for a plate");
   });
 
   it("lies where its mesh lies when it is turned, tilted, mirrored and moved", () => {

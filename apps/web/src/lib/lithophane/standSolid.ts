@@ -2,7 +2,7 @@ import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import type { CadModifierProfileLoop } from "@/lib/cadModifierTypes";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
-import { lithophaneBaseCorner, lithophaneStandPlan, type LithophaneBarPlan, type LithophaneBasePlan, type LithophaneStandSettings } from "@/lib/lithophane/stand";
+import { LITHOPHANE_STAND_BUILD, lithophaneBaseCorner, lithophaneStandPlan, type LithophaneBarPlan, type LithophaneBasePlan, type LithophaneCurvedPlan, type LithophaneStandSettings } from "@/lib/lithophane/stand";
 
 /*
  * The exact bodies of a lithophane's stands, from the same measures as their meshes (standMesh.ts): a bar is its
@@ -59,10 +59,62 @@ function baseSolid(cad: OcctKernel, own: OwnShape, plan: LithophaneBasePlan): Sh
   return solids[0];
 }
 
+function curvedSolid(cad: OcctKernel, own: OwnShape, plan: LithophaneCurvedPlan): ShapeHandle {
+  const { radii, angle, centre, foot, slotFloor, holder, height } = plan;
+  const block = (loop: CadModifierProfileLoop, from: number, to: number) =>
+    own(cad.translate(own(profileExtrusionSolid(cad, { kind: "extrusion", loops: [loop], height: to - from })), 0, from, 0));
+  const at = (radius: number, turn: number) => ({ x: radius * Math.cos(turn), z: centre + radius * Math.sin(turn) });
+  /** A stretch of a ring between two radii, `over` further round at either end. */
+  const sector = (inner: number, outer: number, over = 0): CadModifierProfileLoop => {
+    const start = Math.PI / 2 - angle / 2 - over, end = Math.PI / 2 + angle / 2 + over;
+    return {
+      ...at(outer, start),
+      segments: [
+        { kind: "arc", ...at(outer, end), cx: 0, cz: centre, rx: outer, rz: outer, start, end },
+        { kind: "line", ...at(inner, end) },
+        { kind: "arc", ...at(inner, start), cx: 0, cz: centre, rx: inner, rz: inner, start: end, end: start },
+        { kind: "line", ...at(outer, start) },
+      ],
+    };
+  };
+  let body = own(cad.cut(block(sector(radii[0], radii[3]), 0, foot), block(sector(radii[1], radii[2], 1 / radii[2]), slotFloor, foot + REACH)));
+  if (holder) {
+    let holding = own(cad.makeBoxFromCorners({ x: -holder.half, y: 0, z: holder.back }, { x: holder.half, y: height, z: holder.front }));
+    /** A round opening through the block from one depth to another, its axis level with the block's top. */
+    const opening = (radius: number, from: number, to: number) => {
+      const upright = own(profileExtrusionSolid(cad, { kind: "extrusion", loops: [wallLoop(radius, null)], height: to - from }));
+      const laid = own(cad.rotate(upright, { point: { x: 0, y: 0, z: 0 }, direction: { x: 1, y: 0, z: 0 } }, Math.PI / 2));
+      return own(cad.translate(laid, 0, height, from));
+    };
+    holding = own(cad.cut(holding, opening(holder.pocket, holder.pocketBack, holder.pocketFront)));
+    holding = own(cad.cut(holding, opening(holder.window, holder.pocketFront - REACH / 2, holder.front + REACH)));
+    const arms = [-1, 1].map((side) => {
+      // From the holder to the middle of the foot's inner wall, and there as round as the wall.
+      const [near, far] = holder.arms, reach = (radii[0] + radii[1]) / 2;
+      const turn = (x: number) => Math.acos(x / reach), from = side * near, to = side * far;
+      const inside = holder.front - LITHOPHANE_STAND_BUILD.holder / 2;
+      return block({
+        x: from,
+        z: inside,
+        segments: [
+          { kind: "line", x: to, z: inside },
+          { kind: "line", ...at(reach, turn(to)) },
+          { kind: "arc", ...at(reach, turn(from)), cx: 0, cz: centre, rx: reach, rz: reach, start: turn(to), end: turn(from) },
+          { kind: "line", x: from, z: inside },
+        ],
+      }, 0, holder.armHeight);
+    });
+    body = own(cad.unifySameDomain(own(cad.fuseAll([body, holding, ...arms]))));
+  }
+  const solids = cad.isSolid(body) ? [body] : cad.getSubShapes(body, "solid").map(own);
+  if (solids.length !== 1) throw new Error(`The lithophane stand came out as ${solids.length} solids`);
+  return solids[0];
+}
+
 /** The stand's exact solid in its own frame, y up. */
 export function lithophaneStandSolid(cad: OcctKernel, { settings, width, depth, height }: LithophaneStandSolidFields): ShapeHandle {
   return withSolidHandles(cad, (own) => {
     const plan = lithophaneStandPlan({ lithophaneStand: settings, width, depth, height });
-    return plan.kind === "bar" ? barSolid(cad, own, plan) : baseSolid(cad, own, plan);
+    return plan.kind === "bar" ? barSolid(cad, own, plan) : plan.kind === "curved" ? curvedSolid(cad, own, plan) : baseSolid(cad, own, plan);
   });
 }

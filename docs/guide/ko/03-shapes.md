@@ -687,7 +687,7 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 - **{{ui:lithophane.thicknessSection}}:** {{ui:lithophane.thinnest}}은 사진의 흰색, {{ui:lithophane.thickest}}은 검은색에 해당합니다. {{ui:lithophane.tone.light}} 옵션을 선택하면 불을 켠 모습이 사진과 같아 보이도록 layerling이 두께를 정합니다. {{ui:lithophane.translucency}} 값은 필라멘트가 빛을 얼마나 통과시키는지를 나타냅니다. 출력물의 중간 톤이 미리보기보다 어둡게 나오면 이 값을 조금 낮추세요.
 - **{{ui:lithophane.glow}}** 설정은 사진 카드에서처럼 3D 보기에서도 불이 켜진 리소페인을 보여 줍니다. 끄면 부조가 보입니다.
 
-{{ui:lithophane.addStand}}, {{ui:lithophane.addBase}}, {{ui:lithophane.addFrame}} 버튼은 꼭 맞는 부품을 바로 출력할 수 있는 상태로 옆에 놓습니다. 평면 리소페인에는 슬롯이 조금 뒤로 기울어진 {{ui:shape.lithophaneStand}}가 생기고, 램프에는 램프 벽이 끼워지는 홈과 LED 티라이트를 넣는 자리가 있는 받침대가 생깁니다. {{ui:lithophaneStand.light}} 항목에서 대신 E27 또는 E14 소켓을 고를 수 있습니다. 그러면 받침대 속이 비고 뒤쪽에 케이블 출구가 생기며, 뒤집어서 출력합니다. 사진 액자는 유리와 뒤판 없이 회전 걸쇠로 판을 고정합니다.
+{{ui:lithophane.addStand}}, {{ui:lithophane.addBase}}, {{ui:lithophane.addFrame}} 버튼은 꼭 맞는 부품을 바로 출력할 수 있는 상태로 옆에 놓습니다. 평면 리소페인에는 슬롯이 조금 뒤로 기울어진 {{ui:shape.lithophaneStand}}가 생기고, 램프에는 램프 벽이 끼워지는 홈과 LED 티라이트를 넣는 자리가 있는 받침대가 생깁니다. {{ui:lithophaneStand.light}} 항목에서 대신 E27 또는 E14 소켓을 고를 수 있습니다. 그러면 받침대 속이 비고 뒤쪽에 케이블 출구가 생기며, 뒤집어서 출력합니다. 사진 액자는 유리와 뒤판 없이 회전 걸쇠로 판을 고정합니다. 휘어진 리소페인에는 휘어진 슬롯이 있는 받침대와 그 뒤에 둥근 건전지 조명용 홀더가 생깁니다. 가지고 있는 조명의 {{ui:lithophaneStand.puck}}과 {{ui:lithophaneStand.puckDepth}}를 입력하세요.
 
 **출력:** 리소페인은 눕히지 말고 세워서 출력하세요. 그래야만 명암이 계단지지 않고 곱게 나옵니다. 흰색 필라멘트, 내부 채움 100 %, 레이어 높이 0.12 mm 이하를 사용하고, 브림을 붙여 천천히 출력하세요. 램프에는 LED 조명만 사용하세요. 촛불이나 뜨거운 전구는 플라스틱을 녹입니다.
 

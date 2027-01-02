@@ -112,6 +112,7 @@ export const SELF_EVIDENT_PROPERTIES = new Set([
   "lithophanePhoto.contrast",
   "lithophaneStand.form",
   "lithophaneStand.corner",
+  "lithophaneStand.puckDepth",
   // Loft dimensions
   "loftBottomDepth",
   "loftBottomWidth",

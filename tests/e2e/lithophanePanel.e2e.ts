@@ -203,7 +203,6 @@ describe("the lithophane's panel (Discussion #2976)", () => {
     for (const label of ["Bend", "Photos around", "Strip between photos", "Diameter"]) expect(field(label), label).toBeNull();
     await click(button("Curved"));
     expect(field("Bend")).not.toBeNull();
-    expect(byId("lithophane-add-stand")).toBeNull();
     await click(button("Round lamp"));
     expect(settings()).toMatchObject({ form: "lamp", count: 2 });
     expect(Number(field("Diameter")!.value)).toBe(80);
@@ -248,6 +247,8 @@ describe("the lithophane's panel (Discussion #2976)", () => {
     await click(byId("lithophane-add-stand")!);
     await click(byId("lithophane-add-frame")!);
     expect(onLithophaneCompanion.mock.calls).toEqual([["stand"], ["frame"]]);
+    show(start("lithophane", { lithophane: { form: "curved" } }));
+    expect(byId("lithophane-add-stand")!.textContent).toBe("Add a stand");
     show(start("lithophane", { lithophane: { form: "lamp" }, width: 80, height: 100 }));
     expect(byId("lithophane-add-stand")!.textContent).toBe("Add a lamp base");
     expect(byId("lithophane-add-frame")).toBeNull();
@@ -277,6 +278,19 @@ describe("the panel of a lithophane's stand", () => {
     expect(field("Pocket diameter")).not.toBeNull();
     await type("Pocket diameter", "200");
     expect(container!.textContent).toContain("This light does not fit into the lamp");
+  });
+});
+
+describe("the panel of a curved foot", () => {
+  it("has the plate's bend and radius and the light's measures, and says when the light finds no room", async () => {
+    show(start("lithophaneStand", { lithophaneStand: { form: "curved" }, width: 120 }));
+    for (const label of ["Bend", "Radius of the lithophane", "Light diameter", "Light thickness", "Distance of the light"]) expect(field(label), label).not.toBeNull();
+    expect(field("Lean back")).toBeNull();
+    await type("Light diameter", "60");
+    expect((shown.lithophaneStand as LithophaneStandSettings).puck).toBe(60);
+    await type("Bend", "300");
+    await type("Radius of the lithophane", "30");
+    expect(container!.textContent).toContain("There is no room for this light behind the plate");
   });
 });
 

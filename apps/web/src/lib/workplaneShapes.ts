@@ -1087,7 +1087,7 @@ export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearTy
   // A lithophane as a lamp and the base it stands on are as deep as they are wide, square ones too.
   if (shape.kind === "lithophane" || shape.kind === "lithophaneStand") {
     if (shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length) return false;
-    return shape.kind === "lithophane" ? lithophaneIsLamp(normalizeLithophaneSettings(shape.lithophane).form) : normalizeLithophaneStandSettings(shape.lithophaneStand).form !== "bar";
+    return shape.kind === "lithophane" ? lithophaneIsLamp(normalizeLithophaneSettings(shape.lithophane).form) : ["round", "square"].includes(normalizeLithophaneStandSettings(shape.lithophaneStand).form);
   }
   // An egg in halves is as wide as both side by side; its box follows from its own size (eggFootprint). One an operation
   // turned into a body of its own keeps the box it is given.

@@ -199,6 +199,7 @@ export function mcpLithophaneReport(shape: WorkplaneShape): Record<string, strin
     return {
       lithophaneStand: JSON.stringify(normalizeLithophaneStandSettings(shape.lithophaneStand)),
       ...(plan.kind === "base" ? { lithophaneStandLampWidth: Math.round(plan.lamp * 100) / 100, ...(plan.noRoom ? { lithophaneStandLightNoRoom: true } : {}) } : {}),
+      ...(plan.kind === "curved" ? { lithophaneStandRadius: Math.round(plan.radius * 100) / 100, ...(plan.holder ? { lithophaneStandLightDistance: plan.holder.distance } : {}), ...(plan.noRoom ? { lithophaneStandLightNoRoom: true } : {}) } : {}),
     };
   }
   const layout = lithophaneLayout(shape);

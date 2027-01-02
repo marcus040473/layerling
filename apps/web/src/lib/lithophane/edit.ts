@@ -118,11 +118,19 @@ export function lithophaneStandSettingsPatch(shape: WorkplaneShape, change: Lith
   const before = normalizeLithophaneStandSettings(shape.lithophaneStand);
   const lithophaneStand = normalizeLithophaneStandSettings({ ...before, ...change });
   const start = lithophaneStandStart(lithophaneStand);
-  const size = { width: shapeWidth(shape), depth: shape.depth ?? shape.size, height: shape.height };
+  const size: { width?: number; depth?: number; height?: number } = { width: shapeWidth(shape), depth: shape.depth ?? shape.size, height: shape.height };
+  if (lithophaneStand.form === "curved") {
+    // The plate it fits is the one it fitted as it stands, unless another is asked for; its size follows from that.
+    const plan = lithophaneStandPlan(shape);
+    if (plan.kind === "curved" && change.radius === undefined) lithophaneStand.radius = plan.radius;
+    const sameLight = before.form === "curved" && before.light === lithophaneStand.light;
+    return boxPatch(shape, { lithophaneStand }, lithophaneStandBox({ height: sameLight ? shape.height : start.height, lithophaneStand }));
+  }
+  if (before.form === "curved") return boxPatch(shape, { lithophaneStand }, lithophaneStandBox({ ...start, lithophaneStand }));
   if ((lithophaneStand.form === "bar") !== (before.form === "bar")) Object.assign(size, start);
   else if (lithophaneStand.form !== "bar" && lithophaneStandStart(before).height !== start.height) size.height = start.height;
   // The lamp keeps its size when it gets more or less room: the base grows round it.
-  if (lithophaneStand.form !== "bar" && before.form !== "bar" && lithophaneStand.play !== before.play) size.width += 2 * (lithophaneStand.play - before.play);
+  if (lithophaneStand.form !== "bar" && before.form !== "bar" && lithophaneStand.play !== before.play) size.width! += 2 * (lithophaneStand.play - before.play);
   return boxPatch(shape, { lithophaneStand }, lithophaneStandBox({ ...size, lithophaneStand }));
 }
 
@@ -151,15 +159,28 @@ function beside(shape: WorkplaneShape, box: { width: number; depth: number; heig
 }
 
 /**
- * Something for this lithophane to stand on: a bar for a flat one, a base with a tea light for a lamp. A bent one stands
- * by itself, and a lamp so low and slanted that no groove takes its wall gets none.
+ * Something for this lithophane to stand on: a bar for a flat one, a bent foot with a holder for a puck light for a curved
+ * one, a base with a tea light for a lamp. A lamp so low and slanted that no groove takes its wall gets none.
  */
 export function lithophaneStandFor(shape: WorkplaneShape): Companion | null {
   if (shape.kind !== "lithophane") return null;
   const layout = lithophaneLayout(shape);
   const { settings, thickness, width, height, radius, corner, taper } = layout;
-  if (settings.form === "curved") return null;
   const color = "#8a6f55";
+  if (settings.form === "curved") {
+    const grip = Math.min(8, Math.max(3, settings.border));
+    // The light stands where every spot of the picture is about as far away, as long as that is neither near nor far.
+    const asked = { form: "curved", light: "puck", wall: thickness, grip, angle: settings.angle, radius, distance: Math.round(Math.min(90, Math.max(50, radius - thickness))) } as const;
+    let lithophaneStand = normalizeLithophaneStandSettings(asked);
+    let plan = lithophaneStandPlan({ lithophaneStand });
+    // No light fits inside a plate bent round narrowly: a foot without one then.
+    if (plan.kind === "curved" && plan.noRoom) plan = lithophaneStandPlan({ lithophaneStand: (lithophaneStand = { ...lithophaneStand, light: "none" }) });
+    if (plan.kind !== "curved" || Math.abs(plan.radius - radius) > 0.05) return null;
+    if (plan.holder) lithophaneStand = { ...lithophaneStand, distance: plan.holder.distance };
+    // The light's middle as high as the picture's, without a tower under it for a tall one.
+    const lifted = plan.holder ? Math.min(height / 2 + plan.slotFloor, plan.holder.pocket + 30) : undefined;
+    return beside(shape, lithophaneStandBox({ height: lifted, lithophaneStand }), { kind: "lithophaneStand", color, lithophaneStand });
+  }
   if (settings.form === "flat") {
     const lithophaneStand = normalizeLithophaneStandSettings({ form: "bar", wall: thickness, grip: Math.min(12, Math.max(4, settings.border)) });
     const size = { width: Math.max(20, Math.round(width * 0.75)), depth: Math.round(Math.min(90, Math.max(30, height * 0.38))), height: lithophaneStand.grip + 7 };

@@ -1,4 +1,4 @@
-import { lithophaneBaseCorner, lithophaneStandPlan, type LithophaneBarPlan, type LithophaneBasePlan, type LithophaneStandSettings } from "@/lib/lithophane/stand";
+import { lithophaneBaseCorner, lithophaneStandPlan, type LithophaneBarPlan, type LithophaneBasePlan, type LithophaneCurvedPlan, type LithophaneStandSettings } from "@/lib/lithophane/stand";
 
 /**
  * The stands of lithophanes as closed meshes, from the same measures as their exact bodies (standSolid.ts).
@@ -163,8 +163,106 @@ function baseMesh(plan: LithophaneBasePlan): LithophaneStandMesh {
   return { positions: Float32Array.from(positions), indices: Uint32Array.from(indices) };
 }
 
+/**
+ * A curved foot and the holder behind it stand on the ground and have no roof anywhere, so over every spot seen from above
+ * there is one height. The body is laid out as triangles seen from above, each with the heights of its corners; between
+ * two neighbours of different heights stands a wall.
+ */
+function curvedMesh(plan: LithophaneCurvedPlan): LithophaneStandMesh {
+  const { radii, angle, centre, foot, slotFloor, holder, height } = plan;
+  const spots: [number, number][] = [], spotOf = new Map<string, number>();
+  const spot = (x: number, z: number) => {
+    const key = `${Math.round(x * 1e5)},${Math.round(z * 1e5)}`;
+    let at = spotOf.get(key);
+    if (at === undefined) spotOf.set(key, (at = spots.push([x, z]) - 1));
+    return at;
+  };
+  type Corner = { at: number; h: number };
+  const triangles: Corner[][] = [];
+  const triangle = (a: Corner, b: Corner, c: Corner) => {
+    const [ax, az] = spots[a.at], [bx, bz] = spots[b.at], [cx, cz] = spots[c.at];
+    const turn = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);
+    if (Math.abs(turn) > 1e-9) triangles.push(turn > 0 ? [a, b, c] : [a, c, b]);
+  };
+  /** The stretch between two rows of points that run the same way, however many each has. */
+  const between = (one: Corner[], two: Corner[], place: (at: number) => number) => {
+    let i = 0, j = 0;
+    while (i < one.length - 1 || j < two.length - 1) {
+      if (j === two.length - 1 || (i < one.length - 1 && place(one[i + 1].at) <= place(two[j + 1].at))) triangle(one[i], one[(i += 1)], two[j]);
+      else triangle(one[i], two[j], two[(j += 1)]);
+    }
+  };
+  /** Places in order, those that have to be there kept and others too close to them left out. */
+  const places = (fixed: number[], others: number[]) => {
+    const kept = [...new Set(fixed.map((value) => Math.round(value * 1e9) / 1e9))].sort((a, b) => a - b);
+    const room = (kept[kept.length - 1] - kept[0]) * 1e-4;
+    return [...kept, ...others.filter((value) => value > kept[0] && value < kept[kept.length - 1] && kept.every((have) => Math.abs(have - value) > room))].sort((a, b) => a - b);
+  };
+  const chords = (radius: number, turn: number) => Math.max(6, Math.ceil(turn / (2 * Math.acos(1 - CHORD / Math.max(1, radius)))));
+
+  const armEnds = holder ? [-holder.arms[1], -holder.arms[0], holder.arms[0], holder.arms[1]] : [];
+  const steps = chords(radii[3], angle);
+  const turns = places([-angle / 2, angle / 2, ...armEnds.map((x) => Math.asin(x / radii[0]))], Array.from({ length: steps - 1 }, (_, k) => -angle / 2 + (angle * (k + 1)) / steps));
+  const arc = (radius: number, h: number, only = turns): Corner[] => only.map((turn) => ({ at: spot(radius * Math.sin(turn), centre + radius * Math.cos(turn)), h }));
+  const order = new Map<number, number>();
+  for (const radius of radii) arc(radius, 0).forEach(({ at }, k) => order.set(at, k));
+  for (let band = 0; band < 3; band += 1) {
+    const h = band === 1 ? slotFloor : foot;
+    between(arc(radii[band], h), arc(radii[band + 1], h), (at) => order.get(at)!);
+  }
+  if (holder) {
+    const { half, back, pocketBack, pocketFront, front, pocket, window, armHeight } = holder;
+    const round = (radius: number) => {
+      const count = 2 * chords(radius, Math.PI / 2);
+      return Array.from({ length: count - 1 }, (_, k) => -radius * Math.cos((Math.PI * (k + 1)) / count));
+    };
+    const across = places([-half, half, -pocket, pocket, -window, window, ...armEnds], [...round(pocket), ...round(window)]);
+    const hollow = (x: number, radius: number) => (Math.abs(x) >= radius - 1e-9 ? height : height - Math.sqrt(radius * radius - x * x));
+    const row = (z: number, h: (x: number) => number): Corner[] => across.map((x) => ({ at: spot(x, z), h: h(x) }));
+    const byX = (at: number) => spots[at][0];
+    for (const [from, to, h] of [[back, pocketBack, () => height], [pocketBack, pocketFront, (x: number) => hollow(x, pocket)], [pocketFront, front, (x: number) => hollow(x, window)]] as const) {
+      between(row(from, h), row(to, h), byX);
+    }
+    for (const [from, to] of [[armEnds[0], armEnds[1]], [armEnds[2], armEnds[3]]]) {
+      const inside = (x: number) => x > from - 1e-6 && x < to + 1e-6;
+      between(row(front, () => armHeight).filter(({ at }) => inside(byX(at))), arc(radii[0], armHeight, turns.filter((turn) => Math.cos(turn) > 0 && inside(radii[0] * Math.sin(turn)))), byX);
+    }
+  }
+
+  // Every height that occurs over a spot: walls that meet there are divided at the same ones.
+  const levels = spots.map(() => [0]);
+  const same = (a: number, b: number) => Math.abs(a - b) < 1e-6;
+  for (const corners of triangles) for (const { at, h } of corners) if (!levels[at].some((have) => same(have, h))) levels[at].push(h);
+  const starts: number[] = [], positions: number[] = [];
+  levels.forEach((list, at) => {
+    list.sort((a, b) => a - b);
+    starts.push(positions.length / 3);
+    for (const h of list) positions.push(spots[at][0], h, spots[at][1]);
+  });
+  const levelAt = (at: number, h: number) => levels[at].findIndex((have) => same(have, h));
+  const indices: number[] = [];
+  const edges = new Map<number, [number, number]>();
+  for (const corners of triangles) corners.forEach((corner, k) => {
+    const next = corners[(k + 1) % 3];
+    edges.set(corner.at * spots.length + next.at, [levelAt(corner.at, corner.h), levelAt(next.at, next.h)]);
+  });
+  for (const [a, b, c] of triangles) {
+    indices.push(...[a, b, c].map(({ at, h }) => starts[at] + levelAt(at, h)), starts[a.at], starts[c.at], starts[b.at]);
+  }
+  for (const [edge, [highA, highB]] of edges) {
+    const a = Math.floor(edge / spots.length), b = edge % spots.length;
+    const beside = edges.get(b * spots.length + a) ?? [0, 0];
+    let i = beside[1], j = beside[0];
+    while (i < highA || j < highB) {
+      if (j < highB && (i >= highA || levels[b][j + 1] <= levels[a][i + 1])) indices.push(starts[a] + i, starts[b] + j, starts[b] + (j += 1));
+      else indices.push(starts[a] + i, starts[b] + j, starts[a] + (i += 1));
+    }
+  }
+  return { positions: Float32Array.from(positions), indices: Uint32Array.from(indices) };
+}
+
 /** The stand's closed mesh in its box. */
 export function lithophaneStandMesh(shape: { width?: number; depth?: number; height?: number; size?: number; lithophaneStand?: LithophaneStandSettings | null }): LithophaneStandMesh {
   const plan = lithophaneStandPlan(shape);
-  return plan.kind === "bar" ? barMesh(plan) : baseMesh(plan);
+  return plan.kind === "bar" ? barMesh(plan) : plan.kind === "curved" ? curvedMesh(plan) : baseMesh(plan);
 }

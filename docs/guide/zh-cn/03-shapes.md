@@ -687,7 +687,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - **{{ui:lithophane.thicknessSection}}：** {{ui:lithophane.thinnest}} 对应照片中的白色，{{ui:lithophane.thickest}} 对应黑色。选择 {{ui:lithophane.tone.light}} 时，layerling 会选取合适的厚度，让亮灯后的画面看起来和照片一样。{{ui:lithophane.translucency}} 表示你的耗材能透过多少光：如果打印件的中间调比预览暗，就把它调低一点。
 - **{{ui:lithophane.glow}}** 让透光浮雕在 3D 视图中也显示亮灯时的样子。关闭它就能看到浮雕的起伏。
 
-{{ui:lithophane.addStand}}、{{ui:lithophane.addBase}} 和 {{ui:lithophane.addFrame}} 会在旁边放上相配的零件，可以直接打印。平面的透光浮雕会得到一个 {{ui:shape.lithophaneStand}}，插槽略微后倾；灯会得到一个底座，上面有卡住灯壁的凹槽，中间有放 LED 茶蜡灯的凹坑。在 {{ui:lithophaneStand.light}} 中可以改选 E27 或 E14 灯座；这时底座是空心的，后面留有电线出口，并且要倒过来打印。相框用旋转扣固定浮雕板，不用玻璃和背板。
+{{ui:lithophane.addStand}}、{{ui:lithophane.addBase}} 和 {{ui:lithophane.addFrame}} 会在旁边放上相配的零件，可以直接打印。平面的透光浮雕会得到一个 {{ui:shape.lithophaneStand}}，插槽略微后倾；灯会得到一个底座，上面有卡住灯壁的凹槽，中间有放 LED 茶蜡灯的凹坑。在 {{ui:lithophaneStand.light}} 中可以改选 E27 或 E14 灯座；这时底座是空心的，后面留有电线出口，并且要倒过来打印。相框用旋转扣固定浮雕板，不用玻璃和背板。弧形透光浮雕会得到一个带弧形插槽的底座，后面有圆形电池灯的灯座；请输入你的灯的{{ui:lithophaneStand.puck}}和{{ui:lithophaneStand.puckDepth}}。
 
 **打印：** 透光浮雕要竖着打印，不要平放：只有这样，明暗才会细腻，而不是一级一级的台阶。使用白色耗材、100 % 填充和不超过 0.12 mm 的层高，慢速打印，并加裙边。灯里只能用 LED 光源：蜡烛或发热的灯泡会使塑料熔化。
 

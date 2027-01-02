@@ -32,7 +32,7 @@ import {
   normalizeLithophaneSettings,
   type LithophaneSettings,
 } from "@/lib/lithophane/settings";
-import { LITHOPHANE_STAND_BUILD, LITHOPHANE_STAND_FORMS, LITHOPHANE_STAND_LIGHTS, LITHOPHANE_STAND_LIMITS, lithophaneStandBox, lithophaneStandPlan, normalizeLithophaneStandSettings, type LithophaneStandNumberKey, type LithophaneStandSettings } from "@/lib/lithophane/stand";
+import { LITHOPHANE_STAND_BUILD, LITHOPHANE_STAND_FORMS, LITHOPHANE_STAND_LIGHTS, LITHOPHANE_STAND_LIMITS, lithophaneStandBox, lithophaneStandLights, lithophaneStandPlan, normalizeLithophaneStandSettings, type LithophaneStandNumberKey, type LithophaneStandSettings } from "@/lib/lithophane/stand";
 import { lithophaneStandMesh } from "@/lib/lithophane/standMesh";
 import { lithophaneCrop, lithophaneLight, lithophaneThickness, lithophaneThicknessFor, seen } from "@/lib/lithophane/thickness";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
@@ -546,8 +546,8 @@ describe("what a lithophane is given beside it", () => {
       expect(plan.grooveOuter - plan.grooveInner, form).toBeCloseTo(3 + 2 * 0.3, 6);
       expect(plan.opening, form).toBe(40);
     }
-    // One that is bent stands by itself.
-    expect(lithophaneStandFor(lithophane({ photo: ramp, form: "curved" }))).toBeNull();
+    // One that is bent gets a bent foot with a light behind it.
+    expect(lithophaneStandFor(lithophane({ photo: ramp, form: "curved" }))).toMatchObject({ kind: "lithophaneStand", lithophaneStand: { form: "curved", light: "puck" } });
   });
 
   it("goes into the base's groove, a leaning wall and very round corners as well", () => {
@@ -650,7 +650,7 @@ describe("the stand of a lithophane", () => {
   it("is a closed body in every form, with every light, at the edges of its settings", () => {
     const sizes = [{}, { width: 200, depth: 60, height: 60 }, { width: 1, depth: 1, height: 1 }];
     for (const form of LITHOPHANE_STAND_FORMS) {
-      for (const light of form === "bar" ? (["none"] as const) : LITHOPHANE_STAND_LIGHTS) {
+      for (const light of form === "bar" ? (["none"] as const) : lithophaneStandLights(form)) {
         for (const extra of [{}, { lean: 0, play: 0, wall: 0.8, grip: 2, corner: 6 }, { lean: 25, play: 2, wall: 15, grip: 30, corner: 100 }]) {
           for (const size of sizes) {
             const shape = stand({ form, light, ...extra }, lithophaneStandBox({ width: 90, depth: 40, height: 18, ...size, lithophaneStand: { form, light, ...extra } }));
@@ -674,6 +674,55 @@ describe("the stand of a lithophane", () => {
       const slot = plan.section.filter(([z]) => Math.abs(z) < plan.depth / 2 - 0.5);
       expect(slot.length, String(lean)).toBeGreaterThanOrEqual(4);
     }
+  });
+
+  it("is a closed foot for a curved plate, whatever the bend, the plate's size and the light", () => {
+    for (const angle of [20, 60, 120, 179, 180, 181, 240, 320]) for (const radius of [8, 30, 46, 69, 150, 700]) for (const puck of [20, 76, 150]) for (const distance of [5, 60, 300]) {
+      const lithophaneStand = { form: "curved", angle, radius, puck, distance } as const, name = JSON.stringify(lithophaneStand);
+      const box = lithophaneStandBox({ lithophaneStand }), shape = stand(lithophaneStand, box);
+      expect(lithophaneStandBox({ ...box, lithophaneStand }), name).toEqual(box);
+      const { open, flat, size, volume } = check(lithophaneStandMesh(shape));
+      expect({ open, flat }, name).toEqual(closed);
+      expect(volume, name).toBeGreaterThan(0);
+      [box.width, box.height, box.depth].forEach((value, axis) => expect(Math.abs(size[axis] - value), name).toBeLessThan(0.05 + value * 1e-4));
+    }
+  }, 30_000);
+
+  it("fits the curved plate it is made for and holds the light behind it", () => {
+    for (const [angle, width] of [[120, 120], [120, 80], [60, 120], [200, 150], [20, 200]]) {
+      const plate = { kind: "lithophane", width, height: 120, lithophane: { form: "curved", angle } } as unknown as WorkplaneShape;
+      const box = lithophaneBox(plate), made = lithophaneStandFor({ ...plate, ...box, x: 0, z: 0, elevation: 0, rotation: 0 } as WorkplaneShape)!;
+      const plan = lithophaneStandPlan(made as WorkplaneShape), { radius, thickness } = lithophaneLayout(plate);
+      if (plan.kind !== "curved") throw new Error("curved");
+      expect(plan.radius).toBeCloseTo(radius, 1);
+      // The plate's front and back with half of the play on either side.
+      expect(plan.radii[2] - radius).toBeCloseTo(0.15, 1);
+      expect(radius - thickness - plan.radii[1]).toBeCloseTo(0.15, 1);
+      expect(plan.noRoom, `${angle} ${width}`).toBe(false);
+      expect(plan.holder!.pocketFront - plan.holder!.pocketBack).toBeCloseTo(31, 6);
+      expect(plan.holder!.pocket).toBe(38.5);
+      // The pocket has a floor, and the light shines at the plate.
+      expect(made.height - 38.5).toBeGreaterThanOrEqual(LITHOPHANE_STAND_BUILD.floor);
+      expect(plan.holder!.front).toBeLessThan(plan.centre + plan.radii[0]);
+    }
+    const narrow = { kind: "lithophane", width: 60, height: 90, x: 0, z: 0, elevation: 0, rotation: 0, lithophane: { form: "curved", angle: 300 } } as unknown as WorkplaneShape;
+    expect(lithophaneStandFor({ ...narrow, ...lithophaneBox(narrow) } as WorkplaneShape)!.lithophaneStand).toMatchObject({ form: "curved", light: "none" });
+  });
+
+  it("changes a curved foot's settings without changing the plate it fits, and another width fits another plate", () => {
+    const foot = stand({ form: "curved" }, lithophaneStandBox({ lithophaneStand: { form: "curved" } }));
+    const radiusOf = (shape: WorkplaneShape) => (lithophaneStandPlan(shape) as { radius: number }).radius;
+    const wider = canonicalizeShape({ ...foot, width: foot.width! * 1.5 });
+    expect(wider.width).toBeCloseTo(foot.width! * 1.5, 6);
+    expect(radiusOf(wider)).toBeGreaterThan(radiusOf(foot) * 1.4);
+    for (const change of [{ puck: 60 }, { angle: 90 }, { grip: 10 }, { light: "none" }, { distance: 40 }] as const) {
+      const next = canonicalizeShape({ ...wider, ...lithophaneStandSettingsPatch(wider, change) } as WorkplaneShape);
+      expect(radiusOf(next), JSON.stringify(change)).toBeCloseTo(radiusOf(wider), 6);
+    }
+    const bar = { ...foot, ...lithophaneStandSettingsPatch(foot, { form: "bar" }) } as WorkplaneShape;
+    expect(bar).toMatchObject({ width: 90, height: 14 });
+    expect(lithophaneStandSettingsPatch(bar, { form: "curved" }).lithophaneStand).toMatchObject({ light: "puck" });
+    expect(lithophaneStandPlan(stand({ form: "round", light: "puck" }, { width: 100, depth: 100 }))).toMatchObject({ opening: 77, noRoom: false });
   });
 
   it("keeps the lamp it fits when it gets more play, and grows for a socket", () => {

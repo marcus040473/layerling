@@ -1,6 +1,7 @@
 /**
  * What a lithophane stands on (Discussion #2976): a bar with a slot for a flat one, or a round or square base with a
- * groove a lamp's wall sits in and room for its light in the middle. Settings, limits and the measures that follow, as
+ * groove a lamp's wall sits in and room for its light in the middle, or a bent foot for a curved one with a holder for a
+ * puck light behind it. Settings, limits and the measures that follow, as
  * plain arithmetic; the mesh the view draws comes from standMesh.ts, the exact body from standSolid.ts.
  *
  * Frame: centred on x and z, standing on y = 0. A bar runs along x, its slot leaning back (towards -z) as it goes up.
@@ -8,9 +9,10 @@
  * Lengths are in millimetres.
  */
 
-export type LithophaneStandForm = "bar" | "round" | "square";
-/** What is in the middle of a lamp's base: a pocket for an LED tea light, a screw socket, a pocket of one's own size, or nothing. */
-export type LithophaneStandLight = "tealight" | "e27" | "e14" | "own" | "none";
+export type LithophaneStandForm = "bar" | "curved" | "round" | "square";
+/** What is in the middle of a lamp's base: a pocket for an LED tea light, a screw socket, a round battery light ("puck"),
+ * a pocket of one's own size, or nothing. Behind a curved plate there is a puck light or nothing. */
+export type LithophaneStandLight = "tealight" | "puck" | "e27" | "e14" | "own" | "none";
 
 export type LithophaneStandSettings = {
   form?: LithophaneStandForm;
@@ -26,12 +28,22 @@ export type LithophaneStandSettings = {
   light?: LithophaneStandLight;
   /** The pocket's own diameter, for the light "own". */
   opening?: number;
+  /** Curved: how far the plate goes round in degrees, and the radius of its front. */
+  angle?: number;
+  radius?: number;
+  /** A puck light's diameter and how thick it is. */
+  puck?: number;
+  puckDepth?: number;
+  /** Curved: how far the light stands behind the plate's middle. */
+  distance?: number;
 };
 
 export type NormalizedLithophaneStandSettings = Required<LithophaneStandSettings>;
 
-export const LITHOPHANE_STAND_FORMS: readonly LithophaneStandForm[] = ["bar", "round", "square"];
-export const LITHOPHANE_STAND_LIGHTS: readonly LithophaneStandLight[] = ["tealight", "e27", "e14", "own", "none"];
+export const LITHOPHANE_STAND_FORMS: readonly LithophaneStandForm[] = ["bar", "curved", "round", "square"];
+export const LITHOPHANE_STAND_LIGHTS: readonly LithophaneStandLight[] = ["tealight", "puck", "e27", "e14", "own", "none"];
+/** The lights a stand of this form can hold. */
+export const lithophaneStandLights = (form: LithophaneStandForm): readonly LithophaneStandLight[] => (form === "curved" ? ["puck", "none"] : LITHOPHANE_STAND_LIGHTS);
 
 /** Smallest and largest value of each number, and the step the panel moves it by. */
 export const LITHOPHANE_STAND_LIMITS = {
@@ -41,6 +53,11 @@ export const LITHOPHANE_STAND_LIMITS = {
   lean: [0, 25, 1],
   corner: [6, 100, 1],
   opening: [10, 200, 0.5],
+  angle: [20, 320, 1],
+  radius: [8, 3000, 0.5],
+  puck: [20, 150, 0.5],
+  puckDepth: [5, 80, 0.5],
+  distance: [5, 300, 1],
 } as const satisfies Record<string, readonly [number, number, number]>;
 
 export type LithophaneStandNumberKey = keyof typeof LITHOPHANE_STAND_LIMITS;
@@ -54,11 +71,17 @@ export const LITHOPHANE_STAND_DEFAULTS: NormalizedLithophaneStandSettings = {
   corner: 14,
   light: "tealight",
   opening: 40,
+  angle: 120,
+  radius: 69.3,
+  // Round battery lights are usually 3 inches across and 19 to 38 mm thick.
+  puck: 76,
+  puckDepth: 30,
+  distance: 60,
 };
 export const LITHOPHANE_STAND_KEYS = Object.keys(LITHOPHANE_STAND_DEFAULTS) as (keyof NormalizedLithophaneStandSettings)[];
 
 /** The openings of the lights: LED tea lights are 38 to 39 mm across, the sockets' as at the lampshades of the vase. */
-export const LITHOPHANE_STAND_OPENINGS: Record<Exclude<LithophaneStandLight, "own" | "none">, number> = { tealight: 40, e27: 41, e14: 29 };
+export const LITHOPHANE_STAND_OPENINGS: Record<Exclude<LithophaneStandLight, "own" | "puck" | "none">, number> = { tealight: 40, e27: 41, e14: 29 };
 
 /** Fixed measures of the way the stands are built. */
 export const LITHOPHANE_STAND_BUILD = {
@@ -76,6 +99,13 @@ export const LITHOPHANE_STAND_BUILD = {
   cableHeight: 7,
   /** A bar's top is at least this wide on each side of the slot. */
   land: 3,
+  /** A curved foot: the floor under its slot, which is also how thick the arms to the light's holder are, and how wide. */
+  curvedFloor: 4,
+  arm: 10,
+  /** A puck light's holder: room round the light in all, its walls, and how far the front wall reaches over the light's edge. */
+  puckPlay: 1,
+  holder: 2.4,
+  lip: 4,
 } as const;
 
 const clampNumber = (value: unknown, [min, max]: readonly [number, number, number], fallback: number) => {
@@ -93,6 +123,8 @@ export function normalizeLithophaneStandSettings(input?: LithophaneStandSettings
   for (const key of Object.keys(LITHOPHANE_STAND_LIMITS) as LithophaneStandNumberKey[]) out[key] = clampNumber(source[key], LITHOPHANE_STAND_LIMITS[key], LITHOPHANE_STAND_DEFAULTS[key]);
   out.form = oneOf(source.form, LITHOPHANE_STAND_FORMS, LITHOPHANE_STAND_DEFAULTS.form);
   out.light = oneOf(source.light, LITHOPHANE_STAND_LIGHTS, LITHOPHANE_STAND_DEFAULTS.light);
+  // Behind a curved plate stands a puck light, or none.
+  if (out.form === "curved" && out.light !== "none") out.light = "puck";
   return out;
 }
 
@@ -147,7 +179,39 @@ export type LithophaneBasePlan = {
   noRoom: boolean;
 };
 
-export type LithophaneStandPlan = LithophaneBarPlan | LithophaneBasePlan;
+/** Seen from above, the plate's middle of curvature lies on the z axis at `centre`; its front is towards +z. */
+export type LithophaneCurvedPlan = {
+  kind: "curved";
+  width: number;
+  depth: number;
+  height: number;
+  /** The front's radius of the plate that fits, how far it goes round (radians), and the foot's four walls from the inside out. */
+  radius: number;
+  angle: number;
+  radii: [number, number, number, number];
+  centre: number;
+  foot: number;
+  slotFloor: number;
+  /** The light's holder: a block as high as the stand with a half round pocket, open to the top, and a smaller one towards the plate. */
+  holder: {
+    half: number;
+    /** From the back to the front: the block, the pocket, and the front wall's two faces. */
+    back: number;
+    pocketBack: number;
+    pocketFront: number;
+    front: number;
+    pocket: number;
+    window: number;
+    arms: [number, number];
+    armHeight: number;
+    /** As built: where the light does not fit at the distance asked, the nearest at which it does. */
+    distance: number;
+  } | null;
+  /** Whether there is no place for the light asked for. */
+  noRoom: boolean;
+};
+
+export type LithophaneStandPlan = LithophaneBarPlan | LithophaneBasePlan | LithophaneCurvedPlan;
 
 const finite = (value: number | undefined, fallback: number) => (typeof value === "number" && Number.isFinite(value) && value > 0 ? value : fallback);
 /** Hundredths: measures that come from an angle stay readable. */
@@ -195,18 +259,94 @@ function barPlan(shape: StandFrame, settings: NormalizedLithophaneStandSettings)
   return { kind: "bar", width, depth, height, section: clean.map(([z, y]) => [round(z), round(y)]), slot, grip };
 }
 
+/** How wide an arc of this outer radius is. */
+const arcWidth = (radius: number, angle: number) => radius * (angle >= Math.PI ? 2 : 2 * Math.sin(angle / 2));
+
+function curvedPlan(shape: StandFrame, settings: NormalizedLithophaneStandSettings): LithophaneCurvedPlan {
+  const build = LITHOPHANE_STAND_BUILD;
+  const { wall, play, grip, distance: asked } = settings;
+  const angle = (settings.angle * Math.PI) / 180;
+  const light = settings.light === "puck", pocket = (settings.puck + build.puckPlay) / 2;
+  const half = pocket + build.holder, leastWidth = light ? 2 * half : 0;
+  // What the foot takes outside the plate's front, and the least radius that leaves a point of room inside it.
+  const outside = play / 2 + build.rim, leastRadius = wall + play / 2 + build.rim + 1;
+  const natural = (radius: number) => Math.max(leastWidth, arcWidth(radius + outside, angle));
+  const given = Math.max(settings.radius, leastRadius);
+  let radius = given;
+  // Without room for its light the foot is only as wide as its arc.
+  const own = [natural(given), arcWidth(given + outside, angle)];
+  // Pulled to another width the foot fits another plate; as wide as its settings make it, it is theirs.
+  if (shape.width !== undefined && Number.isFinite(shape.width) && own.every((width) => Math.abs(shape.width! - width) > 0.01)) {
+    radius = Math.max(leastRadius, Math.max(shape.width, leastWidth) / arcWidth(1, angle) - outside);
+  }
+  const inner = radius - wall;
+  const radii: [number, number, number, number] = [inner - play / 2 - build.rim, inner - play / 2, radius + play / 2, radius + outside];
+  const slotFloor = build.curvedFloor;
+  let holder: LithophaneCurvedPlan["holder"] = null;
+  if (light) {
+    const reach = radii[0] * Math.sin(Math.min(Math.PI, angle) / 2) * 0.95;
+    const far = Math.min(half - 1, reach), near = Math.max(1, far - build.arm);
+    const deep = build.holder + settings.puckDepth + build.puckPlay + build.holder;
+    /** Whether the block stands clear of the foot, with its arms reaching forward to it. */
+    const clear = (distance: number) => {
+      const front = inner - distance, back = front - deep;
+      if (far < near + 2 || front > Math.sqrt(radii[0] ** 2 - far ** 2) - 1) return false;
+      if (angle > Math.PI) return Math.hypot(half, Math.max(Math.abs(front), Math.abs(back))) < radii[0] - 1;
+      // Seen from the middle of curvature no point of its outline lies within the foot.
+      for (let k = 0; k <= 40; k += 1) {
+        const points = [[half, back + (deep * k) / 40], [(half * k) / 40, front], [(half * k) / 40, back]];
+        for (const [x, z] of points) {
+          const away = Math.hypot(x, z);
+          if (away > radii[0] - 1 && away < radii[3] + 1 && Math.abs(Math.atan2(x, z)) < angle / 2 + 1 / Math.max(1, away)) return false;
+        }
+      }
+      return true;
+    };
+    const [least, most] = LITHOPHANE_STAND_LIMITS.distance;
+    let distance: number | null = null;
+    for (let step = 0; step <= most && distance === null; step += 0.5) {
+      for (const tried of [asked + step, asked - step]) if (distance === null && tried >= least && tried <= most && clear(tried)) distance = tried;
+    }
+    if (distance !== null) {
+      const front = inner - distance;
+      holder = { half, back: front - deep, pocketBack: front - deep + build.holder, pocketFront: front - build.holder, front, pocket, window: Math.max(2, pocket - build.lip), arms: [near, far], armHeight: build.curvedFloor, distance };
+    }
+  }
+  const foot = grip + slotFloor;
+  const height = Math.max(finite(shape.height, 0), holder ? Math.max(foot, pocket + build.floor) : foot);
+  const front = radii[3];
+  const ends = (angle >= Math.PI ? radii[3] : radii[0]) * Math.cos(angle / 2);
+  const back = Math.min(ends, holder?.back ?? ends);
+  const centre = -(front + back) / 2;
+  if (holder) holder = { ...holder, back: holder.back + centre, pocketBack: holder.pocketBack + centre, pocketFront: holder.pocketFront + centre, front: holder.front + centre };
+  return {
+    kind: "curved",
+    width: Math.max(holder ? 2 * half : 0, arcWidth(radii[3], angle)),
+    depth: front - back,
+    height,
+    radius,
+    angle,
+    radii,
+    centre,
+    foot: holder ? foot : height,
+    slotFloor: holder ? slotFloor : height - grip,
+    holder,
+    noRoom: light && !holder,
+  };
+}
+
 function basePlan(shape: StandFrame, settings: NormalizedLithophaneStandSettings): LithophaneBasePlan {
   const build = LITHOPHANE_STAND_BUILD;
   const square = settings.form === "square";
   const socket = settings.light === "e27" || settings.light === "e14";
-  const pocket = settings.light === "tealight" || settings.light === "own";
+  const pocket = settings.light === "tealight" || settings.light === "own" || settings.light === "puck";
   const { wall, play, grip } = settings;
   // Inside the groove at least `core` stays, less than the narrowest lamp leaves free (settings.ts): any lamp finds its base.
   const least = 2 * (build.rim + 2 * play + wall + build.core);
   const width = Math.max(finite(shape.width ?? shape.size, 86), least);
   const outer = width / 2, lamp = width - 2 * (build.rim + play);
   const grooveOuter = outer - build.rim, grooveInner = grooveOuter - 2 * play - wall;
-  const asked = pocket || socket ? (settings.light === "own" ? settings.opening : LITHOPHANE_STAND_OPENINGS[settings.light as "tealight" | "e27" | "e14"]) : 0;
+  const asked = pocket || socket ? (settings.light === "own" ? settings.opening : settings.light === "puck" ? settings.puck + build.puckPlay : LITHOPHANE_STAND_OPENINGS[settings.light as "tealight" | "e27" | "e14"]) : 0;
   const noRoom = asked > 0 && asked / 2 > grooveInner - build.inner;
   const opening = noRoom ? 0 : asked;
   const hollowed = socket && !noRoom;
@@ -240,7 +380,7 @@ function basePlan(shape: StandFrame, settings: NormalizedLithophaneStandSettings
 /** Every measure of a stand in its box. */
 export function lithophaneStandPlan(shape: StandFrame): LithophaneStandPlan {
   const settings = normalizeLithophaneStandSettings(shape.lithophaneStand);
-  return settings.form === "bar" ? barPlan(shape, settings) : basePlan(shape, settings);
+  return settings.form === "bar" ? barPlan(shape, settings) : settings.form === "curved" ? curvedPlan(shape, settings) : basePlan(shape, settings);
 }
 
 /** The box a stand has with this size: never too small for its slot, and a lamp's base as deep as it is wide. */
@@ -251,7 +391,12 @@ export function lithophaneStandBox(shape: StandFrame): { width: number; depth: n
 
 /** The size a new stand of this form starts with; a base with a socket is higher, for the socket and its cable. */
 export function lithophaneStandStart(settings: LithophaneStandSettings): { width: number; depth: number; height: number } {
-  const { form, light } = normalizeLithophaneStandSettings(settings);
+  const normalized = normalizeLithophaneStandSettings(settings), { form, light } = normalized;
+  if (form === "curved") {
+    // The light a little above the plate the stand stands on, so more of it reaches the picture.
+    const height = light === "puck" ? normalized.puck / 2 + 15 : undefined;
+    return lithophaneStandBox({ height, lithophaneStand: normalized });
+  }
   if (form === "bar") return { width: 90, depth: 36, height: 14 };
   return { width: 85.4, depth: 85.4, height: light === "e27" || light === "e14" ? 36 : 18 };
 }
