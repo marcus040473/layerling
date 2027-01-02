@@ -2396,6 +2396,15 @@ function boundsIntersectRect(bounds: NonNullable<ReturnType<typeof shapeScreenBo
   return bounds.maxX >= rect.left && bounds.minX <= rect.right && bounds.maxY >= rect.top && bounds.minY <= rect.bottom;
 }
 
+function shapeMapById(shapes: readonly WorkplaneShape[]): Map<string, WorkplaneShape> {
+  const byId = new Map<string, WorkplaneShape>();
+  for (let i = 0; i < shapes.length; i += 1) {
+    const shape = shapes[i];
+    if (!byId.has(shape.id)) byId.set(shape.id, shape);
+  }
+  return byId;
+}
+
 /**
  * Whether any triangle of the body, as drawn, touches the rectangle (canvas
  * pixels). Null when the body has no surface to test - a measuring tool made
@@ -2408,6 +2417,7 @@ export function shapeGeometryTouchesScreenRect(state: ThreeState, shapeId: strin
   state.camera.updateMatrixWorld();
   const viewProjection = new THREE.Matrix4().multiplyMatrices(state.camera.projectionMatrix, state.camera.matrixWorldInverse);
   const matrix = new THREE.Matrix4();
+  const modelView = new THREE.Matrix4();
   const clipPlanes = activeClippingPlanes(state);
   const perspective = state.camera instanceof THREE.PerspectiveCamera;
   const camInv = perspective ? state.camera.matrixWorldInverse.elements : null;
@@ -2422,6 +2432,92 @@ export function shapeGeometryTouchesScreenRect(state: ThreeState, shapeId: strin
     tested = true;
     const mw = child.matrixWorld.elements;
     const e = matrix.multiplyMatrices(viewProjection, child.matrixWorld).elements;
+    const index = geometry.index;
+    const total = index ? index.count : position.count;
+    const start = Math.max(0, Math.floor(geometry.drawRange.start || 0));
+    const end = Math.min(total, Number.isFinite(geometry.drawRange.count) ? start + Math.floor(geometry.drawRange.count) : total);
+
+    // Fast streaming path for non-indexed unclipped meshes (including large STL/3MF imports):
+    // avoids allocating multi-MB per-vertex buffers and short-circuits on the first touching triangle.
+    if (!index && clipPlanes.length === 0) {
+      const halfW = canvas.width * 0.5;
+      const halfH = canvas.height * 0.5;
+      const cmv = camInv ? modelView.multiplyMatrices(state.camera.matrixWorldInverse, child.matrixWorld).elements : null;
+      const e0 = e[0], e1 = e[1], e3 = e[3];
+      const e4 = e[4], e5 = e[5], e7 = e[7];
+      const e8 = e[8], e9 = e[9], e11 = e[11];
+      const e12 = e[12], e13 = e[13], e15 = e[15];
+      const c2 = cmv ? cmv[2] : 0;
+      const c6 = cmv ? cmv[6] : 0;
+      const c10 = cmv ? cmv[10] : 0;
+      const c14 = cmv ? cmv[14] : 0;
+      const directArray = !(position instanceof THREE.InterleavedBufferAttribute) && !position.normalized && position.itemSize >= 3
+        ? (position.array as ArrayLike<number>)
+        : null;
+      const stride = position.itemSize;
+      for (let corner = start; corner + 2 < end; corner += 3) {
+        let x0: number, y0: number, z0: number;
+        if (directArray) {
+          const o0 = corner * stride;
+          x0 = directArray[o0];
+          y0 = directArray[o0 + 1];
+          z0 = directArray[o0 + 2];
+        } else {
+          x0 = position.getX(corner);
+          y0 = position.getY(corner);
+          z0 = position.getZ(corner);
+        }
+        if (cmv && !(-(c2 * x0 + c6 * y0 + c10 * z0 + c14) > 1e-6)) continue;
+        const w0 = e3 * x0 + e7 * y0 + e11 * z0 + e15;
+        if (!(w0 > 1e-9)) continue;
+
+        let x1: number, y1: number, z1: number;
+        if (directArray) {
+          const o1 = (corner + 1) * stride;
+          x1 = directArray[o1];
+          y1 = directArray[o1 + 1];
+          z1 = directArray[o1 + 2];
+        } else {
+          x1 = position.getX(corner + 1);
+          y1 = position.getY(corner + 1);
+          z1 = position.getZ(corner + 1);
+        }
+        if (cmv && !(-(c2 * x1 + c6 * y1 + c10 * z1 + c14) > 1e-6)) continue;
+        const w1 = e3 * x1 + e7 * y1 + e11 * z1 + e15;
+        if (!(w1 > 1e-9)) continue;
+
+        let x2: number, y2: number, z2: number;
+        if (directArray) {
+          const o2 = (corner + 2) * stride;
+          x2 = directArray[o2];
+          y2 = directArray[o2 + 1];
+          z2 = directArray[o2 + 2];
+        } else {
+          x2 = position.getX(corner + 2);
+          y2 = position.getY(corner + 2);
+          z2 = position.getZ(corner + 2);
+        }
+        if (cmv && !(-(c2 * x2 + c6 * y2 + c10 * z2 + c14) > 1e-6)) continue;
+        const w2 = e3 * x2 + e7 * y2 + e11 * z2 + e15;
+        if (!(w2 > 1e-9)) continue;
+
+        const invW0 = 1 / w0;
+        const invW1 = 1 / w1;
+        const invW2 = 1 / w2;
+        const sx0 = ((e0 * x0 + e4 * y0 + e8 * z0 + e12) * invW0 + 1) * halfW;
+        const sy0 = (1 - (e1 * x0 + e5 * y0 + e9 * z0 + e13) * invW0) * halfH;
+        const sx1 = ((e0 * x1 + e4 * y1 + e8 * z1 + e12) * invW1 + 1) * halfW;
+        const sy1 = (1 - (e1 * x1 + e5 * y1 + e9 * z1 + e13) * invW1) * halfH;
+        const sx2 = ((e0 * x2 + e4 * y2 + e8 * z2 + e12) * invW2 + 1) * halfW;
+        const sy2 = (1 - (e1 * x2 + e5 * y2 + e9 * z2 + e13) * invW2) * halfH;
+        if (triangleTouchesRect(sx0, sy0, sx1, sy1, sx2, sy2, rect)) {
+          touches = true;
+          return;
+        }
+      }
+      return;
+    }
+
     // Every vertex once: screen x and y, whether it is behind the camera, and world coordinates when clipped.
     const screen = new Float32Array(position.count * 2);
     const behind = new Uint8Array(position.count);
@@ -2463,10 +2559,6 @@ export function shapeGeometryTouchesScreenRect(state: ThreeState, shapeId: strin
         (1 - (vp[1] * wx + vp[5] * wy + vp[9] * wz + vp[13]) / w) / 2 * canvas.height,
       ];
     };
-    const index = geometry.index;
-    const total = index ? index.count : position.count;
-    const start = Math.max(0, Math.floor(geometry.drawRange.start || 0));
-    const end = Math.min(total, Number.isFinite(geometry.drawRange.count) ? start + Math.floor(geometry.drawRange.count) : total);
     for (let corner = start; corner + 2 < end; corner += 3) {
       const a = index ? index.getX(corner) : corner;
       const b = index ? index.getX(corner + 1) : corner + 1;
@@ -4682,13 +4774,20 @@ export function WorkplaneViewport({
     }
   }, [clearOriginDimensions, refreshOriginDimensions]);
 
+  /** The shapes one move of a handle changes, given in one go (Antigravity, round 22); in turn where the editor takes no batch. */
+  const updateShapeBatch = useCallback((changes: readonly { id: string; patch: ShapeUpdatePatch }[]) => {
+    if (onUpdateShapeBatch) onUpdateShapeBatch(changes);
+    else changes.forEach(({ id, patch }) => onUpdateShape(id, patch));
+  }, [onUpdateShape, onUpdateShapeBatch]);
+
   /** A typed way up or down for what the lift arrow just moved (#979); minus goes down. */
   const commitLiftDimension = useCallback(
     (rawValue: string) => {
       const session = moveDimensionSessionRef.current;
       const lift = session?.lift;
       const typed = parseMeasureMm(rawValue);
-      if (!session || !lift || !Number.isFinite(typed) || lift.items.some((item) => shapesRef.current.find((entry) => entry.id === item.id)?.locked)) {
+      const byId = lift ? shapeMapById(shapesRef.current) : null;
+      if (!session || !lift || !byId || !Number.isFinite(typed) || lift.items.some((item) => byId.get(item.id)?.locked)) {
         return;
       }
       // No body goes below the lowest or above the highest elevation the lift arrow allows.
@@ -4706,14 +4805,17 @@ export function WorkplaneViewport({
       lift.delta = clamp(typed, minimum, maximum);
 
       onInteractionActiveChange?.(true);
-      lift.items.forEach((item) => {
+      updateShapeBatch(lift.items.map((item) => {
         const centerY = item.centerY + lift.axis.y * lift.delta;
-        onUpdateShape(item.id, {
-          x: cleanNearZero(item.centerX + lift.axis.x * lift.delta, 0.0005),
-          z: cleanNearZero(item.centerZ + lift.axis.z * lift.delta, 0.0005),
-          elevation: cleanNearZero(clamp(centerY - item.height / 2, MIN_ELEVATION, MAX_ELEVATION), 0.0005),
-        });
-      });
+        return {
+          id: item.id,
+          patch: {
+            x: cleanNearZero(item.centerX + lift.axis.x * lift.delta, 0.0005),
+            z: cleanNearZero(item.centerZ + lift.axis.z * lift.delta, 0.0005),
+            elevation: cleanNearZero(clamp(centerY - item.height / 2, MIN_ELEVATION, MAX_ELEVATION), 0.0005),
+          },
+        };
+      }));
       onInteractionActiveChange?.(false);
       if (threeRef.current) {
         syncMoveDimensionOverlay(
@@ -4727,7 +4829,7 @@ export function WorkplaneViewport({
         threeRef.current.needsRender = true;
       }
     },
-    [onInteractionActiveChange, onUpdateShape],
+    [onInteractionActiveChange, updateShapeBatch],
   );
 
   const commitMoveDimension = useCallback(
@@ -4740,7 +4842,8 @@ export function WorkplaneViewport({
       // A typed Y move counts towards the back (#182); inside it moves along minus z.
       const typed = parseMeasureMm(rawValue);
       const value = axis === "z" ? insideZ(typed) : typed;
-      if (!session || !Number.isFinite(value) || session.items.some((item) => shapesRef.current.find((entry) => entry.id === item.id)?.locked)) {
+      const byId = session ? shapeMapById(shapesRef.current) : null;
+      if (!session || !byId || !Number.isFinite(value) || session.items.some((item) => byId.get(item.id)?.locked)) {
         return;
       }
 
@@ -4754,12 +4857,13 @@ export function WorkplaneViewport({
       }
 
       onInteractionActiveChange?.(true);
-      session.items.forEach((item) => {
-        onUpdateShape(item.id, {
+      updateShapeBatch(session.items.map((item) => ({
+        id: item.id,
+        patch: {
           x: item.startX + session.deltaX,
           z: item.startZ + session.deltaZ,
-        });
-      });
+        },
+      })));
       onInteractionActiveChange?.(false);
       if (threeRef.current) {
         syncMoveDimensionOverlay(
@@ -4773,7 +4877,7 @@ export function WorkplaneViewport({
         threeRef.current.needsRender = true;
       }
     },
-    [commitLiftDimension, onInteractionActiveChange, onUpdateShape],
+    [commitLiftDimension, onInteractionActiveChange, updateShapeBatch],
   );
 
   // The arrow keys show their way in the movement dimensions as a drag does, added up over the
@@ -7656,11 +7760,12 @@ export function WorkplaneViewport({
       const ids = selectedIdsRef.current;
       const activeWorkplane = placementWorkplaneRef.current;
       const frame = selectionFrameForShapes(shapesRef.current, ids, activeWorkplane);
-      const shape = frame?.singleShape ?? shapesRef.current.find((entry) => entry.id === ids[0]);
-      if (!frame || !shape || ids.length === 0 || ids.some((id) => shapesRef.current.find((entry) => entry.id === id)?.locked)) {
+      const shapesById = shapeMapById(shapesRef.current);
+      const shape = frame?.singleShape ?? shapesById.get(ids[0]);
+      if (!frame || !shape || ids.length === 0 || ids.some((id) => shapesById.get(id)?.locked)) {
         return;
       }
-      if ((kind === "scale" || kind === "height") && ids.some((id) => holdsShapeLock(shapesRef.current.find((entry) => entry.id === id)))) {
+      if ((kind === "scale" || kind === "height") && ids.some((id) => holdsShapeLock(shapesById.get(id)))) {
         return;
       }
 
@@ -7757,7 +7862,7 @@ export function WorkplaneViewport({
       const slideFlat = kind === "slide" && !moveWorkplane && isWorldHorizontalWorkplane(activeWorkplane);
       const slideMoving = slideFlat && workspaceRef.current.objectSnap
         ? unionSnapBox(frame.ids.flatMap((id) => {
-            const entry = shapesRef.current.find((candidate) => candidate.id === id);
+            const entry = shapesById.get(id);
             return entry ? [worldSnapBox(entry)] : [];
           }))
         : null;
@@ -7820,7 +7925,7 @@ export function WorkplaneViewport({
         pointerId: event.pointerId,
         startShape: { ...shape },
         items: frame.ids
-          .map((id) => shapesRef.current.find((entry) => entry.id === id))
+          .map((id) => shapesById.get(id))
           .filter((entry): entry is WorkplaneShape => Boolean(entry))
           .map(transformDragItem),
         companions: companionItems(shapesRef.current, ids),
@@ -8078,12 +8183,6 @@ export function WorkplaneViewport({
     noteForwardedWheel(copy, source);
     canvas.dispatchEvent(copy);
   }, []);
-
-  /** The shapes one move of a handle changes, given in one go (Antigravity, round 22); in turn where the editor takes no batch. */
-  const updateShapeBatch = useCallback((changes: readonly { id: string; patch: ShapeUpdatePatch }[]) => {
-    if (onUpdateShapeBatch) onUpdateShapeBatch(changes);
-    else changes.forEach(({ id, patch }) => onUpdateShape(id, patch));
-  }, [onUpdateShape, onUpdateShapeBatch]);
 
   const updateTransform = useCallback(
     (clientX: number, clientY: number, shiftKey = false, altKeyPressed = false) => {
@@ -8703,7 +8802,10 @@ export function WorkplaneViewport({
   }, []);
 
   // The selected bodies the sizes on screen belong to: the visible ones, however many hidden ones are selected with them.
-  const sizedBodies = useCallback(() => measuredOf(selectedIdsRef.current.flatMap((id) => shapesRef.current.find((entry) => entry.id === id) ?? [])), []);
+  const sizedBodies = useCallback(() => {
+    const byId = shapeMapById(shapesRef.current);
+    return measuredOf(selectedIdsRef.current.flatMap((id) => byId.get(id) ?? []));
+  }, []);
   // The body whose held edge a size box remembers.
   const resizeAnchorId = useCallback(() => {
     const sized = sizedBodies();
@@ -8931,8 +9033,9 @@ export function WorkplaneViewport({
       // In millimetres already: as text they were read again in the workspace unit (2 in became 50.8 in).
       ? (["width", "depth", "height"] as const).map((axis) => ({ axis, text: "", mm: (axis === "width" ? frame.width : axis === "depth" ? frame.depth : frame.height) * factor }))
       : typed;
+    const byId = shapeMapById(shapesRef.current);
     const items: TransformDragItem[] = frame.ids
-      .map((id) => shapesRef.current.find((entry) => entry.id === id))
+      .map((id) => byId.get(id))
       .filter((entry): entry is WorkplaneShape => Boolean(entry))
       .map((entry) => ({ id: entry.id, startShape: { ...entry }, startCenter: shapeCenter(entry), startQuaternion: quaternionForShape(entry) }));
     // Hidden bodies of the selection grow by the same factors, but the limits go by the visible ones.
@@ -9357,8 +9460,9 @@ export function WorkplaneViewport({
   // The angle the field at a rotation arrow opens with; a tick of the wheel counts on from it.
   const rotationEditBase = useCallback((axis: RotationAxis) => {
     // The angle is that of what is seen; hidden bodies of the selection only go along (see commitRotationEdit).
+    const byId = shapeMapById(shapesRef.current);
     const visible = selectedIdsRef.current
-      .map((id) => shapesRef.current.find((entry) => entry.id === id))
+      .map((id) => byId.get(id))
       .filter((entry): entry is WorkplaneShape => Boolean(entry && !entry.hidden));
     const shape = visible.length === 1 ? visible[0] : null;
     // About an axis of the plate a body has no angle of its own: the field starts at 0 and turns it by what is typed.
@@ -9424,8 +9528,9 @@ export function WorkplaneViewport({
       const plate = workspaceRef.current.rotationArrowsOnPlate
         ? selectionFrameForShapes(shapesRef.current, selectedIdsRef.current, placementWorkplaneRef.current, true)
         : null;
+      const byId = shapeMapById(shapesRef.current);
       // The bodies the angle belongs to; a hidden one of the selection goes along, as at a drag of the arrow.
-      const turned = selectedIdsRef.current.filter((id) => !shapesRef.current.find((entry) => entry.id === id)?.hidden);
+      const turned = selectedIdsRef.current.filter((id) => !byId.get(id)?.hidden);
       // The frame the arrows stand in: computed once, before the first body turns, so every body turns the same way.
       const frame = plate ? null : selectionFrameForShapes(shapesRef.current, selectedIdsRef.current, placementWorkplaneRef.current);
       const drawn = plate ?? frame;
@@ -9433,7 +9538,7 @@ export function WorkplaneViewport({
         ? turnCentreForFrame(drawn, shapesRef.current, placementWorkplaneRef.current, Boolean(plate))
         : null;
       const turn = (id: string) => {
-        const shape = shapesRef.current.find((entry) => entry.id === id);
+        const shape = byId.get(id);
         const rotationPatch = rotationPatchForAxis(edit.axis, value);
         if (plate && shape) {
           const delta = new THREE.Quaternion().setFromAxisAngle(rotationAxisVectorForFrame(edit.handleKey, plate), THREE.MathUtils.degToRad(value));
@@ -9473,7 +9578,7 @@ export function WorkplaneViewport({
         const delta = quaternionForShape({ ...shape, ...rotationPatch }).multiply(startQuaternion.clone().invert());
         onUpdateShape(id, { ...rotatedGeometryShapePatch(shape, delta, pivot), bakeTransform: true });
       };
-      const lone = turned.length === 1 ? shapesRef.current.find((entry) => entry.id === turned[0]) : undefined;
+      const lone = turned.length === 1 ? byId.get(turned[0]) : undefined;
       const change = plate ? value : typedTurnChange(value, lone ? typedTurnBase(lone, edit.axis, placementWorkplaneIsBase(placementWorkplaneRef.current)) : 0);
       const alongTurn = drawn && change !== 0
         ? typedTurnCompanions(
@@ -10134,7 +10239,8 @@ export function WorkplaneViewport({
     x: number,
     y: number,
   ) => {
-    if (shapeIds.some((id) => shapesRef.current.find((entry) => entry.id === id)?.locked)) return;
+    const byId = shapeMapById(shapesRef.current);
+    if (shapeIds.some((id) => byId.get(id)?.locked)) return;
     const shown = formatMeasure(value, workspaceRef.current.accuracy);
     rulerCoordinateEditedRef.current = false;
     setRulerCoordinateEditing({
@@ -11301,11 +11407,12 @@ export function WorkplaneViewport({
         const scaleFootPlane = scaleDrag?.foot;
         const scaleStartPoint = scalePlane ? resizePlanePoint(event.clientX, event.clientY, scalePlane, scaleFootPlane) ?? undefined : undefined;
         const point = scalePlane ? scaleStartPoint : toPlanePoint(event.clientX, event.clientY);
-        const selectionHeld = selectedIdsRef.current.some((id) => shapesRef.current.find((entry) => entry.id === id)?.locked);
+        const byId = shapeMapById(shapesRef.current);
+        const selectionHeld = selectedIdsRef.current.some((id) => byId.get(id)?.locked);
         if (!shape || !frame || shape.locked || selectionHeld || (!point && handle.kind !== "height" && handle.kind !== "lift" && handle.kind !== "rotate")) {
           return;
         }
-        if ((handle.kind === "scale" || handle.kind === "height") && selectedIdsRef.current.some((id) => holdsShapeLock(shapesRef.current.find((entry) => entry.id === id)))) {
+        if ((handle.kind === "scale" || handle.kind === "height") && selectedIdsRef.current.some((id) => holdsShapeLock(byId.get(id)))) {
           return;
         }
         const handlesLowerSide = handle.handleKey === "bottom-height" || handle.handleKey === "lower-shape";
@@ -11380,7 +11487,7 @@ export function WorkplaneViewport({
           pointerId: event.pointerId,
           startShape: { ...shape },
           items: frame.ids
-            .map((id) => shapesRef.current.find((entry) => entry.id === id))
+            .map((id) => byId.get(id))
             .filter((entry): entry is WorkplaneShape => Boolean(entry))
             .map(transformDragItem),
           companions: companionItems(shapesRef.current, selectedIdsRef.current),
@@ -11559,14 +11666,15 @@ export function WorkplaneViewport({
         return;
       }
       const dragIds = alreadySelected && selectedIdsSnapshot.length > 1 ? selectedIdsSnapshot : [id];
+      const byId = shapeMapById(shapesRef.current);
       // One locked shape holds the whole selection still, as the handles and the arrow keys do.
-      if (dragIds.some((dragId) => shapesRef.current.find((entry) => entry.id === dragId)?.locked)) {
+      if (dragIds.some((dragId) => byId.get(dragId)?.locked)) {
         return;
       }
       capturePointer(event.currentTarget, event.pointerId);
       const items = dragIds
         .map<DragItem | null>((dragId) => {
-          const dragShape = shapesRef.current.find((entry) => entry.id === dragId);
+          const dragShape = byId.get(dragId);
           if (!dragShape || dragShape.locked) {
             return null;
           }
@@ -12614,10 +12722,13 @@ export function WorkplaneViewport({
         if (transform.duplicate && transform.hasMoved) {
           // The shapes that are left stood in for the copies: back to where they began (#2403).
           clearMoveDimensions();
-          movingItems(transform).forEach((item) => onUpdateShape(item.id, {
-            x: item.startShape.x, z: item.startShape.z, elevation: item.startShape.elevation,
-            rotation: item.startShape.rotation, rotationX: item.startShape.rotationX, rotationZ: item.startShape.rotationZ,
-          }));
+          updateShapeBatch(movingItems(transform).map((item) => ({
+            id: item.id,
+            patch: {
+              x: item.startShape.x, z: item.startShape.z, elevation: item.startShape.elevation,
+              rotation: item.startShape.rotation, rotationX: item.startShape.rotationX, rotationZ: item.startShape.rotationZ,
+            },
+          })));
         }
         setPinnedRotationWheelView(null);
         if (transform.kind === "lift") {
@@ -12680,9 +12791,10 @@ export function WorkplaneViewport({
             // for one: what was selected leaves the selection, the rest joins.
             const boxed = new Set(selected);
             const current = selectedIdsRef.current;
+            const currentSet = new Set(current);
             onSelectShape([
               ...current.filter((id) => !boxed.has(id)),
-              ...selected.filter((id) => !current.includes(id)),
+              ...selected.filter((id) => !currentSet.has(id)),
             ]);
           } else {
             onSelectShape(selected);
@@ -12751,17 +12863,22 @@ export function WorkplaneViewport({
           onDuplicateShapesMoved?.(drag.items.map((item) => item.id), delta);
         }
       }
-      else drag.items.forEach((item) => {
-        if (item.visual && item.hadPreviewSimplified) {
-          setComplexEdgeVisibility(item.visual, true);
-        }
-        if (item.follows) return;
-        const shape = shapesRef.current.find((entry) => entry.id === item.id);
-        if (shape && (shape.x !== item.nextX || shape.z !== item.nextZ || (shape.elevation ?? 0) !== item.nextElevation)) {
-          movedShape = true;
-          onUpdateShape(item.id, { x: item.nextX, z: item.nextZ, elevation: item.nextElevation });
-        }
-      });
+      else {
+        const byId = shapeMapById(shapesRef.current);
+        const dragChanges: { id: string; patch: ShapeUpdatePatch }[] = [];
+        drag.items.forEach((item) => {
+          if (item.visual && item.hadPreviewSimplified) {
+            setComplexEdgeVisibility(item.visual, true);
+          }
+          if (item.follows) return;
+          const shape = byId.get(item.id);
+          if (shape && (shape.x !== item.nextX || shape.z !== item.nextZ || (shape.elevation ?? 0) !== item.nextElevation)) {
+            movedShape = true;
+            dragChanges.push({ id: item.id, patch: { x: item.nextX, z: item.nextZ, elevation: item.nextElevation } });
+          }
+        });
+        if (dragChanges.length > 0) updateShapeBatch(dragChanges);
+      }
 
       if (!movedShape && drag.toggleOnClick) onSelectShape(drag.primaryId, "toggle");
       // A click between the parts of a group clears the selection, as on empty space anywhere.
@@ -12794,7 +12911,7 @@ export function WorkplaneViewport({
       }
       onInteractionActiveChange?.(false);
     },
-    [cancelGestureForCamera, clearMoveDimensions, onAlignAnchorChange, onCancelInteraction, onDuplicateShapesMoved, onInteractionActiveChange, onSelectShape, onUpdateShape, rememberResizeAnchor, setMarqueeFromState, settleSlide, shapesInMarquee, suppressCornerEditAfterDrag, suppressLiftEditAfterDrag, onShapeContextMenu, pickShape, shapeStackAt, menuPointsAt, insideSelectionFrame],
+    [cancelGestureForCamera, clearMoveDimensions, onAlignAnchorChange, onCancelInteraction, onDuplicateShapesMoved, onInteractionActiveChange, onSelectShape, rememberResizeAnchor, setMarqueeFromState, settleSlide, shapesInMarquee, suppressCornerEditAfterDrag, suppressLiftEditAfterDrag, onShapeContextMenu, pickShape, shapeStackAt, menuPointsAt, insideSelectionFrame, updateShapeBatch],
   );
   finishDragRef.current = finishDrag;
 
@@ -14184,7 +14301,8 @@ export function WorkplaneViewport({
                               type="button"
                               className="section-action-btn section-end-btn"
                               onClick={() => {
-                                const chosen = shapes.filter((shape) => selectedIds.includes(shape.id) && !shape.hidden);
+                                const selectedSet = new Set(selectedIds);
+                                const chosen = shapes.filter((shape) => selectedSet.has(shape.id) && !shape.hidden);
                                 const offset = sectionOffsetAtEnd(chosen.length ? chosen : shapes, sectionSettings.axis, end, sectionSettings.frame ?? null);
                                 if (offset !== null) handleSectionOffsetChange(offset);
                               }}
@@ -15349,8 +15467,9 @@ export function WorkplaneViewport({
             clearMoveDimensions();
             // No handle was used for these: every part keeps its own bottom, or the base it stands on when turned. The card has no
             // switches for keeping proportions or growing from the middle, so the ones a single part last had on stay out (#2893).
+            const byId = shapeMapById(shapes);
             const sized = parts.flatMap((part) => {
-              const shape = shapes.find((entry) => entry.id === part.id);
+              const shape = byId.get(part.id);
               return shape ? [{ id: part.id, patch: patchFromInspector(shape, part.patch, part.options, false, null, placementWorkplaneRef.current, false) }] : [];
             });
             // Letters in a row on one baseline stay on it when their size changes.

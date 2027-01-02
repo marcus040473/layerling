@@ -11426,9 +11426,10 @@ export function LayerlingEditor({
 
   /** The selection scaled by a percentage (#179), not laid in yet: the MCP action first makes sure that the drawers of its boxes can follow. */
   const planScaleByPercent = useCallback((ids: readonly string[], percent: number, mode: ScalePercentSettings["mode"]) => {
-    const targets = shapesRef.current.filter((shape) => ids.includes(shape.id) && !bodyLocked(shape));
+    const idSet = new Set(ids);
+    const targets = shapesRef.current.filter((shape) => idSet.has(shape.id) && !bodyLocked(shape));
     if (targets.length === 0) {
-      const picked = shapesRef.current.filter((shape) => ids.includes(shape.id));
+      const picked = shapesRef.current.filter((shape) => idSet.has(shape.id));
       return { ok: false as const, message: picked.some(bodyLocked) ? bodyLockRefusalMessage(picked) : t("status.selectShapeFirst") };
     }
     let result: ReturnType<typeof scaleShapesByPercentKeepingZones>;
@@ -11615,9 +11616,10 @@ export function LayerlingEditor({
       return pose ? shapeWithInspectorPatch(shape, pose, false) : shape;
     });
     const nameCopy = createCopyNamer(shapeNamesIn(current));
+    const currentById = new Map(current.map((entry) => [entry.id, entry]));
     const picked = starts.flatMap((start) => {
       const patch = rotated[start.id];
-      const base = current.find((entry) => entry.id === start.id);
+      const base = currentById.get(start.id);
       return patch && base ? [{ base, patch }] : [];
     });
     // Copied as one set: a lid or rib copied with its body is the copy's (Antigravity round 29).
@@ -11649,7 +11651,8 @@ export function LayerlingEditor({
       ? shapesRef.current.map((shape) => (origins[shape.id] ? shapeWithInspectorPatch(shape, origins[shape.id], false) : shape))
       : shapesRef.current;
     const nameCopy = createCopyNamer(shapeNamesIn(current));
-    const found = ids.flatMap((id) => current.find((entry) => entry.id === id) ?? []);
+    const currentById = new Map(current.map((entry) => [entry.id, entry]));
+    const found = ids.flatMap((id) => currentById.get(id) ?? []);
     // Copied as one set: a lid or rib copied with its body is the copy's (Antigravity round 29).
     const duplicates = cloneWorkplaneShapesWithFreshIds(found, "copy")
       .map((clone) => applyShapeMoveDelta(nameCopy(clone, copyNamePatterns()), { ...ZERO_MOVE_DELTA, ...delta }));
@@ -22430,7 +22433,8 @@ export function LayerlingEditor({
    */
   const runPrintCheck = useCallback(async (settings: PrintCheckSettings, scopeIds: readonly string[] | null) => {
     const design = shapesRef.current;
-    const source = scopeIds ? design.filter((shape) => scopeIds.includes(shape.id)) : design;
+    const scopeSet = scopeIds ? new Set(scopeIds) : null;
+    const source = scopeSet ? design.filter((shape) => scopeSet.has(shape.id)) : design;
     if (!clearanceSourceShapes(source).length) {
       printCheckAbortRef.current?.abort();
       printCheckAbortRef.current = null;
