@@ -498,6 +498,8 @@ Dokler je okno odprto, prosojne rezne ravnine z oštevilčenimi oznakami na tele
 
 Če {{ui:flexi.bend}} nastaviš na {{ui:flexi.bend.fold}}, se členi namesto tega upogibajo gor in dol, kot trakovi flexi obeska za ključe, jajca ali zapestnice. Vsak rez tedaj postane tečaj, ki leži ravno prečno čez telo na polovici višine: trije ali pet členkov drug ob drugem, ki izmenoma pripadajo obema členoma, in na vsakem členku enega člena stožec pod 45°, ki sega v naslednji členek drugega. Ob členkih je rez od strani videti kot V, odprt toliko, kot določa {{ui:flexi.fold}}. Tečaj dobi velikost iz višine telesa, zato velikosti zgloba tu ne nastavljaš; kjer so tečaji, naj bo telo visoko vsaj 3,5 mm (od 5 mm drži bolje) in široko približno 12 mm.
 
+Ko je {{ui:flexi.bend}} nastavljen na {{ui:flexi.bend.any}}, se členi upogibajo vstran, gor in dol. Pri vsakem rezu se en člen konča s kroglo z izrezanim kanalom okoli notranje prečke, naslednji pa nosi pokončen obroč okoli te prečke s sploščenim dnom na plošči. Zunanje ploskve se stožčasto odpirajo za polovico {{ui:flexi.swingAny}} (10° do 35°, privzeto 25°). Z označenim {{ui:flexi.autoSize}} se izbere največji premer krogle do standardne velikosti, ki ustreza višini in širini; sicer nastaviš {{ui:flexi.sizeAny}} ročno. Pri zračnosti 0,4 mm in 25° telo pri zgibu potrebuje vsaj približno 5,9 mm višine in 7,5 mm širine (približno 7,5 × 9,5 mm pri standardni velikosti).
+
 Rezultat je sveženj členov (mrež), ki ga natisneš, kot leži. Če ti razdelitev ni všeč, jo razveljavi in poskusi z drugimi vrednostmi. Prvi poskusni tisk z dvema ali tremi zgibi pokaže, ali zračnost ustreza tvojemu tiskalniku.
 
 ## Narebričenje

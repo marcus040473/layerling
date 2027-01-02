@@ -499,6 +499,8 @@ Dopóki okno jest otwarte, półprzezroczyste płaszczyzny cięcia z numerowanym
 
 Gdy {{ui:flexi.bend}} ustawisz na {{ui:flexi.bend.fold}}, ogniwa zamiast tego zginają się w górę i w dół, jak paski breloczka flexi, jajka czy bransoletki. Każde cięcie staje się wtedy zawiasem leżącym płasko w poprzek bryły na połowie jej wysokości: trzy lub pięć tulei obok siebie, należących na zmianę do obu ogniw, a na każdej tulei jednego ogniwa stożek 45°, który wchodzi w następną tuleję drugiego. Obok tulei cięcie widziane z boku ma kształt litery V, otwartej tak, jak podaje {{ui:flexi.fold}}. Zawias bierze wymiar z wysokości bryły, więc rozmiaru przegubu tu nie ustawiasz; tam, gdzie są zawiasy, bryła powinna mieć co najmniej 3,5 mm wysokości (od 5 mm trzyma lepiej) i około 12 mm szerokości.
 
+Gdy {{ui:flexi.bend}} ma wartość {{ui:flexi.bend.any}}, ogniwa zginają się na boki, w górę i w dół. W każdym cięciu jedno ogniwo kończy się kulą z wyciętym kanałem wokół wewnętrznej poprzeczki, a kolejne ma pionowy pierścień obejmujący tę poprzeczkę ze spłaszczoną stopką na płycie. Zewnętrzne ściany otwierają się stożkowo o połowę {{ui:flexi.swingAny}} (10°–35°, domyślnie 25°). Z zaznaczonym {{ui:flexi.autoSize}} wybierana jest największa średnica kuli do rozmiaru standardowego mieszcząca się w wysokości i szerokości; bez niego ustawiasz {{ui:flexi.sizeAny}} ręcznie. Przy luzie 0,4 mm i 25° bryła wymaga w miejscu przegubu co najmniej ok. 5,9 mm wysokości i 7,5 mm szerokości (ok. 7,5 × 9,5 mm w rozmiarze standardowym).
+
 Wynikiem jest pakiet ogniw (siatek), który drukujesz tak, jak leży. Jeśli podział ci się nie podoba, cofnij go i spróbuj innych wartości. Pierwszy wydruk próbny z dwoma lub trzema przegubami pokaże, czy luz pasuje do twojej drukarki.
 
 ## Radełkowanie

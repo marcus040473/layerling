@@ -498,6 +498,8 @@ Zolang het venster open is, tonen halfdoorzichtige snijvlakken met genummerde ma
 
 Met {{ui:flexi.bend}} op {{ui:flexi.bend.fold}} klappen de schakels in plaats daarvan op en neer, zoals de stroken van een flexi-sleutelhanger, een ei of een armband. Elke snede wordt dan een scharnier dat plat dwars door het lichaam ligt, op halve hoogte: drie of vijf knokkels naast elkaar die om beurten bij de twee schakels horen, met op elke knokkel van de ene schakel een kegel van 45° die in de volgende knokkel van de andere grijpt. Naast de knokkels is de snede van opzij gezien een V, zo ver open als {{ui:flexi.fold}}. Het scharnier neemt zijn maat van de hoogte van het lichaam, een gewrichtsmaat stel je hier niet in; waar de scharnieren komen, moet het lichaam minstens 3,5 mm hoog zijn (vanaf 5 mm houdt het beter) en ongeveer 12 mm breed.
 
+Met {{ui:flexi.bend}} op {{ui:flexi.bend.any}} buigen de schakels opzij, omhoog en omlaag. Bij elke snede eindigt de ene schakel in een kogel met een uitgespaard kanaal rond een binnenste dwarsbalk, terwijl de volgende schakel een staande ring rond die balk draagt met een platte voet op de plaat. De buitenzijden openen kegelvormig met de helft van {{ui:flexi.swingAny}} (10° tot 35°, standaard 25°). Met {{ui:flexi.autoSize}} aangevinkt wordt de grootste kogeldiameter tot standaardformaat gekozen die past; uitgevinkt stel je {{ui:flexi.sizeAny}} zelf in. Bij 0,4 mm speling en 25° is minstens ca. 5,9 mm hoogte en 7,5 mm breedte nodig (ca. 7,5 × 9,5 mm bij standaardformaat).
+
 Het resultaat is een bundel schakels (meshes) die je print zoals hij ligt. Bevalt de verdeling niet, maak haar ongedaan en probeer andere waarden. Een eerste testprint met twee of drie scharnieren laat zien of de speling bij je printer past.
 
 ## Kartel

@@ -1,6 +1,16 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import Module from "manifold-3d";
-import { articulateShapes, articulateSolid, automaticFlexiJoints, buildFlexiPreview, flexiBodyBounds, normalizeFlexiOptions } from "@/lib/flexiJoints";
+import {
+  articulateShapes,
+  articulateSolid,
+  automaticFlexiJoints,
+  buildFlexiPreview,
+  flexiAnyMinimumSpacing,
+  flexiAnyProfile,
+  flexiBodyBounds,
+  MIN_ANY_SCALE,
+  normalizeFlexiOptions,
+} from "@/lib/flexiJoints";
 import { targetsHaveCutters, targetsToManifoldSolid } from "@/lib/editorBooleans";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -290,6 +300,164 @@ describe("flexi joints (real Manifold kernel)", () => {
       const shaped = await articulateShapes(targets, normalizeFlexiOptions({ positions: [45, 80] }));
       expect(shaped.links).not.toBeNull();
       expect(shaped.links).toHaveLength(3);
+    } finally {
+      dispose(created);
+    }
+  });
+});
+
+describe("all-direction flexi joints (bend: any, real Manifold kernel)", () => {
+  function countPieces(solid: { decompose(): Array<{ volume(): number; delete?: () => void }> }) {
+    const pieces = solid.decompose();
+    const count = pieces.filter((piece) => piece.volume() > 1e-3).length;
+    dispose(pieces);
+    return count;
+  }
+
+  // Checks that link B is captive against link A in 26 directions spanning the sphere (cannot shift >= 1.2 mm without hitting A)
+  // and turns freely up to the reported swing - 1° in yaw, up, down, and diagonally.
+  function assertCaptiveAndFree(
+    a: ReturnType<Awaited<ReturnType<typeof runtime>>["Manifold"]["cube"]>,
+    b: ReturnType<Awaited<ReturnType<typeof runtime>>["Manifold"]["cube"]>,
+    pivotWorld: [number, number, number],
+    swingDeg: number,
+    axis: "x" | "z" = "x",
+  ) {
+    const created: Solid[] = [];
+    try {
+      // 26 unit directions covering all octants: B shifted 1.2 mm must hit A (captive).
+      for (const dx of [-1, 0, 1]) {
+        for (const dy of [-1, 0, 1]) {
+          for (const dz of [-1, 0, 1]) {
+            if (dx === 0 && dy === 0 && dz === 0) continue;
+            const len = Math.hypot(dx, dy, dz);
+            const moved = b.translate([(dx / len) * 1.2, (dy / len) * 1.2, (dz / len) * 1.2]);
+            created.push(moved);
+            const hit = a.intersect(moved);
+            created.push(hit);
+            expect(hit.volume()).toBeGreaterThan(1e-3);
+          }
+        }
+      }
+      // Rotation about pivotWorld: in world coords (x along, y up, z across when axis === "x"; z along, y up, x across when axis === "z").
+      const freeDeg = swingDeg - 1;
+      const diag = freeDeg * Math.SQRT1_2;
+      const rotTests: Array<[number, number, number]> = axis === "x"
+        ? [[0, freeDeg, 0], [0, -freeDeg, 0], [0, 0, freeDeg], [0, 0, -freeDeg], [0, diag, diag], [0, -diag, diag]]
+        : [[0, freeDeg, 0], [0, -freeDeg, 0], [freeDeg, 0, 0], [-freeDeg, 0, 0], [diag, diag, 0], [diag, -diag, 0]];
+      for (const rot of rotTests) {
+        const atOrigin = b.translate([-pivotWorld[0], -pivotWorld[1], -pivotWorld[2]]);
+        const turned = atOrigin.rotate(rot);
+        const placed = turned.translate(pivotWorld);
+        const overlap = a.intersect(placed);
+        created.push(atOrigin, turned, placed, overlap);
+        expect(overlap.volume()).toBeLessThan(1e-3);
+      }
+    } finally {
+      dispose(created);
+    }
+  }
+
+  it("builds valid, captive, freely bending joints on least size, normal, 40 mm wide, and along-z bars", async () => {
+    const kernel = await runtime();
+    const minP = flexiAnyProfile(MIN_ANY_SCALE, 0.4, 25);
+    const cases: Array<{ name: string; dims: [number, number, number]; axis?: "x" | "z" }> = [
+      { name: "least size", dims: [36, minP.minHeight + 0.05, minP.minWidth + 0.05] },
+      { name: "normal", dims: [40, 9, 14] },
+      { name: "40 mm wide", dims: [50, 10, 40] },
+      { name: "along z", dims: [14, 9, 40], axis: "z" },
+    ];
+    for (const testCase of cases) {
+      const [dx, dy, dz] = testCase.dims;
+      const bar = kernel.Manifold.cube([dx, dy, dz], true).translate([0, dy / 2, 0]);
+      const result = articulateSolid(kernel, bar, normalizeFlexiOptions({ bend: "any", axis: testCase.axis, joints: 1, clearance: 0.4, swing: 25 }));
+      if ("error" in result) throw new Error(`${testCase.name} failed: ${JSON.stringify(result.error)}`);
+      const [a, b] = result.links;
+      const plan = result.anys[0];
+      try {
+        expect(result.links).toHaveLength(2);
+        expect(result.anys).toHaveLength(1);
+        expect(countPieces(a)).toBe(1);
+        expect(countPieces(b)).toBe(1);
+        expect(a.minGap(b, 2)).toBeGreaterThan(0.35);
+        const axis = testCase.axis ?? "x";
+        const pivotWorld: [number, number, number] = axis === "x"
+          ? [plan.u, plan.bottom + plan.c, -plan.v]
+          : [plan.v, plan.bottom + plan.c, plan.u];
+        assertCaptiveAndFree(a, b, pivotWorld, Math.round((plan.swing * 180) / Math.PI), axis);
+      } finally {
+        dispose([bar, ...result.links]);
+      }
+    }
+  });
+
+  it("handles a rounded body and a chain of three at least distance", async () => {
+    const kernel = await runtime();
+    const created: Solid[] = [];
+    try {
+      // Rounded teardrop/fish body flattened on the plate (scene y is up).
+      const fish = kernel.Manifold.sphere(1, 48).scale([40, 12, 12]).trimByPlane([0, 1, 0], -3).translate([0, 3, 0]);
+      created.push(fish);
+      const fishRes = articulateSolid(kernel, fish, normalizeFlexiOptions({ bend: "any", positions: [14, 33, 47, 66], clearance: 0.4, swing: 25 }));
+      if ("error" in fishRes) throw new Error(`rounded body failed: ${JSON.stringify(fishRes.error)}`);
+      created.push(...fishRes.links);
+      expect(fishRes.links).toHaveLength(5);
+      for (const link of fishRes.links) expect(countPieces(link)).toBe(1);
+      for (let i = 1; i < fishRes.links.length; i += 1) {
+        expect(fishRes.links[i].minGap(fishRes.links[i - 1], 2)).toBeGreaterThan(0.35);
+      }
+
+      // Chain of three at the exact minimum spacing.
+      const p = flexiAnyProfile(1, 0.4, 25);
+      const sample = { v: 0, bottom: 0, top: 9, halfWidth: 7, ...p };
+      const minSpacing = flexiAnyMinimumSpacing(sample, sample, 0.4) + 0.02;
+      const totalLen = Math.ceil(4 * minSpacing + 6);
+      const chainBar = kernel.Manifold.cube([totalLen, 9, 14], true).translate([0, 4.5, 0]);
+      created.push(chainBar);
+      const mid = totalLen / 2;
+      const chainRes = articulateSolid(kernel, chainBar, normalizeFlexiOptions({
+        bend: "any",
+        positions: [mid - minSpacing, mid, mid + minSpacing],
+        clearance: 0.4,
+        swing: 25,
+      }));
+      if ("error" in chainRes) throw new Error(`chain of three failed: ${JSON.stringify(chainRes.error)}`);
+      created.push(...chainRes.links);
+      expect(chainRes.links).toHaveLength(4);
+      for (const link of chainRes.links) expect(countPieces(link)).toBe(1);
+      for (let i = 1; i < chainRes.links.length; i += 1) {
+        expect(chainRes.links[i].minGap(chainRes.links[i - 1], 2)).toBeGreaterThan(0.35);
+      }
+    } finally {
+      dispose(created);
+    }
+  });
+
+  it("reports the exact 1-based joint number when too flat, too narrow, or too close", async () => {
+    const kernel = await runtime();
+    const created: Solid[] = [];
+    try {
+      // Stepped height: x in [0, 30] is 10 mm high, x in [30, 60] is 4.5 mm high (too flat at joint 2).
+      const tall = kernel.Manifold.cube([30, 10, 14]);
+      const flat = kernel.Manifold.cube([30, 4.5, 14]).translate([30, 0, 0]);
+      const steppedH = tall.add(flat);
+      created.push(tall, flat, steppedH);
+      const flatRes = articulateSolid(kernel, steppedH, normalizeFlexiOptions({ bend: "any", positions: [15, 45] }));
+      expect("error" in flatRes && flatRes.error).toMatchObject({ code: "anyTooFlat", joint: 2 });
+
+      // Stepped width: x in [0, 30] is 14 mm wide, x in [30, 60] is 5 mm wide (too narrow at joint 2).
+      const wide = kernel.Manifold.cube([30, 10, 14]).translate([0, 0, -7]);
+      const narrow = kernel.Manifold.cube([30, 10, 5]).translate([30, 0, -2.5]);
+      const steppedW = wide.add(narrow);
+      created.push(wide, narrow, steppedW);
+      const narrowRes = articulateSolid(kernel, steppedW, normalizeFlexiOptions({ bend: "any", positions: [15, 45] }));
+      expect("error" in narrowRes && narrowRes.error).toMatchObject({ code: "tooThin", joint: 2 });
+
+      // Too close at joint 2.
+      const bar = kernel.Manifold.cube([80, 10, 14], true).translate([0, 5, 0]);
+      created.push(bar);
+      const closeRes = articulateSolid(kernel, bar, normalizeFlexiOptions({ bend: "any", positions: [20, 26, 60] }));
+      expect("error" in closeRes && closeRes.error).toMatchObject({ code: "tooClose", joint: 2 });
     } finally {
       dispose(created);
     }
