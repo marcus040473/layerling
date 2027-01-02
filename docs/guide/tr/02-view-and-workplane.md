@@ -137,7 +137,7 @@ Kaydırıcının altında bunların her birinin kendi anahtarı vardır; birini 
 
 Araç penceresi düğmesine tutunur. Bir şeyi kapatıyorsa başlık çubuğundan tutup çalışma düzleminin herhangi bir yerine sürükleyin; bir sonraki seferde de orada açılır. Yerine geri koymak için başlık çubuğuna çift tıklayın veya düğmesinin üzerine bırakın.
 
-X ve [[Esc]] araç penceresini kapatır; bir ölçüm sürüyorsa [[Esc]] önce ölçümü sonlandırır. Kesit; {{ui:camera.sectionActive}} ile kapatana, pencere açıkken çubuktaki düğmesine tıklayana veya tasarım genel bakışına dönene kadar açık kalır. Etkin olduğu sürece düğmesi vurgulu kalır. Kesilip çıkarılan tarafa yerleştirdiğiniz her şey yalnızca kesiti kapattığınızda görünür. Tablette [[Esc]] yoktur, bu nedenle araç penceresinde iki düğme daha bulunur: {{ui:camera.sectionBack}} bir ölçüm sürüyorsa onu sonlandırır, yoksa araç penceresini kapatır; {{ui:camera.sectionConfirm}} ise araç penceresini tek adımda kapatır. Bilgisayarda bunlar görünmez.
+X, [[Esc]] ve çubuktaki düğmesi araç penceresini kapatır; bir ölçüm sürüyorsa [[Esc]] önce ölçümü sonlandırır. Kesit, {{ui:camera.sectionActive}} ile kapatana veya tasarım genel bakışına dönene kadar açık kalır. Etkin olduğu sürece düğmesi vurgulu kalır. Kesilip çıkarılan tarafa yerleştirdiğiniz her şey yalnızca kesiti kapattığınızda görünür. Tablette [[Esc]] yoktur, bu nedenle araç penceresinde iki düğme daha bulunur: {{ui:camera.sectionBack}} bir ölçüm sürüyorsa onu sonlandırır, yoksa araç penceresini kapatır; {{ui:camera.sectionConfirm}} ise araç penceresini tek adımda kapatır. Bilgisayarda bunlar görünmez.
 
 ## Çalışma düzlemi
 

@@ -6504,7 +6504,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.bottomLength": "Alsó hosszúság",
   "prop.bottomWidth": "Alsó szélesség",
   "prop.coneMakeRound": "Kerekre",
-  "prop.coneMakeRoundHint": "Ez a kúp ovális vagy saját kúposítása van, ezért a sugarai nem azt mutatják, amit lát. A Kerekre megtartja a képernyőn látható méreteket, és mindkettőt megszünteti.",
+  "prop.coneMakeRoundHint": "Ez a kúp ovális vagy saját kúposítása van, ezért a sugarai nem azt mutatják, amit látsz. A Kerekre megtartja a képernyőn látható méreteket, és mindkettőt megszünteti.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (magasság)",

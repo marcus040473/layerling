@@ -6943,7 +6943,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.bottomLength": "Bundlængde",
   "prop.bottomWidth": "Bundbredde",
   "prop.coneMakeRound": "Gør rund",
-  "prop.coneMakeRoundHint": "Denne kegle er oval eller har sin egen spids, så dens radier viser ikke det, du ser. Gør rund beholder målene på skærmen og fjerner begge dele.",
+  "prop.coneMakeRoundHint": "Denne kegle er oval eller har sin egen tilspidsning, så dens radier viser ikke det, du ser. Gør rund beholder målene på skærmen og fjerner begge dele.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (højde)",

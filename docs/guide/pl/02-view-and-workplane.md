@@ -137,7 +137,7 @@ Pod suwakiem każdy z tych elementów ma własny przełącznik; po zmianie któr
 
 Okno narzędzia jest przypięte do swojego przycisku. Jeśli coś zasłania, przeciągnij je za pasek tytułu w dowolne miejsce na płaszczyźnie roboczej, a następnym razem otworzy się tam. Dwukrotne kliknięcie paska tytułu albo upuszczenie okna przy przycisku odkłada je na miejsce.
 
-X i [[Esc]] zamykają okno, a gdy trwa pomiar, [[Esc]] najpierw go kończy. Przekrój zostaje, dopóki nie wyłączysz go przyciskiem {{ui:camera.sectionActive}}, nie klikniesz jego przycisku na pasku, gdy okno jest otwarte, albo nie wrócisz do przeglądu projektów. Dopóki jest włączony, jego przycisk pozostaje podświetlony. Wszystko, co umieścisz po odciętej stronie, pokaże się dopiero po wyłączeniu przekroju. Tablet nie ma klawisza [[Esc]], dlatego okno ma tam dwa dodatkowe przyciski: {{ui:camera.sectionBack}} kończy trwający pomiar, a jeśli żaden nie trwa, zamyka okno, a {{ui:camera.sectionConfirm}} zamyka okno jednym krokiem. Na komputerze ich nie widać.
+X, [[Esc]] i jego przycisk na pasku zamykają okno, a gdy trwa pomiar, [[Esc]] najpierw go kończy. Przekrój zostaje, dopóki nie wyłączysz go przyciskiem {{ui:camera.sectionActive}} albo nie wrócisz do przeglądu projektów. Dopóki jest włączony, jego przycisk pozostaje podświetlony. Wszystko, co umieścisz po odciętej stronie, pokaże się dopiero po wyłączeniu przekroju. Tablet nie ma klawisza [[Esc]], dlatego okno ma tam dwa dodatkowe przyciski: {{ui:camera.sectionBack}} kończy trwający pomiar, a jeśli żaden nie trwa, zamyka okno, a {{ui:camera.sectionConfirm}} zamyka okno jednym krokiem. Na komputerze ich nie widać.
 
 ## Płaszczyzna robocza
 

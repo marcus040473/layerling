@@ -137,7 +137,7 @@ Debajo, cada uno de estos elementos tiene su propio interruptor; si cambias uno,
 
 La ventana de herramienta cuelga de su botón. Si tapa algo, arrástrala por su barra de título a cualquier punto del plano de trabajo; la próxima vez también se abre ahí. Para devolverla a su sitio, haz doble clic en la barra de título o suéltala sobre el botón.
 
-La X y [[Esc]] cierran la ventana; si hay una medición en curso, [[Esc]] la termina primero. El corte se mantiene hasta que lo desactivas con {{ui:camera.sectionActive}} o vuelves a la página de inicio. Mientras está activo, su botón sigue resaltado. Lo que coloques en el lado que queda cortado solo se ve cuando desactivas el corte. Una tableta no tiene [[Esc]], así que ahí la ventana tiene dos botones más: {{ui:camera.sectionBack}} termina la medición si hay una en curso y, si no, cierra la ventana, y {{ui:camera.sectionConfirm}} cierra la ventana de una vez. En un ordenador no aparecen.
+La X, [[Esc]] y su botón en la barra cierran la ventana; si hay una medición en curso, [[Esc]] la termina primero. El corte se mantiene hasta que lo desactivas con {{ui:camera.sectionActive}} o vuelves a la página de inicio. Mientras está activo, su botón sigue resaltado. Lo que coloques en el lado que queda cortado solo se ve cuando desactivas el corte. Una tableta no tiene [[Esc]], así que ahí la ventana tiene dos botones más: {{ui:camera.sectionBack}} termina la medición si hay una en curso y, si no, cierra la ventana, y {{ui:camera.sectionConfirm}} cierra la ventana de una vez. En un ordenador no aparecen.
 
 ## El plano de trabajo
 

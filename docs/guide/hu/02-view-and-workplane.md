@@ -137,7 +137,7 @@ A {{ui:camera.sectionView}}, a munkasík gombjai alatti vágás eszköz, egy sí
 
 Az eszközablak a gombjához kapcsolódik. Ha eltakar valamit, húzd a címsoránál fogva bárhová a munkasíkon; legközelebb is ott nyílik meg. Kattints duplán a címsorára, vagy ejtsd a gombra, hogy visszakerüljön.
 
-A kereszt és az [[Esc]] bezárja az eszközablakot; ha mérés fut, az [[Esc]] előbb azt fejezi be. A vágás megmarad, amíg ki nem kapcsolod a(z) {{ui:camera.sectionActive}} kapcsolóval, rá nem kattintasz a gombjára a sávban, amíg az ablak nyitva van, vagy vissza nem mész a tervek áttekintéséhez. Amíg be van kapcsolva, a gombja kiemelve marad. Ami a levágott oldalra kerül, csak akkor látszik, ha kikapcsolod a vágást. Táblagépen nincs [[Esc]], ezért ott az eszközablaknak két további gombja van: a(z) {{ui:camera.sectionBack}} befejezi a mérést, ha fut, egyébként bezárja az eszközablakot, a(z) {{ui:camera.sectionConfirm}} pedig egy lépésben bezárja az eszközablakot. Számítógépen ezek nem látszanak.
+A kereszt, az [[Esc]] és a gombja a sávban bezárja az eszközablakot; ha mérés fut, az [[Esc]] előbb azt fejezi be. A vágás megmarad, amíg ki nem kapcsolod a(z) {{ui:camera.sectionActive}} kapcsolóval, vagy vissza nem mész a tervek áttekintéséhez. Amíg be van kapcsolva, a gombja kiemelve marad. Ami a levágott oldalra kerül, csak akkor látszik, ha kikapcsolod a vágást. Táblagépen nincs [[Esc]], ezért ott az eszközablaknak két további gombja van: a(z) {{ui:camera.sectionBack}} befejezi a mérést, ha fut, egyébként bezárja az eszközablakot, a(z) {{ui:camera.sectionConfirm}} pedig egy lépésben bezárja az eszközablakot. Számítógépen ezek nem látszanak.
 
 ## A munkasík
 

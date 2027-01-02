@@ -137,7 +137,7 @@ Pod posuvníkem má každá z těchto věcí vlastní přepínač; po změně se
 
 Okno nástroje je u svého tlačítka. Přetažením záhlaví ho přesunete kamkoliv na pracovní plochu a příště se tam otevře znovu. Dvojklik nebo vrácení k tlačítku obnoví jeho ukotvení.
 
-Křížek a [[Esc]] zavřou okno nástroje; probíhá-li měření, [[Esc]] nejdřív ukončí to. Řez zůstane, dokud ho nevypnete přes {{ui:camera.sectionActive}}, nekliknete na jeho tlačítko v liště, zatímco je okno otevřené, nebo se nevrátíte do přehledu projektů. Dokud je zapnutý, jeho tlačítko zůstává zvýrazněné. Co postavíte na odříznuté straně, se ukáže až po vypnutí řezu. Tablet nemá [[Esc]], proto má okno nástroje na něm dvě tlačítka navíc: {{ui:camera.sectionBack}} ukončí měření, pokud probíhá, a jinak zavře okno nástroje, a {{ui:camera.sectionConfirm}} zavře okno nástroje jedním krokem. Počítač je nezobrazuje.
+Křížek, [[Esc]] a jeho tlačítko v liště zavřou okno nástroje; probíhá-li měření, [[Esc]] nejdřív ukončí to. Řez zůstane, dokud ho nevypnete přes {{ui:camera.sectionActive}} nebo se nevrátíte do přehledu projektů. Dokud je zapnutý, jeho tlačítko zůstává zvýrazněné. Co postavíte na odříznuté straně, se ukáže až po vypnutí řezu. Tablet nemá [[Esc]], proto má okno nástroje na něm dvě tlačítka navíc: {{ui:camera.sectionBack}} ukončí měření, pokud probíhá, a jinak zavře okno nástroje, a {{ui:camera.sectionConfirm}} zavře okno nástroje jedním krokem. Počítač je nezobrazuje.
 
 ## Pracovní rovina
 

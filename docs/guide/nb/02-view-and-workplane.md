@@ -137,7 +137,7 @@ Under glidebryteren har hver av disse sin egen bryter; endrer du én, kalles niv
 
 Verktøyvinduet henger på knappen sin. Hvis det dekker over noe, drar du det etter tittellinjen hvor som helst på arbeidsplanet; det åpnes der neste gang også. Dobbeltklikk på tittellinjen eller slipp det ved knappen for å sette det tilbake.
 
-Krysset og [[Esc]] lukker verktøyvinduet; hvis en måling er i gang, avslutter [[Esc]] den først. Snittet blir værende til du slår det av med {{ui:camera.sectionActive}}, klikker på knappen i linjen mens vinduet er åpent, eller går tilbake til designoversikten. Mens det er på, forblir knappen fremhevet. Alt du plasserer på den siden som er skåret bort, vises først når du slår av snittet. Et nettbrett har ingen [[Esc]]-tast, så der har verktøyvinduet to knapper til: {{ui:camera.sectionBack}} avslutter målingen hvis en er i gang og lukker ellers verktøyvinduet, og {{ui:camera.sectionConfirm}} lukker verktøyvinduet i ett trinn. På en datamaskin vises de ikke.
+Krysset, [[Esc]] og knappen i linjen lukker verktøyvinduet; hvis en måling er i gang, avslutter [[Esc]] den først. Snittet blir værende til du slår det av med {{ui:camera.sectionActive}} eller går tilbake til designoversikten. Mens det er på, forblir knappen fremhevet. Alt du plasserer på den siden som er skåret bort, vises først når du slår av snittet. Et nettbrett har ingen [[Esc]]-tast, så der har verktøyvinduet to knapper til: {{ui:camera.sectionBack}} avslutter målingen hvis en er i gang og lukker ellers verktøyvinduet, og {{ui:camera.sectionConfirm}} lukker verktøyvinduet i ett trinn. På en datamaskin vises de ikke.
 
 ## Arbeidsplanet
 

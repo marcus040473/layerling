@@ -137,7 +137,7 @@ Under reglaget har var och en av dem en egen brytare; ändrar du en heter nivån
 
 Verktygsfönstret sitter fäst vid sin knapp. Om det skymmer något drar du det i rubrikraden var som helst på arbetsytan; nästa gång öppnas det där igen. Dubbelklicka på rubrikraden eller släpp det på knappen för att sätta tillbaka det.
 
-Krysset och [[Esc]] stänger fönstret; pågår en mätning avslutar [[Esc]] den först. Snittet ligger kvar tills du stänger av det med {{ui:camera.sectionActive}}, klickar på knappen i vyfältet medan fönstret är öppet eller går tillbaka till startsidan. Så länge det är på är knappen markerad. Allt du placerar på den bortskurna sidan syns först när du slår av snittet. Eftersom en surfplatta saknar [[Esc]] finns där två extra knappar i verktygsfönstret: {{ui:camera.sectionBack}} avslutar pågående mätning eller stänger annars fönstret, och {{ui:camera.sectionConfirm}} stänger fönstret direkt. På dator visas de inte.
+Krysset, [[Esc]] och knappen i vyfältet stänger fönstret; pågår en mätning avslutar [[Esc]] den först. Snittet ligger kvar tills du stänger av det med {{ui:camera.sectionActive}} eller går tillbaka till startsidan. Så länge det är på är knappen markerad. Allt du placerar på den bortskurna sidan syns först när du slår av snittet. Eftersom en surfplatta saknar [[Esc]] finns där två extra knappar i verktygsfönstret: {{ui:camera.sectionBack}} avslutar pågående mätning eller stänger annars fönstret, och {{ui:camera.sectionConfirm}} stänger fönstret direkt. På dator visas de inte.
 
 ## Arbetsytan
 

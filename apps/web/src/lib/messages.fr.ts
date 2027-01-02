@@ -6513,7 +6513,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.bottomLength": "Longueur du bas",
   "prop.bottomWidth": "Largeur inférieure",
   "prop.coneMakeRound": "Rendre rond",
-  "prop.coneMakeRoundHint": "Ce cône est ovale ou porte son propre galbage, ses rayons ne montrent donc pas ce que vous voyez. Rendre rond garde les dimensions à l'écran et supprime les deux.",
+  "prop.coneMakeRoundHint": "Ce cône est ovale ou porte son propre effilement, ses rayons ne montrent donc pas ce que vous voyez. Rendre rond garde les dimensions à l'écran et supprime les deux.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (hauteur)",

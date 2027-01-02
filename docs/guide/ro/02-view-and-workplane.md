@@ -137,7 +137,7 @@ Sub cursor, fiecare dintre acestea are propriul comutator; schimbă unul și niv
 
 Fereastra instrumentului atârnă de butonul ei. Dacă acoperă ceva, trage-o de bara ei de titlu oriunde pe planul de lucru; data viitoare se deschide tot acolo. Dublu clic pe bara de titlu sau lasă-o pe buton pentru a o pune la loc.
 
-X-ul și [[Esc]] închid fereastra instrumentului; cu o măsurare în curs, [[Esc]] o încheie mai întâi. Tăietura rămâne până o oprești cu {{ui:camera.sectionActive}}, faci clic pe butonul ei din bară cât timp fereastra este deschisă sau te întorci la prezentarea generală a proiectelor. Cât timp este pornită, butonul ei rămâne evidențiat. Orice plasezi pe partea care este tăiată se arată abia după ce oprești tăietura. O tabletă nu are [[Esc]], așa că acolo fereastra instrumentului are încă două butoane: {{ui:camera.sectionBack}} încheie măsurarea dacă una este în curs și altfel închide fereastra instrumentului, iar {{ui:camera.sectionConfirm}} închide fereastra instrumentului dintr-un singur pas. Un calculator nu le afișează.
+X-ul, [[Esc]] și butonul ei din bară închid fereastra instrumentului; cu o măsurare în curs, [[Esc]] o încheie mai întâi. Tăietura rămâne până o oprești cu {{ui:camera.sectionActive}} sau te întorci la prezentarea generală a proiectelor. Cât timp este pornită, butonul ei rămâne evidențiat. Orice plasezi pe partea care este tăiată se arată abia după ce oprești tăietura. O tabletă nu are [[Esc]], așa că acolo fereastra instrumentului are încă două butoane: {{ui:camera.sectionBack}} încheie măsurarea dacă una este în curs și altfel închide fereastra instrumentului, iar {{ui:camera.sectionConfirm}} închide fereastra instrumentului dintr-un singur pas. Un calculator nu le afișează.
 
 ## Planul de lucru
 

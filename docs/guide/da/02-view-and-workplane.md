@@ -137,7 +137,7 @@ Under skyderen har hver af dem sin egen kontakt; ændrer du en, hedder niveauet 
 
 Værktøjsvinduet hænger på sin knap. Hvis det dækker noget, så træk det i dets titellinje hvor som helst på arbejdsplanet; det åbner dér næste gang også. Dobbeltklik på titellinjen eller slip det ved knappen for at sætte det tilbage.
 
-X og [[Esc]] lukker vinduet; med en måling i gang afslutter [[Esc]] den først. Snittet bliver, indtil du slår det fra med {{ui:camera.sectionActive}}, klikker på dens knap i bjælken mens vinduet er åbent, eller går tilbage til designoversigten. Mens det er tændt, er dens knap markeret. Alt hvad du placerer på den side der er skåret væk, vises først når du slår snittet fra. En tablet har ingen [[Esc]], så der har vinduet to knapper mere: {{ui:camera.sectionBack}} afslutter målingen, hvis en kører, og lukker ellers vinduet, og {{ui:camera.sectionConfirm}} lukker vinduet i ét skridt. En computer viser dem ikke.
+X, [[Esc]] og dens knap i bjælken lukker vinduet; med en måling i gang afslutter [[Esc]] den først. Snittet bliver, indtil du slår det fra med {{ui:camera.sectionActive}} eller går tilbage til designoversigten. Mens det er tændt, er dens knap markeret. Alt hvad du placerer på den side der er skåret væk, vises først når du slår snittet fra. En tablet har ingen [[Esc]], så der har vinduet to knapper mere: {{ui:camera.sectionBack}} afslutter målingen, hvis en kører, og lukker ellers vinduet, og {{ui:camera.sectionConfirm}} lukker vinduet i ét skridt. En computer viser dem ikke.
 
 ## Arbejdsplanet
 

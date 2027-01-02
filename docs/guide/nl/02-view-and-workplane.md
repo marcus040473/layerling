@@ -137,7 +137,7 @@ Onder de schuif heeft elk daarvan een eigen schakelaar; wijzig je er een, dan he
 
 Het gereedschapsvenster hangt aan zijn knop. Zit het iets in de weg, sleep het dan aan de titelbalk naar een willekeurige plek op het werkvlak; de volgende keer opent het daar ook. Dubbelklik op de titelbalk of zet het neer bij de knop om het terug te zetten.
 
-Het kruisje en [[Esc]] sluiten het gereedschapsvenster; loopt er een meting, dan beëindigt [[Esc]] eerst die. De doorsnede blijft tot je hem uitzet met {{ui:camera.sectionActive}}, op zijn knop in de balk klikt terwijl het venster open is, of teruggaat naar het ontwerpoverzicht. Zolang hij aan staat, blijft zijn knop gemarkeerd. Wat je neerzet aan de kant die weggesneden is, verschijnt pas als je de doorsnede uitzet. Een tablet heeft geen [[Esc]], dus daar heeft het gereedschapsvenster twee knoppen meer: {{ui:camera.sectionBack}} beëindigt de meting als er een loopt en sluit anders het gereedschapsvenster, en {{ui:camera.sectionConfirm}} sluit het gereedschapsvenster in één stap. Een computer toont ze niet.
+Het kruisje, [[Esc]] en zijn knop in de balk sluiten het gereedschapsvenster; loopt er een meting, dan beëindigt [[Esc]] eerst die. De doorsnede blijft tot je hem uitzet met {{ui:camera.sectionActive}} of teruggaat naar het ontwerpoverzicht. Zolang hij aan staat, blijft zijn knop gemarkeerd. Wat je neerzet aan de kant die weggesneden is, verschijnt pas als je de doorsnede uitzet. Een tablet heeft geen [[Esc]], dus daar heeft het gereedschapsvenster twee knoppen meer: {{ui:camera.sectionBack}} beëindigt de meting als er een loopt en sluit anders het gereedschapsvenster, en {{ui:camera.sectionConfirm}} sluit het gereedschapsvenster in één stap. Een computer toont ze niet.
 
 ## Het werkvlak
 

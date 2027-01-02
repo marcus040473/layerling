@@ -137,7 +137,7 @@ Abaixo do controle deslizante, cada um desses itens tem a própria chave; altere
 
 A janela da ferramenta fica presa ao seu botão. Se ela cobrir algo, arraste-a pela barra de título para qualquer lugar do plano de trabalho; ela abrirá lá na próxima vez também. Dê um clique duplo na barra de título ou solte-a sobre o botão para colocá-la de volta.
 
-O X e [[Esc]] fecham a janela da ferramenta; se uma medição estiver ativa, [[Esc]] a encerra primeiro. O corte permanece até você desligá-lo com {{ui:camera.sectionActive}}, clicar no botão dele na barra enquanto a janela estiver aberta ou voltar para a visão geral dos projetos. Enquanto estiver ativo, o botão fica destacado. Tudo o que você colocar do lado cortado só aparece depois que você desliga o corte. Um tablet não tem [[Esc]], então nele a janela da ferramenta tem mais dois botões: {{ui:camera.sectionBack}} encerra a medição se houver uma ativa e, caso contrário, fecha a janela, e {{ui:camera.sectionConfirm}} fecha a janela em um passo. Um computador não os mostra.
+O X, [[Esc]] e o botão dele na barra fecham a janela da ferramenta; se uma medição estiver ativa, [[Esc]] a encerra primeiro. O corte permanece até você desligá-lo com {{ui:camera.sectionActive}} ou voltar para a visão geral dos projetos. Enquanto estiver ativo, o botão fica destacado. Tudo o que você colocar do lado cortado só aparece depois que você desliga o corte. Um tablet não tem [[Esc]], então nele a janela da ferramenta tem mais dois botões: {{ui:camera.sectionBack}} encerra a medição se houver uma ativa e, caso contrário, fecha a janela, e {{ui:camera.sectionConfirm}} fecha a janela em um passo. Um computador não os mostra.
 
 ## O plano de trabalho
 

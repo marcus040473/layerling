@@ -137,7 +137,7 @@ Työtasopainikkeiden alla oleva leikkaustyökalu {{ui:camera.sectionView}} leikk
 
 Työkaluikkuna riippuu painikkeessaan. Jos se peittää jotain, vedä se otsikkopalkista minne tahansa työtasolle; se avautuu siellä seuraavallakin kerralla. Kaksoisnapsauta otsikkopalkkia tai pudota se painikkeen kohdalle palauttaaksesi sen paikalleen.
 
-X ja [[Esc]] sulkevat työkaluikkunan; jos mittaus on käynnissä, [[Esc]] lopettaa ensin sen. Leikkaus pysyy, kunnes kytket sen pois kytkimellä {{ui:camera.sectionActive}}, napsautat sen painiketta palkissa ikkunan ollessa auki tai palaat suunnitelmien yleisnäkymään. Kun leikkaus on päällä, sen painike pysyy korostettuna. Kaikki, mitä asetat pois leikatulle puolelle, näkyy vasta kun kytket leikkauksen pois. Tabletilla ei ole [[Esc]]-näppäintä, joten siellä työkaluikkunassa on kaksi lisäpainiketta: {{ui:camera.sectionBack}} lopettaa mittauksen, jos sellainen on käynnissä, ja muussa tapauksessa sulkee työkaluikkunan, ja {{ui:camera.sectionConfirm}} sulkee työkaluikkunan yhdellä kertaa. Tietokoneella niitä ei näytetä.
+X, [[Esc]] ja sen painike palkissa sulkevat työkaluikkunan; jos mittaus on käynnissä, [[Esc]] lopettaa ensin sen. Leikkaus pysyy, kunnes kytket sen pois kytkimellä {{ui:camera.sectionActive}} tai palaat suunnitelmien yleisnäkymään. Kun leikkaus on päällä, sen painike pysyy korostettuna. Kaikki, mitä asetat pois leikatulle puolelle, näkyy vasta kun kytket leikkauksen pois. Tabletilla ei ole [[Esc]]-näppäintä, joten siellä työkaluikkunassa on kaksi lisäpainiketta: {{ui:camera.sectionBack}} lopettaa mittauksen, jos sellainen on käynnissä, ja muussa tapauksessa sulkee työkaluikkunan, ja {{ui:camera.sectionConfirm}} sulkee työkaluikkunan yhdellä kertaa. Tietokoneella niitä ei näytetä.
 
 ## Työtaso
 
