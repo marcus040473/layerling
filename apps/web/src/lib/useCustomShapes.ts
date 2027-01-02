@@ -76,6 +76,9 @@ export interface CustomShapesOptions {
   notesRef: { current: WorkplaneNote[] };
   /** Set while the history view is open; then inserted notes are not added. */
   historyViewStateRef: { current: unknown };
+  historyJumpRef?: { current: number };
+  historyIndexRef?: { current: number };
+  historyRef?: { current: readonly unknown[] };
   projectAssetsRef: { current: ProjectAsset[] };
   workspaceSettingsRef: { current: LylExport["workspace"] };
   snapGridRef: { current: LylExport["snapGrid"] };
@@ -244,11 +247,22 @@ export function useCustomShapes(options: CustomShapesOptions) {
 
   const insertMyShape = useCallback(async (id: string, point?: PlacementPoint) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = options.historyJumpRef?.current;
     // Refused before the package is read; addInsertedBodies asks again for a History view opened meanwhile (Antigravity round 35).
     if (historyViewStateRef.current) throw new Error(t("status.historyViewBlocksEdits"));
     const name = customShapeName(id);
     const restored = await importLylProject(await readCustomShapePackage(id));
     if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error(t("status.pasteCancelled"));
+    if (
+      sourceHistoryJump !== undefined
+      && options.historyJumpRef
+      && options.historyIndexRef
+      && options.historyRef
+      && options.historyJumpRef.current !== sourceHistoryJump
+      && options.historyIndexRef.current < options.historyRef.current.length - 1
+    ) {
+      throw new Error(t("threadInsert.status.changedWhile"));
+    }
     if (restored.shapes.length === 0) throw new Error(t("status.insertDesignEmpty", { name }));
     const placed = placeCustomShape(restored, point ?? options.newShapeOrigin?.(placementWorkplaneRef.current) ?? placementWorkplaneRef.current.origin, notesRef.current);
     const inserted = addInsertedBodies(restored.assets, placed, t("status.myShapeInserted", { name }));
@@ -262,6 +276,7 @@ export function useCustomShapes(options: CustomShapesOptions) {
    */
   const insertDesignFile = useCallback(async (file: File) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = options.historyJumpRef?.current;
     if (historyViewStateRef.current) {
       setNotice(t("status.historyViewBlocksEdits"));
       return false;
@@ -271,6 +286,17 @@ export function useCustomShapes(options: CustomShapesOptions) {
       const restored = await importLylProject(await file.arrayBuffer());
       if (projectInfoRef.current.projectId !== sourceProjectId) {
         setNotice(tPlural(1, "status.importCancelledOne", "status.importCancelled"));
+        return false;
+      }
+      if (
+        sourceHistoryJump !== undefined
+        && options.historyJumpRef
+        && options.historyIndexRef
+        && options.historyRef
+        && options.historyJumpRef.current !== sourceHistoryJump
+        && options.historyIndexRef.current < options.historyRef.current.length - 1
+      ) {
+        setNotice(t("threadInsert.status.changedWhile"), true);
         return false;
       }
       if (restored.shapes.length === 0) {

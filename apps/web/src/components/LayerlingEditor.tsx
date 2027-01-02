@@ -25699,11 +25699,17 @@ export function LayerlingEditor({
   /** The icon tag window's OK: the SVG (or the traced picture) as a new icon tag on the plate, selected. */
   const createIconTag = useCallback(async (source: IconSource, width: number) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const run = ++iconTagCreateRunRef.current;
     const built = await iconTagFromSvg(source.name, source.svg, width, Boolean(source.picture));
     if (geometryAbortRef.current?.signal.aborted) return;
     if (droppedUnderHistory(sourceProjectId, iconTagCreateRunRef, run)) return;
     if (iconTagCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
+    // After an Undo a new body would wipe the steps left to redo; where none are left it goes in (Audit gp58-01).
+    if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
+      setNotice(t("threadInsert.status.changedWhile"), true);
+      return;
+    }
     // On the middle of the plate you are on, as a new shape lands (Antigravity round 27).
     const [tag] = ontoActivePlate([built]);
     if (!commitShapes([...shapesRef.current, tag], [tag.id], t("status.iconTagAdded", { name: displayShapeName(tag) }))) return;
@@ -25724,11 +25730,16 @@ export function LayerlingEditor({
   /** The QR code window's OK (#553): the code as a new body on the plate's middle, selected. */
   const createQrCode = useCallback(async (settings: QrCodeSettings, width: number) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const run = ++qrCodeCreateRunRef.current;
     const built = await qrCodeShape(settings, width, workspaceSettingsRef.current.booleanTriangleLimit);
     if (geometryAbortRef.current?.signal.aborted) return;
     if (droppedUnderHistory(sourceProjectId, qrCodeCreateRunRef, run)) return;
     if (qrCodeCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
+    if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
+      setNotice(t("threadInsert.status.changedWhile"), true);
+      return;
+    }
     const [shape] = ontoActivePlate([built]);
     if (!commitShapes([...shapesRef.current, shape], [shape.id], t("status.qrCodeAdded"))) return;
     setQrCodePanelOpen(false);
@@ -26026,10 +26037,15 @@ export function LayerlingEditor({
   /** The SBC board from the library (#1098): the default board, standing on the workplane at the point, selected. */
   const placeSbcBoard = useCallback(async (point?: PlacementPoint, onFace?: PlacementWorkplane) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("sbcBoard.building"), true);
     try {
       const built = await wholeOnThePage(() => sbcBoardShape({ board: DEFAULT_SBC_BOARD, clearance: 0, reach: 0 }, workspaceSettingsRef.current.booleanTriangleLimit));
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
+      if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
+        setNotice(t("threadInsert.status.changedWhile"), true);
+        return;
+      }
       const workplane = onFace ?? placementWorkplaneRef.current;
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.sbcBoardAdded", { name: displayShapeName(shape) }));
@@ -26043,10 +26059,15 @@ export function LayerlingEditor({
   /** The fan from the library (Discussion #1962): the default fan, standing on the workplane at the point, selected. */
   const placeFan = useCallback(async (point?: PlacementPoint, onFace?: PlacementWorkplane) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("fan.building"), true);
     try {
       const built = await fanShape({ fan: DEFAULT_FAN, clearance: 0 });
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
+      if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
+        setNotice(t("threadInsert.status.changedWhile"), true);
+        return;
+      }
       const workplane = onFace ?? placementWorkplaneRef.current;
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.fanAdded", { name: displayShapeName(shape) }));
@@ -26060,10 +26081,15 @@ export function LayerlingEditor({
   /** The stepper motor from the library: the default motor, standing on the workplane at the point, selected. */
   const placeStepperMotor = useCallback(async (point?: PlacementPoint, onFace?: PlacementWorkplane) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("stepperMotor.building"), true);
     try {
       const built = await stepperMotorShape({ motor: DEFAULT_STEPPER_MOTOR, clearance: 0 }, workspaceSettingsRef.current.booleanTriangleLimit);
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
+      if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
+        setNotice(t("threadInsert.status.changedWhile"), true);
+        return;
+      }
       const workplane = onFace ?? placementWorkplaneRef.current;
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.stepperMotorAdded", { name: displayShapeName(shape) }));
@@ -26110,11 +26136,16 @@ export function LayerlingEditor({
    */
   const placeFrenchCleat = useCallback(async (point?: PlacementPoint, onFace?: PlacementWorkplane) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("frenchCleat.building"), true);
     try {
       const play = getPrinterPlay();
       const built = await wholeOnThePage(() => frenchCleatShape({ ...FRENCH_CLEAT_DEFAULTS, ...(play === null ? {} : { play }) }));
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
+      if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
+        setNotice(t("threadInsert.status.changedWhile"), true);
+        return;
+      }
       const workplane = onFace ?? placementWorkplaneRef.current;
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.frenchCleatAdded", { name: displayShapeName(shape) }));
@@ -26131,6 +26162,7 @@ export function LayerlingEditor({
    */
   const placeEnergyChain = useCallback(async (point?: PlacementPoint) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("energyChain.building"), true);
     try {
       // The printer's measured play, where there is one, held to the chain's limits.
@@ -26142,6 +26174,10 @@ export function LayerlingEditor({
       if (geometryAbortRef.current?.signal.aborted) return;
       if (projectInfoRef.current.projectId !== sourceProjectId) return;
       if (droppedUnderHistory(sourceProjectId)) return;
+      if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
+        setNotice(t("threadInsert.status.changedWhile"), true);
+        return;
+      }
       const base = horizontalPlacementWorkplane();
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, base, point ?? newShapeOrigin(base)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.energyChainAdded", { name: displayShapeName(shape) }));
@@ -26605,9 +26641,14 @@ export function LayerlingEditor({
       return;
     }
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     try {
       const prepared = await prepareImportedImage(file);
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
+      if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
+        setNotice(t("threadInsert.status.changedWhile"), true);
+        return;
+      }
       const name = file.name.replace(/\.[^.]+$/, "") || t("referenceImage.title");
       const image = placeSketchShape(referenceImageShape(prepared, name, createLocalId("reference-image")), placementWorkplaneRef.current, null);
       const bytes = dataUrlByteLength(prepared.dataUrl);
@@ -27414,7 +27455,7 @@ export function LayerlingEditor({
     backUpMyShapes, loadMyShapeFiles,
   } = useCustomShapes({
     sharedProjectsEnabled, setNotice, commitShapes, setProjectAssets, downloadBlob: downloadBlobFile,
-    shapesRef, selectedIdsRef, notesRef, historyViewStateRef, projectAssetsRef, workspaceSettingsRef, snapGridRef, projectInfoRef, placementWorkplaneRef,
+    shapesRef, selectedIdsRef, notesRef, historyViewStateRef, historyJumpRef, historyIndexRef, historyRef, projectAssetsRef, workspaceSettingsRef, snapGridRef, projectInfoRef, placementWorkplaneRef,
     newShapeOrigin: buildPlates.newShapeOrigin,
   });
   const noticeError = (error: unknown) => setNotice(localizedThrownError(error));
@@ -31176,6 +31217,7 @@ export function LayerlingEditor({
 
       if (command.action === "create_qr_code") {
         const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceHistoryJump = historyJumpRef.current;
         const text = typeof params.text === "string" ? params.text : "";
         if (!text) throw new Error("create_qr_code needs a text");
         const errorCorrection = params.errorCorrection ?? "M";
@@ -31202,7 +31244,7 @@ export function LayerlingEditor({
         if (settings.style === "engraved" && settings.codeHeight > settings.plateThickness - 0.2 + 1e-9) throw new Error("The engraving must be at least 0.2 mm shallower than the plate");
         const width = typeof params.width === "number" ? params.width : DEFAULT_QR_WIDTH;
         const built = await qrCodeShape(settings, width, workspaceSettingsRef.current.booleanTriangleLimit);
-        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the QR code");
+        if (projectInfoRef.current.projectId !== sourceProjectId || (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1)) throw new Error("The project changed while creating the QR code");
         const base = {
           ...built,
           ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
@@ -31221,6 +31263,7 @@ export function LayerlingEditor({
 
       if (command.action === "create_sbc_board") {
         const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceHistoryJump = historyJumpRef.current;
         const board = params.board ?? DEFAULT_SBC_BOARD;
         if (typeof board !== "string" || !SBC_BOARD_ORDER.includes(board as SbcBoardType)) throw new Error(`board must be one of ${SBC_BOARD_ORDER.join(", ")}`);
         const clearance = params.clearance ?? 0;
@@ -31247,7 +31290,7 @@ export function LayerlingEditor({
           ...(typeof upReach === "number" ? { upReach } : {}),
           ...(typeof buttonReach === "number" && buttonReach > 0 ? { buttonReach } : {}),
         }, workspaceSettingsRef.current.booleanTriangleLimit);
-        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the SBC board");
+        if (projectInfoRef.current.projectId !== sourceProjectId || (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1)) throw new Error("The project changed while creating the SBC board");
         const base = {
           ...built,
           ...(typeof params.x === "number" ? { x: params.x } : {}),
@@ -31261,6 +31304,7 @@ export function LayerlingEditor({
 
       if (command.action === "create_fan") {
         const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceHistoryJump = historyJumpRef.current;
         const fan = params.fan ?? DEFAULT_FAN;
         if (typeof fan !== "string" || !FAN_ORDER.includes(fan as FanType)) throw new Error(`fan must be one of ${FAN_ORDER.join(", ")}`);
         const clearance = params.clearance ?? 0;
@@ -31278,7 +31322,7 @@ export function LayerlingEditor({
         mcpCheckRange([["x", params.x], ["z", params.z]], MCP_MAX_POSITION, true);
         const { asHole } = mcpReadSwitches(params, ["asHole"]);
         const built = await fanShape({ fan: fan as FanType, clearance, ...reaches });
-        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the fan");
+        if (projectInfoRef.current.projectId !== sourceProjectId || (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1)) throw new Error("The project changed while creating the fan");
         const base = {
           ...built,
           ...(typeof params.x === "number" ? { x: params.x } : {}),
@@ -31427,8 +31471,9 @@ export function LayerlingEditor({
         const play = input.play ?? getPrinterPlay();
         const settings = normalizeFrenchCleatSettings({ ...FRENCH_CLEAT_DEFAULTS, ...(play === null ? {} : { play }), ...input }) ?? FRENCH_CLEAT_DEFAULTS;
         const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceHistoryJump = historyJumpRef.current;
         const built = await wholeOnThePage(() => frenchCleatShape(settings));
-        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the French cleat");
+        if (projectInfoRef.current.projectId !== sourceProjectId || (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1)) throw new Error("The project changed while creating the French cleat");
         const shape = canonicalizeShape({
           ...built,
           ...(typeof params.x === "number" ? { x: params.x } : {}),
@@ -31442,6 +31487,7 @@ export function LayerlingEditor({
       if (command.action === "create_energy_chain") {
         // An energy chain as the library places it: every setting optional, each within its limits.
         const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceHistoryJump = historyJumpRef.current;
         if (params.size !== undefined && !(ENERGY_CHAIN_SIZES as readonly string[]).includes(params.size as string)) throw new Error(`size must be one of ${ENERGY_CHAIN_SIZES.join(", ")}`);
         for (const key of ["windows", "ends"] as const) {
           if (params[key] !== undefined && typeof params[key] !== "boolean") throw new Error(`${key} must be true or false`);
@@ -31464,7 +31510,7 @@ export function LayerlingEditor({
           ...(typeof params.lengthMm === "number" ? { links: linksForLength(size, ends, params.lengthMm) } : {}),
         }) ?? DEFAULT_ENERGY_CHAIN;
         const built = await energyChainShape(settings, { width: workspaceSettingsRef.current.width, depth: workspaceSettingsRef.current.depth });
-        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the energy chain");
+        if (projectInfoRef.current.projectId !== sourceProjectId || (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1)) throw new Error("The project changed while creating the energy chain");
         const shape = canonicalizeShape({
           ...built,
           ...(typeof params.x === "number" ? { x: params.x } : {}),
@@ -37108,6 +37154,7 @@ export function LayerlingEditor({
       return none;
     }
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     let modelImport: Awaited<ReturnType<typeof loadModelImport>>;
     try {
       modelImport = await loadModelImport();
@@ -37212,6 +37259,10 @@ export function LayerlingEditor({
     // design without the bodies that use them, and the view's own message stays (Antigravity round 35).
     if (historyViewStateRef.current) {
       setNotice(t("status.historyViewBlocksEdits"));
+      return { importedIds: [], failures };
+    }
+    if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
+      setNotice(t("threadInsert.status.changedWhile"), true);
       return { importedIds: [], failures };
     }
     const nextAssets = dedupeProjectAssets([...projectAssetsRef.current, ...importedAssets]);
