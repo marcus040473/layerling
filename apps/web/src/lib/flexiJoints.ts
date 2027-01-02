@@ -1333,6 +1333,9 @@ function articulateLinesSolid(
   const bottom = localBox.min[2];
   const bodyTop = localBox.max[2];
   const shifted = track(local.translate([-originX, -originY, 0]));
+  const origParts = shifted.decompose().filter((part) => part.volume() > 0.01);
+  created.push(...origParts);
+  const origBoxes = origParts.map((part) => part.boundingBox());
 
   const across = (poly: [number, number][], v0: number, v1: number) => {
     const sec = track(runtime.CrossSection.ofPolygons([poly]));
@@ -1379,22 +1382,33 @@ function articulateLinesSolid(
       }
     }
     const lineH = lineTop - bottom;
-    const feas = flexiLineSizeFeasibility(lineH, c, r.size);
+    let feas = flexiLineSizeFeasibility(lineH, c, r.size);
     if (!feas.ok) {
-      const firstV = r.hinges[0] ?? L / 2;
-      return {
-        error: {
-          code: "lineInvalid",
-          issue: {
-            line: r.number,
-            code: feas.code,
-            spot: [r.from[0] + r.dir[0] * firstV, r.from[1] + r.dir[1] * firstV],
-            value: lineH,
-            need: feas.needHeight,
-            maxClearance: feas.maxClearance,
+      if (r.autoSize) {
+        const allFeas = (["thick", "medium", "thin"] as const).map((sz) => flexiLineSizeFeasibility(lineH, c, sz));
+        const best = allFeas.reduce((acc, cur) => {
+          const accC = acc.ok ? Number.POSITIVE_INFINITY : (acc.maxClearance ?? -1);
+          const curC = cur.ok ? Number.POSITIVE_INFINITY : (cur.maxClearance ?? -1);
+          return curC > accC ? cur : acc;
+        });
+        if (!best.ok) feas = best;
+      }
+      if (!feas.ok) {
+        const firstV = r.hinges[0] ?? L / 2;
+        return {
+          error: {
+            code: "lineInvalid",
+            issue: {
+              line: r.number,
+              code: feas.code,
+              spot: [r.from[0] + r.dir[0] * firstV, r.from[1] + r.dir[1] * firstV],
+              value: lineH,
+              need: feas.needHeight,
+              maxClearance: feas.maxClearance,
+            },
           },
-        },
-      };
+        };
+      }
     }
     const s = feas.metrics;
     const w = bottom + lineH / 2;
@@ -1451,14 +1465,14 @@ function articulateLinesSolid(
   const rawParts = all.decompose();
   created.push(...rawParts);
   const rawLinks = rawParts.filter((part) => part.volume() > 0.01);
-  if (rawLinks.length < 2) {
+  if (rawLinks.length === 0) {
     return { error: { code: "lineInvalid", issue: { line: 1, code: "hingeOutside", spot: resolved[0].from } } };
   }
 
   // Truth check on the decomposed 3D links:
-  // 1) Every hinge's A and B sides must belong to two distinct links.
+  // 1) Every hinge's A and B sides must belong to two distinct links (A === B means the line did not separate the body).
   // 2) No two non-collinear lines may join the same pair of links (they would lock).
-  // 3) All links must form one connected component via the hinges (nothing may hang loose).
+  // 3) Within each original solid piece, all resulting links must form one connected component via the hinges.
   const nearLink = (info: (typeof hingeInfos)[number], sg: -1 | 1) => {
     const cube = track(runtime.Manifold.cube([0.2, 0.2, 0.2], true));
     const shiftedCube = track(cube.translate([sg * (info.R + c + 0.5), info.v, info.w]));
@@ -1482,8 +1496,11 @@ function articulateLinesSolid(
   for (const info of hingeInfos) {
     const A = nearLink(info, -1);
     const B = nearLink(info, 1);
-    if (A < 0 || B < 0 || A === B) {
+    if (A < 0 || B < 0) {
       return { error: { code: "lineInvalid", issue: { line: info.lineNumber, code: "hingeOutside", spot: info.spot } } };
+    }
+    if (A === B) {
+      return { error: { code: "lineInvalid", issue: { line: info.lineNumber, code: "notSeparated", spot: info.spot } } };
     }
     adj[A].add(B);
     adj[B].add(A);
@@ -1503,42 +1520,67 @@ function articulateLinesSolid(
     }
   }
 
-  // BFS connectivity check: never commit a result with a loose piece.
-  const visited = new Set<number>([0]);
-  const queue = [0];
-  while (queue.length > 0) {
-    const cur = queue.shift()!;
-    for (const next of adj[cur]) {
-      if (!visited.has(next)) {
-        visited.add(next);
-        queue.push(next);
+  // BFS connectivity check per original body piece: never commit a result with a newly loose piece.
+  const groups: number[][] = origParts.length <= 1
+    ? [rawLinks.map((_, i) => i)]
+    : (() => {
+      const buckets: number[][] = Array.from({ length: origParts.length }, () => []);
+      for (let i = 0; i < rawLinks.length; i += 1) {
+        const lb = rawLinks[i].boundingBox();
+        let bestOrig = 0;
+        let bestVol = -1;
+        for (let k = 0; k < origParts.length; k += 1) {
+          const ob = origBoxes[k];
+          if (
+            lb.max[0] < ob.min[0] - 1e-4 || lb.min[0] > ob.max[0] + 1e-4
+            || lb.max[1] < ob.min[1] - 1e-4 || lb.min[1] > ob.max[1] + 1e-4
+            || lb.max[2] < ob.min[2] - 1e-4 || lb.min[2] > ob.max[2] + 1e-4
+          ) {
+            continue;
+          }
+          const vol = track(rawLinks[i].intersect(origParts[k])).volume();
+          if (vol > bestVol) {
+            bestVol = vol;
+            bestOrig = k;
+          }
+        }
+        buckets[bestOrig].push(i);
+      }
+      return buckets;
+    })();
+
+  for (const group of groups) {
+    if (group.length <= 1) continue;
+    const inGroup = new Set(group);
+    const visited = new Set<number>([group[0]]);
+    const queue = [group[0]];
+    while (queue.length > 0) {
+      const cur = queue.shift()!;
+      for (const next of adj[cur]) {
+        if (inGroup.has(next) && !visited.has(next)) {
+          visited.add(next);
+          queue.push(next);
+        }
       }
     }
-  }
-  if (visited.size < rawLinks.length) {
-    // Find the loose piece and the line nearest to it.
-    let looseIdx = 0;
-    for (let i = 0; i < rawLinks.length; i += 1) {
-      if (!visited.has(i)) {
-        looseIdx = i;
-        break;
+    if (visited.size < group.length) {
+      const looseIdx = group.find((i) => !visited.has(i)) ?? group[0];
+      const lb = rawLinks[looseIdx].boundingBox();
+      const cx = (lb.min[0] + lb.max[0]) / 2;
+      const cy = (lb.min[1] + lb.max[1]) / 2;
+      let bestLine = resolved[0].number;
+      let bestDist = Number.POSITIVE_INFINITY;
+      for (const r of resolved) {
+        const mx = (r.from[0] + r.to[0]) / 2;
+        const my = (r.from[1] + r.to[1]) / 2;
+        const d = Math.hypot(cx - mx, cy - my);
+        if (d < bestDist) {
+          bestDist = d;
+          bestLine = r.number;
+        }
       }
+      return { error: { code: "lineInvalid", issue: { line: bestLine, code: "stretchNoHinge", spot: [cx, cy] } } };
     }
-    const lb = rawLinks[looseIdx].boundingBox();
-    const cx = (lb.min[0] + lb.max[0]) / 2;
-    const cy = (lb.min[1] + lb.max[1]) / 2;
-    let bestLine = resolved[0].number;
-    let bestDist = Number.POSITIVE_INFINITY;
-    for (const r of resolved) {
-      const mx = (r.from[0] + r.to[0]) / 2;
-      const my = (r.from[1] + r.to[1]) / 2;
-      const d = Math.hypot(cx - mx, cy - my);
-      if (d < bestDist) {
-        bestDist = d;
-        bestLine = r.number;
-      }
-    }
-    return { error: { code: "lineInvalid", issue: { line: bestLine, code: "stretchNoHinge", spot: [cx, cy] } } };
   }
 
   // Stable link ordering by centre along the longer axis.
@@ -1580,6 +1622,8 @@ export function flexiLineIssueMessage(issue: FlexiLineIssue, workspace: FlexiLen
       return t("flexi.lineError.hingeOutside", { line: issue.line });
     case "stretchNoHinge":
       return t("flexi.lineError.stretchNoHinge", { line: issue.line });
+    case "notSeparated":
+      return t("flexi.lineError.notSeparated", { line: issue.line });
     case "linesCross":
       return t("flexi.lineError.linesCross", { line: issue.line, other: issue.otherLine ?? issue.line });
     case "tooLow":

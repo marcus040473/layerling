@@ -1030,6 +1030,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "flexi.lineError.missesBody": "Linje {line} treffer ikke kroppen. Flytt den over kroppen.",
   "flexi.lineError.hingeOutside": "Linje {line}: et hengsel ligger ikke helt inne i kroppen. Flytt hengselet, flytt linjen eller velg en mindre størrelse.",
   "flexi.lineError.stretchNoHinge": "Linje {line} kutter et stykke av kroppen uten hengsel, så en del vil løsne. Legg til et hengsel på det stykket.",
+  "flexi.lineError.notSeparated": "Linje {line} skiller ikke kroppen: den henger fortsatt sammen rundt. Skjær gjennom den andre siden også, i samme rette linje.",
   "flexi.lineError.linesCross": "Linje {line} krysser linje {other} eller snittfeltene deres berører hverandre. Flytt dem lenger fra hverandre.",
   "flexi.lineError.tooLow": "Linje {line}: kroppen er bare {size} høy der; et hengsel trenger minst {need}.",
   "flexi.lineError.tooLowClearance": "Linje {line}: kroppen er bare {size} høy der; et hengsel trenger minst {need} (eller klaring høyst {clearance}).",

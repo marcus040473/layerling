@@ -1030,6 +1030,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "flexi.lineError.missesBody": "선 {line}이(가) 본체를 지나지 않습니다. 본체 위로 이동하세요.",
   "flexi.lineError.hingeOutside": "선 {line}: 경첩이 본체 안에 완전히 들어가지 않습니다. 경첩이나 선을 옮기거나 더 작은 크기를 선택하세요.",
   "flexi.lineError.stretchNoHinge": "선 {line}이(가) 경첩 없이 본체 구간을 잘라 조각이 떨어집니다. 그 구간에 경첩을 추가하세요.",
+  "flexi.lineError.notSeparated": "선 {line}이(가) 본체를 분리하지 못했습니다. 주변이 아직 이어져 있습니다. 같은 직선으로 반대쪽도 잘라 주세요.",
   "flexi.lineError.linesCross": "선 {line}과(와) 선 {other}이(가) 교차하거나 절단 영역이 닿습니다. 더 떨어뜨리세요.",
   "flexi.lineError.tooLow": "선 {line}: 그 위치의 본체 높이가 {size}뿐입니다. 경첩에는 최소 {need}가 필요합니다.",
   "flexi.lineError.tooLowClearance": "선 {line}: 그 위치의 본체 높이가 {size}뿐입니다. 최소 {need}(또는 공차 최대 {clearance})가 필요합니다.",

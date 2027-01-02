@@ -1041,6 +1041,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "flexi.lineError.missesBody": "Linie {line} verfehlt den Körper. Verschiebe sie über den Körper.",
   "flexi.lineError.hingeOutside": "Linie {line}: Ein Scharnier liegt nicht vollständig im Körper. Verschiebe das Scharnier, die Linie oder wähle eine kleinere Größe.",
   "flexi.lineError.stretchNoHinge": "Linie {line} schneidet ein Stück des Körpers ohne Scharnier, sodass sich ein Teil lösen würde. Füge dort ein Scharnier hinzu.",
+  "flexi.lineError.notSeparated": "Linie {line} trennt den Körper nicht: Er hält drumherum noch zusammen. Schneide auch die andere Seite in derselben geraden Linie durch.",
   "flexi.lineError.linesCross": "Linie {line} kreuzt Linie {other} oder ihre Schnittstreifen berühren sich. Rücke sie weiter auseinander.",
   "flexi.lineError.tooLow": "Linie {line}: Der Körper ist dort nur {size} hoch; ein Scharnier braucht mindestens {need}.",
   "flexi.lineError.tooLowClearance": "Linie {line}: Der Körper ist dort nur {size} hoch; ein Scharnier braucht mindestens {need} (oder Spiel höchstens {clearance}).",

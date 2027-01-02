@@ -998,6 +998,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "flexi.lineError.missesBody": "線條 {line} 未穿過物體。請將其移到物體上。",
   "flexi.lineError.hingeOutside": "線條 {line}：鉸鏈未完全位於物體內部。請移動鉸鏈、移動線條或選擇較小尺寸。",
   "flexi.lineError.stretchNoHinge": "線條 {line} 切過的一段物體沒有鉸鏈，零件會脫落。請在該段新增鉸鏈。",
+  "flexi.lineError.notSeparated": "線 {line} 未能將實體分開：周圍仍連在一起。請在同一條直線上把另一側也切開。",
   "flexi.lineError.linesCross": "線條 {line} 與線條 {other} 相交或切割帶接觸。請將它們拉遠。",
   "flexi.lineError.tooLow": "線條 {line}：此處物體高度僅 {size}；鉸鏈至少需要 {need}。",
   "flexi.lineError.tooLowClearance": "線條 {line}：此處物體高度僅 {size}；鉸鏈至少需要 {need}（或間隙不超過 {clearance}）。",

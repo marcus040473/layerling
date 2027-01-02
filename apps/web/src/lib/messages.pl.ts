@@ -1032,6 +1032,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "flexi.lineError.missesBody": "Linia {line} omija bryłę. Przesuń ją nad bryłę.",
   "flexi.lineError.hingeOutside": "Linia {line}: zawias nie mieści się w całości w bryle. Przesuń zawias, przesuń linię lub wybierz mniejszy rozmiar.",
   "flexi.lineError.stretchNoHinge": "Linia {line} przecina fragment bryły bez zawiasu, więc część by odpadła. Dodaj zawias na tym odcinku.",
+  "flexi.lineError.notSeparated": "Linia {line} nie rozdziela bryły: nadal trzyma się ona w całości wokół cięcia. Przetnij też drugą stronę w tej samej linii prostej.",
   "flexi.lineError.linesCross": "Linia {line} przecina linię {other} lub ich pasy cięcia się stykają. Odsuń je od siebie.",
   "flexi.lineError.tooLow": "Linia {line}: bryła ma tam tylko {size} wysokości; zawias wymaga co najmniej {need}.",
   "flexi.lineError.tooLowClearance": "Linia {line}: bryła ma tam tylko {size} wysokości; zawias wymaga co najmniej {need} (lub luzu najwyżej {clearance}).",

@@ -5,6 +5,7 @@ import {
   areLinesCollinear,
   defaultHingeCountForStretch,
   dragFlexiLineHinge,
+  duplicateFlexiLine,
   evaluateFlexiLines,
   flexiLineAngleDeg,
   flexiLineCenter,
@@ -14,6 +15,7 @@ import {
   MAX_FLEXI_LINE_HINGES,
   MAX_FLEXI_LINES,
   mirrorFlexiLine,
+  moveFlexiLineEndpoint,
   normalizeFlexiLines,
   snapFlexiLineAngle15,
   type FlexiOutline,
@@ -195,5 +197,107 @@ describe("flexiLines pure checks and sizing", () => {
     }
     const avgMs = (performance.now() - t0) / iterations;
     expect(avgMs).toBeLessThan(4);
+  });
+
+  it("auto-finds feasible hinge places on a slanted bar line and falls back in count/size before going red", () => {
+    // Finding 1: Bar 60x30x5, slanted line [20,-3]-[40,33] with nothing set.
+    const bar = rectOutline(60, 30, 5);
+    const { resolved, issues } = evaluateFlexiLines(bar, [{ from: [20, -3], to: [40, 33] }], 0.4, 45);
+    expect(issues).toHaveLength(0);
+    expect(resolved[0].size).toBe("thick");
+    expect(resolved[0].hinges).toHaveLength(1);
+
+    // Explicit hinge positions given as numbers are never moved.
+    const fixed = evaluateFlexiLines(bar, [{ from: [30, -4], to: [30, 34], hinges: [15] }], 0.4, 45);
+    expect(fixed.issues).toHaveLength(0);
+    expect(fixed.resolved[0].hinges).toEqual([15]);
+
+    // Prefer thin with 1 hinge per stretch over thick when thick only fits one of two stretches.
+    const twoBars: FlexiOutline = {
+      polygons: [
+        [[0, 0], [30, 0], [30, 26], [0, 26]],
+        [[40, 0], [70, 0], [70, 12], [40, 12]],
+      ],
+      width: 70,
+      depth: 26,
+      height: 5,
+      minX: 0,
+      maxX: 70,
+      minY: 0,
+      maxY: 5,
+      minZ: -26,
+      maxZ: 0,
+    };
+    const twoRes = evaluateFlexiLines(twoBars, [{ from: [-3, 6], to: [73, 6] }], 0.4, 45);
+    expect(twoRes.issues).toHaveLength(0);
+    expect(twoRes.resolved[0].hinges.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("handles two separate bodies in outline check, slanted edge groove ends, and max clearance over all sizes", () => {
+    // Finding 2: Two separate bars side by side
+    const twoBars: FlexiOutline = {
+      polygons: [
+        [[0, 0], [40, 0], [40, 30], [0, 30]],
+        [[60, 0], [100, 0], [100, 30], [60, 30]],
+      ],
+      width: 100,
+      depth: 30,
+      height: 5,
+      minX: 0,
+      maxX: 100,
+      minY: 0,
+      maxY: 5,
+      minZ: -30,
+      maxZ: 0,
+    };
+    expect(evaluateFlexiLines(twoBars, [{ from: [20, -3], to: [20, 33] }], 0.4, 45).issues).toHaveLength(0);
+    expect(evaluateFlexiLines(twoBars, [{ from: [-3, 15], to: [103, 15] }], 0.4, 45).issues).toHaveLength(0);
+    expect(evaluateFlexiLines(twoBars, [{ from: [-3, 15], to: [103, 15], hinges: 1 }], 0.4, 45).issues[0]).toMatchObject({
+      line: 1,
+      code: "stretchNoHinge",
+    });
+
+    // Finding 4: Slanted edge trapezoid
+    const trap: FlexiOutline = {
+      polygons: [[[0, 0], [60, 0], [90, 40], [30, 40]]],
+      width: 90,
+      depth: 40,
+      height: 5,
+      minX: 0,
+      maxX: 90,
+      minY: 0,
+      maxY: 5,
+      minZ: -40,
+      maxZ: 0,
+    };
+    expect(evaluateFlexiLines(trap, [{ from: [14.9, 20], to: [75.1, 20], size: "medium", hinges: 1 }], 0.4, 45).issues[0]).toMatchObject({
+      line: 1,
+      code: "endInside",
+    });
+    expect(evaluateFlexiLines(trap, [{ from: [14, 20], to: [76, 20], size: "medium", hinges: 1 }], 0.4, 45).issues).toHaveLength(0);
+
+    // Finding 5: Clearance 1.0 on 5 mm height with auto size names largest clearance over all sizes (not thin's 0.45)
+    const bar = rectOutline(60, 30, 5);
+    const highC = evaluateFlexiLines(bar, [{ from: [30, -3], to: [30, 33] }], 1.0, 45);
+    expect(highC.issues[0]?.maxClearance).toBeGreaterThanOrEqual(0.65);
+  });
+
+  it("duplicates across the line to a valid side and keeps hand-placed hinges on the body when moving endpoints", () => {
+    // Finding 7: Duplicate a horizontal line (along X) -> moves in Y, valid (no linesCross)
+    const bar = rectOutline(60, 30, 5);
+    const horiz = { from: [-3, 15] as FlexiPoint2, to: [63, 15] as FlexiPoint2 };
+    const dup = duplicateFlexiLine(horiz, bar, [horiz], 0.4, 45);
+    expect(Math.abs(dup.from[1] - horiz.from[1])).toBeGreaterThanOrEqual(6);
+    expect(dup.from[0]).toBe(horiz.from[0]);
+    expect(evaluateFlexiLines(bar, [horiz, dup], 0.4, 45).issues).toEqual([]);
+
+    // Finding 8: Dragging "from" end keeps hand-placed hinge at its spot on the body
+    const line = { from: [30, -3] as FlexiPoint2, to: [30, 33] as FlexiPoint2, hinges: [18] }; // hinge at world [30, 15]
+    const movedFrom = moveFlexiLineEndpoint(line, "from", [30, -8], bar);
+    expect(movedFrom.hinges).toEqual([23]); // -8 + 23 = 15 (unchanged on the body!)
+    const movedTo = moveFlexiLineEndpoint(line, "to", [30, 40], bar);
+    expect(movedTo.hinges).toEqual([18]); // -3 + 18 = 15 (unchanged on the body!)
+    const turned = flexiLineWithCenterAndAngle(line, 30, 15, 45);
+    expect(turned.hinges).toEqual([18]); // stays at midpoint share
   });
 });

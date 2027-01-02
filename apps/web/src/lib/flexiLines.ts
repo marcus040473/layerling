@@ -53,6 +53,7 @@ export type FlexiLineIssueCode =
   | "missesBody"
   | "hingeOutside"
   | "stretchNoHinge"
+  | "notSeparated"
   | "linesCross"
   | "tooLow"
   | "tooNarrow"
@@ -199,12 +200,19 @@ export function flexiLineHingeFootprintHalfWidth(metrics: FlexiLineHingeMetrics,
   return metrics.R + clearance + 0.6;
 }
 
-/** Half-width of the V-groove strip across the line. */
+/** Half-width of the V-groove strip across the line (with 1 mm z-margin, used for inter-line clearance). */
 export function flexiLineGrooveHalfWidth(height: number, clearance: number, swingDeg: number) {
   const a = (swingDeg * Math.PI) / 360;
   const sh = clearance / 2 / Math.cos(a);
   const top = height / 2 + 1;
   return sh + top * Math.tan(a);
+}
+
+/** Half-width of the V-groove at the body's top and bottom faces (`w ± height/2`), used for end clearance. */
+export function flexiLineGrooveBodyHalfWidth(height: number, clearance: number, swingDeg: number) {
+  const a = (swingDeg * Math.PI) / 360;
+  const sh = clearance / 2 / Math.cos(a);
+  return sh + (height / 2) * Math.tan(a);
 }
 
 function pinForReach(reach: number) {
@@ -322,6 +330,259 @@ export function pointInOutline(polygons: readonly FlexiPoint2[][], x: number, y:
     }
   }
   return inside;
+}
+
+function pointInRing(ring: readonly FlexiPoint2[], box: RingMeta, x: number, y: number): boolean {
+  if (y < box.minY || y > box.maxY || x > box.maxX) return false;
+  const n = ring.length;
+  if (n < 3) return false;
+  let inside = false;
+  for (let c = 0; c < box.chunks.length; c += 1) {
+    const ch = box.chunks[c];
+    if (y < ch.minY || y > ch.maxY || x > ch.maxX) continue;
+    for (let i = ch.start; i < ch.end; i += 1) {
+      const a = ring[i];
+      const b = ring[(i + 1) % n];
+      const yi = a[1];
+      const yj = b[1];
+      if ((yi > y) !== (yj > y)) {
+        const intersectX = a[0] + ((y - yi) * (b[0] - a[0])) / (yj - yi);
+        if (x < intersectX) inside = !inside;
+      }
+    }
+  }
+  return inside;
+}
+
+/** True when the segment `p0 -> p1` lies inside or touches/crosses any edge of `polygons`. */
+export function segmentTouchesOutline(polygons: readonly FlexiPoint2[][], p0: FlexiPoint2, p1: FlexiPoint2): boolean {
+  const mx = (p0[0] + p1[0]) / 2;
+  const my = (p0[1] + p1[1]) / 2;
+  if (
+    pointInOutline(polygons, p0[0], p0[1])
+    || pointInOutline(polygons, p1[0], p1[1])
+    || pointInOutline(polygons, mx, my)
+  ) {
+    return true;
+  }
+  const dx = p1[0] - p0[0];
+  const dy = p1[1] - p0[1];
+  const len = Math.hypot(dx, dy);
+  if (!(len > 1e-9)) return false;
+  const segMinX = Math.min(p0[0], p1[0]) - 1e-5;
+  const segMaxX = Math.max(p0[0], p1[0]) + 1e-5;
+  const segMinY = Math.min(p0[1], p1[1]) - 1e-5;
+  const segMaxY = Math.max(p0[1], p1[1]) + 1e-5;
+  const boxes = getRingBoxes(polygons);
+  for (let r = 0; r < polygons.length; r += 1) {
+    const box = boxes[r];
+    if (box.maxX < segMinX || box.minX > segMaxX || box.maxY < segMinY || box.minY > segMaxY) continue;
+    const ring = polygons[r];
+    const n = ring.length;
+    if (n < 3) continue;
+    for (let c = 0; c < box.chunks.length; c += 1) {
+      const ch = box.chunks[c];
+      if (ch.maxX < segMinX || ch.minX > segMaxX || ch.maxY < segMinY || ch.minY > segMaxY) continue;
+      for (let i = ch.start; i < ch.end; i += 1) {
+        const a = ring[i];
+        const b = ring[(i + 1) % n];
+        const ex = b[0] - a[0];
+        const ey = b[1] - a[1];
+        const denom = dx * ey - dy * ex;
+        const rx = a[0] - p0[0];
+        const ry = a[1] - p0[1];
+        if (Math.abs(denom) <= 1e-12) {
+          // Collinear overlap check
+          const perpDist = Math.abs(rx * dy - ry * dx) / len;
+          if (perpDist <= 1e-5) {
+            const projA = (rx * dx + ry * dy) / (len * len);
+            const projB = ((b[0] - p0[0]) * dx + (b[1] - p0[1]) * dy) / (len * len);
+            if (Math.max(projA, projB) >= -1e-6 && Math.min(projA, projB) <= 1 + 1e-6) return true;
+          }
+          continue;
+        }
+        const t = (rx * ey - ry * ex) / denom;
+        const u = (rx * dy - ry * dx) / denom;
+        if (t >= -1e-6 && t <= 1 + 1e-6 && u >= -1e-6 && u <= 1 + 1e-6) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+type OutlineComponents = {
+  outerIndices: number[];
+  outerHasHoles: boolean[];
+};
+
+const COMPONENT_CACHE = new WeakMap<readonly FlexiPoint2[][], OutlineComponents>();
+
+function getOutlineComponents(polygons: readonly FlexiPoint2[][], boxes: RingMeta[]): OutlineComponents {
+  const cached = COMPONENT_CACHE.get(polygons);
+  if (cached) return cached;
+  const outerIndices: number[] = [];
+  const holeIndices: number[] = [];
+  for (let i = 0; i < boxes.length; i += 1) {
+    if (boxes[i].signedArea >= 0) outerIndices.push(i);
+    else holeIndices.push(i);
+  }
+  const outerHasHoles = outerIndices.map(() => false);
+  for (const hIdx of holeIndices) {
+    const pt = polygons[hIdx][0];
+    if (!pt) continue;
+    for (let o = 0; o < outerIndices.length; o += 1) {
+      const oIdx = outerIndices[o];
+      if (pointInRing(polygons[oIdx], boxes[oIdx], pt[0], pt[1])) {
+        outerHasHoles[o] = true;
+        break;
+      }
+    }
+  }
+  const result = { outerIndices, outerHasHoles };
+  COMPONENT_CACHE.set(polygons, result);
+  return result;
+}
+
+function componentOfPoint(polygons: readonly FlexiPoint2[][], boxes: RingMeta[], comps: OutlineComponents, x: number, y: number): number {
+  for (let o = 0; o < comps.outerIndices.length; o += 1) {
+    const oIdx = comps.outerIndices[o];
+    if (pointInRing(polygons[oIdx], boxes[oIdx], x, y)) return o;
+  }
+  return 0;
+}
+
+/**
+ * Finds all sub-intervals `[f0, f1]` along one body stretch `[a, b]` where a hinge footprint
+ * (`halfLen` along, `halfWidth` across) lies wholly inside `polygons` (sample, then refine).
+ */
+function findStretchFeasibleIntervals(
+  polygons: readonly FlexiPoint2[][],
+  from: FlexiPoint2,
+  dir: FlexiPoint2,
+  lineLength: number,
+  stretch: [number, number],
+  halfLen: number,
+  halfWidth: number,
+): [number, number][] {
+  const lo = Math.max(stretch[0] + halfLen, halfLen);
+  const hi = Math.min(stretch[1] - halfLen, lineLength - halfLen);
+  if (lo > hi + 1e-6) return [];
+  const fits = (v: number) => rectInOutline(polygons, from, dir, v - halfLen, v + halfLen, halfWidth);
+  if (hi - lo <= 1e-4) {
+    const mid = (lo + hi) / 2;
+    return fits(mid) ? [[mid, mid]] : [];
+  }
+  const span = hi - lo;
+  const samples = Math.min(20, Math.max(8, Math.ceil(span / 2)));
+  const vs: number[] = [];
+  const ok: boolean[] = [];
+  for (let i = 0; i <= samples; i += 1) {
+    const v = lo + (span * i) / samples;
+    vs.push(v);
+    ok.push(fits(v));
+  }
+  const refineEdge = (bad: number, good: number) => {
+    let a = bad;
+    let b = good;
+    for (let step = 0; step < 6; step += 1) {
+      const m = (a + b) / 2;
+      if (fits(m)) b = m;
+      else a = m;
+    }
+    return b;
+  };
+  const intervals: [number, number][] = [];
+  let inRun = false;
+  let runStart = lo;
+  for (let i = 0; i <= samples; i += 1) {
+    if (ok[i] && !inRun) {
+      runStart = i === 0 ? vs[0] : refineEdge(vs[i - 1], vs[i]);
+      inRun = true;
+    } else if (!ok[i] && inRun) {
+      const runEnd = refineEdge(vs[i], vs[i - 1]);
+      intervals.push([runStart, runEnd]);
+      inRun = false;
+    }
+  }
+  if (inRun) {
+    intervals.push([runStart, vs[samples]]);
+  }
+  return intervals;
+}
+
+function intervalCapacity(interval: [number, number], minGap: number): number {
+  const span = interval[1] - interval[0];
+  if (span < -1e-6) return 0;
+  return 1 + Math.floor(Math.max(0, span + 1e-6) / minGap);
+}
+
+function spreadInSingleInterval(f0: number, f1: number, count: number, minGap: number): number[] | null {
+  if (count <= 0) return [];
+  if (count === 1) return [cleanMm((f0 + f1) / 2)];
+  const span = f1 - f0;
+  if (span < (count - 1) * minGap - 1e-6) return null;
+  // Add a tiny 0.02 mm rounding cushion when room allows so 0.01 mm cleanMm rounding never dips below minGap.
+  const targetGap = span >= (count - 1) * (minGap + 0.02) ? minGap + 0.02 : minGap;
+  const margin = Math.min(span / (2 * count), Math.max(0, (span - (count - 1) * targetGap) / 2));
+  const start = f0 + margin;
+  const end = f1 - margin;
+  const out: number[] = [];
+  for (let j = 0; j < count; j += 1) {
+    out.push(cleanMm(start + ((end - start) * j) / (count - 1)));
+  }
+  return out;
+}
+
+function placeHingesInFeasibleIntervals(intervals: readonly [number, number][], count: number, minGap: number): number[] | null {
+  if (count <= 0) return [];
+  if (intervals.length === 0) return null;
+  if (intervals.length === 1) return spreadInSingleInterval(intervals[0][0], intervals[0][1], count, minGap);
+  const caps = intervals.map((iv) => intervalCapacity(iv, minGap));
+  const totalCap = caps.reduce((acc, c) => acc + c, 0);
+  if (totalCap < count) return null;
+  if (count === 1) {
+    let bestIdx = 0;
+    let bestSpan = -1;
+    for (let i = 0; i < intervals.length; i += 1) {
+      const sp = intervals[i][1] - intervals[i][0];
+      if (sp > bestSpan) {
+        bestSpan = sp;
+        bestIdx = i;
+      }
+    }
+    return spreadInSingleInterval(intervals[bestIdx][0], intervals[bestIdx][1], 1, minGap);
+  }
+  const counts = intervals.map(() => 0);
+  let left = count;
+  while (left > 0) {
+    let best = -1;
+    let bestScore = -1;
+    for (let i = 0; i < intervals.length; i += 1) {
+      if (counts[i] >= caps[i]) continue;
+      const score = (intervals[i][1] - intervals[i][0] + minGap) / (counts[i] + 1);
+      if (score > bestScore) {
+        bestScore = score;
+        best = i;
+      }
+    }
+    if (best < 0) return null;
+    counts[best] += 1;
+    left -= 1;
+  }
+  const out: number[] = [];
+  for (let i = 0; i < intervals.length; i += 1) {
+    if (counts[i] === 0) continue;
+    const placed = spreadInSingleInterval(intervals[i][0], intervals[i][1], counts[i], minGap);
+    if (!placed) return null;
+    out.push(...placed);
+  }
+  out.sort((a, b) => a - b);
+  for (let i = 1; i < out.length; i += 1) {
+    if (out[i] - out[i - 1] < minGap - 1e-4) return null;
+  }
+  return out;
 }
 
 /** Returns all intervals `[v0, v1]` along segment `from -> to` that lie inside the body outline. */
@@ -611,7 +872,8 @@ export function evaluateFlexiLines(
   const resolved: ResolvedFlexiLine[] = [];
   const issues: FlexiLineIssue[] = [];
   const ringBoxes = getRingBoxes(outline.polygons);
-  const hasHoles = ringBoxes.some((box) => box.signedArea < -1e-6);
+  const comps = getOutlineComponents(outline.polygons, ringBoxes);
+  const grooveBodyHalf = flexiLineGrooveBodyHalfWidth(outline.height, clearance, swingDeg);
 
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
@@ -623,35 +885,154 @@ export function evaluateFlexiLines(
     const angleDeg = cleanMm((Math.atan2(dy, dx) * 180) / Math.PI);
     const mid: FlexiPoint2 = [(line.from[0] + line.to[0]) / 2, (line.from[1] + line.to[1]) / 2];
     const stretches = length > 1e-6 ? lineBodyStretches(outline.polygons, line.from, line.to) : [];
+    const stretchComps = stretches.map(([a, b]) => {
+      const m = (a + b) / 2;
+      return componentOfPoint(outline.polygons, ringBoxes, comps, line.from[0] + dir[0] * m, line.from[1] + dir[1] * m);
+    });
 
-    // Resolve size (explicit or largest that fits).
+    const stretchesSatisfied = (hinges: readonly number[]) => {
+      if (stretches.length === 0) return false;
+      const compHasHinge = new Map<number, boolean>();
+      for (let i = 0; i < stretches.length; i += 1) {
+        const [a, b] = stretches[i];
+        const compId = stretchComps[i];
+        const has = hinges.some((v) => v > a && v < b);
+        if (has) compHasHinge.set(compId, true);
+        else if (!comps.outerHasHoles[compId]) return false;
+        else if (!compHasHinge.has(compId)) compHasHinge.set(compId, false);
+      }
+      for (const has of compHasHinge.values()) {
+        if (!has) return false;
+      }
+      return true;
+    };
+
+    // Resolve size and hinge positions.
     const explicitHinges = Array.isArray(line.hinges) ? line.hinges : undefined;
     const requestedCount = typeof line.hinges === "number" ? line.hinges : undefined;
     const autoSize = !line.size;
 
     const trySize = (candidate: FlexiLineSize) => {
       const feas = flexiLineSizeFeasibility(outline.height, clearance, candidate);
-      const hinges = explicitHinges ?? spreadHingesInStretches(stretches, requestedCount);
       const halfLen = flexiLineHingeFootprintHalfLength(feas.metrics, clearance);
       const halfWidth = flexiLineHingeFootprintHalfWidth(feas.metrics, clearance);
-      let allFit = feas.ok && hinges.length > 0;
-      if (allFit) {
-        for (let h = 0; h < hinges.length; h += 1) {
-          const v = hinges[h];
-          if (v - halfLen < 0 || v + halfLen > length) {
-            allFit = false;
-            break;
+      const minGap = 2 * halfLen + 0.2;
+
+      if (explicitHinges) {
+        const hinges = explicitHinges;
+        let allFit = feas.ok && hinges.length > 0 && stretchesSatisfied(hinges);
+        if (allFit) {
+          for (let h = 0; h < hinges.length; h += 1) {
+            const v = hinges[h];
+            if (v - halfLen < 0 || v + halfLen > length) {
+              allFit = false;
+              break;
+            }
+            if (h > 0 && v - hinges[h - 1] < minGap) {
+              allFit = false;
+              break;
+            }
+            if (!rectInOutline(outline.polygons, line.from, dir, v - halfLen, v + halfLen, halfWidth)) {
+              allFit = false;
+              break;
+            }
           }
-          if (h > 0 && v - hinges[h - 1] < 2 * halfLen + 0.2) {
-            allFit = false;
-            break;
+        }
+        return { candidate, feas, hinges, allFit };
+      }
+
+      if (!stretches.length || !feas.ok) {
+        const hinges = spreadHingesInStretches(stretches, requestedCount);
+        return { candidate, feas, hinges, allFit: false };
+      }
+
+      // Per stretch, find where a hinge footprint lies wholly in the outline (sample, then refine).
+      const stretchIntervals = stretches.map((st) =>
+        findStretchFeasibleIntervals(outline.polygons, line.from, dir, length, st, halfLen, halfWidth),
+      );
+      const stretchCaps = stretchIntervals.map((ivs) => ivs.reduce((acc, iv) => acc + intervalCapacity(iv, minGap), 0));
+      const stretchFeasibleSpans = stretchIntervals.map((ivs) => ivs.reduce((acc, iv) => acc + (iv[1] - iv[0]), 0));
+
+      let counts: number[];
+      if (requestedCount !== undefined) {
+        const total = clamp(Math.round(requestedCount), 1, MAX_FLEXI_LINE_HINGES);
+        const totalCap = stretchCaps.reduce((acc, c) => acc + c, 0);
+        if (totalCap < total) {
+          const fallback = spreadHingesInStretches(stretches, requestedCount);
+          return { candidate, feas, hinges: fallback, allFit: false };
+        }
+        counts = stretches.map(() => 0);
+        let left = total;
+        // First put 1 hinge in each stretch that has room (longest stretches first if total < stretches.length).
+        const order = stretches.map((st, i) => ({ span: st[1] - st[0], i })).sort((a, b) => b.span - a.span);
+        for (const item of order) {
+          if (left <= 0) break;
+          if (stretchCaps[item.i] >= 1) {
+            counts[item.i] = 1;
+            left -= 1;
           }
-          if (!rectInOutline(outline.polygons, line.from, dir, v - halfLen, v + halfLen, halfWidth)) {
-            allFit = false;
+        }
+        while (left > 0) {
+          let best = -1;
+          let bestScore = -1;
+          for (let i = 0; i < stretches.length; i += 1) {
+            if (counts[i] >= stretchCaps[i]) continue;
+            const score = (stretchFeasibleSpans[i] + minGap) / (counts[i] + 1);
+            if (score > bestScore) {
+              bestScore = score;
+              best = i;
+            }
+          }
+          if (best < 0) break;
+          counts[best] += 1;
+          left -= 1;
+        }
+      } else {
+        counts = stretches.map((st, i) => Math.min(defaultHingeCountForStretch(st[1] - st[0]), stretchCaps[i]));
+        let sum = counts.reduce((acc, c) => acc + c, 0);
+        while (sum > MAX_FLEXI_LINE_HINGES) {
+          let maxIdx = 0;
+          for (let i = 1; i < counts.length; i += 1) {
+            if (counts[i] > counts[maxIdx]) maxIdx = i;
+          }
+          if (counts[maxIdx] <= 1) break;
+          counts[maxIdx] -= 1;
+          sum -= 1;
+        }
+      }
+
+      const hinges: number[] = [];
+      let placedOk = true;
+      for (let i = 0; i < stretches.length; i += 1) {
+        if (counts[i] === 0) continue;
+        let k = counts[i];
+        let placed = placeHingesInFeasibleIntervals(stretchIntervals[i], k, minGap);
+        // For automatic count, step down one hinge at a time if disjoint intervals couldn't pack k hinges.
+        while (!placed && requestedCount === undefined && k > 1) {
+          k -= 1;
+          placed = placeHingesInFeasibleIntervals(stretchIntervals[i], k, minGap);
+        }
+        if (!placed) {
+          placedOk = false;
+          break;
+        }
+        hinges.push(...placed);
+      }
+      hinges.sort((a, b) => a - b);
+      if (placedOk) {
+        for (let h = 1; h < hinges.length; h += 1) {
+          if (hinges[h] - hinges[h - 1] < minGap - 1e-4) {
+            placedOk = false;
             break;
           }
         }
       }
+      if (!placedOk || hinges.length === 0) {
+        const fallback = spreadHingesInStretches(stretches, requestedCount);
+        return { candidate, feas, hinges: fallback, allFit: false };
+      }
+      const exactCountOk = requestedCount === undefined || hinges.length === clamp(Math.round(requestedCount), 1, MAX_FLEXI_LINE_HINGES);
+      const allFit = exactCountOk && stretchesSatisfied(hinges);
       return { candidate, feas, hinges, allFit };
     };
 
@@ -661,15 +1042,24 @@ export function evaluateFlexiLines(
 
     if (autoSize) {
       let picked: ReturnType<typeof trySize> | null = null;
+      const attempts: ReturnType<typeof trySize>[] = [];
       for (const candidate of ["thick", "medium", "thin"] as const) {
         const attempt = trySize(candidate);
+        attempts.push(attempt);
         if (attempt.allFit) {
           picked = attempt;
           break;
         }
         if (!picked && attempt.feas.ok) picked = attempt;
       }
-      if (!picked) picked = trySize("thin");
+      if (!picked) {
+        // No size is feasible at this height/clearance: pick the size with the largest maxClearance (thick > medium > thin).
+        picked = attempts.reduce((best, cur) => {
+          const bestC = best.feas.ok ? Number.POSITIVE_INFINITY : (best.feas.maxClearance ?? -1);
+          const curC = cur.feas.ok ? Number.POSITIVE_INFINITY : (cur.feas.maxClearance ?? -1);
+          return curC > bestC ? cur : best;
+        });
+      }
       chosenSize = picked.candidate;
       chosenHinges = picked.hinges;
       chosenFeas = picked.feas;
@@ -681,10 +1071,26 @@ export function evaluateFlexiLines(
 
     let issue: FlexiLineIssue | null = null;
 
-    // Check 1: An end lies inside the body.
-    if (pointInOutline(outline.polygons, line.from[0], line.from[1])) {
+    // Check 1: An end (or its full groove width on a slanted edge) touches or lies inside the body.
+    const ux = dir[1];
+    const uy = -dir[0];
+    const fromIn = pointInOutline(outline.polygons, line.from[0], line.from[1])
+      || (length > 1e-6 && stretches.length > 0 && segmentTouchesOutline(
+        outline.polygons,
+        [line.from[0] - ux * grooveBodyHalf, line.from[1] - uy * grooveBodyHalf],
+        [line.from[0] + ux * grooveBodyHalf, line.from[1] + uy * grooveBodyHalf],
+      ));
+    const toIn = !fromIn && (
+      pointInOutline(outline.polygons, line.to[0], line.to[1])
+      || (length > 1e-6 && stretches.length > 0 && segmentTouchesOutline(
+        outline.polygons,
+        [line.to[0] - ux * grooveBodyHalf, line.to[1] - uy * grooveBodyHalf],
+        [line.to[0] + ux * grooveBodyHalf, line.to[1] + uy * grooveBodyHalf],
+      ))
+    );
+    if (fromIn) {
       issue = { line: number, code: "endInside", spot: line.from };
-    } else if (pointInOutline(outline.polygons, line.to[0], line.to[1])) {
+    } else if (toIn) {
       issue = { line: number, code: "endInside", spot: line.to };
     }
     // Check 2: Line misses the body.
@@ -708,19 +1114,42 @@ export function evaluateFlexiLines(
       const halfWidth = flexiLineHingeFootprintHalfWidth(metrics, clearance);
       const minSpan = 2 * halfLen;
 
-      // Check 4 (simple 2D): A stretch of body that the line cuts has no hinge.
-      // When the body has a hole, two stretches separated only by a hole may still join the same two halves;
-      // the 3D build checks exact link connectivity in all cases.
+      // Check 4 (2D per original component): A stretch of body that the line cuts has no hinge.
+      // For a component with a hole, two stretches separated only by a hole may still join the same two halves;
+      // the 3D build checks exact link connectivity per original piece.
       if (chosenHinges.length === 0) {
         const midV = (stretches[0][0] + stretches[0][1]) / 2;
         issue = { line: number, code: "stretchNoHinge", spot: [line.from[0] + dir[0] * midV, line.from[1] + dir[1] * midV] };
-      } else if (!hasHoles) {
-        for (const [a, b] of stretches) {
-          if (!chosenHinges.some((v) => v > a && v < b)) {
-            const midV = (a + b) / 2;
-            issue = { line: number, code: "stretchNoHinge", spot: [line.from[0] + dir[0] * midV, line.from[1] + dir[1] * midV] };
-            break;
+      } else {
+        const compStretches = new Map<number, number[]>();
+        for (let i = 0; i < stretches.length; i += 1) {
+          const cId = stretchComps[i];
+          const list = compStretches.get(cId) ?? [];
+          list.push(i);
+          compStretches.set(cId, list);
+        }
+        for (const [cId, sIndices] of compStretches) {
+          if (!comps.outerHasHoles[cId]) {
+            for (const si of sIndices) {
+              const [a, b] = stretches[si];
+              if (!chosenHinges.some((v) => v > a && v < b)) {
+                const midV = (a + b) / 2;
+                issue = { line: number, code: "stretchNoHinge", spot: [line.from[0] + dir[0] * midV, line.from[1] + dir[1] * midV] };
+                break;
+              }
+            }
+          } else {
+            const anyInComp = sIndices.some((si) => {
+              const [a, b] = stretches[si];
+              return chosenHinges.some((v) => v > a && v < b);
+            });
+            if (!anyInComp) {
+              const [a, b] = stretches[sIndices[0]];
+              const midV = (a + b) / 2;
+              issue = { line: number, code: "stretchNoHinge", spot: [line.from[0] + dir[0] * midV, line.from[1] + dir[1] * midV] };
+            }
           }
+          if (issue) break;
         }
       }
 
@@ -729,7 +1158,7 @@ export function evaluateFlexiLines(
         for (let h = 0; h < chosenHinges.length; h += 1) {
           const v = chosenHinges[h];
           const spot: FlexiPoint2 = [line.from[0] + dir[0] * v, line.from[1] + dir[1] * v];
-          if (h > 0 && v - chosenHinges[h - 1] < 2 * halfLen + 0.2) {
+          if (h > 0 && v - chosenHinges[h - 1] < 2 * halfLen + 0.2 - 1e-4) {
             issue = { line: number, code: "tooNarrow", spot, value: v - chosenHinges[h - 1], need: 2 * halfLen + 0.2 };
             break;
           }
@@ -826,17 +1255,135 @@ export function flexiLineAngleDeg(line: Pick<FlexiLine, "from" | "to">): number 
   return cleanMm((Math.atan2(line.to[1] - line.from[1], line.to[0] - line.from[0]) * 180) / Math.PI);
 }
 
-/** Returns a copy of `line` with the given midpoint `(cx, cy)` and angle (degrees), keeping its length. */
+/** Returns a copy of `line` with the given midpoint `(cx, cy)` and angle (degrees), keeping its length and hand-placed hinge shares inside the line. */
 export function flexiLineWithCenterAndAngle<T extends FlexiLine>(line: T, cx: number, cy: number, angleDeg: number): T {
-  const half = Math.max(1, Math.hypot(line.to[0] - line.from[0], line.to[1] - line.from[1]) / 2);
+  const oldLen = Math.hypot(line.to[0] - line.from[0], line.to[1] - line.from[1]);
+  const half = Math.max(1, oldLen / 2);
+  const newLen = half * 2;
   const rad = (angleDeg * Math.PI) / 180;
   const dx = Math.cos(rad) * half;
   const dy = Math.sin(rad) * half;
+  let nextHinges = line.hinges;
+  if (Array.isArray(line.hinges) && line.hinges.length > 0 && oldLen > 1e-6) {
+    const margin = Math.min(1, newLen / 4);
+    nextHinges = line.hinges
+      .map((v) => cleanMm(clamp((v / oldLen) * newLen, margin, newLen - margin)))
+      .sort((a, b) => a - b);
+  }
   return {
     ...line,
     from: [cleanMm(cx - dx), cleanMm(cy - dy)],
     to: [cleanMm(cx + dx), cleanMm(cy + dy)],
+    hinges: nextHinges,
   };
+}
+
+/**
+ * Moves one endpoint (`from` or `to`) of `line` to `newPoint` while keeping hand-placed hinges
+ * at their projected place on the body (clamped inside the line / body stretches so they never fall outside).
+ */
+export function moveFlexiLineEndpoint<T extends FlexiLine>(
+  line: T,
+  kind: "from" | "to",
+  newPoint: FlexiPoint2,
+  outline?: FlexiOutline | null,
+): T {
+  const nextFrom: FlexiPoint2 = kind === "from" ? [cleanMm(newPoint[0]), cleanMm(newPoint[1])] : line.from;
+  const nextTo: FlexiPoint2 = kind === "to" ? [cleanMm(newPoint[0]), cleanMm(newPoint[1])] : line.to;
+  if (!Array.isArray(line.hinges) || line.hinges.length === 0) {
+    return { ...line, from: nextFrom, to: nextTo };
+  }
+  const oldDx = line.to[0] - line.from[0];
+  const oldDy = line.to[1] - line.from[1];
+  const oldLen = Math.hypot(oldDx, oldDy);
+  const newDx = nextTo[0] - nextFrom[0];
+  const newDy = nextTo[1] - nextFrom[1];
+  const newLen = Math.hypot(newDx, newDy);
+  if (!(oldLen > 1e-6) || !(newLen > 1e-6)) {
+    return { ...line, from: nextFrom, to: nextTo };
+  }
+  const oldDir: FlexiPoint2 = [oldDx / oldLen, oldDy / oldLen];
+  const newDir: FlexiPoint2 = [newDx / newLen, newDy / newLen];
+  const stretches = outline ? lineBodyStretches(outline.polygons, nextFrom, nextTo) : [];
+  const margin = Math.min(1, newLen / 4);
+  const nextHinges = line.hinges.map((v) => {
+    const px = line.from[0] + oldDir[0] * v;
+    const py = line.from[1] + oldDir[1] * v;
+    let proj = (px - nextFrom[0]) * newDir[0] + (py - nextFrom[1]) * newDir[1];
+    if (stretches.length > 0) {
+      // Clamp into the nearest body stretch if projection fell outside.
+      const inside = stretches.some(([a, b]) => proj >= a + 0.5 && proj <= b - 0.5);
+      if (!inside) {
+        let best = clamp(proj, margin, newLen - margin);
+        let bestDist = Number.POSITIVE_INFINITY;
+        for (const [a, b] of stretches) {
+          const lo = Math.min((a + b) / 2, a + 0.5);
+          const hi = Math.max((a + b) / 2, b - 0.5);
+          const clamped = clamp(proj, lo, hi);
+          const d = Math.abs(clamped - proj);
+          if (d < bestDist) {
+            bestDist = d;
+            best = clamped;
+          }
+        }
+        proj = best;
+      }
+    }
+    return cleanMm(clamp(proj, margin, newLen - margin));
+  }).sort((a, b) => a - b);
+  return { ...line, from: nextFrom, to: nextTo, hinges: nextHinges };
+}
+
+/**
+ * Duplicates `line` shifted perpendicular to the line, to the side with room,
+ * by at least the distance two lines need so the copy is valid whenever room exists.
+ */
+export function duplicateFlexiLine<T extends FlexiLine>(
+  line: T,
+  outline: FlexiOutline | null,
+  existingLines: readonly FlexiLine[],
+  clearance: number,
+  swingDeg: number,
+): T {
+  const dx = line.to[0] - line.from[0];
+  const dy = line.to[1] - line.from[1];
+  const len = Math.hypot(dx, dy);
+  const dir: FlexiPoint2 = len > 1e-6 ? [dx / len, dy / len] : [0, 1];
+  // Unit vector perpendicular to the line.
+  const perp: FlexiPoint2 = [dir[1], -dir[0]];
+  const height = outline?.height ?? 5;
+  const metrics = flexiLineHingeSize(height, clearance, line.size ?? "thick");
+  const grooveHalf = flexiLineGrooveHalfWidth(height, clearance, swingDeg);
+  const strip = Math.max(grooveHalf, flexiLineHingeFootprintHalfWidth(metrics, clearance));
+  const step = Math.max(6, Math.ceil((2 * strip + 0.5) * 2) / 2);
+
+  const shiftBy = (offset: number): T => ({
+    ...line,
+    from: [cleanMm(line.from[0] + perp[0] * offset), cleanMm(line.from[1] + perp[1] * offset)],
+    to: [cleanMm(line.to[0] + perp[0] * offset), cleanMm(line.to[1] + perp[1] * offset)],
+    hinges: Array.isArray(line.hinges) ? [...line.hinges] : line.hinges,
+  });
+
+  if (!outline) return shiftBy(step);
+
+  // Prefer the side whose shifted centre lies closer to the body's middle.
+  const c = flexiLineCenter(line);
+  const midX = outline.width / 2;
+  const midY = outline.depth / 2;
+  const distPlus = Math.hypot(c[0] + perp[0] * step - midX, c[1] + perp[1] * step - midY);
+  const distMinus = Math.hypot(c[0] - perp[0] * step - midX, c[1] - perp[1] * step - midY);
+  const firstSign = distPlus <= distMinus ? 1 : -1;
+
+  for (let mult = 1; mult <= 4; mult += 1) {
+    for (const sign of [firstSign, -firstSign] as const) {
+      const candidate = shiftBy(sign * mult * step);
+      const { resolved } = evaluateFlexiLines(outline, [...existingLines, candidate], clearance, swingDeg);
+      if (!resolved[resolved.length - 1]?.issue) {
+        return candidate;
+      }
+    }
+  }
+  return shiftBy(firstSign * step);
 }
 
 /** Mirrors a line left-right across the body's middle (`x' = bodyWidth - x`). */

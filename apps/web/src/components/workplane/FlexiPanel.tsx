@@ -1,10 +1,14 @@
 "use client";
 
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { AlertTriangle, Check, Copy, FlipHorizontal2, LoaderCircle, Pencil, Plus, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { SettingsLengthInput } from "@/components/workplane/SettingsLengthInput";
+import { markEscapeHandled } from "@/lib/escapeHandled";
+import { selectWholeValue } from "@/lib/numberField";
+import { steppedFieldText } from "@/lib/wheelAnyField";
 import {
   flexiAddJointPosition,
   flexiAnySizeRange,
@@ -24,6 +28,7 @@ import {
 } from "@/lib/flexiJoints";
 import {
   addDefaultFlexiLine,
+  duplicateFlexiLine,
   FLEXI_LINE_SIZES,
   flexiLineAngleDeg,
   flexiLineCenter,
@@ -67,6 +72,144 @@ const AXES: readonly FlexiToolSettings["axis"][] = ["auto", "x", "z"];
 const BENDS: readonly FlexiBend[] = ["side", "fold", "any"];
 const PLACEMENTS: readonly FlexiPlacement[] = ["even", "ends", "custom"];
 const FOLD_PLACEMENTS: readonly FlexiPlacement[] = ["even", "ends", "custom", "lines"];
+
+/**
+ * Commit-on-Enter/blur numeric input for angle and hinge count fields in the Flexi lines list.
+ * Allows clearing or typing "-" without jumping; ArrowUp/ArrowDown commit at once; Escape restores old value;
+ * wheel-safe via `data-wheel-step` / `data-wheel-min` / `data-wheel-max`.
+ */
+function FlexiNumberInput({
+  value,
+  min,
+  max,
+  step = 1,
+  integer = false,
+  ariaLabel,
+  disabled,
+  onCommit,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  integer?: boolean;
+  ariaLabel: string;
+  disabled?: boolean;
+  onCommit: (next: number) => void;
+}) {
+  const shown = Number.isFinite(value) ? String(Object.is(value, -0) ? 0 : value) : "0";
+  const [draft, setDraftState] = useState<string | null>(null);
+  const draftRef = useRef<string | null>(null);
+  const setDraft = (next: string | null) => {
+    draftRef.current = next;
+    setDraftState(next);
+  };
+  const editedRef = useRef(false);
+  const cancelledRef = useRef(false);
+  const openedWithRef = useRef<string | null>(null);
+
+  const parseAndClamp = (raw: string): number | null => {
+    const cleaned = raw.trim().replace(",", ".");
+    if (cleaned === "" || cleaned === "-" || cleaned === "+" || cleaned === "." || cleaned === "-.") return null;
+    const parsed = Number(cleaned);
+    if (!Number.isFinite(parsed)) return null;
+    const clamped = Math.min(max, Math.max(min, parsed));
+    const finalVal = integer ? Math.round(clamped) : Math.round(clamped * 100) / 100;
+    return Object.is(finalVal, -0) ? 0 : finalVal;
+  };
+
+  const commit = (domValue: string) => {
+    if (cancelledRef.current) {
+      cancelledRef.current = false;
+      editedRef.current = false;
+      openedWithRef.current = null;
+      setDraft(null);
+      return;
+    }
+    const currentText = editedRef.current ? (draftRef.current ?? domValue) : domValue;
+    const openedWith = openedWithRef.current;
+    const unchanged = openedWith !== null && currentText === openedWith;
+    const wasEdited = !unchanged && (editedRef.current || openedWith !== null);
+    editedRef.current = false;
+    openedWithRef.current = null;
+    setDraft(null);
+    if (!wasEdited) return;
+    const parsed = parseAndClamp(currentText);
+    if (parsed === null) return;
+    onCommit(parsed);
+  };
+
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+    if (event.key === "Enter") {
+      event.currentTarget.blur();
+    } else if (event.key === "Escape" && draftRef.current !== null && editedRef.current) {
+      event.preventDefault();
+      event.stopPropagation();
+      markEscapeHandled(event.nativeEvent);
+      cancelledRef.current = true;
+      editedRef.current = false;
+      openedWithRef.current = null;
+      setDraft(null);
+      event.currentTarget.blur();
+    } else if ((event.key === "ArrowUp" || event.key === "ArrowDown") && !disabled && !event.metaKey) {
+      const currentText = draftRef.current ?? event.currentTarget.value;
+      const next = steppedFieldText(
+        currentText,
+        event.key === "ArrowUp" ? 1 : -1,
+        step,
+        { shift: event.shiftKey, ctrl: event.ctrlKey, alt: event.altKey },
+        min,
+        max,
+      );
+      if (next !== null) {
+        event.preventDefault();
+        cancelledRef.current = false;
+        const parsed = parseAndClamp(next);
+        if (parsed !== null) {
+          const formatted = String(parsed);
+          openedWithRef.current = formatted;
+          editedRef.current = false;
+          setDraft(formatted);
+          onCommit(parsed);
+        }
+        const input = event.currentTarget;
+        window.requestAnimationFrame(() => {
+          if (input.ownerDocument.activeElement === input) selectWholeValue(input);
+        });
+      }
+    }
+  };
+
+  return (
+    <input
+      type="text"
+      dir="ltr"
+      inputMode={min < 0 ? "text" : (integer ? "numeric" : "decimal")}
+      className="flexi-position-input"
+      aria-label={ariaLabel}
+      data-wheel-step={String(step)}
+      data-wheel-min={min}
+      data-wheel-max={max}
+      disabled={disabled}
+      value={draft ?? shown}
+      onFocus={(event) => {
+        cancelledRef.current = false;
+        editedRef.current = false;
+        openedWithRef.current = shown;
+        setDraft(shown);
+        selectWholeValue(event.currentTarget);
+      }}
+      onChange={(event) => {
+        cancelledRef.current = false;
+        editedRef.current = true;
+        setDraft(event.currentTarget.value);
+      }}
+      onBlur={(event) => commit(event.currentTarget.value)}
+      onKeyDown={onKeyDown}
+    />
+  );
+}
 
 /**
  * Flexi joints (Liane's mail, 29.10.2026): a flat body cut into links along its length, with a joint printed in place
@@ -129,6 +272,33 @@ export function FlexiPanel({
         : null)
     : null;
   const applyDisabled = busy || Boolean(linesBlockReason);
+
+  const linesListRef = useRef<HTMLDivElement | null>(null);
+  const [errorRowOutOfSight, setErrorRowOutOfSight] = useState(false);
+  const checkErrorRowVisibility = useCallback(() => {
+    const listEl = linesListRef.current;
+    if (!listEl || !firstLineIssue) {
+      setErrorRowOutOfSight(false);
+      return;
+    }
+    if (listEl.scrollHeight <= listEl.clientHeight + 1) {
+      setErrorRowOutOfSight(false);
+      return;
+    }
+    const errEl = listEl.querySelector<HTMLElement>(`.flexi-line-card[data-line-number="${firstLineIssue.line}"] .flexi-line-error`);
+    if (!errEl) {
+      setErrorRowOutOfSight(false);
+      return;
+    }
+    const listRect = listEl.getBoundingClientRect();
+    const errRect = errEl.getBoundingClientRect();
+    const hidden = errRect.bottom <= listRect.top + 4 || errRect.top >= listRect.bottom - 4;
+    setErrorRowOutOfSight(hidden);
+  }, [firstLineIssue]);
+
+  useEffect(() => {
+    checkErrorRowVisibility();
+  }, [checkErrorRowVisibility, lines.length]);
 
   const choosePlacement = (option: FlexiPlacement) => {
     if (option === settings.placement) return;
@@ -431,7 +601,7 @@ export function FlexiPanel({
           {lines.length === 0 ? (
             <p className="flexi-lines-empty">{t("flexi.linesEmpty")}</p>
           ) : (
-            <div className="flexi-lines-list">
+            <div className="flexi-lines-list" ref={linesListRef} onScroll={checkErrorRowVisibility}>
               {lines.map((line, index) => {
                 const lineNumber = index + 1;
                 const resolved = resolvedLines[index];
@@ -442,7 +612,7 @@ export function FlexiPanel({
                 const hingeCount = resolved ? resolved.hinges.length : (typeof line.hinges === "number" ? line.hinges : Array.isArray(line.hinges) ? line.hinges.length : 1);
                 const bodyWidth = outline?.width ?? Math.max(20, length);
                 return (
-                  <div key={line.id} className={`flexi-line-card${isError ? " is-error" : ""}`}>
+                  <div key={line.id} data-line-number={lineNumber} className={`flexi-line-card${isError ? " is-error" : ""}`}>
                     <div className="flexi-line-header">
                       <span className="flexi-position-badge" aria-label={t("flexi.lineNumber", { number: lineNumber })}>
                         {isError ? <AlertTriangle size={11} aria-hidden="true" /> : null}
@@ -457,12 +627,10 @@ export function FlexiPanel({
                           {...settingHintProps(t("flexi.duplicateLine", { number: lineNumber }), t("flexi.duplicateLineHint"))}
                           onClick={() => {
                             if (lines.length >= MAX_FLEXI_LINES) return;
+                            const shifted = duplicateFlexiLine(line, outline, lines, settings.clearance, settings.swing);
                             const copy: FlexiLineDraft = {
-                              ...line,
+                              ...shifted,
                               id: createLocalId("flexi-line"),
-                              from: [line.from[0] + 6, line.from[1]],
-                              to: [line.to[0] + 6, line.to[1]],
-                              hinges: Array.isArray(line.hinges) ? [...line.hinges] : line.hinges,
                             };
                             onChange({ lines: [...lines.slice(0, index + 1), copy, ...lines.slice(index + 1)] });
                           }}
@@ -505,18 +673,14 @@ export function FlexiPanel({
                       <label className="flexi-line-field">
                         <span>{t("flexi.lineAngle")}</span>
                         <div className="flexi-position-input-wrap">
-                          <input
-                            type="number"
-                            className="flexi-position-input"
-                            aria-label={t("flexi.lineAngleAria", { number: lineNumber })}
+                          <FlexiNumberInput
                             value={Number.isFinite(angle) ? angle : 0}
-                            step={1}
                             min={-180}
                             max={180}
+                            step={1}
+                            ariaLabel={t("flexi.lineAngleAria", { number: lineNumber })}
                             disabled={busy}
-                            onChange={(event) => {
-                              const parsed = Number(event.target.value);
-                              if (!Number.isFinite(parsed)) return;
+                            onCommit={(parsed) => {
                               updateLine(index, (current) => flexiLineWithCenterAndAngle(current, center[0], center[1], parsed));
                             }}
                           />
@@ -586,21 +750,18 @@ export function FlexiPanel({
                       <label className="flexi-line-field">
                         <span {...settingHintProps(t("flexi.lineHinges"), t("flexi.lineHingesHint"))}>{t("flexi.lineHinges")}</span>
                         <div className="flexi-position-input-wrap">
-                          <input
-                            type="number"
-                            className="flexi-position-input"
-                            aria-label={t("flexi.lineHingesAria", { number: lineNumber })}
+                          <FlexiNumberInput
                             value={hingeCount}
                             min={1}
                             max={MAX_FLEXI_LINE_HINGES}
                             step={1}
+                            integer
+                            ariaLabel={t("flexi.lineHingesAria", { number: lineNumber })}
                             disabled={busy}
-                            onChange={(event) => {
-                              const parsed = Math.round(Number(event.target.value));
-                              if (!Number.isFinite(parsed) || parsed < 1) return;
+                            onCommit={(parsed) => {
                               updateLine(index, (current) => ({
                                 ...current,
-                                hinges: Math.min(MAX_FLEXI_LINE_HINGES, parsed),
+                                hinges: Math.min(MAX_FLEXI_LINE_HINGES, Math.max(1, parsed)),
                               }));
                             }}
                           />
@@ -623,7 +784,7 @@ export function FlexiPanel({
       ) : null}
 
       {error ? <div className="edge-modifier-error" role="alert">{error}</div> : null}
-      {!error && linesBlockReason && lines.length > 0 ? (
+      {!error && linesBlockReason && lines.length > 0 && errorRowOutOfSight ? (
         <div className="edge-modifier-error" role="alert">{linesBlockReason}</div>
       ) : null}
       <div className="edge-modifier-footer">

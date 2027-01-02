@@ -1042,6 +1042,7 @@ export const MESSAGES_EN = {
   "flexi.lineError.missesBody": "Line {line} misses the body. Move it across the body.",
   "flexi.lineError.hingeOutside": "Line {line}: a hinge does not lie wholly inside the body. Move the hinge, move the line or choose a smaller size.",
   "flexi.lineError.stretchNoHinge": "Line {line} cuts a stretch of the body without a hinge, so a piece would come loose. Add a hinge on that stretch.",
+  "flexi.lineError.notSeparated": "Line {line} does not separate the body: it still holds together around it. Cut the other side too, in the same straight line.",
   "flexi.lineError.linesCross": "Line {line} crosses line {other} or their cut strips touch. Move them further apart.",
   "flexi.lineError.tooLow": "Line {line}: the body is only {size} high there; a hinge needs at least {need}.",
   "flexi.lineError.tooLowClearance": "Line {line}: the body is only {size} high there; a hinge needs at least {need} (or clearance at most {clearance}).",

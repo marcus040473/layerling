@@ -1315,6 +1315,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "flexi.lineError.missesBody": "Čára {line} míjí těleso. Posuňte ji přes těleso.",
   "flexi.lineError.hingeOutside": "Čára {line}: pant neleží celý v tělese. Posuňte pant, posuňte čáru nebo zvolte menší velikost.",
   "flexi.lineError.stretchNoHinge": "Čára {line} řeže úsek tělesa bez pantu, takže by se část uvolnila. Přidejte na tento úsek pant.",
+  "flexi.lineError.notSeparated": "Čára {line} těleso nerozděluje: kolem řezu stále drží pohromadě. Prořízni i druhou stranu ve stejné přímce.",
   "flexi.lineError.linesCross": "Čára {line} kříží čáru {other} nebo se jejich řezné pruhy dotýkají. Posuňte je dále od sebe.",
   "flexi.lineError.tooLow": "Čára {line}: těleso je tam vysoké jen {size}; pant potřebuje alespoň {need}.",
   "flexi.lineError.tooLowClearance": "Čára {line}: těleso je tam vysoké jen {size}; pant potřebuje alespoň {need} (nebo vůli nejvýše {clearance}).",

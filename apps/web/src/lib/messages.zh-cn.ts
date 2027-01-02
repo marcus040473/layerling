@@ -998,6 +998,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "flexi.lineError.missesBody": "线条 {line} 未穿过物体。请将其移到物体上。",
   "flexi.lineError.hingeOutside": "线条 {line}：铰链未完全位于物体内部。请移动铰链、移动线条或选择较小尺寸。",
   "flexi.lineError.stretchNoHinge": "线条 {line} 切过的一段物体没有铰链，部件会脱落。请在该段添加铰链。",
+  "flexi.lineError.notSeparated": "线 {line} 未能将实体分开：周围仍连在一起。请在同一条直线上把另一侧也切开。",
   "flexi.lineError.linesCross": "线条 {line} 与线条 {other} 相交或切割带接触。请将它们拉远。",
   "flexi.lineError.tooLow": "线条 {line}：此处物体高度仅 {size}；铰链至少需要 {need}。",
   "flexi.lineError.tooLowClearance": "线条 {line}：此处物体高度仅 {size}；铰链至少需要 {need}（或间隙不超过 {clearance}）。",

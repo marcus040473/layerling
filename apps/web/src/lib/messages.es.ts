@@ -1044,6 +1044,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "flexi.lineError.missesBody": "La línea {line} no cruza el cuerpo. Muévela sobre el cuerpo.",
   "flexi.lineError.hingeOutside": "Línea {line}: una bisagra no cabe entera dentro del cuerpo. Mueve la bisagra, mueve la línea o elige un tamaño menor.",
   "flexi.lineError.stretchNoHinge": "La línea {line} corta un tramo del cuerpo sin bisagra, por lo que una pieza quedaría suelta. Añade una bisagra en ese tramo.",
+  "flexi.lineError.notSeparated": "La línea {line} no separa el cuerpo: sigue unido alrededor. Corta también el otro lado, en la misma línea recta.",
   "flexi.lineError.linesCross": "La línea {line} cruza la línea {other} o sus franjas de corte se tocan. Sepáralas más.",
   "flexi.lineError.tooLow": "Línea {line}: el cuerpo solo mide {size} de alto allí; una bisagra necesita al menos {need}.",
   "flexi.lineError.tooLowClearance": "Línea {line}: el cuerpo solo mide {size} de alto allí; una bisagra necesita al menos {need} (o holgura máxima de {clearance}).",

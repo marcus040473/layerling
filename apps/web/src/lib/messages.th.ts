@@ -1030,6 +1030,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "flexi.lineError.missesBody": "เส้น {line} ไม่พาดผ่านชิ้นงาน เลื่อนให้พาดผ่านชิ้นงาน",
   "flexi.lineError.hingeOutside": "เส้น {line}: บานพับไม่ได้อยู่ในชิ้นงานทั้งหมด เลื่อนบานพับ เลื่อนเส้น หรือเลือกขนาดเล็กลง",
   "flexi.lineError.stretchNoHinge": "เส้น {line} ตัดช่วงชิ้นงานโดยไม่มีบานพับ ทำให้ชิ้นส่วนหลุดออก เพิ่มบานพับในช่วงนั้น",
+  "flexi.lineError.notSeparated": "เส้น {line} ไม่ได้แยกชิ้นงานออกจากกัน: ยังยึดติดกันอยู่รอบด้าน ตัดอีกฝั่งในแนวเส้นตรงเดียวกันด้วย",
   "flexi.lineError.linesCross": "เส้น {line} ตัดกับเส้น {other} หรือแนวตัดชนกัน เลื่อนให้ห่างกันมากขึ้น",
   "flexi.lineError.tooLow": "เส้น {line}: ชิ้นงานสูงเพียง {size} ตรงนั้น บานพับต้องการอย่างน้อย {need}",
   "flexi.lineError.tooLowClearance": "เส้น {line}: ชิ้นงานสูงเพียง {size} ตรงนั้น บานพับต้องการอย่างน้อย {need} (หรือระยะเผื่อไม่เกิน {clearance})",

@@ -1036,6 +1036,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "flexi.lineError.missesBody": "Linje {line} missar kroppen. Flytta den över kroppen.",
   "flexi.lineError.hingeOutside": "Linje {line}: ett gångjärn ligger inte helt inuti kroppen. Flytta gångjärnet, flytta linjen eller välj en mindre storlek.",
   "flexi.lineError.stretchNoHinge": "Linje {line} skär en del av kroppen utan gångjärn, så en bit skulle lossna. Lägg till ett gångjärn på den delen.",
+  "flexi.lineError.notSeparated": "Linje {line} skiljer inte kroppen åt: den håller fortfarande ihop runt om. Skär igenom andra sidan också, i samma raka linje.",
   "flexi.lineError.linesCross": "Linje {line} korsar linje {other} eller deras snittremsor nuddar varandra. Flytta isär dem.",
   "flexi.lineError.tooLow": "Linje {line}: kroppen är bara {size} hög där; ett gångjärn behöver minst {need}.",
   "flexi.lineError.tooLowClearance": "Linje {line}: kroppen är bara {size} hög där; ett gångjärn behöver minst {need} (eller spel högst {clearance}).",

@@ -1030,6 +1030,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "flexi.lineError.missesBody": "Çizgi {line} gövdeden geçmiyor. Gövdenin üzerine taşıyın.",
   "flexi.lineError.hingeOutside": "Çizgi {line}: bir menteşe tamamen gövdenin içinde değil. Menteşeyi, çizgiyi taşıyın veya daha küçük bir boyut seçin.",
   "flexi.lineError.stretchNoHinge": "Çizgi {line}, gövdenin bir bölümünü menteşesiz kesiyor; parça ayrılır. O bölüme bir menteşe ekleyin.",
+  "flexi.lineError.notSeparated": "{line}. çizgi gövdeyi ayırmıyor: etrafından hâlâ bir arada duruyor. Aynı düz çizgide diğer tarafı da kes.",
   "flexi.lineError.linesCross": "Çizgi {line} ile çizgi {other} kesişiyor veya kesim şeritleri temas ediyor. Aralarını açın.",
   "flexi.lineError.tooLow": "Çizgi {line}: gövde orada yalnızca {size} yüksekliğinde; menteşe için en az {need} gerekir.",
   "flexi.lineError.tooLowClearance": "Çizgi {line}: gövde orada yalnızca {size} yüksekliğinde; menteşe için en az {need} (veya en fazla {clearance} boşluk) gerekir.",

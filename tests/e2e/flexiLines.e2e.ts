@@ -230,4 +230,62 @@ describe("flexi folding hinges on user-drawn lines (Discussion #3362, real Manif
     expect(elapsedMs).toBeLessThan(2000);
     dispose([longBar, ...resTen.links]);
   });
+
+  it("handles round 2 findings: auto slanted bar, separate bodies, ring one-side notSeparated, slanted edge fold, and max clearance", async () => {
+    const kernel = await runtime();
+    // 1. Auto slanted line on 60x30x5 bar with nothing set
+    const bar = makeBar(kernel, 60, 30, 5);
+    const rAuto = articulateSolid(kernel, bar, normalizeFlexiOptions({ bend: "fold", lines: [{ from: [20, -3], to: [40, 33] }] }));
+    if ("error" in rAuto) throw new Error(JSON.stringify(rAuto.error));
+    expect(rAuto.links).toHaveLength(2);
+    expect(rAuto.links[0].minGap(rAuto.links[1], 2)).toBeGreaterThan(0.35);
+    dispose(rAuto.links);
+
+    // 2. Two separate bodies: line through first only (3 links), line across both (4 links)
+    const two = kernel.Manifold.compose([
+      kernel.Manifold.cube([40, 5, 30], true),
+      kernel.Manifold.cube([40, 5, 30], true).translate([60, 0, 0]),
+    ]);
+    const rTwoOne = articulateSolid(kernel, two, normalizeFlexiOptions({ bend: "fold", lines: [{ from: [20, -3], to: [20, 33] }] }));
+    if ("error" in rTwoOne) throw new Error(JSON.stringify(rTwoOne.error));
+    expect(rTwoOne.links).toHaveLength(3);
+    dispose(rTwoOne.links);
+
+    const rTwoBoth = articulateSolid(kernel, two, normalizeFlexiOptions({ bend: "fold", lines: [{ from: [-3, 15], to: [103, 15] }] }));
+    if ("error" in rTwoBoth) throw new Error(JSON.stringify(rTwoBoth.error));
+    expect(rTwoBoth.links).toHaveLength(4);
+    dispose(rTwoBoth.links);
+
+    // 3. Ring cut on one side only -> notSeparated
+    const ringOuter = kernel.Manifold.cylinder(5, 30, 30, 64);
+    const ringInner = kernel.Manifold.cylinder(7, 15, 15, 64).translate([0, 0, -1]);
+    const ring = ringOuter.subtract(ringInner).rotate([-90, 0, 0]);
+    const rRing = articulateSolid(kernel, ring, normalizeFlexiOptions({ bend: "fold", lines: [{ from: [30, -3], to: [30, 18], size: "thin" }] }));
+    expect("error" in rRing && rRing.error.code === "lineInvalid" && rRing.error.issue.code === "notSeparated" && rRing.error.issue.line === 1).toBe(true);
+
+    // 4. Trapezoid slanted edge: 0.1 mm past refused as endInside; 1 mm past builds and folds +/-45 without overlap
+    const trapSec = kernel.CrossSection.ofPolygons([[[0, 0], [60, 0], [90, 40], [30, 40]]]);
+    const trap = trapSec.extrude(5).rotate([-90, 0, 0]);
+    const rTrapBad = articulateSolid(kernel, trap, normalizeFlexiOptions({ bend: "fold", lines: [{ from: [14.9, 20], to: [75.1, 20], size: "medium", hinges: 1 }] }));
+    expect("error" in rTrapBad && rTrapBad.error.code === "lineInvalid" && rTrapBad.error.issue.code === "endInside").toBe(true);
+
+    const rTrapOk = articulateSolid(kernel, trap, normalizeFlexiOptions({ bend: "fold", lines: [{ from: [14, 20], to: [76, 20], size: "medium", hinges: 1 }] }));
+    if ("error" in rTrapOk) throw new Error(JSON.stringify(rTrapOk.error));
+    expect(rTrapOk.links).toHaveLength(2);
+    const trapBb = trap.boundingBox();
+    const axisZ = trapBb.max[2] - 20;
+    for (const foldAngle of [-45, 45]) {
+      const turned = rTrapOk.links[0].translate([0, -2.5, -axisZ]).rotate([foldAngle, 0, 0]).translate([0, 2.5, axisZ]);
+      const overlap = turned.intersect(rTrapOk.links[1]);
+      expect(overlap.volume()).toBeLessThan(0.01);
+      dispose([turned, overlap]);
+    }
+    dispose(rTrapOk.links);
+
+    // 5. Clearance 1.0 on 5 mm height with auto size reports thick's maxClearance (>= 0.65), not thin's 0.45
+    const rClear = articulateSolid(kernel, bar, normalizeFlexiOptions({ bend: "fold", clearance: 1.0, lines: [{ from: [30, -3], to: [30, 33] }] }));
+    expect("error" in rClear && rClear.error.code === "lineInvalid" && (rClear.error.issue.maxClearance ?? 0) >= 0.65).toBe(true);
+
+    dispose([bar, two, ringOuter, ringInner, ring, trapSec, trap]);
+  });
 });

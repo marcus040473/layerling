@@ -265,12 +265,20 @@ export function pickFlexiLinesOverlay(state: ThreeState, clientX: number, client
   if (!(rect.width > 0 && rect.height > 0)) return null;
   const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
   const ndcY = -((clientY - rect.top) / rect.height) * 2 + 1;
+  group.updateWorldMatrix(true, true);
   state.pointer.set(ndcX, ndcY);
   state.raycaster.setFromCamera(state.pointer, state.camera);
   const prevFirstHit = (state.raycaster as THREE.Raycaster & { firstHitOnly?: boolean }).firstHitOnly;
-  (state.raycaster as THREE.Raycaster & { firstHitOnly?: boolean }).firstHitOnly = false;
-  const hits = state.raycaster.intersectObjects(group.children, true);
-  (state.raycaster as THREE.Raycaster & { firstHitOnly?: boolean }).firstHitOnly = prevFirstHit;
+  const prevLayers = state.raycaster.layers.mask;
+  let hits: THREE.Intersection[];
+  try {
+    (state.raycaster as THREE.Raycaster & { firstHitOnly?: boolean }).firstHitOnly = false;
+    state.raycaster.layers.set(RENDER_LAYER_HELPERS);
+    hits = state.raycaster.intersectObjects(group.children, true);
+  } finally {
+    (state.raycaster as THREE.Raycaster & { firstHitOnly?: boolean }).firstHitOnly = prevFirstHit;
+    state.raycaster.layers.mask = prevLayers;
+  }
   let best: FlexiLineHit | null = null;
   for (const hit of hits) {
     const data = hit.object.userData.flexiLineHit as FlexiLineHit | undefined;

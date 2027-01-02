@@ -1038,6 +1038,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "flexi.lineError.missesBody": "線 {line} がボディにかかっていません。ボディの上へ移動してください。",
   "flexi.lineError.hingeOutside": "線 {line}: ヒンジがボディ内に収まっていません。ヒンジや線を動かすか、小さいサイズを選んでください。",
   "flexi.lineError.stretchNoHinge": "線 {line} がヒンジのない区間を切断しており、パーツが外れます。その区間にヒンジを追加してください。",
+  "flexi.lineError.notSeparated": "線 {line} はボディを切り離せていません。周囲がつながったままです。同じ直線上で反対側も切ってください。",
   "flexi.lineError.linesCross": "線 {line} と線 {other} が交差しているか、カット帯が接触しています。もっと離してください。",
   "flexi.lineError.tooLow": "線 {line}: その位置のボディ高さは {size} のみです。ヒンジには少なくとも {need} 必要です。",
   "flexi.lineError.tooLowClearance": "線 {line}: その位置のボディ高さは {size} のみです。少なくとも {need}（またはクリアランス最大 {clearance}）が必要です。",

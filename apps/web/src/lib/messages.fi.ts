@@ -1030,6 +1030,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "flexi.lineError.missesBody": "Viiva {line} ei osu kappaleeseen. Siirrä se kappaleen päälle.",
   "flexi.lineError.hingeOutside": "Viiva {line}: sarana ei mahdu kokonaan kappaleen sisään. Siirrä saranaa, siirrä viivaa tai valitse pienempi koko.",
   "flexi.lineError.stretchNoHinge": "Viiva {line} leikkaa kappaleen osuuden ilman saranaa, joten pala irtoaisi. Lisää sarana kyseiselle osuudelle.",
+  "flexi.lineError.notSeparated": "Viiva {line} ei erota kappaletta: se pysyy yhä kiinni ympäriltä. Leikkaa myös toinen puoli samalla suoralla viivalla.",
   "flexi.lineError.linesCross": "Viiva {line} leikkaa viivan {other} tai niiden leikkauskaistat koskettavat toisiaan. Siirrä niitä kauemmas toisistaan.",
   "flexi.lineError.tooLow": "Viiva {line}: kappale on siinä vain {size} korkea; sarana vaatii vähintään {need}.",
   "flexi.lineError.tooLowClearance": "Viiva {line}: kappale on siinä vain {size} korkea; sarana vaatii vähintään {need} (tai välyksen enintään {clearance}).",

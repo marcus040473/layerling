@@ -228,6 +228,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "flexi.lineError.missesBody": "Linje {line} rammer ikke emnet. Flyt den ind over emnet.",
   "flexi.lineError.hingeOutside": "Linje {line}: et hængsel ligger ikke helt inde i emnet. Flyt hængslet, flyt linjen eller vælg en mindre størrelse.",
   "flexi.lineError.stretchNoHinge": "Linje {line} skærer et stykke af emnet uden hængsel, så en del vil falde af. Tilføj et hængsel på det stykke.",
+  "flexi.lineError.notSeparated": "Linje {line} adskiller ikke legemet: det hænger stadig sammen udenom. Skær også den anden side igennem i samme lige linje.",
   "flexi.lineError.linesCross": "Linje {line} krydser linje {other}, eller deres snitbaner rører hinanden. Flyt dem længere fra hinanden.",
   "flexi.lineError.tooLow": "Linje {line}: emnet er kun {size} højt der; et hængsel kræver mindst {need}.",
   "flexi.lineError.tooLowClearance": "Linje {line}: emnet er kun {size} højt der; et hængsel kræver mindst {need} (eller spillerum højst {clearance}).",

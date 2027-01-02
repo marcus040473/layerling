@@ -1036,6 +1036,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "flexi.lineError.missesBody": "A(z) {line}. vonal elkerüli a testet. Húzd át a testen.",
   "flexi.lineError.hingeOutside": "{line}. vonal: egy zsanér nem fér el teljesen a testben. Mozgasd a zsanért, a vonalat, vagy válassz kisebb méretet.",
   "flexi.lineError.stretchNoHinge": "A(z) {line}. vonal egy darabot zsanér nélkül vág le, így az leválna. Adj hozzá egy zsanért azon a szakaszon.",
+  "flexi.lineError.notSeparated": "A(z) {line}. vonal nem választja ketté a testet: körülötte még összetart. Vágd át a másik oldalt is ugyanabban az egyenesben.",
   "flexi.lineError.linesCross": "A(z) {line}. vonal metszi a(z) {other}. vonalat vagy a vágássávjaik összeérnek. Távolítsd el őket egymástól.",
   "flexi.lineError.tooLow": "{line}. vonal: a test ott csak {size} magas; egy zsanérhoz legalább {need} kell.",
   "flexi.lineError.tooLowClearance": "{line}. vonal: a test ott csak {size} magas; egy zsanérhoz legalább {need} kell (vagy legfeljebb {clearance} hézag).",

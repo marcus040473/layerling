@@ -1087,6 +1087,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "flexi.lineError.missesBody": "الخط {line} لا يمر عبر الجسم. حرّكه فوق الجسم.",
   "flexi.lineError.hingeOutside": "الخط {line}: توجد مفصلة ليست بالكامل داخل الجسم. حرّك المفصلة أو الخط أو اختر حجماً أصغر.",
   "flexi.lineError.stretchNoHinge": "الخط {line} يقطع جزءاً من الجسم دون مفصلة، مما يؤدي إلى انفصال قطعة. أضف مفصلة على ذلك الجزء.",
+  "flexi.lineError.notSeparated": "الخط {line} لا يفصل الجسم: ما زال متماسكًا حوله. اقطع الجانب الآخر أيضًا على نفس الخط المستقيم.",
   "flexi.lineError.linesCross": "الخط {line} يتقاطع مع الخط {other} أو يتلامس شريطا القطع. باعد بينهما أكثر.",
   "flexi.lineError.tooLow": "الخط {line}: ارتفاع الجسم هناك {size} فقط؛ تحتاج المفصلة إلى {need} على الأقل.",
   "flexi.lineError.tooLowClearance": "الخط {line}: ارتفاع الجسم هناك {size} فقط؛ تحتاج المفصلة إلى {need} على الأقل (أو خلوص لا يتجاوز {clearance}).",

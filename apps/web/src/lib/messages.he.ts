@@ -1059,6 +1059,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "flexi.lineError.missesBody": "קו {line} אינו חוצה את הגוף. יש להזיז אותו מעל הגוף.",
   "flexi.lineError.hingeOutside": "קו {line}: ציר אינו נמצא במלואו בתוך הגוף. יש להזיז את הציר או הקו או לבחור גודל קטן יותר.",
   "flexi.lineError.stretchNoHinge": "קו {line} חותך קטע מהגוף ללא ציר, כך שחלק יתנתק. יש להוסיף ציר בקטע זה.",
+  "flexi.lineError.notSeparated": "קו {line} אינו מפריד את הגוף: הוא עדיין מחובר מסביב. חתוך גם את הצד השני, באותו קו ישר.",
   "flexi.lineError.linesCross": "קו {line} חוצה את קו {other} או שרצועות החיתוך שלהם נוגעות. יש להרחיק ביניהם.",
   "flexi.lineError.tooLow": "קו {line}: הגוף בגובה {size} בלבד שם; ציר דורש לפחות {need}.",
   "flexi.lineError.tooLowClearance": "קו {line}: הגוף בגובה {size} בלבד שם; ציר דורש לפחות {need} (או מרווח של לכל היותר {clearance}).",

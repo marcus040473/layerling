@@ -1048,6 +1048,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "flexi.lineError.missesBody": "Linia {line} nu trece prin corp. Mut-o peste corp.",
   "flexi.lineError.hingeOutside": "Linia {line}: o balama nu încape complet în corp. Mută balamaua, mută linia sau alege o mărime mai mică.",
   "flexi.lineError.stretchNoHinge": "Linia {line} taie o porțiune din corp fără balama, așa că o piesă s-ar desprinde. Adaugă o balama pe acea porțiune.",
+  "flexi.lineError.notSeparated": "Linia {line} nu separă corpul: încă rămâne unit în jurul ei. Taie și cealaltă parte, pe aceeași linie dreaptă.",
   "flexi.lineError.linesCross": "Linia {line} intersectează linia {other} sau benzile lor de tăiere se ating. Îndepărtează-le mai mult.",
   "flexi.lineError.tooLow": "Linia {line}: corpul are doar {size} înălțime acolo; o balama necesită cel puțin {need}.",
   "flexi.lineError.tooLowClearance": "Linia {line}: corpul are doar {size} înălțime acolo; o balama necesită cel puțin {need} (sau joc de cel mult {clearance}).",

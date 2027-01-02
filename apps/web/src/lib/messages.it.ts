@@ -1034,6 +1034,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "flexi.lineError.missesBody": "La linea {line} non attraversa il corpo. Spostala sul corpo.",
   "flexi.lineError.hingeOutside": "Linea {line}: una cerniera non rientra interamente nel corpo. Sposta la cerniera, sposta la linea o scegli una misura più piccola.",
   "flexi.lineError.stretchNoHinge": "La linea {line} taglia un tratto del corpo senza cerniera e un pezzo si staccherebbe. Aggiungi una cerniera su quel tratto.",
+  "flexi.lineError.notSeparated": "La linea {line} non separa il corpo: resta ancora unito attorno. Taglia anche l'altro lato, sulla stessa linea retta.",
   "flexi.lineError.linesCross": "La linea {line} incrocia la linea {other} oppure le fasce di taglio si toccano. Allontanale di più.",
   "flexi.lineError.tooLow": "Linea {line}: il corpo è alto solo {size} lì; una cerniera richiede almeno {need}.",
   "flexi.lineError.tooLowClearance": "Linea {line}: il corpo è alto solo {size} lì; una cerniera richiede almeno {need} (oppure gioco al massimo {clearance}).",

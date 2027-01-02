@@ -1030,6 +1030,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "flexi.lineError.missesBody": "A linha {line} não passa pelo corpo. Move-a sobre o corpo.",
   "flexi.lineError.hingeOutside": "Linha {line}: uma dobradiça não cabe inteira no corpo. Move a dobradiça, move a linha ou escolhe um tamanho menor.",
   "flexi.lineError.stretchNoHinge": "A linha {line} corta um troço do corpo sem dobradiça, deixando uma peça solta. Adiciona uma dobradiça nesse troço.",
+  "flexi.lineError.notSeparated": "A linha {line} não separa o corpo: continua unido à volta. Corta também o outro lado, na mesma linha reta.",
   "flexi.lineError.linesCross": "A linha {line} cruza a linha {other} ou as faixas de corte tocam-se. Afasta-as mais.",
   "flexi.lineError.tooLow": "Linha {line}: o corpo tem apenas {size} de altura ali; uma dobradiça precisa de pelo menos {need}.",
   "flexi.lineError.tooLowClearance": "Linha {line}: o corpo tem apenas {size} de altura ali; uma dobradiça precisa de pelo menos {need} (ou folga de no máximo {clearance}).",

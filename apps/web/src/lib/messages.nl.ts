@@ -1041,6 +1041,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "flexi.lineError.missesBody": "Lijn {line} mist het lichaam. Verplaats de lijn over het lichaam.",
   "flexi.lineError.hingeOutside": "Lijn {line}: een scharnier ligt niet volledig binnen het lichaam. Verplaats het scharnier, verplaats de lijn of kies een kleinere maat.",
   "flexi.lineError.stretchNoHinge": "Lijn {line} snijdt een stuk van het lichaam zonder scharnier, waardoor een deel losraakt. Voeg daar een scharnier toe.",
+  "flexi.lineError.notSeparated": "Lijn {line} scheidt het lichaam niet: het zit eromheen nog aan elkaar vast. Snijd ook de andere kant door, in dezelfde rechte lijn.",
   "flexi.lineError.linesCross": "Lijn {line} kruist lijn {other} of hun snijstroken raken elkaar. Zet ze verder uit elkaar.",
   "flexi.lineError.tooLow": "Lijn {line}: het lichaam is daar maar {size} hoog; een scharnier heeft minstens {need} nodig.",
   "flexi.lineError.tooLowClearance": "Lijn {line}: het lichaam is daar maar {size} hoog; een scharnier heeft minstens {need} nodig (of speling hoogstens {clearance}).",

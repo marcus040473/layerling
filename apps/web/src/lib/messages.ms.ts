@@ -1030,6 +1030,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "flexi.lineError.missesBody": "Garisan {line} tidak mengenai badan. Alihkan ke atas badan.",
   "flexi.lineError.hingeOutside": "Garisan {line}: engsel tidak berada sepenuhnya di dalam badan. Alihkan engsel, garisan atau pilih saiz lebih kecil.",
   "flexi.lineError.stretchNoHinge": "Garisan {line} memotong bahagian badan tanpa engsel sehingga sekeping akan tertanggal. Tambah engsel pada bahagian itu.",
+  "flexi.lineError.notSeparated": "Garis {line} tidak memisahkan badan: ia masih bercantum di sekelilingnya. Potong bahagian sebelah lagi juga, pada garis lurus yang sama.",
   "flexi.lineError.linesCross": "Garisan {line} bersilang dengan garisan {other} atau jalur potongannya bersentuhan. Jauhkan lagi.",
   "flexi.lineError.tooLow": "Garisan {line}: tinggi badan di situ hanya {size}; engsel memerlukan sekurang-kurangnya {need}.",
   "flexi.lineError.tooLowClearance": "Garisan {line}: tinggi badan di situ hanya {size}; engsel memerlukan sekurang-kurangnya {need} (atau kelegaan maksimum {clearance}).",

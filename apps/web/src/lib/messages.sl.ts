@@ -892,6 +892,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "flexi.lineError.missesBody": "Črta {line} zgreši telo. Premakni jo čez telo.",
   "flexi.lineError.hingeOutside": "Črta {line}: tečaj ne leži v celoti znotraj telesa. Premakni tečaj, premakni črto ali izberi manjšo velikost.",
   "flexi.lineError.stretchNoHinge": "Črta {line} odreže del telesa brez tečaja, zato bi kos odpadel. Dodaj tečaj na tem delu.",
+  "flexi.lineError.notSeparated": "Črta {line} ne loči telesa: okoli nje se še vedno drži skupaj. Prereži še drugo stran v isti ravni črti.",
   "flexi.lineError.linesCross": "Črta {line} seka črto {other} ali pa se njuna rezalna pasova dotikata. Razmakni ju bolj narazen.",
   "flexi.lineError.tooLow": "Črta {line}: telo je tam visoko le {size}; tečaj potrebuje vsaj {need}.",
   "flexi.lineError.tooLowClearance": "Črta {line}: telo je tam visoko le {size}; tečaj potrebuje vsaj {need} (ali zračnost največ {clearance}).",

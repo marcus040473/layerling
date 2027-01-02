@@ -1067,6 +1067,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "flexi.lineError.missesBody": "Лінія {line} не перетинає тіло. Перемістіть її на тіло.",
   "flexi.lineError.hingeOutside": "Лінія {line}: петля не вміщується повністю в тілі. Перемістіть петлю, зсуньте лінію або виберіть менший розмір.",
   "flexi.lineError.stretchNoHinge": "Лінія {line} відрізає ділянку тіла без петлі, тож частина відпаде. Додайте петлю на цій ділянці.",
+  "flexi.lineError.notSeparated": "Лінія {line} не розділяє тіло: воно все ще тримається навколо неї. Розріж і інший бік по тій самій прямій.",
   "flexi.lineError.linesCross": "Лінія {line} перетинає лінію {other} або їхні смуги різу торкаються. Розсуньте їх далі.",
   "flexi.lineError.tooLow": "Лінія {line}: висота тіла там лише {size}; для петлі потрібно щонайменше {need}.",
   "flexi.lineError.tooLowClearance": "Лінія {line}: висота тіла там лише {size}; для петлі потрібно щонайменше {need} (або зазор не більше {clearance}).",

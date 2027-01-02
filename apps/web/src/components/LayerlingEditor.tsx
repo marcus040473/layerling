@@ -67,7 +67,7 @@ import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
 import { automaticJigsawCounts, JIGSAW_DEFAULTS, jigsawLayoutMessage, jigsawOpensGroup, normalizeJigsawOptions, previewJigsaw, validateJigsawMcpParams, type JigsawOptions, type JigsawOutline } from "@/lib/jigsawPuzzle";
 import { automaticAnyJoints, automaticFlexiJoints, automaticFoldJoints, buildFlexiPreview, DEFAULT_FLEXI_ANY_SWING, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, flexiAnySizeRange, flexiDragJointPosition, flexiFitCustomPositions, flexiSpreadPositions, normalizeFlexiOptions, type FlexiExtent, type FlexiOptions } from "@/lib/flexiJoints";
-import { dragFlexiLineHinge, evaluateFlexiLines, MAX_FLEXI_LINES, snapFlexiLineAngle15, type FlexiLineDraft, type FlexiOutline, type FlexiPoint2, type ResolvedFlexiLine } from "@/lib/flexiLines";
+import { dragFlexiLineHinge, evaluateFlexiLines, MAX_FLEXI_LINES, moveFlexiLineEndpoint, snapFlexiLineAngle15, type FlexiLineDraft, type FlexiOutline, type FlexiPoint2, type ResolvedFlexiLine } from "@/lib/flexiLines";
 import type { FlexiLinesOverlayData } from "@/components/workplane/FlexiLinesOverlay";
 import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, hollowBoxHasFollowingParts, leaveBody, partsLaidOver, partsOverlayKeepingBody, partsRemadeNote, rebuildResizedBox, resizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, workerStopped, type DrawerRebuildEditor } from "@/lib/drawerRebuild";
 import { drawerLidFacts, isLidBox, lidBodyUp, lidChangePlan, lidClosedOnBox, lidGroupBoxChanged, lidGroupColours, lidGroupFlattened, lidGroupForHollow, lidGroupOwnParts, lidGroupWithBoxMetadata, lidLatchOnBox, lidOnOtherEndOnly, lidOnTop, lidOwner, lidPartsOnBox, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetOnBox, lidSetToPlateMiddle, lidsAllOnTop, lidsOf, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
@@ -15473,11 +15473,13 @@ export function LayerlingEditor({
       if (!line) return current;
       let updated: FlexiLineDraft = line;
       if (update.kind === "from" && update.point) {
-        const nextFrom = update.shiftKey ? snapFlexiLineAngle15(line.to, update.point) : update.point;
-        updated = { ...line, from: nextFrom };
+        const base = flexiLineDragSnapshotRef.current?.[update.lineIndex] ?? line;
+        const nextFrom = update.shiftKey ? snapFlexiLineAngle15(base.to, update.point) : update.point;
+        updated = moveFlexiLineEndpoint(base, "from", nextFrom, flexiActiveOutline);
       } else if (update.kind === "to" && update.point) {
-        const nextTo = update.shiftKey ? snapFlexiLineAngle15(line.from, update.point) : update.point;
-        updated = { ...line, to: nextTo };
+        const base = flexiLineDragSnapshotRef.current?.[update.lineIndex] ?? line;
+        const nextTo = update.shiftKey ? snapFlexiLineAngle15(base.from, update.point) : update.point;
+        updated = moveFlexiLineEndpoint(base, "to", nextTo, flexiActiveOutline);
       } else if (update.kind === "line" && update.delta) {
         const base = flexiLineDragSnapshotRef.current?.[update.lineIndex] ?? line;
         updated = {
@@ -15494,7 +15496,7 @@ export function LayerlingEditor({
       const nextLines = existing.map((item, idx) => (idx === update.lineIndex ? updated : item));
       return { ...current, ownSettings: true, lines: nextLines, error: null, errorJoint: null };
     });
-  }, [flexiResolvedLines]);
+  }, [flexiActiveOutline, flexiResolvedLines]);
   const cancelFlexiLineDrag = useCallback(() => {
     const snap = flexiLineDragSnapshotRef.current;
     flexiLineDragSnapshotRef.current = null;
