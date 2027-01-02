@@ -14,6 +14,7 @@ import { askWheelMode, pinchWheelDelta, wheelZoomDelta } from "@/lib/wheelZoom";
 import { CAMERA_FOV, CAMERA_MAX_DISTANCE, CAMERA_MIN_DISTANCE, CAMERA_TARGET, applyCameraReach, cameraMaxDistanceOf, reportSoundMovesOnly, sceneReachSpan, stopCameraTurn, updateCameraViewport } from "@/components/workplane/cameraRig";
 import { horizontalPlacementWorkplane, placementWorkplaneIsBase, placementWorkplaneLiesOnBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { printerPresetById } from "@/lib/printBed";
+import { formatLengthsWithUnit } from "@/lib/measurementUnits";
 import { nozzleStrips, type NozzleStrip } from "@/lib/nozzleAreas";
 import { t } from "@/lib/i18n";
 import { thinPlateFromBelow } from "./renderFrame";
@@ -31,6 +32,17 @@ import { releaseDisposeListeners, trackDisposeListeners } from "@/components/wor
 
 export const WORKPLANE_WIDTH = 200;
 export const WORKPLANE_DEPTH = 140;
+
+/** Formats the 3D build-plate printer preset dimensions in the workspace's active length unit. */
+export function printerPlateDimensionsLabel(
+  printer: { width: number; depth: number; height: number; round?: boolean },
+  workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy" | "inchFormat">,
+) {
+  const measures = printer.round
+    ? formatLengthsWithUnit([printer.width, printer.height], workspace)
+    : formatLengthsWithUnit([printer.width, printer.depth, printer.height], workspace);
+  return printer.round ? `Ø ${measures.join(" × ")}` : measures.join(" × ");
+}
 export const DEFAULT_WORKSPACE = DEFAULT_WORKPLANE_WORKSPACE;
 /** How many pieces the rim of a round plate is drawn with: smooth at any zoom a plate is looked at. */
 const ROUND_PLATE_SEGMENTS = 192;
@@ -740,7 +752,7 @@ export function rebuildWorkplane(
           labelPalette.color,
           labelPalette.opacity,
           `${printer.vendor} ${printer.model}`,
-          printer.round ? `Ø ${printer.width} × ${printer.height} mm` : `${printer.width} × ${printer.depth} × ${printer.height} mm`,
+          printerPlateDimensionsLabel(printer, workspace),
           { align: "right", outline: palette.surface.color },
         );
         if (printerLabel) {

@@ -559,23 +559,49 @@ export type RulerTick = { offset: number; height: number; label?: string };
 const MM_PER_INCH = 25.4;
 
 /**
- * The printed scale of a ruler `length` mm long (#500): a line every millimetre, longer at five and at ten, with
- * the tens numbered; or, for someone who works in inches, a line every sixteenth of an inch, longer at the eighths,
- * quarters, halves and whole inches, with the whole inches numbered.
+ * The printed scale of a ruler `length` mm long (#500): matches the workspace unit (`mm`, `cm`, `m`, `in`, `ft`,
+ * `stud`). Accepts a boolean for legacy callers (`true` = inches, `false` = millimetres).
  */
-export function rulerTicks(length: number, inches = false): RulerTick[] {
+export function rulerTicks(length: number, scale: boolean | string = false): RulerTick[] {
   const ticks: RulerTick[] = [];
   if (!Number.isFinite(length) || !(length > 0)) return ticks;
-  if (inches) {
+  const unitLabel = typeof scale === "string" ? scale : scale ? "in" : "mm";
+  if (unitLabel === "in" || unitLabel === "ft") {
     const last = Math.floor((length / MM_PER_INCH) * 16 + 1e-6);
     for (let step = 0; step <= last; step += 1) {
       const whole = step % 16 === 0;
       const height = whole ? 0.62 : step % 8 === 0 ? 0.5 : step % 4 === 0 ? 0.42 : step % 2 === 0 ? 0.34 : 0.26;
-      ticks.push({ offset: (step * MM_PER_INCH) / 16, height, ...(whole ? { label: String(step / 16) } : {}) });
+      const label = whole ? (unitLabel === "ft" ? `${step / 16}"` : String(step / 16)) : undefined;
+      ticks.push({ offset: (step * MM_PER_INCH) / 16, height, ...(label !== undefined ? { label } : {}) });
+    }
+    return ticks;
+  }
+  if (unitLabel === "stud") {
+    const stepMm = CORNER_RULER_STUD_MM / CORNER_RULER_STUD_STEPS;
+    const last = Math.floor(length / stepMm + 1e-6);
+    for (let step = 0; step <= last; step += 1) {
+      const whole = step % CORNER_RULER_STUD_STEPS === 0;
+      const half = step % (CORNER_RULER_STUD_STEPS / 2) === 0;
+      ticks.push({ offset: step * stepMm, height: whole ? 0.62 : half ? 0.42 : 0.26, ...(whole ? { label: String(step / CORNER_RULER_STUD_STEPS) } : {}) });
     }
     return ticks;
   }
   const last = Math.floor(length + 1e-6);
+  if (unitLabel === "cm") {
+    for (let value = 0; value <= last; value += 1) {
+      const ten = value % 10 === 0;
+      ticks.push({ offset: value, height: ten ? 0.62 : value % 5 === 0 ? 0.42 : 0.26, ...(ten ? { label: String(value / 10) } : {}) });
+    }
+    return ticks;
+  }
+  if (unitLabel === "m") {
+    for (let value = 0; value <= last; value += 1) {
+      const ten = value % 10 === 0;
+      const height = value % 100 === 0 ? 0.62 : value % 50 === 0 ? 0.48 : ten ? 0.38 : value % 5 === 0 ? 0.3 : 0.22;
+      ticks.push({ offset: value, height, ...(ten ? { label: String(Number((value / 1000).toFixed(3))) } : {}) });
+    }
+    return ticks;
+  }
   for (let value = 0; value <= last; value += 1) {
     const ten = value % 10 === 0;
     ticks.push({ offset: value, height: ten ? 0.62 : value % 5 === 0 ? 0.42 : 0.26, ...(ten ? { label: String(value) } : {}) });

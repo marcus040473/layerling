@@ -1704,7 +1704,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
   shape = shapeFieldRecord(whole);
   const fields = {
     kind: shape.kind,
-    rulerInch: shape.kind === "ruler" ? rulerInchScale : undefined,
+    rulerInch: shape.kind === "ruler" ? rulerUnitLabel : undefined,
     geometryRevision: shape.kind === "pyramid" ? 2 : undefined,
     width: shapeWidth(whole),
     depth: shapeDepth(whole),
@@ -3398,7 +3398,7 @@ export function shownShapes(state: Pick<ThreeState, "shapeRecords" | "officialSh
  * while these were the same need no new look at their signatures.
  */
 function drawnSettingsKey() {
-  return `${edgeLineStyle.enabled}|${edgeLineStyle.color}|${strongHoles}|${holeOpacitySetting}|${holeColorSetting.mode}|${holeColorSetting.color}|${flushFaces === "flicker"}|${textureLookShapeId}|${rulerInchScale}|${manifoldRevision()}|${fontChangeCount()}|${vaseDraftBuildChangeCount()}`;
+  return `${edgeLineStyle.enabled}|${edgeLineStyle.color}|${strongHoles}|${holeOpacitySetting}|${holeColorSetting.mode}|${holeColorSetting.color}|${flushFaces === "flicker"}|${textureLookShapeId}|${rulerUnitLabel}|${manifoldRevision()}|${fontChangeCount()}|${vaseDraftBuildChangeCount()}`;
 }
 
 const recordDrawnWith = new WeakMap<object, string>();
@@ -5789,11 +5789,19 @@ export const RULER_TICK_TEXTURE_WIDTH = 2048;
 /** From this width across (mm), a ruler carries both scales, millimetres and inches (#913). */
 export const RULER_TWO_SCALES_MIN_WIDTH = 15;
 
-/** Whether the rulers are scaled in inches: the workspace's unit is Imperial (#500). Read when a ruler is built, and part of its geometry key. */
+/** Whether the rulers are scaled in inches: kept in sync with `rulerUnitLabel` for legacy callers (#500). */
 export let rulerInchScale = false;
+/** The workspace length unit label printed on straight ruler shapes ("mm", "cm", "m", "in", "ft", "stud"). */
+export let rulerUnitLabel = "mm";
 
 export function setRulerInchScale(inches: boolean) {
   rulerInchScale = inches;
+  rulerUnitLabel = inches ? "in" : "mm";
+}
+
+export function setRulerUnitLabel(unitLabel: string) {
+  rulerUnitLabel = unitLabel;
+  rulerInchScale = unitLabel === "in" || unitLabel === "ft";
 }
 
 /**
@@ -5802,7 +5810,7 @@ export function setRulerInchScale(inches: boolean) {
  * das die Flaeche ohnehin fuellt, also muss die Tinte selbst fuer den
  * Untergrund sorgen, sonst waere die Deckflaeche stellenweise durchsichtig.
  */
-export function createRulerTickTexture(length: number, crossWidth: number, baseColor: string, inches = false) {
+export function createRulerTickTexture(length: number, crossWidth: number, baseColor: string, scale: boolean | string = false) {
   const canvas = document.createElement("canvas");
   canvas.width = RULER_TICK_TEXTURE_WIDTH;
   canvas.height = Math.max(1, Math.round((RULER_TICK_TEXTURE_WIDTH * crossWidth) / Math.max(1, length)));
@@ -5817,11 +5825,13 @@ export function createRulerTickTexture(length: number, crossWidth: number, baseC
   const pxPerMm = canvas.width / length;
   // Wide enough for two rows of lines (#913): the scale of the unit goes along the top edge, the other one along the bottom edge.
   const both = crossWidth >= RULER_TWO_SCALES_MIN_WIDTH;
-  const drawScale = (inchScale: boolean, fromBottom: boolean) => {
-    // The numbers stand a ten millimetres or an inch apart, so they get that much room.
-    const labelRoom = pxPerMm * (inchScale ? 24 : 9);
+  const primary = typeof scale === "string" ? scale : scale ? "in" : "mm";
+  const secondary = primary === "in" || primary === "ft" || primary === "stud" ? "mm" : "in";
+  const drawScale = (unitLabel: string, fromBottom: boolean) => {
+    // The numbers stand a ten millimetres, a stud, or an inch apart, so they get that much room.
+    const labelRoom = pxPerMm * (unitLabel === "in" || unitLabel === "ft" ? 24 : unitLabel === "stud" ? 7.5 : 9);
     const reach = both ? 0.5 : 1;
-    rulerTicks(length, inchScale).forEach((tick) => {
+    rulerTicks(length, unitLabel).forEach((tick) => {
       const x = tick.offset * pxPerMm;
       const end = canvas.height * tick.height * reach;
       context.lineWidth = tick.label !== undefined ? 3 : 1.6;
@@ -5842,8 +5852,8 @@ export function createRulerTickTexture(length: number, crossWidth: number, baseC
       }
     });
   };
-  drawScale(inches, false);
-  if (both) drawScale(!inches, true);
+  drawScale(primary, false);
+  if (both) drawScale(secondary, true);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
@@ -5878,7 +5888,7 @@ export function createRulerMaterials(shape: WorkplaneShape, sideMaterial: THREE.
     opacity: sideMaterial.opacity,
     depthWrite: sideMaterial.depthWrite,
   });
-  const texture = createRulerTickTexture(shapeWidth(shape), shapeDepth(shape), shape.color, rulerInchScale);
+  const texture = createRulerTickTexture(shapeWidth(shape), shapeDepth(shape), shape.color, rulerUnitLabel);
   if (texture) topMaterial.map = texture;
   return [sideMaterials[0], sideMaterials[1], topMaterial, sideMaterials[2], sideMaterials[3], sideMaterials[4]];
 }
