@@ -26,19 +26,21 @@ describe("Audit gp58-33: 3MF DOCTYPE/ENTITY rejection and malformed transform ha
   <!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">
 ]>
 <model xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">${VALID_TETRA_RESOURCES}<build><item objectid="1"/></build></model>`;
-      const { file } = make3mfFile("entity-bomb.3mf", { "3D/3dmodel.model": entityModel });
+      const { file, buffer } = make3mfFile("entity-bomb.3mf", { "3D/3dmodel.model": entityModel });
       const result = await importModelFiles([file], { nextIndex: 0 });
       expect(result).not.toBeNull();
       expect(result!.shapes).toHaveLength(0);
       expect(result!.failures).toHaveLength(1);
       expect(importFailureReason(result!.failures[0])).toBe(t("error.threemfBroken"));
       expect(importFailureReason(result!.failures[0])).not.toMatch(/DOCTYPE|ENTITY/i);
+      // A design that holds such a file already still opens.
+      expect(importedShapeFrom3mf("entity-bomb.3mf", buffer, { saved: true }).importedMesh?.triangleCount).toBe(4);
     } finally {
       setLanguage("en");
     }
   });
 
-  it("rejects malformed or non-finite item and component transform attributes on fresh import, but keeps saved designs readable", async () => {
+  it("reads a file whose item or component transform is broken, with that part at its own origin", async () => {
     setLanguage("de");
     try {
       const badItemTransform = `<?xml version="1.0"?><model xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">${VALID_TETRA_RESOURCES}<build><item objectid="1" transform="1 0 0 0 1 0 0 0 1 NaN 0 0"/></build></model>`;
@@ -49,11 +51,9 @@ describe("Audit gp58-33: 3MF DOCTYPE/ENTITY rejection and malformed transform ha
 
       const result = await importModelFiles([itemCase.file, compCase.file], { nextIndex: 0 });
       expect(result).not.toBeNull();
-      expect(result!.shapes).toHaveLength(0);
-      expect(result!.failures).toHaveLength(2);
-      for (const failure of result!.failures) {
-        expect(importFailureReason(failure)).toBe(t("error.threemfBroken"));
-      }
+      expect(result!.failures).toHaveLength(0);
+      expect(result!.shapes).toHaveLength(2);
+      for (const shape of result!.shapes) expect(shape.width).toBeCloseTo(10, 3);
 
       // Already-saved designs remain openable under saved: true.
       const savedShape = importedShapeFrom3mf("saved-legacy.3mf", itemCase.buffer, { saved: true });

@@ -59,6 +59,7 @@ code still carries it - so a lower number further down is older, not newer.
 - **Sketch:** An open end dropped on another one stays selected as the point both became. A **SKÅDIS** board too low for screw holes turns and mirrors round its own middle.
 - **Copying large imports:** Copy, cut and paste of bodies with hundreds of thousands of triangles no longer hold up the editor. Another tab and a reloaded page paste them too, and so do other browsers and the desktop app up to about 500,000 triangles.
 - **Done on an unchanged group:** A stretched group or bundle that was opened and closed without a change stays exactly as it was. Before, a tube in it could get its old wall back.
+- **Damaged and mislabelled files:** A picture, a PDF or a ZIP that was only renamed to .stl is refused instead of giving random triangles, and damaged .lyl files are explained in your language.
 - **Keyboard focus:** With folded toolbar groups, or the library opened from the favourites, closing a window puts the focus back on the button you can see.
 
 - **Favourites: magnet pocket, thread insert and drilling jig too (Discussion #2963, reported by uggyuggy):** These three cards of the shape library open a tool instead of adding a shape and could not be favourites. Right click or a long press now adds them like any shape, also while the selection does not fit; they stand in the favourites bar and in the library's Favourites section, greyed out with the reason when the tool needs another selection.
