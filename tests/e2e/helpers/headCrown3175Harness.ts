@@ -291,6 +291,38 @@ export function verifyHeadOffsets(cad: OcctKernel, { label, extra, width, depth,
   }
 }
 
+export type HeadShellVariant = "in-round" | "in-sharp" | "out-sharp";
+
+export function verifyHeadShellVariant(
+  cad: OcctKernel,
+  { label, extra }: { label: string; extra: Partial<WorkplaneShape> },
+  variant: HeadShellVariant,
+) {
+  const solid = makeHead(cad, extra, "head-shell-3175");
+  const beforeHandles = cad.shapeCount;
+  try {
+    const baseVol = cad.getVolume(solid);
+    const [tag, h]: [string, ShapeHandle] =
+      variant === "in-round"
+        ? ["shell in round", shellSolid(cad, solid, 3, "bottom", "round")]
+        : variant === "in-sharp"
+          ? ["shell in sharp", shellSolid(cad, solid, 3, "bottom", "sharp")]
+          : ["shell out sharp", shellSolidOutward(cad, solid, 3, "bottom", "sharp")];
+    try {
+      expect(cad.isValid(h), `${label} ${tag} valid`).toBe(true);
+      expect(cad.getVolume(h), `${label} ${tag} volume`).toBeLessThan(baseVol * 0.25);
+      const m = measureMesh(cad, h);
+      expect(m.openEdges, `${label} ${tag} open edges`).toBe(0);
+      expect(m.crownWorst, `${label} ${tag} crown`).toBeLessThan(20);
+    } finally {
+      cad.release(h);
+    }
+    expect(cad.shapeCount, `${label} shell handle leak`).toBe(beforeHandles);
+  } finally {
+    cad.release(solid);
+  }
+}
+
 export function verifyHeadShells(cad: OcctKernel, { label, extra }: { label: string; extra: Partial<WorkplaneShape> }) {
   const solid = makeHead(cad, extra, "head-shell-3175");
   const beforeHandles = cad.shapeCount;

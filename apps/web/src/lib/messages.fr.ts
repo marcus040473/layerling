@@ -1034,7 +1034,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "flexi.lineError.missesBody": "La ligne {line} ne traverse pas le corps. Déplacez-la sur le corps.",
   "flexi.lineError.hingeOutside": "Ligne {line} : une charnière ne tient pas entièrement dans le corps. Déplacez la charnière, déplacez la ligne ou choisissez une taille plus petite.",
   "flexi.lineError.stretchNoHinge": "La ligne {line} coupe une portion du corps sans charnière, ce qui détacherait une pièce. Ajoutez une charnière sur cette portion.",
-  "flexi.lineError.notSeparated": "La ligne {line} ne sépare pas le corps : il tient encore autour. Coupe aussi l'autre côté, dans le même alignement.",
+  "flexi.lineError.notSeparated": "La ligne {line} ne sépare pas le corps : il tient encore autour. Coupez aussi l'autre côté, dans le même alignement.",
   "flexi.lineError.linesCross": "La ligne {line} croise la ligne {other} ou leurs bandes de coupe se touchent. Éloignez-les davantage.",
   "flexi.lineError.tooLow": "Ligne {line} : le corps ne fait que {size} de haut à cet endroit ; une charnière demande au moins {need}.",
   "flexi.lineError.tooLowClearance": "Ligne {line} : le corps ne fait que {size} de haut à cet endroit ; une charnière demande au moins {need} (ou un jeu d'au plus {clearance}).",

@@ -59,7 +59,12 @@ function makeBox(id = "host"): WorkplaneShape {
   });
 }
 
+const patternBundleCache = new Map<string, WorkplaneShape>();
+
 function makePatternBundle(partial: Partial<SurfaceTextureSettings>): WorkplaneShape {
+  const key = JSON.stringify(partial);
+  const cached = patternBundleCache.get(key);
+  if (cached) return cached;
   const host = makeBox();
   const settings = normalizeSurfaceTexture({
     detail: "coarse",
@@ -80,6 +85,7 @@ function makePatternBundle(partial: Partial<SurfaceTextureSettings>): WorkplaneS
     outcome.under,
   );
   if (!bundle) throw new Error(`failed to build pattern bundle for ${settings.pattern}`);
+  patternBundleCache.set(key, bundle);
   return bundle;
 }
 

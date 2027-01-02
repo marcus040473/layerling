@@ -17,6 +17,8 @@ export type ThreadMatchCase = {
 
 export const THREAD_MATCH_TITLE = "$name: zero intersection when matched, overlap at +0.02 mm towards head, clear on opposite flanks";
 
+const screwSolidCache = new Map<string, number>();
+
 /** Matches a nut to a screw and cuts the two exact bodies with each other: in place, moved tight and moved away. */
 export function checkThreadMatch(tc: ThreadMatchCase): void {
   const common: Partial<WorkplaneShape> = {
@@ -58,7 +60,12 @@ export function checkThreadMatch(tc: ThreadMatchCase): void {
   expect(plan.halfAxialPlayMm).toBeGreaterThan(0.03);
 
   const matchedNut = { ...nut, threadStartAngle: plan.newAngle };
-  const screwSolid = body(screw);
+  const screwKey = JSON.stringify(screw);
+  let screwSolid = screwSolidCache.get(screwKey);
+  if (screwSolid === undefined) {
+    screwSolid = body(screw);
+    screwSolidCache.set(screwKey, screwSolid);
+  }
   const nutSolid = body(matchedNut);
 
   const intersectVol = (a: number, b: number) => {

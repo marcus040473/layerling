@@ -110,33 +110,76 @@ export function objSurface(bytes: Uint8Array): ColouredSurface {
 }
 
 /** Points all over a triangle, none further than `step` from the next, each with the area it stands for. */
-function samplesOf(triangle: THREE.Triangle, step: number, take: (point: THREE.Vector3, area: number) => void) {
-  const halve = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => {
-    const [ab, bc, ca] = [a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)];
-    const longest = Math.max(ab, bc, ca);
-    if (longest <= step) {
-      const piece = new THREE.Triangle(a, b, c);
-      take(piece.getMidpoint(new THREE.Vector3()), piece.getArea());
-    } else if (longest === ab) {
-      const middle = a.clone().lerp(b, 0.5);
-      halve(a, middle, c);
-      halve(middle, b, c);
-    } else if (longest === bc) {
-      const middle = b.clone().lerp(c, 0.5);
-      halve(a, b, middle);
-      halve(a, middle, c);
+function samplesOf(
+  ax: number, ay: number, az: number,
+  bx: number, by: number, bz: number,
+  cx: number, cy: number, cz: number,
+  step: number,
+  out: THREE.Vector3,
+  take: (point: THREE.Vector3, area: number) => void,
+) {
+  const stepSq = step * step;
+  const halve = (
+    x0: number, y0: number, z0: number,
+    x1: number, y1: number, z1: number,
+    x2: number, y2: number, z2: number,
+  ) => {
+    const abSq = (x1 - x0) ** 2 + (y1 - y0) ** 2 + (z1 - z0) ** 2;
+    const bcSq = (x2 - x1) ** 2 + (y2 - y1) ** 2 + (z2 - z1) ** 2;
+    const caSq = (x0 - x2) ** 2 + (y0 - y2) ** 2 + (z0 - z2) ** 2;
+    const longestSq = abSq >= bcSq ? (abSq >= caSq ? abSq : caSq) : (bcSq >= caSq ? bcSq : caSq);
+    if (longestSq <= stepSq) {
+      const ux = x1 - x0, uy = y1 - y0, uz = z1 - z0;
+      const vx = x2 - x0, vy = y2 - y0, vz = z2 - z0;
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      out.set((x0 + x1 + x2) / 3, (y0 + y1 + y2) / 3, (z0 + z1 + z2) / 3);
+      take(out, 0.5 * Math.hypot(nx, ny, nz));
+    } else if (longestSq === abSq) {
+      const mx = (x0 + x1) * 0.5, my = (y0 + y1) * 0.5, mz = (z0 + z1) * 0.5;
+      halve(x0, y0, z0, mx, my, mz, x2, y2, z2);
+      halve(mx, my, mz, x1, y1, z1, x2, y2, z2);
+    } else if (longestSq === bcSq) {
+      const mx = (x1 + x2) * 0.5, my = (y1 + y2) * 0.5, mz = (z1 + z2) * 0.5;
+      halve(x0, y0, z0, x1, y1, z1, mx, my, mz);
+      halve(x0, y0, z0, mx, my, mz, x2, y2, z2);
     } else {
-      const middle = c.clone().lerp(a, 0.5);
-      halve(a, b, middle);
-      halve(middle, b, c);
+      const mx = (x2 + x0) * 0.5, my = (y2 + y0) * 0.5, mz = (z2 + z0) * 0.5;
+      halve(x0, y0, z0, x1, y1, z1, mx, my, mz);
+      halve(mx, my, mz, x1, y1, z1, x2, y2, z2);
     }
   };
-  halve(triangle.a, triangle.b, triangle.c);
+  halve(ax, ay, az, bx, by, bz, cx, cy, cz);
 }
 
 function treeOf(positions: readonly number[]) {
   const geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(Float32Array.from(positions), 3));
   return new MeshBVH(geometry, { indirect: true });
+}
+
+type ViewIndex = { tree: MeshBVH; normals: Float32Array };
+const viewIndexCache = new WeakMap<ColouredSurface, ViewIndex>();
+
+function viewIndexOf(view: ColouredSurface): ViewIndex {
+  let entry = viewIndexCache.get(view);
+  if (entry) return entry;
+  const pos = view.positions;
+  const triCount = view.colours.length;
+  const normals = new Float32Array(triCount * 3);
+  for (let i = 0; i < triCount; i += 1) {
+    const o = i * 9;
+    const ux = pos[o + 3] - pos[o], uy = pos[o + 4] - pos[o + 1], uz = pos[o + 5] - pos[o + 2];
+    const vx = pos[o + 6] - pos[o], vy = pos[o + 7] - pos[o + 1], vz = pos[o + 8] - pos[o + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz);
+    if (len > 0) {
+      normals[i * 3] = nx / len;
+      normals[i * 3 + 1] = ny / len;
+      normals[i * 3 + 2] = nz / len;
+    }
+  }
+  entry = { tree: treeOf(pos), normals };
+  viewIndexCache.set(view, entry);
+  return entry;
 }
 
 const ON_SURFACE = 0.02;
@@ -174,42 +217,60 @@ export type ColourComparison = {
  * between two colours may have either.
  */
 export function compareColours(file: ColouredSurface, shapes: readonly WorkplaneShape[], { step = 0.7, margin = 0.06, view = viewSurface(shapes) }: { step?: number; margin?: number; view?: ColouredSurface } = {}): ColourComparison {
-  const tree = treeOf(view.positions);
-  const solids = shapes.map((shape) => solidsIn([shape]));
+  const { tree, normals } = viewIndexOf(view);
+  let solids: { colour: string; tree: MeshBVH }[][] | null = null;
   const result: ColourComparison = { area: 0, walls: 0, wrong: 0, wrongWalls: 0, examples: [], wallColours: {} };
-  const [normal, other, near, side] = Array.from({ length: 4 }, () => new THREE.Vector3());
+  const [normal, near, side, samplePoint, probe] = Array.from({ length: 5 }, () => new THREE.Vector3());
+  const [along, across] = [new THREE.Vector3(), new THREE.Vector3()];
+  const marginSq = margin * margin;
   // Of each body the first part there: where two bodies lie in each other either may have been left standing.
-  const partsAt = (point: THREE.Vector3) => solids.flatMap((parts) => parts.find((solid) => holds(solid.tree, point))?.colour ?? []);
-  file.colours.forEach((colour, face) => {
-    const [a, b, c] = [0, 1, 2].map((corner) => new THREE.Vector3().fromArray(file.positions, face * 9 + corner * 3));
-    const triangle = new THREE.Triangle(a, b, c);
-    if (triangle.getArea() < 1e-9) return;
-    triangle.getNormal(normal);
-    samplesOf(triangle, step, (point, area) => {
+  const partsAt = (point: THREE.Vector3) =>
+    (solids ??= shapes.map((shape) => solidsIn([shape]))).flatMap((parts) => parts.find((solid) => holds(solid.tree, point))?.colour ?? []);
+  const pos = file.positions;
+  const shown = new Set<string>();
+  for (let face = 0; face < file.colours.length; face += 1) {
+    const colour = file.colours[face];
+    const o = face * 9;
+    const ax = pos[o], ay = pos[o + 1], az = pos[o + 2];
+    const bx = pos[o + 3], by = pos[o + 4], bz = pos[o + 5];
+    const cx = pos[o + 6], cy = pos[o + 7], cz = pos[o + 8];
+    const ux = bx - ax, uy = by - ay, uz = bz - az;
+    const vx = cx - ax, vy = cy - ay, vz = cz - az;
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz);
+    if (len * 0.5 < 1e-9) continue;
+    const invLen = 1 / len;
+    const fnx = nx * invLen, fny = ny * invLen, fnz = nz * invLen;
+    normal.set(fnx, fny, fnz);
+    samplesOf(ax, ay, az, bx, by, bz, cx, cy, cz, step, samplePoint, (point, area) => {
       result.area += area;
-      const shown = new Set<string>();
-      let nearest = Infinity;
+      shown.clear();
+      let nearestSq = Infinity;
       tree.shapecast({
         intersectsBounds: (box) => box.distanceToPoint(point) <= margin,
         intersectsTriangle: (drawn, index) => {
-          if (drawn.getNormal(other).dot(normal) < 0.9) return false;
-          const distance = drawn.closestPointToPoint(point, near).distanceTo(point);
-          if (distance > margin) return false;
-          nearest = Math.min(nearest, distance);
+          const no = index * 3;
+          if (normals[no] * fnx + normals[no + 1] * fny + normals[no + 2] * fnz < 0.9) return false;
+          const distSq = drawn.closestPointToPoint(point, near).distanceToSquared(point);
+          if (distSq > marginSq) return false;
+          if (distSq < nearestSq) nearestSq = distSq;
           shown.add(view.colours[index]);
           return false;
         },
       });
-      const wall = nearest > ON_SURFACE;
+      const wall = nearestSq > ON_SURFACE * ON_SURFACE;
       if (wall) {
         result.walls += area;
         result.wallColours[colour] = (result.wallColours[colour] ?? 0) + area;
         shown.clear();
-        const along = side.subVectors(b, a).normalize().clone();
-        const across = side.crossVectors(normal, along).normalize().clone();
+        along.set(ux, uy, uz).normalize();
+        across.crossVectors(normal, along).normalize();
         for (const [u, v] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
           // What the hole left there can be a skin thinner than the first of these depths.
-          for (const depth of [0.03, 0.003]) partsAt(point.clone().addScaledVector(normal, -depth).addScaledVector(along, u * margin).addScaledVector(across, v * margin)).forEach((found) => shown.add(found));
+          for (const depth of [0.03, 0.003]) {
+            probe.copy(point).addScaledVector(normal, -depth).addScaledVector(along, u * margin).addScaledVector(across, v * margin);
+            partsAt(probe).forEach((found) => shown.add(found));
+          }
         }
       }
       if (shown.has(colour)) return;
@@ -217,26 +278,35 @@ export function compareColours(file: ColouredSurface, shapes: readonly Workplane
       else result.wrong += area;
       if (result.examples.length < 12 || (wall && result.examples.length < 40)) result.examples.push({ at: point.toArray().map((value) => Number(value.toFixed(3))), file: colour, shown: [...shown], wall });
     });
-  });
+  }
   return result;
 }
 
 /** The volume of the bodies together, and the edges that are not shared by two faces going opposite ways, corners at one place taken as one. */
 export function solidity(surface: ColouredSurface): { volume: number; openEdges: number } {
   let volume = 0;
-  const [a, b, c] = Array.from({ length: 3 }, () => new THREE.Vector3());
+  const pos = surface.positions;
   const uses = new Map<string, number>();
-  const at = (face: number, corner: number) => surface.positions.slice(face * 9 + corner * 3, face * 9 + corner * 3 + 3).map((value) => Math.round(value * 1e5)).join();
-  surface.colours.forEach((_, face) => {
-    [a, b, c].forEach((corner, index) => corner.fromArray(surface.positions, face * 9 + index * 3));
-    volume += a.dot(b.cross(c)) / 6;
-    const keys = [0, 1, 2].map((corner) => at(face, corner));
-    [[0, 1], [1, 2], [2, 0]].forEach(([from, to]) => {
-      if (keys[from] === keys[to]) return;
-      const [low, high, way] = keys[from] < keys[to] ? [keys[from], keys[to], 1] : [keys[to], keys[from], -1];
-      const key = `${surface.bodies[face]}|${low}|${high}`;
-      uses.set(key, (uses.get(key) ?? 0) + way);
-    });
-  });
-  return { volume, openEdges: [...uses.values()].filter(Boolean).length };
+  const keys = ["", "", ""];
+  for (let face = 0; face < surface.colours.length; face += 1) {
+    const o = face * 9;
+    const ax = pos[o], ay = pos[o + 1], az = pos[o + 2];
+    const bx = pos[o + 3], by = pos[o + 4], bz = pos[o + 5];
+    const cx = pos[o + 6], cy = pos[o + 7], cz = pos[o + 8];
+    volume += (ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx)) / 6;
+    keys[0] = `${Math.round(ax * 1e5)},${Math.round(ay * 1e5)},${Math.round(az * 1e5)}`;
+    keys[1] = `${Math.round(bx * 1e5)},${Math.round(by * 1e5)},${Math.round(bz * 1e5)}`;
+    keys[2] = `${Math.round(cx * 1e5)},${Math.round(cy * 1e5)},${Math.round(cz * 1e5)}`;
+    const body = surface.bodies[face];
+    for (let e = 0; e < 3; e += 1) {
+      const k0 = keys[e];
+      const k1 = keys[(e + 1) % 3];
+      if (k0 === k1) continue;
+      const key = k0 < k1 ? `${body}|${k0}|${k1}` : `${body}|${k1}|${k0}`;
+      uses.set(key, (uses.get(key) ?? 0) + (k0 < k1 ? 1 : -1));
+    }
+  }
+  let openEdges = 0;
+  for (const count of uses.values()) if (count) openEdges += 1;
+  return { volume, openEdges };
 }

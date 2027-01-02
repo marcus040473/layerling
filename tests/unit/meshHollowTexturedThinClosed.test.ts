@@ -1,0 +1,27 @@
+import type { ManifoldToplevel } from "manifold-3d";
+import { beforeAll, describe, expect, it } from "vitest";
+import { meshForShape, type MeshData } from "@/lib/editorMeshCore";
+import type { ShellSide, WorkplaneShape } from "@/types/layerling";
+import { grooved, hollowed, initMeshHollowRuntime, meshOf, volumeOf, wallRange } from "./helpers/meshHollowFixtures";
+
+let runtime: ManifoldToplevel;
+let body: WorkplaneShape;
+let outside: MeshData;
+let outsideVol: number;
+
+beforeAll(async () => {
+  runtime = await initMeshHollowRuntime();
+  body = grooved();
+  outside = meshForShape(body);
+  outsideVol = volumeOf(runtime, outside);
+});
+
+describe("a textured body with thin or closed walls", { timeout: 60_000 }, () => {
+  it.each([[0.8, ["top"]], [2, []]] as [number, ShellSide[]][])("keeps its walls of %s mm under the grooves, open %s", async (wall, sides) => {
+    const positions = await hollowed(runtime, body, wall, sides);
+    const { min, max } = wallRange(outside, positions, (p) => sides.includes("top") && p.y > 20 - wall * 1.1);
+    expect(min).toBeGreaterThan(wall * 0.995);
+    expect(max).toBeLessThan(wall * 1.25);
+    expect(volumeOf(runtime, meshOf(positions))).toBeLessThan(outsideVol * 0.9);
+  });
+});
