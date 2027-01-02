@@ -81,7 +81,8 @@ import type { WorkplaneShape } from "@/types/layerling";
  * other side; magnets there go with a flush hinge too (Discussion #3093), whose knuckles take the corners at its own side.
  * With click bumps (#1234), small round bumps on the lip's outer face (a cap: its rim's inner face) snap into dimples cut
  * into the body's wall at the same places; how far they reach into it is a setting (#1220): less for a small box or a
- * stiff lip, more for a firmer click. A handle (#1230) is a pull tab on the plate's front edge, or a finger notch in
+ * stiff lip, more for a firmer click. How many there are goes by the length of each side, or `clickBumpCount` says how many
+ * the longest side gets (Discussion #3344). A handle (#1230) is a pull tab on the plate's front edge, or a finger notch in
  * the body's front wall below the lid's edge: the front, or the side opposite the hinge. Without a hinge, `notches`
  * (Discussion #2378) gives a tight lid two finger notches, at the front and the back, or four, one on every side.
  * With latches (`latches`), clips like those on a camera battery box hold the lid down on the side it opens at (the front,
@@ -246,6 +247,12 @@ export type LidOptions = {
    * dividers and gets them all round either way, and so does a cap, whose rim goes round the outside.
    */
   clickBumpsOn: LidClickBumpsOn;
+  /**
+   * How many click bumps the longest straight side gets (Discussion #3344), 0 for as many as suit each side's length. Shorter
+   * sides get fewer in proportion, at least one, so they lie about as far apart all round; a round lid gets this many
+   * round it. No side gets more than one for every BUMP_MIN_SIDE mm.
+   */
+  clickBumpCount: number;
   /** Whether a slide-in lid with click bumps also clicks at every divider across its way (Discussion #3000, `slideStopPlan`). */
   slideStops: boolean;
   /**
@@ -492,7 +499,7 @@ export const LID_DEFAULTS: LidOptions = {
   type: "plug", thickness: 2, gap: 0.2, depth: 4, wall: 1.6, magnets: false, magnetDiameter: 6, magnetHeight: 2, magnetGap: 0.1, magnetShape: "round",
   cornerScrews: false, cornerScrewSize: "M3", cornerScrewFastener: "insert", cornerScrewHead: "countersunk", twoCorners: false,
   hinge: false, hingePin: 1.75, hingeGap: 0.3, hingePinPlay: 0.2, hingeKnuckles: 0, hingePrintPin: false, hingeSide: "back", hingeTeardrop: true, hingeStyle: "outside", hingeEndPlugs: false, hingeWallFill: false, hingeSnap: false, hingeDots: false, hingeDotReach: DEFAULT_LID_HINGE_DOT_REACH,
-  clickBumps: false, clickBumpHeight: 0.4, clickBumpsOn: "all", slideStops: false, slideStopBumps: "two", slideStopHeight: null, handle: "none", notches: 1, threadPitch: 3, threadTurns: 2, threadOffset: 0, threadStandard: "own", flushBase: false, openThrough: false,
+  clickBumps: false, clickBumpHeight: 0.4, clickBumpsOn: "all", clickBumpCount: 0, slideStops: false, slideStopBumps: "two", slideStopHeight: null, handle: "none", notches: 1, threadPitch: 3, threadTurns: 2, threadOffset: 0, threadStandard: "own", flushBase: false, openThrough: false,
   bayonetLugs: 3, bayonetDepth: 8, bayonetAxialGap: 0.3, bayonetDetent: 0.3, bayonetTurn: 0, tether: false,
   flipTop: false, flipTopOpening: 8, topEdge: "square", topEdgeSize: 1, gripNotches: 0, gripWidth: 8, gripDepth: 1.5, slideSide: "front", slideFrame: 0,
   latches: 0, latchBack: false, latchSides: 0, latchWidth: DEFAULT_LID_LATCH_WIDTH, latchGrip: DEFAULT_LID_LATCH_GRIP, latchInPlace: false,
@@ -688,6 +695,8 @@ export function lidSnapHookArm(undercut: number) {
  */
 export const MIN_CLICK_BUMP_HEIGHT = 0.2;
 export const MAX_CLICK_BUMP_HEIGHT = 0.8;
+/** The most click bumps the longest side of a lid can be given (`clickBumpCount`, Discussion #3344). */
+export const MAX_CLICK_BUMP_COUNT = 20;
 /** The bumps of a slide-in lid's stops may be lower still, for a soft click on the way (`slideStopHeight`, Discussion #3000). */
 export const MIN_SLIDE_STOP_HEIGHT = 0.1;
 /** How much larger a dimple's ball is than its bump's, in mm, so the bump sits in it without pressing. */
@@ -1222,6 +1231,8 @@ export function normalizeLidOptions(value?: Partial<Record<keyof LidOptions, unk
   if (clickBumpHeight !== null) result.clickBumpHeight = clamp(clickBumpHeight, MIN_CLICK_BUMP_HEIGHT, MAX_CLICK_BUMP_HEIGHT);
   const clickBumpsOn = typeof value?.clickBumpsOn === "string" ? value.clickBumpsOn.trim().toLowerCase() : "";
   if ((LID_CLICK_BUMPS_ON as readonly string[]).includes(clickBumpsOn)) result.clickBumpsOn = clickBumpsOn as LidClickBumpsOn;
+  const clickBumpCount = finiteNumber(value?.clickBumpCount);
+  if (clickBumpCount !== null) result.clickBumpCount = Math.round(clamp(clickBumpCount, 0, MAX_CLICK_BUMP_COUNT));
   if (value?.slideStops === true || (value?.slideStops as unknown) === "true") result.slideStops = true;
   const slideStopBumps = typeof value?.slideStopBumps === "string" ? value.slideStopBumps.trim().toLowerCase() : "";
   if ((LID_SLIDE_STOP_BUMPS as readonly string[]).includes(slideStopBumps)) result.slideStopBumps = slideStopBumps as LidSlideStopBumps;
@@ -1854,6 +1865,11 @@ export function lidClickBumpsOnFits(options: Pick<LidOptions, "type">) {
   return options.type === "plug" || options.type === "both";
 }
 
+/** Whether the number of click bumps can be picked (Discussion #3344): a lid that slides has its own one or two at its end. */
+export function lidClickBumpCountFits(options: Pick<LidOptions, "type" | "clickBumps" | "hinge" | "hingeStyle">) {
+  return options.clickBumps && lidClickBumpsFit(options) && !lidSlides(options);
+}
+
 /** Whether a lid can click at every divider across its way (Discussion #3000): a slide-in lid with its click bump. */
 export function lidSlideStopsFit(options: Pick<LidOptions, "type" | "clickBumps">) {
   return options.type === "slide" && options.clickBumps;
@@ -2186,6 +2202,9 @@ function straightened(polygon: readonly Point[], tolerance = 0.02): Point[] {
   return kept;
 }
 
+/** A click bump's place on a side: the way out of the outline and along it there, and how far the side goes on that way. */
+type ClickBumpPlace = { point: Point; outward: Point; along: Point; reach: number; /** The whole side's length, 0 on a round outline. */ side: number; /** How far on the side's next bump is, if it has one more. */ next: number };
+
 /**
  * Where click bumps go on the face of a lip or a rim, given as the outline of what that face bounds seen from above (outer
  * contours anticlockwise, holes clockwise, as Manifold hands them): each place with the way out of that outline there.
@@ -2194,9 +2213,14 @@ function straightened(polygon: readonly Point[], tolerance = 0.02): Point[] {
  * much shorter than it: a box's sides do, with round corners too, a round pot's many short sides do not, however large
  * the pot. An outline without straight sides gets BUMP_ROUND_COUNT evenly round its largest contour, the first at its front
  * (the least y, in the middle across).
+ * With a `count` (Discussion #3344) a side as long as `longest` gets that many, evenly spread, and a shorter one fewer in
+ * proportion, but at least one; an outline without straight sides gets `count` round it. Each has BUMP_MIN_SIDE mm of its
+ * side to itself, so a side too short for its share gets as many as fit. Without `longest` it is the longest side here.
  */
-export function clickBumpPlaces(polygons: readonly (readonly Point[])[]): { point: Point; outward: Point; along: Point; reach: number }[] {
-  const places: { point: Point; outward: Point; along: Point; reach: number }[] = [];
+export function clickBumpPlaces(polygons: readonly (readonly Point[])[], count = 0, longest?: number): ClickBumpPlace[] {
+  const sides: { from: Point; to: Point; length: number; angle: number }[] = [];
+  const places: ClickBumpPlace[] = [];
+  const fitting = (length: number) => Math.max(1, Math.floor(length / BUMP_MIN_SIDE + 1e-6));
   const sharp = (20 * Math.PI) / 180;
   const turn = (from: number, to: number) => Math.abs(Math.atan2(Math.sin(to - from), Math.cos(to - from)));
   const edgesOf = (points: readonly Point[]) => points.map((from, index) => {
@@ -2211,11 +2235,17 @@ export function clickBumpPlaces(polygons: readonly (readonly Point[])[]): { poin
     edges.forEach((edge, index) => {
       const ends = (other: (typeof edges)[number]) => turn(other.angle, edge.angle) >= sharp || other.length <= edge.length / 3;
       if (edge.length < BUMP_MIN_SIDE || !ends(edges[(index - 1 + edges.length) % edges.length]) || !ends(edges[(index + 1) % edges.length])) return;
-      for (const along of edge.length > BUMP_TWO_FROM ? [0.25, 0.75] : [0.5]) {
-        // `along` runs on in the outline's direction, `reach` is how far the side goes on that way (for moving a bump).
-        places.push({ point: [edge.from[0] + along * (edge.to[0] - edge.from[0]), edge.from[1] + along * (edge.to[1] - edge.from[1])], outward: outwardOf(edge.angle), along: [Math.cos(edge.angle), Math.sin(edge.angle)], reach: (1 - along) * edge.length });
-      }
+      sides.push(edge);
     });
+  }
+  const full = longest ?? Math.max(...sides.map(({ length }) => length));
+  for (const side of sides) {
+    const many = count > 0 ? Math.min(fitting(side.length), Math.max(1, Math.round((count * side.length) / full))) : side.length > BUMP_TWO_FROM ? 2 : 1;
+    for (let number = 0; number < many; number += 1) {
+      const along = (number + 0.5) / many;
+      // `along` runs on in the outline's direction, `reach` is how far the side goes on that way (for moving a bump).
+      places.push({ point: [side.from[0] + along * (side.to[0] - side.from[0]), side.from[1] + along * (side.to[1] - side.from[1])], outward: outwardOf(side.angle), along: [Math.cos(side.angle), Math.sin(side.angle)], reach: (1 - along) * side.length, side: side.length, next: side.length / many });
+    }
   }
   if (places.length) return places;
   const largest = polygons.reduce<readonly Point[] | null>((best, polygon) => (signedArea(polygon) > (best ? signedArea(best) : 0) ? polygon : best), null);
@@ -2239,12 +2269,13 @@ export function clickBumpPlaces(polygons: readonly (readonly Point[])[]): { poin
     }
     run += edge.length;
   }
-  for (let number = 0; number < BUMP_ROUND_COUNT; number += 1) {
-    let distance = (first + (number * total) / BUMP_ROUND_COUNT) % total;
+  const round = count > 0 ? Math.min(count, fitting(total)) : BUMP_ROUND_COUNT;
+  for (let number = 0; number < round; number += 1) {
+    let distance = (first + (number * total) / round) % total;
     for (const [index, edge] of edges.entries()) {
       if (distance <= edge.length || index === edges.length - 1) {
         const along = edge.length > 1e-9 ? Math.min(1, distance / edge.length) : 0;
-        places.push({ point: [edge.from[0] + along * (edge.to[0] - edge.from[0]), edge.from[1] + along * (edge.to[1] - edge.from[1])], outward: outwardOf(edge.angle), along: [Math.cos(edge.angle), Math.sin(edge.angle)], reach: 0 });
+        places.push({ point: [edge.from[0] + along * (edge.to[0] - edge.from[0]), edge.from[1] + along * (edge.to[1] - edge.from[1])], outward: outwardOf(edge.angle), along: [Math.cos(edge.angle), Math.sin(edge.angle)], reach: 0, side: 0, next: 0 });
         break;
       }
       distance -= edge.length;
@@ -7700,7 +7731,7 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
       const dimpleAt = (centre: Point) => keep(created, keep(created, runtime.CrossSection.circle(dimpleReach, BUMP_SIDES)).translate([centre[0], centre[1]]));
       const meets = (centre: Point, area: CrossSection | null) => !!area && keep(created, dimpleAt(centre).intersect(area)).area() > 1e-3;
       // Where a bump facing a thin divider goes: moved along its side, as far as the side goes on, or nowhere.
-      const aside = (place: { point: Point; outward: Point; along: Point; reach: number }, walls: { others: CrossSection | null; thin: CrossSection | null }): Point | null => {
+      const aside = (place: ClickBumpPlace, walls: { others: CrossSection | null; thin: CrossSection | null }): Point | null => {
         if (!walls.thin || place.reach - BUMP_SIDE_KEEP < BUMP_ASIDE) return null;
         const centre: Point = [place.point[0] + place.along[0] * BUMP_ASIDE + place.outward[0] * inward, place.point[1] + place.along[1] * BUMP_ASIDE + place.outward[1] * inward];
         return meets(centre, walls.thin) ? null : centre;
@@ -7711,7 +7742,7 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
       const asideElsewhere = (number: number) => {
         movedAside ??= rooms.map((room) => {
           const walls = wallsOf(room);
-          return clickBumpPlaces(keep(created, room.offset(-options.gap, "Round", 2, 48)).toPolygons() as Point[][])
+          return clickBumpPlaces(keep(created, room.offset(-options.gap, "Round", 2, 48)).toPolygons() as Point[][], options.clickBumpCount, longest)
             .flatMap((place) => {
               const middle: Point = [place.point[0] + place.outward[0] * inward, place.point[1] + place.outward[1] * inward];
               const centre = meets(middle, walls.others) ? aside(place, walls) : null;
@@ -7728,9 +7759,9 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
       const dividersOnly = options.clickBumpsOn === "dividers" && rooms.length > 1;
       const body = dividersOnly ? (outline.toPolygons() as Point[][]) : [];
       const far = dividersOnly ? Math.hypot(outline.bounds().max[0] - outline.bounds().min[0], outline.bounds().max[1] - outline.bounds().min[1]) : 0;
-      for (const [number, face] of faces.entries()) {
-        const beyond = dividersOnly ? (keep(created, everything.subtract(pieces[number])).toPolygons() as Point[][]) : [];
-        const own = dividersOnly ? (pieces[number].toPolygons() as Point[][]) : [];
+      const dividerLook = (room: CrossSection) => {
+        const beyond = keep(created, everything.subtract(room)).toPolygons() as Point[][];
+        const own = room.toPolygons() as Point[][];
         // Looking out from `start` through the wall: another compartment comes before the body's outline ends and before
         // the compartment's own space again (a tongue of wall standing into it is no divider).
         const across = (start: Point, outward: Point) => {
@@ -7746,19 +7777,35 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
         };
         // Where another divider runs on behind the wall, the look straight out goes along its middle and meets no
         // compartment: then there must be one a little to each side. One side alone is an outer wall beside a step.
-        const onDivider = (point: Point, outward: Point, along: Point, sideReach: number) => {
+        return ({ point, outward, along, reach: sideReach }: ClickBumpPlace) => {
           const aside = (way: number) => DIVIDER_LOOKS.filter((look) => look <= sideReach - 0.5)
             .some((look) => across([point[0] + along[0] * way * look, point[1] + along[1] * way * look], outward));
           return across(point, outward) || (aside(1) && aside(-1));
         };
-        const splitCapCut = splitCap && !onLip ? whole!.cut! : null;
-        for (const place of clickBumpPlaces(face.contour.toPolygons() as Point[][])) {
+      };
+      const splitCapCut = splitCap && !onLip ? whole!.cut! : null;
+      // The sides that take none: on a split cap the virtual cut edges along the divider (there is no cap rim there), and
+      // the hinge's side, where the lid turns.
+      const staysFree = ({ point, outward }: ClickBumpPlace) =>
+        (splitCapCut !== null && (Math.abs(point[splitCapCut.axis] - splitCapCut.low) < 0.1 || Math.abs(point[splitCapCut.axis] - splitCapCut.high) < 0.1))
+        || (options.hinge && outward[0] * hingeWay[0] + outward[1] * hingeWay[1] > Math.SQRT1_2);
+      // The longest side the bumps go against gets `clickBumpCount` of them (Discussion #3344). It is looked for in all the
+      // compartments, so the two sides of a divider get theirs alike, and only among the sides that take bumps: with
+      // `dividers` it is the longest divider's, not an outer wall's that stays free.
+      let longest: number | undefined;
+      if (options.clickBumpCount > 0) {
+        const sides = (rooms.length > 1 ? rooms : [null]).flatMap((room) => {
+          const contour = room ? keep(created, room.offset(-options.gap, "Round", 2, 48)) : faces[0].contour;
+          const look = dividersOnly && room ? dividerLook(room) : () => true;
+          return clickBumpPlaces(contour.toPolygons() as Point[][]).filter((place) => !staysFree(place) && look(place));
+        });
+        longest = sides.reduce((most, { side }) => Math.max(most, side), 0) || undefined;
+      }
+      for (const [number, face] of faces.entries()) {
+        const onDivider = dividersOnly ? dividerLook(pieces[number]) : () => true;
+        for (const place of clickBumpPlaces(face.contour.toPolygons() as Point[][], options.clickBumpCount, longest)) {
           const { point, outward, along, reach: sideReach } = place;
-          // On a split cap, skip the virtual cut edges along the divider (there is no cap rim there).
-          if (splitCapCut && (Math.abs(point[splitCapCut.axis] - splitCapCut.low) < 0.1 || Math.abs(point[splitCapCut.axis] - splitCapCut.high) < 0.1)) continue;
-          if (dividersOnly && !onDivider(point, outward, along, sideReach)) continue;
-          // The lid turns on the hinge's side, so none goes there.
-          if (options.hinge && outward[0] * hingeWay[0] + outward[1] * hingeWay[1] > Math.SQRT1_2) continue;
+          if (staysFree(place) || !onDivider(place)) continue;
           const way = onLip ? outward : [-outward[0], -outward[1]];
           // `null` where it cannot go; `"notch"` where only a finger notch is in the way.
           const clear = (spot: Point): Point | null | "notch" => {
@@ -7778,7 +7825,9 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
           }
           // A notch in the middle of this side: the bump moves along the side, the way the outline runs, to just clear of the
           // notch, so a lid with a notch in every side still has a bump on every side (Discussion #2378).
-          for (let shift = 1; found === "notch" && !centre && shift <= sideReach - BUMP_SIDE_KEEP; shift += 0.5) {
+          // It stays short of the side's next bump, which has its own place.
+          const furthest = Math.min(sideReach - BUMP_SIDE_KEEP, place.next - 2 * dimpleReach - 0.5);
+          for (let shift = 1; found === "notch" && !centre && shift <= furthest; shift += 0.5) {
             const moved = clear([point[0] + along[0] * shift, point[1] + along[1] * shift]);
             // Not onto a bump that is there already.
             if (moved && moved !== "notch" && centres.every((other) => Math.hypot(other[0] - moved[0], other[1] - moved[1]) >= 2 * dimpleReach + 0.5)) centre = moved;
@@ -8446,6 +8495,7 @@ export function lidPanelAsk(tool: LidOptions): LidOptions {
     hingePrintPin: tool.hingePrintPin && !((tool.hingeSnap || tool.hingeDots) && hingeStyle === "outside"),
     clickBumps: tool.clickBumps && lidClickBumpsFit(tool),
     clickBumpsOn: tool.clickBumps && lidClickBumpsOnFits(tool) ? tool.clickBumpsOn : "all",
+    clickBumpCount: lidClickBumpCountFits(tool) ? tool.clickBumpCount : 0,
     slideStops: tool.slideStops && lidSlideStopsFit(tool),
     slideStopBumps: tool.slideStops && lidSlideStopsFit(tool) ? tool.slideStopBumps : "two",
     slideStopHeight: tool.slideStops && lidSlideStopsFit(tool) ? tool.slideStopHeight : null,

@@ -374,7 +374,12 @@ function sliceAlongAxis(vertices: readonly Vec3[], faces: readonly Face[], axis:
  * scaled by the top's height at its place, and its distance from the middle across
  * by the width there. Both are worked out from where the corner stood before.
  */
-export function slopeMesh(vertices: readonly Vec3[], faces: readonly Face[], shape: WorkplaneShape) {
+export function slopeMesh(
+  vertices: readonly Vec3[],
+  faces: readonly Face[],
+  shape: WorkplaneShape,
+  frame?: { minX?: number; maxX?: number; minY: number; maxY: number; minZ?: number; maxZ?: number },
+) {
   const slope = shapeHasSlope(shape);
   const narrow = shapeHasNarrow(shape);
   const sides = shapeHasSideDrop(shape);
@@ -388,7 +393,13 @@ export function slopeMesh(vertices: readonly Vec3[], faces: readonly Face[], sha
     }
     return { min, max };
   };
-  const { min, max } = bounds(vertices);
+  const hasFrameBounds = frame
+    && Number.isFinite(frame.minX) && Number.isFinite(frame.maxX)
+    && Number.isFinite(frame.minY) && Number.isFinite(frame.maxY)
+    && Number.isFinite(frame.minZ) && Number.isFinite(frame.maxZ);
+  const { min, max } = hasFrameBounds
+    ? { min: { x: frame.minX!, y: frame.minY, z: frame.minZ! }, max: { x: frame.maxX!, y: frame.maxY, z: frame.maxZ! } }
+    : bounds(vertices);
   // A lying body's sloped or narrowed sides are ruled surfaces between its end sections: short pieces keep the long triangles from folding.
   const roof = LYING_ALONG_KINDS.has(shape.kind);
   // A distance from the kept end (mm) as the mesh's own coordinate along that axis.

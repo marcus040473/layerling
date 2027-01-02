@@ -1,6 +1,7 @@
 import { createLocalId } from "@/lib/localIds";
 import { preserveOpenPathDirections } from "@/lib/sketchCadProfile";
 import { isConstructionSegment } from "@/lib/sketchConstruction";
+import { findReversibleCurveChain, oneSidedStrokeAnchorIds, reverseCurveChainInPlace } from "@/lib/sketchCurveChain";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
 /*
@@ -110,7 +111,9 @@ export function sketchProfileWithoutPoint(profile: SketchProfile, id: string): S
   if (!removed) return profile;
   const byId = new Map(profile.points.map((point) => [point.id, point]));
   const connected = profile.segments.filter((segment) => segment.startId === id || segment.endId === id);
-  const remaining = profile.segments.filter((segment) => segment.startId !== id && segment.endId !== id);
+  const remaining = profile.segments
+    .filter((segment) => segment.startId !== id && segment.endId !== id)
+    .map((segment) => ({ ...segment }));
   const otherEnd = (segment: SketchSegment) => byId.get(segment.startId === id ? segment.endId : segment.startId);
 
   const pairsOf = (sides: SketchSegment[]): Array<[SketchSegment, SketchSegment]> => {
@@ -142,7 +145,13 @@ export function sketchProfileWithoutPoint(profile: SketchProfile, id: string): S
     ? [...pairsOf(connected.filter((segment) => !isConstructionSegment(segment))), ...pairsOf(connected.filter(isConstructionSegment))]
     : pairsOf(connected);
 
-  const points = profile.points.filter((point) => point.id !== id).map((point) => ({ ...point }));
+  const points = profile.points
+    .filter((point) => point.id !== id)
+    .map((point) => ({
+      ...point,
+      handleIn: point.handleIn ? { ...point.handleIn } : undefined,
+      handleOut: point.handleOut ? { ...point.handleOut } : undefined,
+    }));
   const pointById = new Map(points.map((point) => [point.id, point]));
   // The handle a curve bends by is taken: one that starts at a point holds its out handle, one that ends there its in handle.
   const heldSlot = (pointId: string, slot: HandleSlot) => remaining.some((segment) =>
@@ -177,6 +186,7 @@ export function sketchProfileWithoutPoint(profile: SketchProfile, id: string): S
      * not read a handle another curve bends by.
      */
     let handedOver = false;
+    let bridgedKind = joinedKind(a, b);
     const naturalFits = (side: SketchSegment, pointId: string, slot: HandleSlot) =>
       isLine(side) ? !heldSlot(pointId, slot) : (side.startId === pointId ? "handleOut" : "handleIn") === slot;
     if ((!isLine(a) || !isLine(b)) && (!naturalFits(startSide, startId, "handleOut") || !naturalFits(endSide, endId, "handleIn"))) {
@@ -220,18 +230,99 @@ export function sketchProfileWithoutPoint(profile: SketchProfile, id: string): S
         handedOver = true;
         break;
       }
+      if (!handedOver) {
+        // Neither local handover fits because an adjacent curve chain holds the needed handle slot
+        // (for example deleting a corner on a mirrored-arc closed outline, #3360). Reverse the blocking
+        // curve chain while preserving its exact shape so the bridged curve never collides on a handle slot.
+        const workingProfile: SketchProfile = { ...profile, points, segments: remaining };
+        const protectedIds = profile.stroke?.side ? oneSidedStrokeAnchorIds(profile) : undefined;
+        for (const laying of layings) {
+          if (remaining.some((segment) =>
+            isConstructionSegment(segment) === isConstructionSegment(a)
+            && !isLine(segment)
+            && segment.startId === laying.startId
+            && segment.endId === laying.endId)) continue;
+          const startPt = pointById.get(laying.startId);
+          const endPt = pointById.get(laying.endId);
+          if (!startPt || !endPt) continue;
+          const needStartRev = heldSlot(laying.startId, "handleOut");
+          const needEndRev = heldSlot(laying.endId, "handleIn");
+          const startNeedsMove = !isLine(laying.startSide) && (laying.startSide.startId === laying.startId ? "handleOut" : "handleIn") !== "handleOut";
+          const endNeedsMove = !isLine(laying.endSide) && (laying.endSide.startId === laying.endId ? "handleOut" : "handleIn") !== "handleIn";
+          if ((startNeedsMove && startPt.locked) || (endNeedsMove && endPt.locked)) continue;
+
+          const startChain = needStartRev
+            ? findReversibleCurveChain(workingProfile, laying.startId, "handleOut", {
+                forbiddenPointIds: new Set([laying.endId]),
+                protectedSegmentIds: protectedIds,
+              })
+            : null;
+          if (needStartRev && !startChain) continue;
+          const endChain = needEndRev
+            ? findReversibleCurveChain(workingProfile, laying.endId, "handleIn", {
+                forbiddenPointIds: new Set([laying.startId]),
+                protectedSegmentIds: protectedIds,
+              })
+            : null;
+          if (needEndRev && !endChain) continue;
+          if (startChain && endChain) {
+            const startSet = new Set(startChain.pointIds);
+            if (endChain.pointIds.some((pid) => startSet.has(pid))) continue;
+          }
+
+          const savedStartHandle = !isLine(laying.startSide) ? handleAt(startPt, laying.startSide) : undefined;
+          const savedEndHandle = !isLine(laying.endSide) ? handleAt(endPt, laying.endSide) : undefined;
+          if (startChain) reverseCurveChainInPlace(workingProfile, startChain, { pointId: laying.startId, slot: "handleOut" });
+          if (endChain) reverseCurveChainInPlace(workingProfile, endChain, { pointId: laying.endId, slot: "handleIn" });
+
+          if (!isLine(laying.startSide)) {
+            startPt.handleOut = savedStartHandle ? { ...savedStartHandle } : undefined;
+            if (!heldSlot(laying.startId, "handleIn") && !startChain) startPt.handleIn = undefined;
+            if (startPt.mode === "smooth" && !runOnInOneLine(startPt)) startPt.mode = "split";
+          }
+          if (!isLine(laying.endSide)) {
+            endPt.handleIn = savedEndHandle ? { ...savedEndHandle } : undefined;
+            if (!heldSlot(laying.endId, "handleOut") && !endChain) endPt.handleOut = undefined;
+            if (endPt.mode === "smooth" && !runOnInOneLine(endPt)) endPt.mode = "split";
+          }
+          const touched = new Set<string>();
+          if (startChain || startNeedsMove) touched.add(laying.startId);
+          if (endChain || endNeedsMove) touched.add(laying.endId);
+          if (touched.size > 0) {
+            for (const seg of remaining) {
+              if (seg.kind === "smooth" && (touched.has(seg.startId) || touched.has(seg.endId))) {
+                const s = pointById.get(seg.startId);
+                const e = pointById.get(seg.endId);
+                if (!(s?.locked && e?.locked)) seg.kind = "bezier";
+              }
+            }
+          }
+          ({ startSide, endSide, startId, endId } = laying);
+          handedOver = true;
+          break;
+        }
+        if (!handedOver && (heldSlot(startId, "handleOut") || heldSlot(endId, "handleIn"))) {
+          bridgedKind = "line";
+        }
+      }
+    }
+    if (bridgedKind === "line" && remaining.some((segment) =>
+      isConstructionSegment(segment) === isConstructionSegment(a)
+      && isLine(segment)
+      && ((segment.startId === startId && segment.endId === endId) || (segment.startId === endId && segment.endId === startId)))) {
+      continue;
     }
     remaining.push({
       id: createLocalId("sketch-segment"),
       startId,
       endId,
-      kind: joinedKind(a, b),
+      kind: bridgedKind,
       ...(a.construction && b.construction ? { construction: true } : {}),
     });
     // Both halves curved, and both read as arcs of one circle: lengthen the handles to the whole arc.
     const start = pointById.get(startId);
     const end = pointById.get(endId);
-    if (!start || !end || isLine(a) || isLine(b)) continue;
+    if (!start || !end || isLine(a) || isLine(b) || bridgedKind === "line") continue;
     // Only a chain that runs one way (start -> removed -> end) hands its handles on as they are:
     // the start's handleOut and the end's handleIn then belonged to the removed sides alone.
     if (!handedOver && (startSide.startId !== startId || endSide.endId !== endId)) continue;

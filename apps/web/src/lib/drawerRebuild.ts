@@ -21,6 +21,38 @@ import type { WorkplaneShape } from "@/types/layerling";
 /** What became of a body's lids and of its loose insert (`withPartsRemade`). */
 export type PartsRemade = { shapes: WorkplaneShape[]; remade: number; failed: string | null; insert: "made" | "remade" | "removed" | null; insertFailed: string | null; insertPlain?: boolean; insertHeld?: boolean };
 
+/** Whether a resized hollow box has lids or a loose insert that must follow its new size. */
+export function hollowBoxHasFollowingParts(shapes: readonly WorkplaneShape[], box: WorkplaneShape, stale: WorkplaneShape = box): boolean {
+  return lidsOf(shapes, stale).length > 0
+    || shapes.some((shape) => shape.insertFor?.body === box.id)
+    || shellRebuildEntry(box)?.feature.shellDividers?.insert === true;
+}
+
+/**
+ * The overlay passed to `replaceRebuiltShape` when a textured hollow box was re-textured after its lids/insert were
+ * remade: keeping the box entry equal to `before` leaves the newly textured body in place while still applying the
+ * remade lids, lid parts, and loose insert via `partsLaidOver`.
+ */
+export function partsOverlayKeepingBody(
+  bodyId: string,
+  beforeBody: WorkplaneShape,
+  before: WorkplaneShape[],
+  parts: PartsRemade | null,
+  surfaceFill?: { existing: WorkplaneShape; next: WorkplaneShape | null } | null,
+): { before: WorkplaneShape[]; after: WorkplaneShape[] } | undefined {
+  const hasParts = Boolean(parts && (parts.remade || parts.insert));
+  if (!hasParts && !surfaceFill) return undefined;
+  let after = hasParts
+    ? parts!.shapes.map((shape) => (shape.id === bodyId ? beforeBody : shape))
+    : before.slice();
+  if (surfaceFill) {
+    after = surfaceFill.next
+      ? after.map((shape) => (shape.id === surfaceFill.existing.id ? surfaceFill.next! : shape))
+      : after.filter((shape) => shape.id !== surfaceFill.existing.id);
+  }
+  return { before, after };
+}
+
 /**
  * What making a body's parts again changed between `before` and `after`, laid over the design as it is `now`: a body
  * moved, added or deleted while the lid was being built stays so (Audit gp35-27), and a remade part dragged meanwhile
@@ -210,7 +242,7 @@ export async function rebuildResizedBox(editor: DrawerRebuildEditor, stale: Work
   // A lid made for this body follows its new size, in the same step as the resize.
   const live = editor.shapes();
   const before = live.map((shape) => (shape.id === stale.id ? body : shape));
-  const follows = group || lidsOf(live, stale).length > 0 || before.some((shape) => shape.insertFor?.body === body.id) || shellRebuildEntry(body)?.feature.shellDividers?.insert === true;
+  const follows = group || hollowBoxHasFollowingParts(live, body, stale);
   let parts: PartsRemade | null;
   try {
     parts = follows ? await editor.remakeParts(before, body, group ? stale : undefined) : null;

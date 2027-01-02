@@ -18,6 +18,10 @@ const MOST_FACES = 3000;
 export const READ_BACK_BUDGET_MS = 15_000;
 /** An edge shorter than this is such a sign, in mm: those of the bodies that broke were 0.000,000,4 to 0.007 mm long. */
 const SHORT_EDGE = 0.02;
+/** Below this edge length (mm) a small translation can cross OCCT's 1e-7 confusion tolerance, so bodies are never deduplicated. */
+const MIN_DEDUPE_EDGE = 1e-4;
+/** Beyond this distance from the origin (mm) STEP ASCII coordinates lose fractional precision, so pose stays part of the key. */
+const MAX_DEDUPE_COORD = 1000;
 /** How far a volume may be off after reading back, as in lib/stepPoleFaces.ts: coarse meshes first, finer ones where they differ by more. */
 const VOLUME_SHARE = 0.003;
 /** And this thick a layer over its whole surface, in mm: what is left of a body can be a skin with next to no volume. */
@@ -62,6 +66,63 @@ function canBreak(kernel: OcctKernel, body: ShapeHandle): boolean {
   });
 }
 
+function inspectForReadBack(kernel: OcctKernel, body: ShapeHandle): { risky: boolean; hasPole: boolean; hasMicroEdge: boolean } {
+  if (hasPoleFace(kernel, body)) return { risky: true, hasPole: true, hasMicroEdge: false };
+  let hasShort = false;
+  for (const edge of kernel.getSubShapes(body, "edge")) {
+    if (kernel.curveType(edge) === "other") continue;
+    const length = kernel.curveLength(edge);
+    if (length < MIN_DEDUPE_EDGE) return { risky: true, hasPole: false, hasMicroEdge: true };
+    if (length < SHORT_EDGE) hasShort = true;
+  }
+  return { risky: hasShort, hasPole: false, hasMicroEdge: false };
+}
+
+/**
+ * Rounds floating-point numbers in BREP text to 1e-6 mm (10,000x finer than 0.01 mm) and folds -0 to 0 so
+ * origin-shifted translations of the exact same solid match despite ~1e-13 floating-point translation drift,
+ * while any 0.01 mm geometric difference, mirror, rotation, or modification stays distinct.
+ */
+function normalizeBrepNumbers(text: string): string {
+  return text.replace(/-?(?:\d+\.\d*|\.\d+|\d+[eE][+-]?\d+)(?:[eE][+-]?\d+)?|-0\b/g, (token) => {
+    const value = Number(token);
+    if (!Number.isFinite(value) || Math.abs(value) >= 1e9) return token;
+    const rounded = Math.round(value * 1e6) / 1e6;
+    return rounded === 0 ? "0" : String(rounded);
+  });
+}
+
+/** Origin-shifted BREP key for a body already known to have no pole faces and no sub-micron edges; null when pose matters. */
+function originBrepKey(kernel: OcctKernel, body: ShapeHandle): string | null {
+  if (typeof kernel.toBREP !== "function" || typeof kernel.translate !== "function" || typeof kernel.getBoundingBox !== "function") {
+    return null;
+  }
+  try {
+    const box = kernel.getBoundingBox(body, { precise: false });
+    const maxCoord = Math.max(Math.abs(box.xmin), Math.abs(box.xmax), Math.abs(box.ymin), Math.abs(box.ymax), Math.abs(box.zmin), Math.abs(box.zmax));
+    if (!Number.isFinite(maxCoord) || maxCoord > MAX_DEDUPE_COORD) return null;
+    const shifted = kernel.translate(body, -box.xmin, -box.ymin, -box.zmin);
+    return normalizeBrepNumbers(kernel.toBREP(shifted));
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    return null;
+  }
+}
+
+/**
+ * Canonical geometry key for STEP read-back deduplication, derived from the body's own origin-shifted BREP
+ * (orientation, mirroring, topology, and every curve/surface down to 1e-6 mm). Returns null when spatial pose may
+ * affect STEP read-back (pole faces, sub-micron edges below 1e-4 mm, or bodies more than 1000 mm from the origin)
+ * so those bodies are always checked individually at their own pose.
+ */
+export function readBackGeometryKey(kernel: OcctKernel, body: ShapeHandle): string | null {
+  return withNothingLeft(kernel, () => {
+    const info = inspectForReadBack(kernel, body);
+    if (info.hasPole || info.hasMicroEdge) return null;
+    return originBrepKey(kernel, body);
+  });
+}
+
 /** Lets go of everything `work` makes in the kernel. */
 function withNothingLeft<T>(kernel: OcctKernel, work: () => T): T {
   const mark = kernel.checkpoint();
@@ -89,6 +150,46 @@ export function bodiesToReadBack(kernel: OcctKernel, bodies: readonly ShapeHandl
       left -= faces[index];
       return true;
     });
+  });
+}
+
+/**
+ * Groups of body indices to read back from a STEP file. Small exports (<= ALWAYS_FACES) keep each solid as its own
+ * group so the caller can read back the already-written file in one pass; larger exports group risky bodies sharing an
+ * exact origin-shifted BREP key so each unique geometry is checked once via a representative and counted once against
+ * MOST_FACES.
+ */
+export function readBackGroups(kernel: OcctKernel, bodies: readonly ShapeHandle[], until = Infinity): number[][] {
+  return withNothingLeft(kernel, () => {
+    const faces = bodies.map((body) => kernel.subShapeCount(body, "face"));
+    const solid = bodies.flatMap((body, index) => (kernel.subShapeCount(body, "solid") > 0 ? [index] : []));
+    if (faces.reduce((sum, count) => sum + count, 0) <= ALWAYS_FACES) return solid.map((index) => [index]);
+    let left = MOST_FACES;
+    const groups: number[][] = [];
+    const byKey = new Map<string, number[]>();
+    for (const index of solid) {
+      if (performance.now() > until) break;
+      const entry = withNothingLeft(kernel, () => {
+        const info = inspectForReadBack(kernel, bodies[index]);
+        if (!info.risky) return null;
+        const key = !info.hasPole && !info.hasMicroEdge ? originBrepKey(kernel, bodies[index]) : null;
+        return { key };
+      });
+      if (!entry) continue;
+      if (entry.key !== null) {
+        const existing = byKey.get(entry.key);
+        if (existing) {
+          existing.push(index);
+          continue;
+        }
+      }
+      if (faces[index] > left) continue;
+      left -= faces[index];
+      const group = [index];
+      groups.push(group);
+      if (entry.key !== null) byKey.set(entry.key, group);
+    }
+    return groups;
   });
 }
 

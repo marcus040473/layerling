@@ -414,17 +414,19 @@ export async function cadShapeFromSketchProfile(profile: SketchProfile, height: 
  * A body built in straight layers (cadPrismStack.ts), exact, standing where its outlines lie; `volume` is what it holds, and
  * `deflection` how finely it is cut into facets.
  */
-export async function cadShapeFromPrisms(prisms: SketchPrism[], volume: number, deflection: CadModifierDeflection): Promise<WorkplaneShape | null> {
+export async function cadShapeFromPrisms(prisms: SketchPrism[], volume: number, deflection: CadModifierDeflection, signal?: AbortSignal): Promise<WorkplaneShape | null> {
+  if (signal?.aborted) throw sketchAbortError();
   const height = Math.max(MIN_SHAPE_DIMENSION, ...prisms.filter(({ op }) => op === "add").map(({ to }) => to));
-  const response = await requestSketchCad({ type: "build", profile: prisms[0].profile, height, prisms, volume, deflection });
+  const response = await requestSketchCad({ type: "build", profile: prisms[0].profile, height, prisms, volume, deflection }, SKETCH_CAD_TIMEOUT_MS, signal);
   if (response.type === "error") throw new Error(response.message);
   const stand = canonicalizeShape({ id: createLocalId("prisms"), name: "Mesh", kind: "mesh" as const, color: "#d41721", x: 0, z: 0, size: 1, width: 1, depth: 1, height, rotation: 0 });
   return shapeFromCadMesh(stand, response.positions, response.normals, response.indices, response.brep, response.deflection ?? deflection, { x: false, y: false, z: false });
 }
 
 /** The offset body of a name tag with a cable channel (tagCableOffset.ts): its outline pulled up, the channel cut along it. No sketch to edit. */
-export async function cadShapeFromCableTag(profile: SketchProfile, height: number, cable: { cut: CableCut; bounds: { minX: number; maxX: number; minZ: number; maxZ: number } }): Promise<WorkplaneShape | null> {
-  const response = await requestSketchCad({ type: "build", profile: cloneSketchProfile(profile), height, cable });
+export async function cadShapeFromCableTag(profile: SketchProfile, height: number, cable: { cut: CableCut; bounds: { minX: number; maxX: number; minZ: number; maxZ: number } }, signal?: AbortSignal): Promise<WorkplaneShape | null> {
+  if (signal?.aborted) throw sketchAbortError();
+  const response = await requestSketchCad({ type: "build", profile: cloneSketchProfile(profile), height, cable }, SKETCH_CAD_TIMEOUT_MS, signal);
   if (response.type === "error") throw new Error(response.message);
   const stand = canonicalizeShape({ id: createLocalId("cable-tag"), name: "Mesh", kind: "mesh" as const, color: "#d41721", x: 0, z: 0, size: 1, width: 1, depth: 1, height, rotation: 0 });
   return shapeFromCadMesh(stand, response.positions, response.normals, response.indices, response.brep, response.deflection ?? SKETCH_CAD_DEFLECTION, { x: false, y: false, z: false });
@@ -515,11 +517,12 @@ export async function cadShapeFromSketchSweep(profile: SketchProfile, existing?:
  * which the kernel widens itself so its corners stay arcs; where it cannot, `filled` gives the line's area as straight
  * pieces instead. Throws with a sentence for what does not fit.
  */
-export async function cadShapeFromSketchLoft(sections: ReadonlyArray<SketchLoftSection & { filled: SketchProfile }>, smooth = false) {
+export async function cadShapeFromSketchLoft(sections: ReadonlyArray<SketchLoftSection & { filled: SketchProfile }>, smooth = false, signal?: AbortSignal) {
+  if (signal?.aborted) throw sketchAbortError();
   const section = ({ profile, stroke, place }: SketchLoftSection): SketchLoftSection => ({ profile: cloneSketchProfile(profile), ...(stroke ? { stroke } : {}), place });
   // Through many sketches the kernel works for longer than a single sketch takes.
   const build = (parts: readonly SketchLoftSection[]) =>
-    requestSketchCad({ type: "build", profile: cloneSketchProfile(parts[0].profile), height: MIN_SHAPE_DIMENSION, loft: { sections: parts.map(section), smooth } }, parts.length > 2 ? SKETCH_SWEEP_TIMEOUT_MS : SKETCH_CAD_TIMEOUT_MS);
+    requestSketchCad({ type: "build", profile: cloneSketchProfile(parts[0].profile), height: MIN_SHAPE_DIMENSION, loft: { sections: parts.map(section), smooth } }, parts.length > 2 ? SKETCH_SWEEP_TIMEOUT_MS : SKETCH_CAD_TIMEOUT_MS, signal);
   let response = await build(sections);
   if (response.type === "error" && response.message === SKETCH_LOFT_STROKE_UNSUPPORTED) {
     response = await build(sections.map(({ filled, place }) => ({ profile: filled, place })));
@@ -814,6 +817,9 @@ export function shapeFromCadMesh(
       depth,
       height,
     },
+    // The mesh is now centred on its own arc AABB rather than the cylinder axis: keep cylinderWrap so the double-wrap
+    // guard (#329) stays active, but mark it recentered so rotated align/measure/snap use the actual mesh vertices.
+    cylinderWrap: source.cylinderWrap ? { ...source.cylinderWrap, recentered: true } : undefined,
     cadPrimitiveFrame: undefined,
     energyChainPart: undefined,
     // The turn and place are baked in now: a sketch body keeps where its sketch lay, for Edit sketch (#1006).

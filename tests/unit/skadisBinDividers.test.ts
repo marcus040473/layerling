@@ -11,6 +11,7 @@ import {
   SKADIS_PART_START,
   skadisDepthForHolder,
   skadisDividerPlan,
+  skadisHasInsert,
 } from "@/lib/skadisGeometry";
 import { MAX_SKADIS_DIVIDERS, MAX_SKADIS_DIVIDER_THICKNESS, MIN_SKADIS_DIVIDER_HEIGHT } from "@/lib/shapeSettingLimits";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
@@ -141,8 +142,48 @@ describe("Nordic Box dividers (Discussion #2751)", () => {
     expect(normalizeShapeCustomizations({ skadis: { skadisDividersX: 1, skadisDividerHeight: 600 } }).skadis!.skadisDividerHeight).toBe(600);
   });
 
+  it("makes a loose insert without any divider (Discussion #3354)", () => {
+    const options = { ...bin, skadisInsert: true };
+    const plan = skadisDividerPlan(options)!;
+    expect(plan.insert).not.toBeNull();
+    expect([plan.xs, plan.zs, plan.compartments]).toEqual([[], [], 1]);
+    const geometry = createSkadisGeometry(options);
+    expect(parts(geometry)).toBe(2);
+    // Its plate and its wall round the inside, and nothing else, added to the plain box.
+    const own = plan.insert!;
+    const ring = (own.x1 - own.x0) * (own.z1 - own.z0) - (plan.x1 - plan.x0) * (plan.z1 - plan.z0);
+    const expected = (own.x1 - own.x0) * (own.z1 - own.z0) * SKADIS_INSERT_PLATE + ring * (plan.top - plan.bottom);
+    const added = signedVolume(geometry) - signedVolume(createSkadisGeometry(bin));
+    expect(added / expected).toBeGreaterThan(0.97);
+    expect(added / expected).toBeLessThan(1.03);
+    // No room for it: none, as with dividers. Another part has none either.
+    expect(skadisDividerPlan({ ...options, width: 7 })).toBeNull();
+    expect(skadisDividerPlan({ ...options, skadisPart: "cup" })).toBeNull();
+    // The older switch stays without effect where no divider is: a design saved with it left on opens as it was.
+    expect(skadisDividerPlan({ ...bin, skadisDividerInsert: true })).toBeNull();
+    expect(skadisHasInsert({ ...bin, skadisDividerInsert: true, skadisDividersZ: 1 })).toBe(true);
+    const asset = libraryShapeAssets.find((item) => item.id === "skadisBin")!;
+    const made = makeShapeFromAsset(asset, { x: 0, z: 0 }, { skadisInsert: true, skadisNotchBoxOnly: true, skadisDividerThickness: 1.6, skadisDividerHeight: 30 });
+    expect(made).toMatchObject({ skadisInsert: true, skadisNotchBoxOnly: true, skadisDividerThickness: 1.6, skadisDividerHeight: 30 });
+    expect(makeShapeFromAsset(asset, { x: 0, z: 0 }, { skadisNotchBoxOnly: true }).skadisNotchBoxOnly).toBeUndefined();
+    expect(normalizeShapeCustomizations({ skadis: { skadisInsert: true, skadisNotchBoxOnly: true } }).skadis).toMatchObject({ skadisInsert: true, skadisNotchBoxOnly: true });
+  });
+
+  it("cuts the grip notches into the box only, so that the insert can be gripped (Discussion #3354)", () => {
+    const notches = { skadisNotchLeft: true, skadisNotchFront: true, skadisNotchRight: true };
+    for (const dividers of [{}, { skadisDividersX: 2, skadisDividersZ: 1 }]) {
+      const loose = { ...bin, ...dividers, skadisInsert: true };
+      const volume = (options: Parameters<typeof createSkadisGeometry>[0]) => signedVolume(createSkadisGeometry(options));
+      // What the notches take is what they take of the box without an insert, and more when they go through both.
+      const ofBox = volume(bin) - volume({ ...bin, ...notches });
+      expect(volume(loose) - volume({ ...loose, ...notches, skadisNotchBoxOnly: true })).toBeCloseTo(ofBox, 0);
+      expect(volume(loose) - volume({ ...loose, ...notches })).toBeGreaterThan(ofBox * 1.3);
+      expect(parts(createSkadisGeometry({ ...loose, ...notches, skadisNotchBoxOnly: true }))).toBe(2);
+    }
+  });
+
   it("names every new setting in English", () => {
-    for (const key of ["prop.skadisDividersAcross", "prop.skadisDividersAlong", "prop.skadisDividerThickness", "prop.skadisDividerHeight", "prop.skadisDividerInsert", "skadis.dividersHint", "skadis.dividersCount", "skadis.dividersNoRoom", "skadis.dividerInsertHint", "skadis.dividerHeightHint"] as const) {
+    for (const key of ["prop.skadisDividersAcross", "prop.skadisDividersAlong", "prop.skadisDividerThickness", "prop.skadisDividerHeight", "prop.skadisDividerInsert", "skadis.dividersHint", "skadis.dividersCount", "skadis.dividersNoRoom", "skadis.dividerInsertHint", "skadis.dividerHeightHint", "prop.skadisInsertWall", "prop.skadisInsertHeight", "prop.skadisNotchBoxOnly", "skadis.insertHint", "skadis.insertNoRoom", "skadis.insertHeightHint", "skadis.notchBoxOnlyHint"] as const) {
       expect(MESSAGES_EN[key].length).toBeGreaterThan(5);
     }
   });

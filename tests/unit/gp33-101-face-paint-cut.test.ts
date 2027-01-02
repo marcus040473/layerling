@@ -308,7 +308,7 @@ describe("paint per face on a mesh built coarser", () => {
     const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
     expect(editor).toContain("message.brep, message.deflection, true) : null");
     expect(editor).toContain("...withPaintFinished(base, edgeModifier.preview),");
-    expect(editor).toContain("...withPaintFinished(sourceParts[owner] ?? sourceParts[0], component.shape),");
+    expect(readFileSync("apps/web/src/lib/componentEdgeTreatment.ts", "utf8")).toContain("withPaintFinished(source, component.shape)");
   });
 
   it.each([["cylinder", cylinder], ["cone", cone], ["ball", ball]] as const)("keeps all the paint of a %s that got more or fewer sides from the kernel", (_, body) => {

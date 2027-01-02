@@ -54,7 +54,7 @@ import { flatMeshSolid, hasFlatSolid } from "@/lib/cadPlanarMesh";
 import { fromBrepSafe } from "@/lib/cadBrepSafety";
 import { hasCutTurnedCurve, hasHeavyWall, heldByMesh } from "@/lib/cadQuickVolume";
 import { poleFaceBudget, repairedPoleFacesBrep, type PoleFaceBudget } from "@/lib/stepPoleFaces";
-import { bodiesComeBack, bodiesToReadBack, FACET_WAYS, facettedBrep, READ_BACK_BUDGET_MS } from "@/lib/stepReadBack";
+import { bodiesComeBack, FACET_WAYS, facettedBrep, READ_BACK_BUDGET_MS, readBackGroups } from "@/lib/stepReadBack";
 import { flushMove } from "@/lib/cadFlushParts";
 import { cutHoldsByMesh, hasWrittenOutWall, joinHoldsByMesh, MESH_PROOF_TOTAL_MS, type MeshProof } from "@/lib/stepMeshProof";
 import { checkedFuse, checkedHoleCut, cutHoldsWhatItShould, fuzzyCut, fuzzyJoin, joinHoldsAll, quickToShare, withoutOpenedMesh } from "@/lib/cadFuzzyCut";
@@ -3158,15 +3158,27 @@ function withBodiesThatComeBack<Part extends FilePart>(brep: Brep, parts: Part[]
   const ids = parts.map((part) => kernelBodyOf(part.shape)?.id);
   if (!kernel || !ids.every((id): id is ShapeHandle => id !== undefined)) return asItWas;
   const until = performance.now() + READ_BACK_BUDGET_MS;
-  const asked = bodiesToReadBack(kernel, ids, until);
-  if (!asked.length || performance.now() > until) return asItWas;
+  const groups = readBackGroups(kernel, ids, until);
+  if (!groups.length || performance.now() > until) return asItWas;
   const comesBack = (list: Part[], text = write(list), evenUnsound = false) => bodiesComeBack(kernel, list.map((part) => kernelBodyOf(part.shape)!.id), text, evenUnsound);
-  const some = asked.map((index) => parts[index]);
-  if (comesBack(some, some.length === parts.length ? step : write(some))) return asItWas;
+  const reps = groups.map((group) => parts[group[0]]);
+  if (comesBack(reps, reps.length === parts.length ? step : write(reps))) return asItWas;
+  // When a representative fails, every body in its group is checked individually.
+  const toCheck = new Set<number>();
+  const repFailed = new Set<number>();
+  for (const group of groups) {
+    const repIndex = group[0];
+    if (performance.now() > until) break;
+    if (!kernel.isValid(ids[repIndex])) continue;
+    if (groups.length > 1 && comesBack([parts[repIndex]])) continue;
+    repFailed.add(repIndex);
+    for (const index of group) toCheck.add(index);
+  }
+  if (!toCheck.size) return asItWas;
   const leftOut: SkippedShape[] = [];
   const sure = parts.flatMap((part, index) => {
     // A body the cuts left unsound in the kernel goes in as it is: flat faces would only make the wrong body look sound.
-    if (!asked.includes(index) || performance.now() > until || !kernel.isValid(ids[index]) || (some.length > 1 && comesBack([part]))) return [part];
+    if (!toCheck.has(index) || performance.now() > until || !kernel.isValid(ids[index]) || (!repFailed.has(index) && comesBack([part]))) return [part];
     for (const way of FACET_WAYS) {
       if (performance.now() > until) return [part];
       const text = facettedBrep(kernel, ids[index], way);
@@ -3282,9 +3294,10 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
   const differsCache = new WeakMap<WorkplaneShape, WeakMap<WorkplaneShape, boolean>>();
   try {
     const until = performance.now() + EXACT_EXPORT_BUDGET_MS;
-    const parts = (await buildScope(activeBrep, shapes, skipped, { until, proof: { until, left: MESH_PROOF_TOTAL_MS }, importedStepCache, energyChainCache, differsCache })).map((part) => ({
+    const parts = (await buildScope(activeBrep, shapes, skipped, { until, proof: { until, left: MESH_PROOF_TOTAL_MS }, importedStepCache, energyChainCache, differsCache })).map((part, index) => ({
       shape: toCadZUp(activeBrep, part.solid),
-      name: sanitizeStepPartName(part.name),
+      // Passing an empty name to OCCT XCAF makes the STEP writer emit its raw internal TDF label (e.g. "=>[0:1:1:2]").
+      name: sanitizeStepPartName(part.name) || `Body ${index + 1}`,
       ownName: part.name,
       kind: part.kind,
       color: part.color,

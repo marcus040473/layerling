@@ -1316,11 +1316,24 @@ export type ShapeCustomization = {
    */
   skadisDividerInsert?: boolean;
   /**
+   * Nordic Box: a loose insert to lift out, with its dividers or without any (Discussion #3354). Designs saved before it
+   * have skadisDividerInsert, which counts with dividers only.
+   */
+  skadisInsert?: boolean;
+  /** Nordic Box with a loose insert: the grip notches are cut into the box only and leave the insert's wall whole. */
+  skadisNotchBoxOnly?: boolean;
+  /**
    * Nordic Box: how wide its compartments are from left to right (Discussion #3303), two or more numbers split by spaces
    * such as "60 90 30", shared out over the inside in that ratio. They count with one divider across less than numbers
    * (skadisDividersX); unset or with another count, the dividers across stand evenly.
    */
   skadisCompartmentWidths?: string;
+  /**
+   * Nordic Cup: several round cups in a row on one mount (Discussion #3303), two or more numbers from left to right split
+   * by spaces such as "60 90 30", each cup's diameter inside. The shape's width and depth are set to what they need
+   * (skadisCupRowSize); drawn to another size, the cups share it in that ratio. Unset is a single cup.
+   */
+  skadisCupDiameters?: string;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
@@ -3436,12 +3449,20 @@ export type WorkplaneShape = {
    * comes out with Separate parts.
    */
   skadisDividerInsert?: boolean;
+  skadisInsert?: boolean;
+  skadisNotchBoxOnly?: boolean;
   /**
    * Nordic Box: how wide its compartments are from left to right (Discussion #3303), two or more numbers split by spaces
    * such as "60 90 30", shared out over the inside in that ratio. They count with one divider across less than numbers
    * (skadisDividersX); unset or with another count, the dividers across stand evenly.
    */
   skadisCompartmentWidths?: string;
+  /**
+   * Nordic Cup: several round cups in a row on one mount (Discussion #3303), two or more numbers from left to right split
+   * by spaces such as "60 90 30", each cup's diameter inside. The shape's width and depth are set to what they need
+   * (skadisCupRowSize); drawn to another size, the cups share it in that ratio. Unset is a single cup.
+   */
+  skadisCupDiameters?: string;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
@@ -3827,6 +3848,11 @@ export type WorkplaneShape = {
    */
   frenchCleat?: FrenchCleatSettings;
   /**
+   * A drawer cabinet (Discussion #3322): its size, compartments and joints, so the properties panel can make it again.
+   * On the group that holds its flat walls and its drawer, each a group of its own (lib/drawerCabinet.ts).
+   */
+  drawerCabinet?: DrawerCabinetSettings;
+  /**
    * An energy chain (cable chain): its size, links, windows and end pieces, so the properties panel can make it again.
    * On the group that holds its links laid out in a spiral for printing (lib/energyChain.ts).
    */
@@ -3847,9 +3873,12 @@ export type WorkplaneShape = {
   /**
    * Set on a body made by wrapping around a cylinder (#106): its box is
    * centred on the cylinder's axis, and aligning, snapping and centring use
-   * that box rather than the arc the mesh actually covers.
+   * that box rather than the arc the mesh actually covers. Once a CAD step
+   * (`shapeFromCadMesh`) or mesh offset re-centres the mesh onto its own arc
+   * bounding box, `recentered` is set so the double-wrap guard (#329) remains
+   * active while aligning, measuring and snapping use the rotated mesh vertices.
    */
-  cylinderWrap?: { diameter: number; inward?: boolean; fullCircle?: boolean };
+  cylinderWrap?: { diameter: number; inward?: boolean; fullCircle?: boolean; recentered?: boolean };
   /**
    * Set on a body made by a surface texture (grooves, knurling, honeycomb, bumps): the
    * settings it was made with. The body is a mesh with the relief; undo takes it back.
@@ -4300,6 +4329,35 @@ export type FrenchCleatSettings = {
   /** The holes' diameter, and that of the countersunk head. */
   screwShaft: number;
   screwHead: number;
+};
+
+/** What of a drawer cabinet is made (Discussion #3322): walls and a drawer to print, one of them, or all of it put together to look at. */
+export type DrawerCabinetPart = "all" | "walls" | "drawer" | "assembled";
+
+/** What a drawer is pulled out by: a lip in front of it, a notch in its front wall, or nothing. */
+export type DrawerCabinetHandle = "pull" | "notch" | "none";
+
+/** A drawer cabinet's measures in mm (drawerCabinet.ts). */
+export type DrawerCabinetSettings = {
+  part: DrawerCabinetPart;
+  handle: DrawerCabinetHandle;
+  /** The whole cabinet outside, without the drawers' pulls. */
+  width: number;
+  height: number;
+  depth: number;
+  /** Compartments side by side, and above each other. */
+  columns: number;
+  rows: number;
+  /** The thickness of the base, the top and the sides. */
+  wall: number;
+  /** The thickness of the shelves, the dividers and the back. */
+  divider: number;
+  /** The room on each side of a part in its groove or slot. */
+  play: number;
+  /** The room round each drawer. */
+  gap: number;
+  /** The thickness of the drawers' walls and floor. */
+  drawerWall: number;
 };
 
 export type FanSettings = {

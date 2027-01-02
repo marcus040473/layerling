@@ -55,7 +55,7 @@ import { PinnedSizeOverlay } from "@/components/workplane/PinnedSizeOverlay";
 import { groupedShapesWithPartPin, pinnedSizesOf, selectionPinKey, selectionPinnedAxes, toggleSelectionPinChanges, togglePinnedSizePatch, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { SnapGridControl, SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { shouldShowStudUnit } from "@/components/workplane/UnitsSwitch";
-import { CompactMeasureField, SelectionInspector, ShapeInspector, TagSideViewContext, type BentTubeSegmentPick, type GridfinityLabelTextControls, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type LinearCarriageControls, type LinearRailControls, type StepperMotorControls, type FoldingHandleControls, type FrenchCleatControls, type EnergyChainControls, type LightLettersControls, type ToolInsertControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
+import { CompactMeasureField, SelectionInspector, ShapeInspector, TagSideViewContext, type BentTubeSegmentPick, type GridfinityLabelTextControls, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type LinearCarriageControls, type LinearRailControls, type StepperMotorControls, type FoldingHandleControls, type FrenchCleatControls, type DrawerCabinetControls, type EnergyChainControls, type LightLettersControls, type ToolInsertControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import { textLetterSize, textLetterSizePatch, type NameTagStack } from "@/lib/nameTag";
 import { sizesKeepingBaseline } from "@/lib/textBaselineAlign";
 import { lazyPanel } from "@/lib/lazyPanel";
@@ -290,6 +290,10 @@ type WorkplaneViewportProps = {
   /** A click on the split plane sets a connector spot there, or takes away the one it lands on (Discussion #2695). */
   splitSpotPick?: boolean;
   onSplitSpotPick?: (point: [number, number, number]) => void;
+  /** Dragging one of the numbered joint marks (Flexi joints, Discussion #3358) moves that joint along its axis. */
+  onSplitJointMarkDragStart?: (index: number) => void;
+  onSplitJointMarkDrag?: (index: number, position: number, snapStep: number) => void;
+  onSplitJointMarkDragCancel?: () => void;
   placementWorkplane: PlacementWorkplane;
   /** Die gesetzte Arbeitsebene gilt weiter, wird aber nicht gezeichnet. */
   workplaneHidden?: boolean;
@@ -425,6 +429,8 @@ type WorkplaneViewportProps = {
   onSurfaceTexture?: (settings: SurfaceTextureSettings, layers?: SurfaceTextureSettings[]) => Promise<void> | void;
   /** Takes the selected body's texture off; only while the body keeps what was under it. */
   onRemoveSurfaceTexture?: () => void;
+  /** Whether a separate crack-gold filler (`surfaceFillOf`) still exists in the scene for the selected body. */
+  hasSurfaceFill?: boolean;
   /** Whether the surface texture card is open; the toolbar opens and closes it too. */
   surfaceTextureOpen?: boolean;
   onSurfaceTextureOpenChange?: (open: boolean) => void;
@@ -500,6 +506,7 @@ type WorkplaneViewportProps = {
   /** The folding handle card's wiring (Discussion #1897). */
   foldingHandle?: FoldingHandleControls | null;
   frenchCleat?: FrenchCleatControls | null;
+  drawerCabinet?: DrawerCabinetControls | null;
   /** The energy chain card's wiring. */
   energyChain?: EnergyChainControls | null;
   /** The tool insert card's wiring (Discussion #2427). */
@@ -998,6 +1005,11 @@ type SplitPlaneDragState = {
   axisNormal: THREE.Vector3;
   startParameter: number;
   startPosition: number;
+  /** Set when dragging one of the numbered joint marks (Flexi joints, Discussion #3358). */
+  jointIndex?: number;
+  startClientX?: number;
+  startClientY?: number;
+  hasMoved?: boolean;
 };
 
 type MarqueeState = {
@@ -2821,6 +2833,9 @@ export function WorkplaneViewport({
   onSplitSurfacePick,
   splitSpotPick = false,
   onSplitSpotPick,
+  onSplitJointMarkDragStart,
+  onSplitJointMarkDrag,
+  onSplitJointMarkDragCancel,
   placementWorkplane,
   workplaneHidden = false,
   presentationMode = false,
@@ -2903,6 +2918,7 @@ export function WorkplaneViewport({
   onDeformKeepingZones,
   onSurfaceTexture,
   onRemoveSurfaceTexture,
+  hasSurfaceFill,
   surfaceTextureOpen,
   onSurfaceTextureOpenChange,
   surfaceFacePicking,
@@ -2950,6 +2966,7 @@ export function WorkplaneViewport({
   linearCarriage,
   foldingHandle,
   frenchCleat,
+  drawerCabinet,
   energyChain,
   toolInsert,
   lightLetters,
@@ -4360,6 +4377,12 @@ export function WorkplaneViewport({
   splitSpotPickRef.current = splitSpotPick;
   const onSplitSpotPickRef = useRef(onSplitSpotPick);
   onSplitSpotPickRef.current = onSplitSpotPick;
+  const onSplitJointMarkDragStartRef = useRef(onSplitJointMarkDragStart);
+  onSplitJointMarkDragStartRef.current = onSplitJointMarkDragStart;
+  const onSplitJointMarkDragRef = useRef(onSplitJointMarkDrag);
+  onSplitJointMarkDragRef.current = onSplitJointMarkDrag;
+  const onSplitJointMarkDragCancelRef = useRef(onSplitJointMarkDragCancel);
+  onSplitJointMarkDragCancelRef.current = onSplitJointMarkDragCancel;
   const [splitPickOverFace, setSplitPickOverFace] = useState(false);
   const splitDragRef = useRef<SplitPlaneDragState | null>(null);
   // The knob of the free mold direction while it is dragged, and the newest preview and callback for the pointer handlers.
@@ -4374,9 +4397,9 @@ export function WorkplaneViewport({
   const onMoldOpeningPickRef = useRef(onMoldOpeningPick);
   onMoldOpeningPickRef.current = onMoldOpeningPick;
   const [splitHandleState, setSplitHandleState] = useState<"hover" | "drag" | null>(null);
-  // While the plane's arrow is dragged: where the pointer is and where the plane started, for the label that says how
-  // far it has moved (Discussion #2282).
-  const [splitDragReadout, setSplitDragReadout] = useState<{ x: number; y: number; startPosition: number } | null>(null);
+  const [splitActiveJointIndex, setSplitActiveJointIndex] = useState<number | null>(null);
+  // While the plane's arrow or a joint mark is dragged: where the pointer is and where it started, for the label.
+  const [splitDragReadout, setSplitDragReadout] = useState<{ x: number; y: number; startPosition: number; jointIndex?: number } | null>(null);
   const perfRef = useRef({
     fps: 0,
     frameMs: 0,
@@ -5647,6 +5670,9 @@ export function WorkplaneViewport({
     };
   }, [refreshShapeWorkplanePreview]);
 
+  const hasSplitJointMarks = Boolean(splitPlane && splitConnectorMarks?.jointMarks?.length);
+  const splitPreviewActive = splitActive || hasSplitJointMarks;
+
   useLayoutEffect(() => {
     const state = threeRef.current;
     rebuildShapes(
@@ -5672,11 +5698,11 @@ export function WorkplaneViewport({
         handleMoveWorkplane(workspaceRef.current, placementWorkplaneRef.current, selectedIdsRef.current, shapesRef.current, runningMoveAlongShape(dragRef.current, transformRef.current)),
       );
     }
-    setSelectionHelpersVisible(state, !splitActive && !workplaneMode && transformRef.current?.kind !== "rotate");
+    setSelectionHelpersVisible(state, !splitActive && !hasSplitJointMarks && !workplaneMode && transformRef.current?.kind !== "rotate");
     if (state) {
       state.modifierLayer.visible = !workplaneMode && !splitActive;
-      state.moveDimensionLayer.visible = !workplaneMode && !splitActive && !dimensionsHiddenRef.current;
-      state.originDimensionLayer.visible = !workplaneMode && !splitActive && !dimensionsHiddenRef.current;
+      state.moveDimensionLayer.visible = !workplaneMode && !splitActive && !hasSplitJointMarks && !dimensionsHiddenRef.current;
+      state.originDimensionLayer.visible = !workplaneMode && !splitActive && !hasSplitJointMarks && !dimensionsHiddenRef.current;
       state.needsRender = true;
     }
     if (splitActive || workplaneMode) {
@@ -5707,17 +5733,18 @@ export function WorkplaneViewport({
     if (!workplaneMode) {
       syncWorkplaneHoverPreview(threeRef.current, null, workspaceRef.current, resolvedThemeRef.current);
     }
-  }, [clearMoveDimensions, renderSelectionIds, shapeOutlineIds, splitActive, workplaneMode]);
+  }, [clearMoveDimensions, hasSplitJointMarks, renderSelectionIds, shapeOutlineIds, splitActive, workplaneMode]);
 
   useEffect(() => {
-    if (splitActive) return;
+    if (splitPreviewActive) return;
     setSplitHandleState(null);
+    setSplitActiveJointIndex(null);
     setSplitDragReadout(null);
     if (!splitDragRef.current) return;
     splitDragRef.current = null;
     if (threeRef.current) threeRef.current.controls.enabled = true;
     onInteractionActiveChange?.(false);
-  }, [onInteractionActiveChange, splitActive]);
+  }, [onInteractionActiveChange, splitPreviewActive]);
 
   useEffect(() => {
     if (splitSurfacePick) {
@@ -5731,8 +5758,8 @@ export function WorkplaneViewport({
   }, [splitSurfacePick]);
 
   useEffect(() => {
-    syncSplitPlane(threeRef.current, splitPlane, splitHandleState !== null, selectedIds, splitConnectorMarks, splitStretchLength, splitStretchFlipped);
-  }, [splitHandleState, splitPlane, selectedIds, splitConnectorMarks, splitStretchLength, splitStretchFlipped]);
+    syncSplitPlane(threeRef.current, splitPlane, splitHandleState !== null, selectedIds, splitConnectorMarks, splitStretchLength, splitStretchFlipped, splitActiveJointIndex);
+  }, [splitHandleState, splitActiveJointIndex, splitPlane, selectedIds, splitConnectorMarks, splitStretchLength, splitStretchFlipped]);
 
   useLayoutEffect(() => {
     // The plane label carries the project name, so a rename has to redraw it.
@@ -5814,10 +5841,10 @@ export function WorkplaneViewport({
   useEffect(() => {
     const state = threeRef.current;
     if (!state) return;
-    state.moveDimensionLayer.visible = !workplaneMode && !splitActive && !dimensionsHidden && detail.distances;
-    state.originDimensionLayer.visible = !workplaneMode && !splitActive && !dimensionsHidden && detail.distances;
+    state.moveDimensionLayer.visible = !workplaneMode && !splitActive && !hasSplitJointMarks && !dimensionsHidden && detail.distances;
+    state.originDimensionLayer.visible = !workplaneMode && !splitActive && !hasSplitJointMarks && !dimensionsHidden && detail.distances;
     state.needsRender = true;
-  }, [detail.distances, dimensionsHidden, splitActive, workplaneMode]);
+  }, [detail.distances, dimensionsHidden, hasSplitJointMarks, splitActive, workplaneMode]);
 
   // MCP: the same switch as the eye in the camera bar.
   useEffect(() => {
@@ -5833,8 +5860,8 @@ export function WorkplaneViewport({
     };
   }, []);
   useEffect(() => {
-    setSelectionHelpersVisible(threeRef.current, !splitActive && !workplaneMode && activeTransformKind !== "rotate");
-  }, [activeTransformKind, splitActive, workplaneMode]);
+    setSelectionHelpersVisible(threeRef.current, !splitActive && !hasSplitJointMarks && !workplaneMode && activeTransformKind !== "rotate");
+  }, [activeTransformKind, hasSplitJointMarks, splitActive, workplaneMode]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -10659,7 +10686,7 @@ export function WorkplaneViewport({
         longPressLiftCleanupRef.current = whenPointerLifts(pointerId, () => {
           longPressLiftCleanupRef.current = null;
           const state = threeRef.current;
-          if (state && !dragRef.current && !transformRef.current && !marqueeRef.current) state.controls.enabled = true;
+          if (state && !dragRef.current && !transformRef.current && !marqueeRef.current && !splitDragRef.current) state.controls.enabled = true;
         });
       }
       const shapeId = pickShape(x, y, "touch");
@@ -10884,6 +10911,41 @@ export function WorkplaneViewport({
         state.controls.enabled = false;
         onInteractionActiveChange?.(true);
         return;
+      }
+      if (splitPlaneRef.current && splitConnectorMarksRef.current?.jointMarks?.length && onSplitJointMarkDragRef.current) {
+        const plane = splitPlaneRef.current;
+        const hitIndex = pickSplitJointMark(state, event.clientX, event.clientY, event.pointerType);
+        if (hitIndex !== null) {
+          const planes = [plane, ...(plane.others ?? [])];
+          const targetPlane = planes[hitIndex];
+          if (targetPlane) {
+            const axisOrigin = new THREE.Vector3(...targetPlane.origin);
+            const axisNormal = new THREE.Vector3(...targetPlane.normal).normalize();
+            const startParameter = splitAxisParameter(state, event.clientX, event.clientY, axisOrigin, axisNormal);
+            if (startParameter !== null) {
+              event.preventDefault();
+              capturePointer(event.currentTarget, event.pointerId);
+              dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event));
+              splitDragRef.current = {
+                pointerId: event.pointerId,
+                axisOrigin,
+                axisNormal,
+                startParameter,
+                startPosition: targetPlane.position,
+                jointIndex: hitIndex,
+                startClientX: event.clientX,
+                startClientY: event.clientY,
+                hasMoved: false,
+              };
+              setSplitHandleState("drag");
+              setSplitActiveJointIndex(hitIndex);
+              state.controls.enabled = false;
+              onInteractionActiveChange?.(true);
+              onSplitJointMarkDragStartRef.current?.(hitIndex);
+              return;
+            }
+          }
+        }
       }
       clearMoveDimensions();
       const rect = state.renderer.domElement.getBoundingClientRect();
@@ -11770,6 +11832,34 @@ export function WorkplaneViewport({
         }
         return;
       }
+      const activeJointDrag = splitDragRef.current;
+      if (activeJointDrag && activeJointDrag.jointIndex !== undefined) {
+        const state = threeRef.current;
+        const jointIndex = activeJointDrag.jointIndex;
+        if (!state || activeJointDrag.pointerId !== event.pointerId) return;
+        if (!activeJointDrag.hasMoved) {
+          if (!dragHasStarted(activeJointDrag.startClientX ?? event.clientX, activeJointDrag.startClientY ?? event.clientY, event.clientX, event.clientY)) return;
+          activeJointDrag.hasMoved = true;
+        }
+        const parameter = splitAxisParameter(state, event.clientX, event.clientY, activeJointDrag.axisOrigin, activeJointDrag.axisNormal);
+        if (parameter === null) return;
+        const rawPosition = activeJointDrag.startPosition + parameter - activeJointDrag.startParameter;
+        const step = event.altKey ? 0 : snapStep(snapRef.current);
+        onSplitJointMarkDragRef.current?.(jointIndex, rawPosition, step);
+        activeJointDrag.lastPosition = rawPosition;
+        const bounds = state.renderer.domElement.getBoundingClientRect();
+        setSplitDragReadout({ x: event.clientX - bounds.left, y: event.clientY - bounds.top, startPosition: activeJointDrag.startPosition, jointIndex });
+        return;
+      }
+      if (!splitActiveRef.current && splitPlaneRef.current && splitConnectorMarksRef.current?.jointMarks?.length && event.buttons === 0 && !dragRef.current && !transformRef.current && !marqueeRef.current) {
+        const state = threeRef.current;
+        if (state) {
+          const hit = pickSplitJointMark(state, event.clientX, event.clientY, event.pointerType);
+          setSplitHandleState(hit !== null ? "hover" : null);
+          setSplitActiveJointIndex(hit);
+          if (hit !== null) return;
+        }
+      }
       if (splitActiveRef.current) {
         const state = threeRef.current;
         if (!state) return;
@@ -12305,10 +12395,15 @@ export function WorkplaneViewport({
     const splitDrag = splitDragRef.current;
     if (splitDrag) {
       splitDragRef.current = null;
-      // The plane goes back to where it was before the drag, as a handle drag goes back (#440).
-      if (splitDrag.lastPosition !== undefined && splitDrag.lastPosition !== splitDrag.startPosition) onSplitPositionChangeRef.current?.(splitDrag.startPosition);
+      // The plane or joint mark goes back to where it was before the drag, as a handle drag goes back (#440).
+      if (splitDrag.jointIndex !== undefined) {
+        if (splitDrag.hasMoved) onSplitJointMarkDragCancelRef.current?.();
+      } else if (splitDrag.lastPosition !== undefined && splitDrag.lastPosition !== splitDrag.startPosition) {
+        onSplitPositionChangeRef.current?.(splitDrag.startPosition);
+      }
       setSplitDragReadout(null);
       setSplitHandleState(null);
+      setSplitActiveJointIndex(null);
       if (state) state.controls.enabled = true;
       onInteractionActiveChange?.(false);
       return true;
@@ -12335,6 +12430,10 @@ export function WorkplaneViewport({
     if (splitSurfacePickRef.current) {
       syncWorkplaneHoverPreview(threeRef.current, null, workspaceRef.current, resolvedThemeRef.current);
       setSplitPickOverFace(false);
+    }
+    if (!splitDragRef.current) {
+      setSplitHandleState(null);
+      setSplitActiveJointIndex(null);
     }
     // Shift or Alt pressed while the pointer is elsewhere would bring the highlight back.
     lastTapePointerRef.current = null;
@@ -12473,7 +12572,14 @@ export function WorkplaneViewport({
         cancelActiveDrag: () => { cancelActiveDragRef.current(); },
         finishSplitHover: (clientX, clientY) => {
           setSplitDragReadout(null);
-          setSplitHandleState(state && pickSplitPlaneHandle(state, clientX, clientY) ? "hover" : null);
+          if (!splitActiveRef.current && splitConnectorMarksRef.current?.jointMarks?.length) {
+            const hit = event.pointerType === "touch" ? null : (state ? pickSplitJointMark(state, clientX, clientY, event.pointerType) : null);
+            setSplitHandleState(hit !== null ? "hover" : null);
+            setSplitActiveJointIndex(hit);
+          } else {
+            setSplitActiveJointIndex(null);
+            setSplitHandleState(event.pointerType === "touch" ? null : (state && pickSplitPlaneHandle(state, clientX, clientY) ? "hover" : null));
+          }
         },
         enableControls: () => {
           if (state) state.controls.enabled = true;
@@ -14442,7 +14548,7 @@ export function WorkplaneViewport({
     () => shouldShowStudUnit(workspace.units, shapes, selectedShape ? [selectedShape] : selectedShapesForInspector),
     [workspace.units, shapes, selectedShape, selectedShapesForInspector],
   );
-  const transformOverlayShown = !workplaneMode && !splitActive && !pivotPickMode && !layFlatPickMode && !mateFacePick && !matePointPick?.picking && !cadFacePick && !paintPick && !surfaceRegionDrawing && Boolean(transformOverlay) && !alignMode && !mirrorMode && !tapeMode && !tapeDeleteMode && !tapeMoveMode && !tapeBarMode && !modifierActive;
+  const transformOverlayShown = !workplaneMode && !splitActive && !hasSplitJointMarks && !pivotPickMode && !layFlatPickMode && !mateFacePick && !matePointPick?.picking && !cadFacePick && !paintPick && !surfaceRegionDrawing && Boolean(transformOverlay) && !alignMode && !mirrorMode && !tapeMode && !tapeDeleteMode && !tapeMoveMode && !tapeBarMode && !modifierActive;
   return (
     <main className="workplane-stage">
       {shownAxisLock ? <div className={`axis-lock-badge axis-${shownAxisLock}`} role="status">{t("axisLock.badge", { axis: shownAxisLock.toUpperCase() })}</div> : null}
@@ -14782,12 +14888,20 @@ export function WorkplaneViewport({
               onCommit={commitMoveDimension}
             />
           ) : null}
-          {splitActive && splitPlane && splitDragReadout ? (
+          {splitActive && splitPlane && splitDragReadout && splitDragReadout.jointIndex === undefined ? (
             <div className="dimension-label split-drag-readout" style={{ left: splitDragReadout.x, top: splitDragReadout.y }}>
               {signedLengthText(splitShownDistance(splitPlane.axis, splitDragReadout.startPosition, splitPlane.position), workspace)}
             </div>
           ) : null}
-          {!workplaneMode && !splitActive && originDimensionsEnabled && !dimensionsHidden && detail.distances && originDimensionOverlay ? (
+          {!splitActive && splitDragReadout && splitDragReadout.jointIndex !== undefined && splitConnectorMarks?.jointMarks?.[splitDragReadout.jointIndex] ? (() => {
+            const mark = splitConnectorMarks.jointMarks[splitDragReadout.jointIndex];
+            return (
+              <div className="dimension-label split-drag-readout" style={{ left: splitDragReadout.x, top: splitDragReadout.y }}>
+                {`#${mark.number} · ${shownNumber(formatLengthMm(mark.offsetMm, workspace.accuracy, workspace))} ${lengthDisplayUnit(workspace).label}`}
+              </div>
+            );
+          })() : null}
+          {!workplaneMode && !splitActive && !hasSplitJointMarks && originDimensionsEnabled && !dimensionsHidden && detail.distances && originDimensionOverlay ? (
             <OriginDimensionOverlay overlay={originDimensionOverlay} />
           ) : null}
           {!workplaneMode && !splitActive && !dimensionsHidden && detail.dimensions && pinnedSizeOverlay ? (
@@ -15148,6 +15262,7 @@ export function WorkplaneViewport({
           wrapBodyShape={shapeInDesign ?? selectedShape}
           onSurfaceTexture={onSurfaceTexture}
           onRemoveSurfaceTexture={onRemoveSurfaceTexture}
+          hasSurfaceFill={hasSurfaceFill}
           surfaceTextureOpen={surfaceTextureOpen}
           onSurfaceTextureOpenChange={onSurfaceTextureOpenChange}
           surfaceFacePicking={surfaceFacePicking}
@@ -15198,6 +15313,7 @@ export function WorkplaneViewport({
           linearCarriage={linearCarriage}
           foldingHandle={foldingHandle}
           frenchCleat={frenchCleat}
+          drawerCabinet={drawerCabinet}
           energyChain={energyChain}
           toolInsert={toolInsert}
           lightLetters={lightLetters}
@@ -15721,6 +15837,43 @@ function pickSplitPlaneHandle(state: ThreeState, clientX: number, clientY: numbe
   pointerRayFor(state, clientX, clientY);
   state.raycaster.layers.set(RENDER_LAYER_PREVIEWS);
   return state.raycaster.intersectObjects(state.splitLayer.children, true).some((hit) => hit.object.userData.splitPlaneHandle === true);
+}
+
+const splitJointBadgeWorld = new THREE.Vector3();
+
+function pickSplitJointMark(state: ThreeState, clientX: number, clientY: number, pointerType = "mouse"): number | null {
+  if (!state.splitLayer.visible) return null;
+  state.renderer.getSize(splitPickViewport);
+  updateSplitPlaneArrowScale(state.splitLayer, state.camera, splitPickViewport.y);
+  const rect = state.renderer.domElement.getBoundingClientRect();
+  if (rect.width > 0 && rect.height > 0) {
+    const px = clientX - rect.left;
+    const py = clientY - rect.top;
+    const maxDist = pointerType === "touch" ? 28 : 20;
+    let nearestIndex: number | null = null;
+    let nearestDist = maxDist;
+    state.splitLayer.traverse((child) => {
+      if (child.userData.splitJointMarkBadge !== true || typeof child.userData.splitJointMarkIndex !== "number") return;
+      child.getWorldPosition(splitJointBadgeWorld);
+      const projected = splitJointBadgeWorld.project(state.camera);
+      if (projected.z < -1 || projected.z > 1) return;
+      const sx = ((projected.x + 1) / 2) * rect.width;
+      const sy = ((1 - projected.y) / 2) * rect.height;
+      const dist = Math.hypot(px - sx, py - sy);
+      if (dist <= nearestDist) {
+        nearestDist = dist;
+        nearestIndex = child.userData.splitJointMarkIndex;
+      }
+    });
+    if (nearestIndex !== null) return nearestIndex;
+  }
+  pointerRayFor(state, clientX, clientY);
+  state.raycaster.layers.set(RENDER_LAYER_PREVIEWS);
+  const hits = state.raycaster.intersectObjects(state.splitLayer.children, true);
+  const badgeHit = hits.find((hit) => hit.object.userData.splitJointMarkBadge === true && typeof hit.object.userData.splitJointMarkIndex === "number");
+  if (badgeHit) return badgeHit.object.userData.splitJointMarkIndex as number;
+  const planeHit = hits.find((hit) => typeof hit.object.userData.splitJointMarkIndex === "number");
+  return planeHit ? (planeHit.object.userData.splitJointMarkIndex as number) : null;
 }
 
 /** Where along the plane's normal line the pointer ray passes closest, or null when the view looks along that line. */

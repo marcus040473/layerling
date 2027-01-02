@@ -252,7 +252,7 @@ import {
   normalizeDovetailNeckWidth,
 } from "@/lib/dovetailGeometry";
 import { DEFAULT_SKADIS_PATTERN_RIB, normalizeSkadisBoardPattern, normalizeSkadisPatternRib, type SkadisBoardPattern } from "@/lib/skadisBoardPattern";
-import { skadisBoardHookedDepth, skadisTakesSnapLock, normalizeSkadisRailSlot, normalizeSkadisHookMarks, normalizeSkadisHookCount, normalizeSkadisDividers, normalizeSkadisDividerThickness, skadisCompartmentShares, skadisCompartmentWidthsPatch, normalizeSkadisCompartmentWidths, MIN_SKADIS_DIVIDER_HEIGHT, normalizeTClipSeatWall, DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, DEFAULT_SKADIS_JOINER_PLATE, skadisEdgeJoinerDepth, skadisPartWithoutHooks, normalizeSkadisArm, normalizeSkadisArmThickness, normalizeSkadisForkGap, normalizeSkadisOpening, normalizeSkadisTip, normalizeSkadisFillet, normalizeSkadisRound, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisBoard, normalizeSkadisClearance, normalizeSkadisCornerRadius, normalizeSkadisFloor, normalizeSkadisPart, normalizeSkadisHookStyle, skadisArmReach, normalizeSkadisWall, normalizeSkadisNotchWidth, normalizeSkadisNotchDepth, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, normalizeSkadisScrewSpacing, normalizeSkadisScrewSize, DEFAULT_SKADIS_SCREW_SIZE, normalizeSkadisOpenEdges, skadisOpenEdgesValue, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, SKADIS_PART_START, skadisDepthForHolder, skadisDepthForPlate, skadisSnapLockBox, snapPegSize, type SkadisPart } from "@/lib/skadisGeometry";
+import { skadisBoardHookedDepth, skadisTakesSnapLock, normalizeSkadisRailSlot, normalizeSkadisHookMarks, normalizeSkadisHookCount, normalizeSkadisDividers, normalizeSkadisDividerThickness, skadisCompartmentShares, skadisHasInsert, skadisCompartmentWidthsPatch, normalizeSkadisCompartmentWidths, MIN_SKADIS_DIVIDER_HEIGHT, normalizeTClipSeatWall, DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, DEFAULT_SKADIS_JOINER_PLATE, skadisEdgeJoinerDepth, skadisPartWithoutHooks, normalizeSkadisArm, normalizeSkadisArmThickness, normalizeSkadisForkGap, normalizeSkadisOpening, normalizeSkadisTip, normalizeSkadisFillet, normalizeSkadisRound, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisBoard, normalizeSkadisClearance, normalizeSkadisCornerRadius, normalizeSkadisFloor, normalizeSkadisPart, normalizeSkadisHookStyle, skadisArmReach, normalizeSkadisWall, normalizeSkadisNotchWidth, normalizeSkadisNotchDepth, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, normalizeSkadisScrewSpacing, normalizeSkadisScrewSize, DEFAULT_SKADIS_SCREW_SIZE, normalizeSkadisOpenEdges, skadisOpenEdgesValue, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, SKADIS_PART_START, skadisDepthForHolder, skadisDepthForPlate, skadisSnapLockBox, snapPegSize, type SkadisPart } from "@/lib/skadisGeometry";
 import {
   DEFAULT_HINGE_CLEARANCE,
   DEFAULT_HINGE_DEPTH,
@@ -639,6 +639,19 @@ export const frenchCleatAsset: ToolbarShapeAsset = {
 };
 
 /**
+ * The drawer cabinet (Discussion #3322): a cabinet of flat walls that slot together, and the drawers that fit it. The
+ * library entry places the default walls and a drawer as they are printed; the kind only names its picture.
+ */
+export const drawerCabinetAsset: ToolbarShapeAsset = {
+  id: "drawerCabinet",
+  name: "Drawer cabinet",
+  src: "assets/editor/shape-icons-gray/drawerCabinet.png",
+  menuIcon: "assets/editor/shape-icons-gray/drawerCabinet.png",
+  kind: "box",
+  color: "#4f8a8b",
+};
+
+/**
  * The energy chain (cable chain): closed links printed in one piece, lying on their side in a spiral with no supports,
  * with its end pieces and their doors. The library entry places the default 10 x 15 chain; the kind only names its picture.
  */
@@ -1021,7 +1034,7 @@ export const brickLibraryAssets: ToolbarShapeAsset[] = BRICK_LIBRARY_ENTRIES.fil
   ...(brickIsCutter(brickEntrySettings(entry.id).brickType) ? { hole: true } : {}),
 }));
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, drillJigLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset, lightLettersAsset, tubeHolderAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, stepperMotorAsset, linearRailAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "bentTube" ? [asset, channelTeeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, drillJigLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset, lightLettersAsset, tubeHolderAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, stepperMotorAsset, linearRailAsset, energyChainAsset, drawerCabinetAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "bentTube" ? [asset, channelTeeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -2209,7 +2222,10 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     skadisDividerThickness: shape.skadisDividerThickness,
     skadisDividerHeight: shape.skadisDividerHeight,
     skadisDividerInsert: shape.skadisDividerInsert,
+    skadisInsert: shape.skadisInsert,
+    skadisNotchBoxOnly: shape.skadisNotchBoxOnly,
     skadisCompartmentWidths: shape.skadisCompartmentWidths,
+    skadisCupDiameters: shape.skadisCupDiameters,
     skadisOpenEdges: shape.skadisOpenEdges,
     skadisRailSlot: shape.skadisRailSlot,
     skadisBoardPattern: shape.skadisBoardPattern,
@@ -3438,11 +3454,14 @@ export function makeShapeFromAsset(
     skadisHookMarks: skadisPart === "hook" || skadisPart === "bin" || skadisPart === "cup" ? normalizeSkadisHookMarks(customization.skadisHookMarks) ?? undefined : undefined,
     // How many of them side by side (Discussion #3172), or one at every slot.
     skadisHookCount: skadisPart === "hook" || skadisPart === "bin" || skadisPart === "cup" ? normalizeSkadisHookCount(customization.skadisHookCount) || undefined : undefined,
+    // Several cups in a row on one mount (Discussion #3303), the cup's: their diameters inside, or one cup.
+    skadisCupDiameters: skadisPart === "cup" ? normalizeSkadisCompartmentWidths(customization.skadisCupDiameters) ?? undefined : undefined,
     skadisNotchWidth: (skadisPart === "bin" || skadisPart === "cup") && customization.skadisNotchWidth !== undefined ? normalizeSkadisNotchWidth(customization.skadisNotchWidth) : undefined,
     skadisNotchDepth: (skadisPart === "bin" || skadisPart === "cup") && customization.skadisNotchDepth !== undefined ? normalizeSkadisNotchDepth(customization.skadisNotchDepth) : undefined,
   } : null,
-  // The Nordic Box's dividers (Discussion #2751), only on the box and only with at least one divider.
-  skadisPart === "bin" && skadisDividersAcross + normalizeSkadisDividers(customization.skadisDividersZ) > 0
+  // The Nordic Box's dividers (Discussion #2751), only on the box and only with at least one divider or a loose insert
+  // (Discussion #3354).
+  skadisPart === "bin" && (customization.skadisInsert === true || skadisDividersAcross + normalizeSkadisDividers(customization.skadisDividersZ) > 0)
     ? {
       // Widths of their own for the compartments (Discussion #3303), only with as many of them as compartments.
       skadisCompartmentWidths: skadisCompartmentShares({ ...customization, skadisPart, skadisDividersX: skadisDividersAcross })?.join(" "),
@@ -3451,6 +3470,8 @@ export function makeShapeFromAsset(
       skadisDividerThickness: customization.skadisDividerThickness !== undefined ? normalizeSkadisDividerThickness(customization.skadisDividerThickness) : undefined,
       skadisDividerHeight: Number.isFinite(customization.skadisDividerHeight) ? Math.max(MIN_SKADIS_DIVIDER_HEIGHT, customization.skadisDividerHeight as number) : undefined,
       skadisDividerInsert: customization.skadisDividerInsert === true ? true : undefined,
+      skadisInsert: customization.skadisInsert === true ? true : undefined,
+      skadisNotchBoxOnly: customization.skadisNotchBoxOnly === true && skadisHasInsert({ ...customization, skadisPart }) ? true : undefined,
     }
     : null,
   {
@@ -3615,6 +3636,7 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "Linear carriage": "shape.linearCarriage",
   "Folding handle": "shape.foldingHandle",
   "French cleat": "shape.frenchCleat",
+  "Drawer cabinet": "shape.drawerCabinet",
   "SBC board": "sbcBoard.title",
   "Thread insert": "threadInsert.title",
   "Magnet pocket": "magnetPocket.title",
@@ -3666,6 +3688,12 @@ const PART_NAME_KEYS: Record<string, MessageKey> = {
   Rail: "frenchCleat.part.rail",
   Bevel: "frenchCleat.part.bevel",
   "Screw hole": "frenchCleat.part.screwHole",
+  "Top or base": "drawerCabinet.part.deck",
+  Side: "drawerCabinet.part.side",
+  Back: "drawerCabinet.part.back",
+  Shelf: "drawerCabinet.part.shelf",
+  Divider: "drawerCabinet.part.divider",
+  Drawer: "drawerCabinet.part.drawer",
   Plate: "cookieCutter.part.plate",
   Corner: "sketch.corner",
   Hole: "outliner.hole",
