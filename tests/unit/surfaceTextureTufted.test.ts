@@ -14,7 +14,7 @@ import { sanitizeStoredSurfaceTextureDefault } from "@/lib/surfaceTextureDefault
 import { portableSurfaceTexture } from "@/lib/surfaceTextureMemory";
 import { collapseShortEdges, flipSmoother, prepareSurfaceBase, RANK_FIXED, sliceByField, subdivide, surfaceMeshReport } from "@/lib/surfaceTextureMesh";
 import { SURFACE_TEXTURE_LABELS, surfaceTextureLayersToMake } from "@/lib/surfaceTextureShape";
-import { TUFT_BUTTON_SURFACES, TUFT_BUTTONS, TUFT_RIMS, TUFT_SEAMS, TUFT_STYLES, TUFT_SURFACES } from "@/lib/surfaceTextureTufted";
+import { TUFT_BUTTON_SURFACES, TUFT_BUTTONS, TUFT_RIMS, TUFT_SEAMS, TUFT_STYLES, TUFT_SURFACES, tuftRimCuts } from "@/lib/surfaceTextureTufted";
 import { tools } from "../../scripts/layerling-mcp-tools.mjs";
 
 /*
@@ -363,6 +363,25 @@ describe("the roll along tufting's edges", () => {
     }
     expect(rings.size).toBeGreaterThan(2);
     for (const [height, outs] of rings) expect(Math.max(...outs) - Math.min(...outs), String(height)).toBeLessThan(0.15);
+  });
+
+  it("starts at the edge itself where edges are not kept smooth, whatever margin is set", () => {
+    for (const name of ["box", "cylinder"]) {
+      const at = (margin: number) => {
+        const s = normalizeSurfaceTexture({ pattern: "tufted", tuftRim: "piping", tuftRimWidth: 4, direction: "outward", keepEdges: false, bottomFree: 0, projection: name === "box" ? "allRound" : "cylinder", margin });
+        const layout = makeSurfaceTextureLayout(prepareSurfaceBase(insideToScreenPositions(BODIES[name])), s);
+        return Array.from({ length: 60 }, (_, k) => surfaceTextureValueAt(0, name === "box" ? -20 : -18, k / 10, 0, -1, 0, s, layout));
+      };
+      expect(at(5), name).toEqual(at(0));
+      expect(Math.max(...at(5).slice(0, 40)), name).toBeGreaterThan(0.8);
+    }
+  });
+
+  it("is cut as round on a face too narrow for its seam as on the others", () => {
+    const frame = { rim: { u: 4, v: 4, edge: 4, seamU: 1, seamV: 1, seamEdge: 1, steps: 8 }, rangeU: null, rangeV: null, ball: null, wall: 0.3 } as unknown as Parameters<typeof tuftRimCuts>[0];
+    const feet = Array.from({ length: 8 }, (_, k) => (1 - Math.cos((Math.PI * k) / 8)) / 2);
+    const cuts = tuftRimCuts(frame, true, false, true);
+    for (const foot of feet) expect(Math.min(...cuts.map((cut) => Math.abs(cut - foot)))).toBeLessThan(2e-3);
   });
 
   it("gives a cut stone no thorns at its corners where the buttons are a part of their own", () => {

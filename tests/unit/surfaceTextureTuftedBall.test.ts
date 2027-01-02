@@ -229,4 +229,52 @@ describe("tufting a ball, an egg or a dome", () => {
     expect(all).toBeGreaterThan(10);
     expect(low).toBe(0);
   }, 60_000);
+
+  it("has the roll along the ends of a height band, closed, and as wide as there is room between them", () => {
+    const session = createSurfaceTextureSession(onScreen(sphere()));
+    for (const [zoneFrom, zoneTo, tuftRimWidth] of [[25, 75, 4], [42, 58, 20]]) {
+      for (const direction of ["outward", "inward"]) {
+        const made = session.apply(tufted({ projection: "even", tuftRim: "stitched", tuftRimWidth, depth: 1.5, zoneFrom, zoneTo, direction }), {});
+        const what = `${zoneFrom} ${direction}`;
+        expect(made.stats.projection, what).toBe("even");
+        const report = surfaceMeshReport(made.indices, made.vertices.length / 3, false);
+        expect([report.openEdges, report.nonManifoldEdges], what).toEqual([0, 0]);
+        // How far off the ball the surface lies, by height: on both sides of the band's middle a roll, and a crease there
+        // where the two fill it.
+        const off = (from: number, to: number) => {
+          const all: number[] = [];
+          for (let i = 0; i < made.vertices.length; i += 3) {
+            const [x, y, z] = [made.vertices[i], made.vertices[i + 1], made.vertices[i + 2]];
+            if (y > from && y < to) all.push(Math.hypot(x, y, z) - R);
+          }
+          return all;
+        };
+        if (zoneFrom !== 42 || direction !== "outward") continue;
+        const half = R * (zoneTo - zoneFrom) / 100;
+        for (const way of [1, -1]) {
+          const [from, to] = [0.3 * half, 0.7 * half].map((y) => way * y).sort((a, b) => a - b);
+          expect(Math.max(...off(from, to)), what).toBeGreaterThan(1);
+        }
+        expect(Math.max(...off(-0.02 * half, 0.02 * half)), what).toBeLessThan(0.4);
+        expect(Math.max(...off(1.2 * half, R)), what).toBeLessThan(0.01);
+      }
+    }
+  }, 120_000);
+
+  it("has the roll along the foot of a dome and none at its top", () => {
+    const made = applySurfaceTexture(onScreen(paraboloid()), tufted({ projection: "even", tuftButton: "none", tuftRim: "stitched", tuftRimWidth: 5, depth: 1.5, keepEdges: true }), {});
+    const report = surfaceMeshReport(made.indices, made.vertices.length / 3, false);
+    expect([report.openEdges, report.nonManifoldEdges]).toEqual([0, 0]);
+    // In the middle of the roll, 2.5 mm up, it stands out all round; it comes down to the floor's edge, and again 5 mm up.
+    const outs = new Map<number, number>();
+    for (let i = 0; i < made.vertices.length; i += 3) {
+      const [x, y, z] = [made.vertices[i], made.vertices[i + 1], made.vertices[i + 2]];
+      if (y < 2 || y > 3) continue;
+      const turn = Math.floor(((Math.atan2(z, x) + Math.PI) / (2 * Math.PI)) * 24);
+      outs.set(turn, Math.max(outs.get(turn) ?? 0, Math.hypot(x, z) - 30 * Math.sqrt(1 - y / 60)));
+    }
+    expect(outs.size).toBeGreaterThanOrEqual(24);
+    for (const out of outs.values()) expect(out).toBeGreaterThan(1);
+    for (let i = 0; i < made.vertices.length; i += 3) if (made.vertices[i + 1] < 1e-3) expect(Math.hypot(made.vertices[i], made.vertices[i + 2])).toBeLessThan(30.1);
+  }, 60_000);
 });

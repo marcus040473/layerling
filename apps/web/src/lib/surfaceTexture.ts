@@ -2751,6 +2751,8 @@ export type SurfaceTextureLayout = {
   tuftUp?: { from: number; step: number; up: Float64Array; wide: Float64Array } | null;
   /** Tufted round the axis, per flat top or bottom (see capKey): how far inside its outline a place lies, mm (set by the session). */
   tuftCaps?: Map<string, (u: number, v: number) => number>;
+  /** Whether two rolls come out narrower on one of them than asked for, and without a seam. */
+  tuftCapsNarrow?: boolean;
   /** Tufted all round: the flat sides its ranges do not end at the edges of - a pyramid's, a step's (see tuftSideEdges; set by the session). */
   tuftSides?: TuftSide[];
   /** Half-timbering: its posts and storeys as fitted (see fitTimber). */
@@ -4223,6 +4225,11 @@ function rolledFrame(s: SurfaceTextureSettings, rangeU: TuftRange, rangeV: TuftR
   return frame;
 }
 
+/** How far from the edge a roll starts, mm, beside the wall of sunk tufting: what is kept smooth there. */
+function tuftRimMargin(s: SurfaceTextureSettings) {
+  return s.keepEdges ? s.margin : 0;
+}
+
 /** Between two rolls there has to be room for this share of a cushion, or there are none. */
 const ROLLS_LEAVE = 0.3;
 
@@ -4299,14 +4306,16 @@ function fitTuftBall(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Ar
     highest = Math.max(highest, triangles[k + 2]);
   }
   const [front] = TEXT_FRONT[s.axis];
-  const short = s.fade + s.margin + tuftWall(s) + (s.tuftRim === "plain" ? 0 : s.tuftRimWidth);
+  const roll = s.tuftRim === "plain" ? 0 : s.tuftRimWidth;
+  const short = (roll > 0 ? tuftRimMargin(s) : s.fade + s.margin) + tuftWall(s) + roll;
   const band = ax === 2 && !placePicked(s) && (s.zoneFrom > 0 || s.zoneTo < 100);
-  const ball = tuftBall({ triangles, kept: faces, bottom, top, widest: (lowest + highest) / 2, low: band ? base.min[2] + (s.zoneFrom / 100) * base.size[2] : -Infinity, high: band ? base.min[2] + (s.zoneTo / 100) * base.size[2] : Infinity, front: Math.atan2(front[i2], front[i1]), shortTop: short, shortBottom: short }, tuftBallKind(s.tuftStyle), s.spacing);
+  const ball = tuftBall({ triangles, kept: faces, bottom, top, widest: (lowest + highest) / 2, low: band ? base.min[2] + (s.zoneFrom / 100) * base.size[2] : -Infinity, high: band ? base.min[2] + (s.zoneTo / 100) * base.size[2] : Infinity, front: Math.atan2(front[i2], front[i1]), shortTop: short, shortBottom: short, roll }, tuftBallKind(s.tuftStyle), s.spacing);
   if (!ball) return;
   layout.tuftBall = ball;
   layout.tufts = tuftBallFrames(ball);
   layout.cell = ball.W;
   dressTufts(layout.tufts, s);
+  if (ball.roll < roll) for (const frame of layout.tufts) frame.rim = { u: ball.roll, v: ball.roll, edge: ball.roll, seamU: 0, seamV: 0, seamEdge: 0, steps: RIM_STEPS[s.detail] };
 }
 
 /** Tufted evenly: take a point, and the chart of the ball it lies in. */
@@ -4459,7 +4468,7 @@ function fitTufts(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Array
   const rolled = s.tuftRim !== "plain";
   if (rolled) {
     // A roll runs along every edge, whatever is kept smooth there.
-    const edged = keptRanges(base, { ...s, keepEdges: true, margin: s.margin + wall }, kept);
+    const edged = keptRanges(base, { ...s, keepEdges: true, margin: tuftRimMargin(s) + wall }, kept);
     for (let k = 0; k < 3; k += 1) ranges[k] = edged[k];
   }
   const round = s.projection === "cylinder";
@@ -9296,7 +9305,10 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           }
         }
         const room = widest - (short - s.tuftRimWidth);
-        if (room > 0 && room < s.tuftRimWidth) narrow = room / s.tuftRimWidth;
+        if (room > 0 && room < s.tuftRimWidth) {
+          narrow = room / s.tuftRimWidth;
+          layout.tuftCapsNarrow = true;
+        }
       }
       return [key, (a: number, b: number) => {
         let least = Infinity, at = 0;
@@ -9571,7 +9583,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           const places = endCuts(ends[way]).filter((place) => place < 0.9 * half);
           out = cutAt(out, group, [...places.map((place) => -half + place), ...places.map((place) => half - place)].sort((a, b) => a - b), Infinity, (u, v) => (way === 0 ? u : v) - at, rolled ? (u, v, f) => tuftRimShare(u, v, f) <= 1e-9 : null);
         }
-        if (rolled) out = cutAt(out, group, tuftRimCuts(frame, s.projection === "cylinder" ? chart !== TUFT_ROUND : Boolean(layout.tuftSides), s.margin + tuftWall(s) > 0), 1e6, tuftRimShare);
+        if (rolled) out = cutAt(out, group, tuftRimCuts(frame, s.projection === "cylinder" ? chart !== TUFT_ROUND : Boolean(layout.tuftSides), tuftRimMargin(s) + tuftWall(s) > 0, Boolean(layout.tuftCapsNarrow)), 1e6, tuftRimShare);
         if (ball) out = cutAt(out, group, endCuts(ends[2]), 1e6, () => ball.within());
         else if (chart !== TUFT_ROUND && (layout.tuftCaps || layout.tuftSides)) out = cutAt(out, group, endCuts(ends[2]), 1e6, (u, v, f) => (f.point.edge ? f.point.edge(u, v) : 1e6));
         const inside = (u: number, v: number) => (!frame.rangeU || (u >= frame.rangeU[0] && u <= frame.rangeU[1])) && (!frame.rangeV || (v >= frame.rangeV[0] && v <= frame.rangeV[1]));
