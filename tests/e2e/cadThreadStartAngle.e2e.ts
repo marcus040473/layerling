@@ -5,7 +5,13 @@ import { cadProfileSolidMismatch } from "@/lib/cadProfileSolid";
 import { threadSettings } from "@/lib/threadGeometry";
 import { cad, thread, displayMesh, body, triangles, inside } from "./helpers/threadHarness";
 import type { Vec3 } from "./helpers/threadHarness";
-import { checkThreadMatch, THREAD_MATCH_TITLE, type ThreadMatchCase } from "./helpers/threadMatchCases";
+
+/*
+ * Exact CAD body vs display mesh for threadStartAngle.
+ * The planThreadMatch OCCT intersection suites live in cadThreadStartAngleMatchV.e2e.ts,
+ * cadThreadStartAngleMatchProfiles.e2e.ts and cadThreadStartAngleMatchMultiStart.e2e.ts
+ * so CI and local workers run them in parallel.
+ */
 
 describe("threadStartAngle exact CAD body vs display mesh", () => {
   const cases: Array<[string, Partial<WorkplaneShape>]> = [
@@ -51,21 +57,4 @@ describe("threadStartAngle exact CAD body vs display mesh", () => {
     }
     expect(tested).toBeGreaterThan(6);
   });
-});
-
-describe("planThreadMatch verified with OCCT boolean intersections", () => {
-  const matchCases: ThreadMatchCase[] = [
-    { name: "V right-hand 0.4 clearance", profile: "v", clearance: 0.4 },
-    { name: "V with axial clearance", profile: "v", clearance: 0.2, axialClearance: 0.2 },
-    { name: "Whitworth 0.4 clearance", profile: "whitworth", clearance: 0.4 },
-    { name: "Trapezoidal 0.4 clearance", profile: "trapezoidal", clearance: 0.4 },
-    { name: "Custom 0.4 clearance", profile: "custom", clearance: 0.4 },
-    { name: "Left-hand V 0.4 clearance", profile: "v", clearance: 0.4, hand: "left" },
-    { name: "2-start trapezoidal", profile: "trapezoidal", clearance: 0.4, starts: 2 },
-    { name: "4-start trapezoidal", profile: "trapezoidal", clearance: 0.4, starts: 4 },
-    { name: "Upside-down nut on upright screw", profile: "v", clearance: 0.4, upsideDown: true },
-    { name: "Lying screw and nut (rotated 90 deg)", profile: "v", clearance: 0.4, lying: true },
-  ];
-
-  it.each(matchCases)(THREAD_MATCH_TITLE, checkThreadMatch);
 });

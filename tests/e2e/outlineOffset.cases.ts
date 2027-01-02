@@ -138,8 +138,9 @@ function roomInCavity(part: WorkplaneShape, grown: WorkplaneShape) {
 
 function expectGrownBy(part: WorkplaneShape, grown: WorkplaneShape | null, by = D) {
   expect(grown).not.toBeNull();
-  expect(roomInCavity(part, grown!)).toBeGreaterThan(by - 0.01);
-  expect(roomInCavity(part, grown!)).toBeLessThan(by + 0.01);
+  const room = roomInCavity(part, grown!);
+  expect(room).toBeGreaterThan(by - 0.01);
+  expect(room).toBeLessThan(by + 0.01);
 }
 
 /** The exact body behind the drawn mesh stands where the mesh does, seen from many sides (it is what STEP and fillets take). */
@@ -208,9 +209,19 @@ describe("a text with a line round its letters", () => {
   });
 });
 
+const cachedSketchShapes = new Map<string, Promise<WorkplaneShape>>();
+const sketchShape = (key: string, profile: () => SketchProfile, height: number) => {
+  let promise = cachedSketchShapes.get(key);
+  if (!promise) {
+    promise = cadShapeFromSketchProfile(profile(), height);
+    cachedSketchShapes.set(key, promise);
+  }
+  return promise;
+};
+
 describe("an extruded sketch or SVG", () => {
   it("grows and shrinks far over the triangle limit, as an exact body", async () => {
-    const part = await cadShapeFromSketchProfile(toothed(420), 4);
+    const part = await sketchShape("toothed-420-4", () => toothed(420), 4);
     expect(triangles(part)).toBeGreaterThan(3000);
     const started = performance.now();
     const grown = await offsetThroughOutlines({ ...part, id: "disc", name: "Disc", elevation: 2 }, D, false, "round", joinParts);
@@ -226,7 +237,7 @@ describe("an extruded sketch or SVG", () => {
   }, 90_000);
 
   it("takes the 2D kernel's own body where the CAD kernel cannot build the outline", async () => {
-    const part = await cadShapeFromSketchProfile(toothed(420), 4);
+    const part = await sketchShape("toothed-420-4", () => toothed(420), 4);
     const grown = await offsetThroughOutlines(part, D, false, "round", joinParts, { extrude: noExact });
     expect(grown!.cadBrep).toBeUndefined();
     expectGrownBy(part, grown);
@@ -328,7 +339,7 @@ describe("an extruded sketch or SVG", () => {
 
   it("leaves a body with a step or a slope in small pieces to the CAD kernel", async () => {
     // The mesh of a sketch body changed so that it is no straight extrusion: its top rim rounded in steps of 0.04 mm.
-    const plain = await cadShapeFromSketchProfile(toothed(9, 14, 3), 4);
+    const plain = await sketchShape("toothed-9-14-3-4", () => toothed(9, 14, 3), 4);
     const rounded = runtime.Manifold.union(Array.from({ length: 20 }, (_, index) => runtime.Manifold.cylinder(4 - 0.04 * (20 - index), 10 - 0.04 * index, 10 - 0.04 * index, 96)));
     const mesh = rounded.getMesh();
     const positions = Array.from(mesh.triVerts).flatMap((vertex) => [mesh.vertProperties[vertex * mesh.numProp], mesh.vertProperties[vertex * mesh.numProp + 2], -mesh.vertProperties[vertex * mesh.numProp + 1]]);
@@ -338,7 +349,7 @@ describe("an extruded sketch or SVG", () => {
   });
 
   it("keeps the turn, the mirror and the stretch of the body", async () => {
-    const plain = await cadShapeFromSketchProfile(toothed(9, 14, 3), 4);
+    const plain = await sketchShape("toothed-9-14-3-4", () => toothed(9, 14, 3), 4);
     for (const extra of [
       { rotation: 25, rotationX: 90 },
       { rotation: 200, rotationX: 40, rotationZ: -15 },
@@ -382,14 +393,14 @@ describe("an extruded sketch or SVG", () => {
   }, 90_000);
 
   it("keeps the height when it goes sideways only", async () => {
-    const part = await cadShapeFromSketchProfile(toothed(9, 14, 3), 4);
+    const part = await sketchShape("toothed-9-14-3-4", () => toothed(9, 14, 3), 4);
     const wider = await offsetThroughOutlines(part, 1, false, "sharp", joinParts, { sideways: true });
     expectLevels(part, wider!, 0);
     expect(outlineError(part, wider!, 1, "sharp")).toBeLessThan(0.012);
   });
 
   it("leaves everything that is no plain extrusion to the CAD kernel", async () => {
-    const part = await cadShapeFromSketchProfile(toothed(9, 14, 3), 4);
+    const part = await sketchShape("toothed-9-14-3-4", () => toothed(9, 14, 3), 4);
     const others: Partial<WorkplaneShape>[] = [
       { extrudeTwist: 20 },
       { taperTopWidth: 10 },
@@ -463,7 +474,7 @@ describe("a group of flat bodies", () => {
   }, 60_000);
 
   it("keeps the paint of a painted part", async () => {
-    const plain = await cadShapeFromSketchProfile(toothed(9, 14, 3), 4);
+    const plain = await sketchShape("toothed-9-14-3-4", () => toothed(9, 14, 3), 4);
     const dot: NonNullable<WorkplaneShape["paint"]>[number] = { mode: "circle", color: "#00ff00", diameter: 4, size: [plain.width, plain.height, plain.depth], point: [12, 2, 0], normal: [0, 1, 0] };
     const group = { ...(await joinParts([{ ...plain, id: "a", paint: [dot] }, { ...plain, id: "b", x: 40 }]))!, multicolor: true };
     const paintOf = (shape: WorkplaneShape | null) => shape!.groupedShapes!.map((part) => part.paint?.length ?? 0).sort();
