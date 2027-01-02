@@ -18051,7 +18051,7 @@ export function LayerlingEditor({
       })()
         .catch((error: unknown) => {
           const message = error instanceof Error ? error.message : String(error);
-          if (editorClosedRef.current || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || changedMeanwhile(error)) return;
+          if (editorClosedRef.current || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || changedMeanwhile(error) || (error instanceof Error && error.name === "AbortError") || Boolean(surfaceTextureAbortRef.current?.signal.aborted)) return;
           if (mustFit) {
             settleRefusedDrawer(drawerRebuildEditorRef.current, stale.id, fingerprint, message === "not rebuilt" || message === "no texture" ? t("status.shellRebuildFailed") : localizedError(message), workerStopped(error));
             return;
@@ -22880,7 +22880,7 @@ export function LayerlingEditor({
     setNotice(t("status.hulling"));
     let result: Awaited<ReturnType<typeof buildHullShapeFromSelection>>;
     try {
-      result = await wholeOnThePage(() => buildHullShapeFromSelection(groupable, workspaceSettingsRef.current.booleanTriangleLimit), geometryAbortRef.current?.signal);
+      result = await rejectOnAbort(wholeOnThePage(() => buildHullShapeFromSelection(groupable, workspaceSettingsRef.current.booleanTriangleLimit), geometryAbortRef.current?.signal), geometryAbortRef.current?.signal);
     } catch (error) {
       if (droppedUnderHistory(sourceProjectId)) return;
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return;
@@ -23660,9 +23660,9 @@ export function LayerlingEditor({
     let result: { group: WorkplaneShape | null; failureNotice?: string; mergeWarning?: string };
     try {
       result = operation === "intersection"
-        ? await wholeOnThePage(() => buildIntersectionShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit), geometryAbortRef.current?.signal)
+        ? await rejectOnAbort(wholeOnThePage(() => buildIntersectionShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit), geometryAbortRef.current?.signal), geometryAbortRef.current?.signal)
         : operation === "hull"
-          ? await wholeOnThePage(() => buildHullShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, { keepHoles: Boolean(original.hullKeepHoles) }), geometryAbortRef.current?.signal)
+          ? await rejectOnAbort(wholeOnThePage(() => buildHullShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, { keepHoles: Boolean(original.hullKeepHoles) }), geometryAbortRef.current?.signal), geometryAbortRef.current?.signal)
           : operation === "blend"
           ? await buildBlendShapeOffThread(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, { radius: drawnBlendRadius(original), detail: original.blendDetail }, geometryAbortRef.current?.signal)
           : operation === "loft"
@@ -24941,9 +24941,9 @@ export function LayerlingEditor({
       used = first;
       usedLayers = more as SurfaceTextureSettings[];
       // Several layers are made one after the other on the same body, each on the faces it takes (see surfaceTextureLayersToMake).
-      let positions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(source));
       const combined = combineAbortSignals(surfaceTextureAbortRef.current?.signal, runAbort.signal);
       try {
+        let positions: Float64Array = await rejectOnAbort(wholeOnThePage(() => surfaceTextureInputAsync(source), combined.signal), combined.signal);
         for (const layer of surfaceTextureLayersToMake(used, usedLayers)) {
           if (gone()) return dropped();
           // The architectural parts glued onto the body keep the pattern away from under them (archPartWall.ts).
@@ -32765,7 +32765,7 @@ export function LayerlingEditor({
         // The pattern as a part of its own: raised or cut in, the same on every layer - else there would be no body under it.
         if (settings.patternPart && !surfacePatternPartWay(settings, layerSettings)) throw new Error("patternPart needs the pattern raised (direction outward) or cut in (inward), the same on every layer");
         const outcomes: Awaited<ReturnType<typeof textureSurfaceOffThread>>[] = [];
-        let layerPositions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(source), surfaceTextureAbortRef.current?.signal);
+        let layerPositions: Float64Array = await rejectOnAbort(wholeOnThePage(() => surfaceTextureInputAsync(source), surfaceTextureAbortRef.current?.signal), surfaceTextureAbortRef.current?.signal);
         for (const layer of surfaceTextureLayersToMake(settings, layerSettings)) {
           const made = await textureSurfaceOffThread(layerPositions, withArchPartRegions(layer, target, shapesRef.current, layerPositions), undefined, surfaceTextureAbortRef.current?.signal);
           outcomes.push(made);
@@ -41492,7 +41492,7 @@ async function surfaceTexturedAgain(rebuilt: WorkplaneShape, stale: WorkplaneSha
     return made ? { body: made } : null;
   }
   const outcomes: Awaited<ReturnType<typeof textureSurfaceOffThread>>[] = [];
-  let positions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(rebuilt), signal);
+  let positions: Float64Array = await rejectOnAbort(wholeOnThePage(() => surfaceTextureInputAsync(rebuilt), signal), signal);
   for (const layer of surfaceTextureLayersToMake(settings, layers)) {
     const made = await textureSurfaceOffThread(positions, withArchPartRegions(layer, stale, shapes, positions), undefined, signal);
     outcomes.push(made);
