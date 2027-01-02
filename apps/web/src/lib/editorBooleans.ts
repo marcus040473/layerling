@@ -2290,6 +2290,15 @@ export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: Workplane
 }
 
 /**
+ * Whether `targetsToManifoldSolid` subtracts any hole or bore-as-hole from the solids, so the cut body's bounds can
+ * differ from the solids' own (Discussion #3358).
+ */
+export function targetsHaveCutters(targets: readonly WorkplaneShape[]): boolean {
+  const shown = targets.filter((shape) => !shape.hidden && !isNonSolidShape(shape));
+  return shown.some((shape) => shape.hole) || shown.some(isBundleWithHole) || (shown.length > 1 && shown.some((shape) => !shape.hole && shape.tubeBoreHole === true));
+}
+
+/**
  * The combined Manifold solid of selected targets for tools that work on the joined body (Make lid, Make mold, Flexi):
  * hidden and non-solid shapes are skipped, bundles with holes cut other solids without cutting their own (#646), and
  * bore-as-hole tubes/T-clips cut other solids as grouping cuts them (#892). Plain selections without bundles or

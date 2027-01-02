@@ -6,7 +6,7 @@ import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { isProgramLoadErrorMessage } from "@/lib/programLoadError";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { createLocalId } from "@/lib/localIds";
-import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
+import { NO_SPLIT_ROTATION, splitPlanePreviewForBounds, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { canonicalizeShape, isNonSolidShape } from "@/lib/workplaneShapes";
 import { noteManifoldFault } from "@/lib/manifoldHandle";
@@ -42,8 +42,9 @@ export type FlexiBend = "side" | "fold";
  * How many joints (left out: as many as the body's length and width suggest), the clearance and the swing to either side,
  * in mm and degrees; the knuckle's diameter at its widest (left out: the largest that fits, up to 12 mm); how far the
  * first joint lies from the body's start and the last from its end along the axis, in mm (left out: the links are as long
- * as one another). With `bend` "fold" the swing is how far the links fold up and down, and the hinge takes its size from
- * the body's height.
+ * as one another); or `positions`, the distance of each joint from the body's start along the axis in mm (when given and
+ * not empty, it decides the count and the places, and `joints`, `start` and `end` are ignored). With `bend` "fold" the
+ * swing is how far the links fold up and down, and the hinge takes its size from the body's height.
  */
 export type FlexiOptions = {
   axis?: FlexiAxis;
@@ -54,6 +55,7 @@ export type FlexiOptions = {
   size?: number;
   start?: number;
   end?: number;
+  positions?: number[];
 };
 
 export const FLEXI_DEFAULTS: FlexiOptions = { clearance: 0.4, swing: 30 };
@@ -114,6 +116,14 @@ export function normalizeFlexiOptions(value?: Partial<Record<keyof FlexiOptions,
   if (start !== null && start > 0) result.start = start;
   const end = finiteNumber(value?.end);
   if (end !== null && end > 0) result.end = end;
+  if (Array.isArray(value?.positions)) {
+    const sorted = value.positions
+      .filter((entry): entry is number => typeof entry === "number" && Number.isFinite(entry))
+      .map((entry) => (Object.is(entry, -0) ? 0 : entry))
+      .sort((first, second) => first - second)
+      .slice(0, MAX_FLEXI_JOINTS);
+    if (sorted.length > 0) result.positions = sorted;
+  }
   return result;
 }
 
@@ -192,6 +202,131 @@ export function flexiJointPositions(min: number, max: number, count: number, sta
   const first = start !== undefined ? min + start : min + length / (count + 1);
   const last = end !== undefined ? max - end : max - length / (count + 1);
   return Array.from({ length: count }, (_, index) => first + ((last - first) * index) / (count - 1));
+}
+
+function cleanFlexiMm(value: number) {
+  const rounded = Math.round(value * 100) / 100;
+  return Object.is(rounded, -0) ? 0 : rounded;
+}
+
+/** Minimum distance a placed joint stays inside either end of a body `length` long, in mm. */
+export function flexiJointEndMargin(length: number) {
+  if (!(length > 0)) return 0;
+  return length > 2.2 ? 1.05 : length / 4;
+}
+
+/** Minimum distance between two placed joints during interactive drag or edit, in mm. */
+const MIN_INTERACTIVE_JOINT_GAP = 0.5;
+
+/** Joint distances from the body's start along a body `length` long, rounded cleanly for the panel. */
+export function flexiSpreadPositions(length: number, count: number, start?: number, end?: number) {
+  const safeCount = clamp(Math.round(count) || 1, 1, MAX_FLEXI_JOINTS);
+  return flexiJointPositions(0, length, safeCount, start, end).map(cleanFlexiMm);
+}
+
+/**
+ * Keeps custom joint distances when every one still lies inside a body `length` long; if any falls outside
+ * (for example after switching axis or shortening the body), spreads the same number of joints evenly again.
+ */
+export function flexiFitCustomPositions(positions: readonly number[], length: number) {
+  const count = clamp(positions.length || 1, 1, MAX_FLEXI_JOINTS);
+  if (!(length > 0)) return [];
+  const margin = length > 2 ? 1 : 0;
+  const allInside = positions.length > 0 && positions.every((pos) => Number.isFinite(pos) && pos > margin && pos < length - margin);
+  if (allInside) return [...positions].sort((a, b) => a - b);
+  return flexiSpreadPositions(length, count);
+}
+
+/** Inserts one new joint in the middle of the longest link, or returns null once at MAX_FLEXI_JOINTS. */
+export function flexiAddJointPosition(positions: readonly number[], length: number) {
+  if (!(length > 0) || positions.length >= MAX_FLEXI_JOINTS) return null;
+  const sorted = [...positions].filter((pos) => Number.isFinite(pos) && pos > 0 && pos < length).sort((a, b) => a - b);
+  const stops = [0, ...sorted, length];
+  let bestStart = 0;
+  let bestSpan = -1;
+  for (let index = 0; index + 1 < stops.length; index += 1) {
+    const span = stops[index + 1] - stops[index];
+    if (span > bestSpan) {
+      bestSpan = span;
+      bestStart = stops[index];
+    }
+  }
+  const added = cleanFlexiMm(bestStart + bestSpan / 2);
+  if (!(added > 0 && added < length) || sorted.some((pos) => Math.abs(pos - added) <= 1e-6)) return null;
+  return [...sorted, added].sort((a, b) => a - b);
+}
+
+/**
+ * Sets joint `index` to `targetMm` (distance from body start) in the panel, clamping inside the body and keeping it at
+ * least the interactive minimum gap away from every other joint so two joints never land on the same place.
+ */
+export function flexiSetJointPosition(positions: readonly number[], index: number, targetMm: number, length: number) {
+  if (index < 0 || index >= positions.length || !(length > 0) || !Number.isFinite(targetMm)) return [...positions];
+  const margin = flexiJointEndMargin(length);
+  const low = margin;
+  const high = Math.max(low, length - margin);
+  const clamped = cleanFlexiMm(clamp(targetMm, low, high));
+  const others = positions.filter((_, i) => i !== index).sort((a, b) => a - b);
+  if (others.length === 0) return [clamped];
+  const gap = Math.min(MIN_INTERACTIVE_JOINT_GAP, Math.max(0.05, (high - low) / Math.max(2, positions.length * 2)));
+  if (others.every((other) => Math.abs(clamped - other) >= gap - 1e-9)) {
+    return [...others, clamped].sort((a, b) => a - b);
+  }
+  const previousValue = positions[index];
+  let best: number | null = null;
+  let bestDist = Number.POSITIVE_INFINITY;
+  let bestSidePenalty = Number.POSITIVE_INFINITY;
+  const tryInterval = (start: number, end: number) => {
+    if (end < start - 1e-9) return;
+    const candidate = cleanFlexiMm(clamp(clamped, start, end));
+    if (candidate < low - 1e-9 || candidate > high + 1e-9) return;
+    if (others.some((other) => Math.abs(candidate - other) < gap - 1e-6)) return;
+    const dist = Math.abs(candidate - clamped);
+    // On a tie, stay on the side the joint came from so typing a neighbour's value stops just short of it.
+    const sidePenalty = previousValue < clamped ? (candidate <= clamped ? 0 : 1) : previousValue > clamped ? (candidate >= clamped ? 0 : 1) : 0;
+    if (dist < bestDist - 1e-6 || (Math.abs(dist - bestDist) <= 1e-6 && sidePenalty < bestSidePenalty)) {
+      best = candidate;
+      bestDist = dist;
+      bestSidePenalty = sidePenalty;
+    }
+  };
+  let cursor = low;
+  for (const other of others) {
+    tryInterval(cursor, Math.min(high, other - gap));
+    cursor = Math.max(cursor, other + gap);
+  }
+  tryInterval(cursor, high);
+  if (best === null) return [...positions];
+  return [...others, best].sort((a, b) => a - b);
+}
+
+/**
+ * Moves joint `index` towards `targetMm` (distance from body start), snapping to `stepMm` when > 0 (otherwise tenths
+ * of a millimetre) and clamping so it never crosses a neighbour or leaves the body.
+ */
+export function flexiDragJointPosition(positions: readonly number[], index: number, targetMm: number, length: number, stepMm: number) {
+  if (index < 0 || index >= positions.length || !(length > 0)) return [...positions];
+  const margin = flexiJointEndMargin(length);
+  const prev = index > 0 ? positions[index - 1] : undefined;
+  const next = index + 1 < positions.length ? positions[index + 1] : undefined;
+  const gapPrev = prev !== undefined ? Math.min(MIN_INTERACTIVE_JOINT_GAP, Math.max(0.05, ((next ?? length) - prev) / 3)) : 0;
+  const gapNext = next !== undefined ? Math.min(MIN_INTERACTIVE_JOINT_GAP, Math.max(0.05, (next - (prev ?? 0)) / 3)) : 0;
+  const low = prev !== undefined ? prev + gapPrev : margin;
+  const high = next !== undefined ? next - gapNext : length - margin;
+  if (!(high >= low)) return [...positions];
+  let snapped: number;
+  if (stepMm > 0) {
+    const raw = Math.round(targetMm / stepMm) * stepMm;
+    const minStep = Math.ceil((low - 1e-9) / stepMm) * stepMm;
+    const maxStep = Math.floor((high + 1e-9) / stepMm) * stepMm;
+    snapped = minStep <= maxStep ? clamp(raw, minStep, maxStep) : clamp(raw, low, high);
+    snapped = Math.round(snapped * 1e4) / 1e4;
+  } else {
+    snapped = clamp(Math.round(targetMm * 10) / 10, low, high);
+  }
+  const result = [...positions];
+  result[index] = Object.is(snapped, -0) ? 0 : snapped;
+  return result;
 }
 
 /** How far the side of a joint's V lies off its apex along the axis: half the clearance off the V's ray (as jointSides). */
@@ -307,6 +442,10 @@ function planJoints(
   created.push(alongUp);
   const plans: FlexiJointPlan[] = [];
   for (const [index, u] of positions.entries()) {
+    const previous = plans[plans.length - 1];
+    if (previous && u - previous.u <= 1e-9) {
+      return { code: "tooClose", joint: index + 1, value: flexiMinimumSpacing(previous, previous, options.clearance) };
+    }
     const site = jointSite(runtime, alongUp, u, created);
     if (!site) return { code: "tooThin", joint: index + 1, value: 0 };
     // The cut goes through two parts lying side by side (a U, a ring, a hook beside the stem): the joint would hold only
@@ -373,7 +512,6 @@ function planJoints(
     }
     plan ??= largest;
     if (!plan) return splitLink0 ? { code: "tooShort" } : { code: "tooThin", joint: index + 1, value: 2 * site.halfWidth };
-    const previous = plans[plans.length - 1];
     if (previous && plan.u - previous.u < flexiMinimumSpacing(previous, plan, options.clearance)) {
       return { code: "tooClose", joint: index + 1, value: flexiMinimumSpacing(previous, plan, options.clearance) };
     }
@@ -566,6 +704,10 @@ function planFolds(runtime: ManifoldToplevel, body: ManifoldSolid, positions: re
   created.push(alongUp);
   const plans: FlexiFoldPlan[] = [];
   for (const [index, u] of positions.entries()) {
+    const previous = plans[plans.length - 1];
+    if (previous && u - previous.u <= 1e-9) {
+      return { code: "tooClose", joint: index + 1, value: flexiFoldSpacing(previous, previous, options.clearance) };
+    }
     const site = jointSite(runtime, alongUp, u, created);
     if (!site) return { code: "tooThin", joint: index + 1, value: 0 };
     // The cut goes through two parts lying side by side (a hook beside the stem): the hinge would hold only one of them,
@@ -590,7 +732,6 @@ function planFolds(runtime: ManifoldToplevel, body: ManifoldSolid, positions: re
     const bounds = profile ? flexiFoldBounds(from, to, flexiFoldKnuckleWidth(profile.reach, options.clearance)) : null;
     if (!profile || !bounds) return { code: "foldTooThin", joint: index + 1, value: to - from, need: flexiFoldMinimumWidth(options.clearance) };
     const plan: FlexiFoldPlan = { u, w: (site.bottom + site.top) / 2, bottom: site.bottom, top: site.top, ...profile, bounds, swing: (options.swing * Math.PI) / 180 };
-    const previous = plans[plans.length - 1];
     if (previous && plan.u - previous.u < flexiFoldSpacing(previous, plan, options.clearance)) {
       return { code: "tooClose", joint: index + 1, value: flexiFoldSpacing(previous, plan, options.clearance) };
     }
@@ -713,19 +854,27 @@ export function articulateSolid(runtime: ManifoldToplevel, body: ManifoldSolid, 
     const high = bounds.max[2] + 1;
     const far = 4 * Math.hypot(length, width, high - low) + 20;
     const fold = options.bend === "fold";
-    let count = options.joints ?? (fold ? automaticFoldJoints(length) : automaticFlexiJoints(length, width, options.clearance, options.swing));
+    const customPositions = options.positions && options.positions.length > 0 ? options.positions : null;
+    let count = customPositions
+      ? customPositions.length
+      : (options.joints ?? (fold ? automaticFoldJoints(length) : automaticFlexiJoints(length, width, options.clearance, options.swing)));
     let plans: FlexiJointPlan[] | FlexiFoldPlan[] | FlexiError;
     // As many joints as suit the body but one of which cuts a link apart: fewer may all stand where none does.
     let apart: FlexiJointPlan[] | null = null;
     for (;;) {
-      const positions = flexiJointPositions(bounds.min[0], bounds.max[0], count, options.start, options.end);
-      if (positions.some((u) => u <= bounds.min[0] + 1 || u >= bounds.max[0] - 1) || positions.some((u, index) => index > 0 && u <= positions[index - 1])) {
+      const positions = customPositions
+        ? customPositions.map((offset) => bounds.min[0] + offset)
+        : flexiJointPositions(bounds.min[0], bounds.max[0], count, options.start, options.end);
+      if (
+        positions.some((u) => u <= bounds.min[0] + 1 || u >= bounds.max[0] - 1)
+        || (!customPositions && positions.some((u, index) => index > 0 && u <= positions[index - 1]))
+      ) {
         return { error: { code: "tooShort" } };
       }
       plans = fold ? planFolds(runtime, local, positions, options, created) : planJoints(runtime, local, positions, options, low, high, far, created);
       const cutsApart = !fold && !("code" in plans) && (plans as FlexiJointPlan[]).some((plan) => plan.apart);
       if (cutsApart) apart ??= plans as FlexiJointPlan[];
-      if (options.joints !== undefined || count <= 1) break;
+      if (customPositions || options.joints !== undefined || count <= 1) break;
       if (!cutsApart && (!("code" in plans) || (plans.code !== "tooClose" && !(fold && plans.code === "tooShort") && !apart))) break;
       count -= 1;
     }
@@ -793,9 +942,156 @@ function positionsOf(mesh: ReturnType<ManifoldSolid["getMesh"]>) {
   return positions;
 }
 
+export type FlexiExtent = {
+  x: number;
+  y: number;
+  z: number;
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+  minZ: number;
+  maxZ: number;
+};
+
+export function flexiExtentFromBounds(bounds: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number }): FlexiExtent {
+  return {
+    x: bounds.maxX - bounds.minX,
+    y: bounds.maxY - bounds.minY,
+    z: bounds.maxZ - bounds.minZ,
+    minX: bounds.minX,
+    maxX: bounds.maxX,
+    minY: bounds.minY,
+    maxY: bounds.maxY,
+    minZ: bounds.minZ,
+    maxZ: bounds.maxZ,
+  };
+}
+
+export type FlexiPreviewJointMark = {
+  number: number;
+  index: number;
+  point: [number, number, number];
+  position: number;
+  offsetMm: number;
+  error: boolean;
+};
+
+/**
+ * Parallel cut-plane previews and numbered marks for the Flexi tool from a pre-measured extent.
+ * Runs in O(joints) without touching mesh vertices: all planes share the same cross-section reach and only shift
+ * their centre along the cut axis.
+ */
+export function buildFlexiPreview(
+  extent: FlexiExtent,
+  settings: {
+    axis: "auto" | FlexiAxis;
+    placement: "even" | "ends" | "custom";
+    joints: number;
+    start: number;
+    end: number;
+    positions: readonly number[];
+    errorJoint?: number | null;
+  },
+): {
+  axis: FlexiAxis;
+  startCoord: number;
+  endCoord: number;
+  length: number;
+  offsets: number[];
+  planes: ModelSplitPlane[];
+  jointMarks: FlexiPreviewJointMark[];
+} | null {
+  const axis: FlexiAxis = settings.axis === "auto" ? (extent.x >= extent.z ? "x" : "z") : settings.axis;
+  const length = axis === "x" ? extent.x : extent.z;
+  if (!(length > 0)) return null;
+  const startCoord = axis === "x" ? extent.minX : extent.minZ;
+  const endCoord = axis === "x" ? extent.maxX : extent.maxZ;
+  const endMax = Math.max(1, Math.floor(length / 2));
+  const offsets = settings.placement === "custom"
+    ? flexiFitCustomPositions(settings.positions, length)
+    : settings.placement === "ends"
+      ? flexiSpreadPositions(length, settings.joints, Math.min(settings.start, endMax), Math.min(settings.end, endMax))
+      : flexiSpreadPositions(length, settings.joints);
+  if (!offsets.length) return null;
+  const normal: [number, number, number] = axis === "x" ? [1, 0, 0] : [0, 0, 1];
+  const midX = (extent.minX + extent.maxX) / 2;
+  const midY = (extent.minY + extent.maxY) / 2;
+  const midZ = (extent.minZ + extent.maxZ) / 2;
+  const size = Math.max(10, Math.hypot(extent.x, extent.y, extent.z) * 1.1);
+  // All joint planes are parallel along `axis`, so their cross-section reach is computed once and only the centre shifts.
+  const basePreview = splitPlanePreviewForBounds(extent, axis, startCoord);
+  const topOffsetX = basePreview.v[0] * (basePreview.height / 2);
+  const topOffsetY = basePreview.v[1] * (basePreview.height / 2);
+  const topOffsetZ = basePreview.v[2] * (basePreview.height / 2);
+  const planes: ModelSplitPlane[] = [];
+  const jointMarks: FlexiPreviewJointMark[] = [];
+  for (let index = 0; index < offsets.length; index += 1) {
+    const offset = offsets[index];
+    const worldPos = startCoord + offset;
+    const cleanPos = Math.abs(worldPos) < 1e-9 ? 0 : worldPos;
+    const origin: [number, number, number] = axis === "x" ? [worldPos, midY, midZ] : [midX, midY, worldPos];
+    const center: [number, number, number] = axis === "x"
+      ? [cleanPos, basePreview.center[1], basePreview.center[2]]
+      : [basePreview.center[0], basePreview.center[1], cleanPos];
+    const preview = { ...basePreview, center };
+    planes.push({
+      axis,
+      rotation: NO_SPLIT_ROTATION,
+      normal,
+      origin,
+      position: worldPos,
+      min: startCoord,
+      max: endCoord,
+      size,
+      preview,
+      fixed: true,
+    });
+    jointMarks.push({
+      number: index + 1,
+      index,
+      point: [center[0] + topOffsetX, center[1] + topOffsetY, center[2] + topOffsetZ],
+      position: worldPos,
+      offsetMm: offset,
+      error: settings.errorJoint === index + 1,
+    });
+  }
+  return { axis, startCoord, endCoord, length, offsets, planes, jointMarks };
+}
+
+/**
+ * World bounding box of the joined body after holes are subtracted, matching the exact solid `articulateShapes` cuts.
+ * Called once per target change off-thread when targets include holes so preview marks match where joints are built.
+ */
+export async function flexiBodyBounds(targets: readonly WorkplaneShape[]): Promise<FlexiExtent | null> {
+  const shown = targets.filter((shape) => !shape.hidden);
+  const solids = shown.filter((shape) => !shape.hole && !isNonSolidShape(shape));
+  if (!solids.length) return null;
+  const created: ManifoldSolid[] = [];
+  try {
+    const runtime = await getManifoldRuntime();
+    const body = targetsToManifoldSolid(runtime, shown, created);
+    if (!body) return null;
+    const box = body.boundingBox();
+    return flexiExtentFromBounds({
+      minX: box.min[0],
+      maxX: box.max[0],
+      minY: box.min[1],
+      maxY: box.max[1],
+      minZ: box.min[2],
+      maxZ: box.max[2],
+    });
+  } catch (error) {
+    noteManifoldFault(error);
+    return null;
+  } finally {
+    Array.from(new Set(created)).forEach(disposeManifold);
+  }
+}
+
 export type FlexiShapesResult =
   | { links: WorkplaneShape[]; joints: number; swing: number; axis: FlexiAxis; bend: FlexiBend }
-  | { links: null; error: string };
+  | { links: null; error: string; errorJoint?: number };
 
 /**
  * The selected bodies made into links: the solids joined, the holes among them cut away, then cut into links with joints
@@ -815,7 +1111,10 @@ export async function articulateShapes(targets: readonly WorkplaneShape[], given
       return { links: null, error: flexiErrorMessage({ code: "notClosed" }, workspace) };
     }
     const result = articulateSolid(runtime, body, given);
-    if ("error" in result) return { links: null, error: flexiErrorMessage(result.error, workspace) };
+    if ("error" in result) {
+      const errorJoint = "joint" in result.error && result.error.code !== "empty" ? result.error.joint : undefined;
+      return { links: null, error: flexiErrorMessage(result.error, workspace), errorJoint };
+    }
     created.push(...result.links);
     const source = solids[0];
     const links: WorkplaneShape[] = [];

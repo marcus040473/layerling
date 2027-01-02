@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Flexi joints: put every joint where you want it",
+      "de": "Flexi-Gelenke: jedes Gelenk dorthin, wo du es willst",
+      "da": "Flexi-led: sæt hvert led, hvor du vil have det"
+    },
+    "body": {
+      "en": "While the Flexi joints window is open, numbered marks on the body now show where each joint will sit. Drag a mark along the body to move its joint, or choose “One by one” and type the distances. You can add joints, remove them or spread them evenly again. If a joint does not fit, its mark turns red.",
+      "de": "Solange das Fenster der Flexi-Gelenke offen ist, zeigen jetzt nummerierte Marken am Körper, wo jedes Gelenk sitzen wird. Ziehe eine Marke am Körper entlang, um ihr Gelenk zu verschieben, oder wähle „Einzeln“ und gib die Abstände ein. Du kannst Gelenke hinzufügen, entfernen oder wieder gleichmäßig verteilen. Passt ein Gelenk nicht, wird seine Marke rot.",
+      "da": "Mens vinduet Flexi-led er åbent, viser nummererede mærker på emnet nu, hvor hvert led kommer til at sidde. Træk et mærke langs emnet for at flytte leddet, eller vælg “Ét ad gangen” og skriv afstandene. Du kan tilføje led, fjerne dem eller fordele dem jævnt igen. Passer et led ikke, bliver dets mærke rødt."
+    },
+    "guide": {
+      "section": "flexi"
+    }
+  },
+  {
+    "title": {
       "en": "Favourites: now also magnet pocket, thread insert and drilling jig",
       "de": "Favoriten: jetzt auch Magnet-Tasche, Gewindeeinsatz und Bohrschablone",
       "da": "Favoritter: nu også magnetlomme, gevindindsats og boreskabelon"

@@ -493,7 +493,9 @@ PDF 会按其页面标明的尺寸读入，因此扫描一张用笔描出工具�
 
 ![被切成多节的长条，每个切口处都有一个关节。](shot:flexi-joints)
 
-选中实体（多个部件会合并，其中的孔会被减去），点击 {{ui:editor.tool.flexi}}。在窗口中设置沿哪一边切分（{{ui:flexi.axis.auto}} 取较长的一边）、{{ui:flexi.joints}} 的数量、{{ui:flexi.clearance}}（一般 0.4 mm 即可）以及 {{ui:flexi.swing}} 的角度。关节大小会按实体自动确定；取消 {{ui:flexi.autoSize}} 后可自己填写 {{ui:flexi.size}}。取消 {{ui:flexi.evenLinks}} 后可以设定第一个关节离起点、最后一个离终点的距离，比如让头部保持为一整块。关节所在处，实体至少应约 6 mm 高、12 mm 宽；放不下时，窗口会告诉你是哪一个。
+选中实体（多个部件会合并，其中的孔会被减去），点击 {{ui:editor.tool.flexi}}。在窗口中设置沿哪一边切分（{{ui:flexi.axis.auto}} 取较长的一边）、{{ui:flexi.joints}} 的数量、{{ui:flexi.clearance}}（一般 0.4 mm 即可）以及 {{ui:flexi.swing}} 的角度。关节大小会按实体自动确定；取消 {{ui:flexi.autoSize}} 后可自己填写 {{ui:flexi.size}}。在 {{ui:flexi.placement}} 下可选择 {{ui:flexi.placement.even}}、{{ui:flexi.placement.ends}}（设定第一个关节离起点、最后一个离终点的距离，比如让头部保持为一整块），或选择 {{ui:flexi.placement.custom}}，为每个关节单独设定离起点的距离。关节所在处，实体至少应约 6 mm 高、12 mm 宽；放不下时，窗口会告诉你是哪一个。
+
+窗口打开时，实体上会显示带编号标记的半透明切面，标出每个关节的位置。在 3D 视图中沿实体拖动任意标记即可直接移动该关节；拖动会自动切换到 {{ui:flexi.placement.custom}}，并按吸附网格对齐（按住 Alt 键可精细移动），不会越过相邻关节或移出实体。在列表中还可以用 {{ui:flexi.addJoint}} 在最长的一节中间新增关节、移除某个关节，或用 {{ui:flexi.spreadEvenly}} 重新等距排布。应用时若有某个关节放不下，其标记会变为红色，直到更改设置。
 
 把 {{ui:flexi.bend}} 设为 {{ui:flexi.bend.fold}} 后，各节改为上下翻折，就像柔性钥匙扣、彩蛋或手环上的条带。每个切口会变成一个平躺着横穿实体、位于一半高度的铰链：三个或五个并排的铰节，轮流属于两侧的两节，其中一节的每个铰节上都有一个 45° 的锥体，伸进另一节相邻的铰节里。铰节旁边的切口从侧面看是一个 V 形，张开的角度由 {{ui:flexi.fold}} 决定。铰链的尺寸取自实体的高度，因此这里不需要设置关节大小；放铰链的位置实体至少应高 3.5 毫米（5 毫米以上更牢固）、宽约 12 毫米。
 

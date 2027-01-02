@@ -493,7 +493,9 @@ PDF 會依其頁面標明的尺寸讀入，因此掃描一張用筆描出工具�
 
 ![被切成多節的長條，每個切口處都有一個關節。](shot:flexi-joints)
 
-選取實體（多個部件會合併，其中的孔會被減去），按下 {{ui:editor.tool.flexi}}。在視窗中設定沿哪一邊切分（{{ui:flexi.axis.auto}} 取較長的一邊）、{{ui:flexi.joints}} 的數量、{{ui:flexi.clearance}}（一般 0.4 mm 即可）以及 {{ui:flexi.swing}} 的角度。關節大小會依實體自動決定；取消 {{ui:flexi.autoSize}} 後可自己填寫 {{ui:flexi.size}}。取消 {{ui:flexi.evenLinks}} 後可以設定第一個關節離起點、最後一個離終點的距離，例如讓頭部保持為一整塊。關節所在處，實體至少應約 6 mm 高、12 mm 寬；放不下時，視窗會告訴你是哪一個。
+選取實體（多個部件會合併，其中的孔會被減去），按下 {{ui:editor.tool.flexi}}。在視窗中設定沿哪一邊切分（{{ui:flexi.axis.auto}} 取較長的一邊）、{{ui:flexi.joints}} 的數量、{{ui:flexi.clearance}}（一般 0.4 mm 即可）以及 {{ui:flexi.swing}} 的角度。關節大小會依實體自動決定；取消 {{ui:flexi.autoSize}} 後可自己填寫 {{ui:flexi.size}}。在 {{ui:flexi.placement}} 下可選擇 {{ui:flexi.placement.even}}、{{ui:flexi.placement.ends}}（設定第一個關節離起點、最後一個離終點的距離，例如讓頭部保持為一整塊），或選擇 {{ui:flexi.placement.custom}}，為每個關節單獨設定離起點的距離。關節所在處，實體至少應約 6 mm 高、12 mm 寬；放不下時，視窗會告訴你是哪一個。
+
+視窗開啟時，實體上會顯示帶編號標記的半透明切面，標出每個關節的位置。在 3D 檢視中沿實體拖曳任意標記即可直接移動該關節；拖曳會自動切換為 {{ui:flexi.placement.custom}}，並依吸附格線對齊（按住 Alt 鍵可精細移動），不會越過相鄰關節或移出實體。在列表中還可用 {{ui:flexi.addJoint}} 在最長的一節中間新增關節、移除某個關節，或用 {{ui:flexi.spreadEvenly}} 重新等距排布。套用時若有某個關節放不下，其標記會變為紅色，直到更改設定。
 
 把 {{ui:flexi.bend}} 設為 {{ui:flexi.bend.fold}} 後，各節改為上下翻折，就像柔性鑰匙圈、彩蛋或手環上的條帶。每個切口會變成一個平躺著橫穿物件、位於一半高度的鉸鏈：三個或五個並排的鉸節，輪流屬於兩側的兩節，其中一節的每個鉸節上都有一個 45° 的錐體，伸進另一節相鄰的鉸節裡。鉸節旁邊的切口從側面看是一個 V 形，張開的角度由 {{ui:flexi.fold}} 決定。鉸鏈的尺寸取自物件的高度，因此這裡不需要設定關節大小；放鉸鏈的位置物件至少應高 3.5 公釐（5 公釐以上更牢固）、寬約 12 公釐。
 
