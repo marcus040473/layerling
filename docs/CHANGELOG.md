@@ -24,6 +24,8 @@ code still carries it - so a lower number further down is older, not newer.
 - **Bodies wrapped around a cylinder, then rounded, hollowed or offset:** Turned, they line up, snap and measure by what you see.
 - **Inches, feet, metres and studs:** The mouse wheel and arrow keys no longer get stuck on fine steps or jump across a short range, thin measures such as layer heights show enough digits, and the straight ruler, the printer's size on the plate and the section's file name use your unit. Fractions show in more places.
 - **SVG files with sizes in inches, centimetres or millimetres but no viewBox:** Tool inserts and light letters come out at their true size.
+- **Large designs:** With thousands of objects, selecting everything, moving a selection, arranging on plates, undoing a large copy and writing a 3MF in several colours are several times faster. A selection frame over a large import no longer makes the page wait.
+- **STL with one loose hole through two touching bodies:** The seam between them no longer keeps a double wall inside or open edges at the rim.
 - **Keyboard focus:** With folded toolbar groups, or the library opened from the favourites, closing a window puts the focus back on the button you can see.
 
 - **Favourites: magnet pocket, thread insert and drilling jig too (Discussion #2963, reported by uggyuggy):** These three cards of the shape library open a tool instead of adding a shape and could not be favourites. Right click or a long press now adds them like any shape, also while the selection does not fit; they stand in the favourites bar and in the library's Favourites section, greyed out with the reason when the tool needs another selection.
