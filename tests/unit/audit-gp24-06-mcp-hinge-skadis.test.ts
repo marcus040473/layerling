@@ -167,6 +167,8 @@ describe("Audit gp24-06: MCP update_object for hinge and skadis (plus bearing/br
     // With the insert go its wall, its height and the notches in the box only, so that none of them comes back unasked.
     const gripped = applySkadisMcp(tray, { skadisNotchLeft: true, skadisNotchBoxOnly: true, skadisDividerHeight: 20 });
     expect(gripped.skadisNotchBoxOnly).toBe(true);
+    // The older switch sent as off next to the new one is not stored either.
+    expect(applySkadisMcp({ ...bin, skadisDividerInsert: true }, { skadisInsert: true, skadisDividerInsert: false })).toMatchObject({ skadisInsert: true, skadisDividerInsert: undefined });
     const gone = applySkadisMcp(gripped, { skadisInsert: false });
     expect([gone.skadisNotchBoxOnly, gone.skadisDividerThickness, gone.skadisDividerHeight]).toEqual([undefined, undefined, undefined]);
     expect(applySkadisMcp({ ...bin, skadisNotchBoxOnly: true }, { skadisDividersX: 0 }).skadisNotchBoxOnly).toBeUndefined();

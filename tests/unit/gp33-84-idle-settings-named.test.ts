@@ -91,6 +91,9 @@ describe("gp33-84: a setting without effect is named in the answer", () => {
     await act(async () => root?.unmount());
     expect((await ask("create_shape", { ...plain, skadisNotchLeft: undefined })).data!.note).toMatch(/^skadisNotchBoxOnly had no effect/);
     await act(async () => root?.unmount());
+    // A body that carries its size in `size` alone has room all the same.
+    const sizeOnly = { id: "s", kind: "skadis", name: "s", size: 80, height: 60, x: 0, z: 0, skadisPart: "bin", skadisInsert: true, skadisNotchLeft: true, skadisNotchBoxOnly: true } as unknown as WorkplaneShape;
+    expect(idleSettingNote("update_object", { skadisInsert: true, skadisNotchBoxOnly: true }, { object: { id: "s" } }, [sizeOnly]) ?? "").not.toMatch(/had no effect/);
     expect((await ask("create_shape", { ...plain, width: 7 })).data!.note).toMatch(/skadisInsert had no effect/);
   });
 

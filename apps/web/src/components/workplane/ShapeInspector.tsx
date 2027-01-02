@@ -3737,7 +3737,7 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
     label: t("prop.skadisDividerInsert"),
     value: loose,
     hint: loose && !divided && !plan ? t("skadis.insertNoRoom") : t(divided ? "skadis.dividerInsertHint" : "skadis.insertHint", { play }),
-    onChange: (value) => onUpdate({ skadisInsert: value ? true : undefined, skadisDividerInsert: undefined }),
+    onChange: (value) => onUpdate({ skadisInsert: value ? true : undefined, skadisDividerInsert: undefined, ...(value ? {} : { skadisNotchBoxOnly: undefined }) }),
   };
   // Without dividers only the insert is offered, and with it its wall and its height.
   if (!divided && !loose) return [...rows, insertRow];

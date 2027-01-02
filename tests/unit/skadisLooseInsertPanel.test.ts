@@ -68,6 +68,8 @@ describe("Nordic Box loose insert in the panel (Discussion #3354)", () => {
     expect(loose.has("prop.skadisInsertHeight")).toBe(true);
     expect(loose.has("prop.skadisDividerThickness")).toBe(false);
     expect(loose.press("prop.skadisDividerInsert")).toEqual({ skadisInsert: undefined, skadisDividerInsert: undefined });
+    // Switched off, it takes the notch in the box only along, which would come back unseen with the next insert.
+    expect(panel({ skadisInsert: true, skadisNotchLeft: true, skadisNotchBoxOnly: true }).press("prop.skadisDividerInsert")).toHaveProperty("skadisNotchBoxOnly", undefined);
     // With dividers the same two settings are theirs; the older switch shows as on with them, and as off without.
     expect(panel({ skadisInsert: true, skadisDividersX: 1 }).has("prop.skadisDividerThickness")).toBe(true);
     expect(panel({ skadisDividerInsert: true, skadisDividersX: 1 }).press("prop.skadisDividerInsert").skadisInsert).toBeUndefined();

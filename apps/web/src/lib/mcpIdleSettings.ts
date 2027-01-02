@@ -245,13 +245,15 @@ export function idleSettingNote(action: string, params: Record<string, unknown>,
         notes.push(`${wrongKind.join(", ")} had no effect: they do not apply to ${kind}.`);
       }
     }
-    if (params.skadisDividerInsert === true && shape?.kind === "skadis" && !skadisDividerPlan(shape)) {
+    // A body may carry its size in `size` alone.
+    const skadis = shape?.kind === "skadis" ? { ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) } : null;
+    if (params.skadisDividerInsert === true && skadis && !skadisDividerPlan(skadis)) {
       notes.push("skadisDividerInsert had no effect: the insert is made of the dividers of a Nordic Box (skadisPart bin with skadisDividersX or skadisDividersZ; skadisInsert makes one without dividers), and this one has none, or no room for them.");
     }
-    if (params.skadisInsert === true && shape?.kind === "skadis" && !skadisDividerPlan(shape)?.insert) {
+    if (params.skadisInsert === true && skadis && !skadisDividerPlan(skadis)?.insert) {
       notes.push("skadisInsert had no effect: it needs a Nordic Box (skadisPart bin) with room for the insert and its dividers.");
     }
-    if (params.skadisNotchBoxOnly === true && shape?.kind === "skadis" && (!skadisDividerPlan(shape)?.insert || skadisNotches(shape).length === 0)) {
+    if (params.skadisNotchBoxOnly === true && skadis && (!skadisDividerPlan(skadis)?.insert || skadisNotches(skadis).length === 0)) {
       notes.push("skadisNotchBoxOnly had no effect: it needs a Nordic Box with a loose insert (skadisInsert) and a grip notch (skadisNotchLeft, skadisNotchFront or skadisNotchRight).");
     }
     if (shape?.kind === "shelfConnector" && params.shelfConnectorCountersinkInside === true) {

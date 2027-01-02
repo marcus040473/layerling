@@ -1242,7 +1242,7 @@ export function mcpSkadisUpdatePatch(target: WorkplaneShape, patch: Partial<Work
     // Either switch takes a loose insert away, whichever of them made it; off is not stored, as in the inspector.
     const off = params.skadisInsert === false || (params.skadisDividerInsert === false && params.skadisInsert !== true);
     if (off) clearIfPresent("skadisInsert");
-    if (dx + dz === 0 || (off && params.skadisDividerInsert !== true)) clearIfPresent("skadisDividerInsert");
+    if (dx + dz === 0 || params.skadisDividerInsert === false || (off && params.skadisDividerInsert !== true)) clearIfPresent("skadisDividerInsert");
     // An insert without dividers keeps the thickness and the height, which are its wall's (Discussion #3354); the notches
     // in the box only go with the insert.
     const loose = skadisHasInsert({ ...target, ...patch, ...out, skadisPart: part });
