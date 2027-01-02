@@ -7028,7 +7028,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.revolveSmoothnessStandard": "Standard",
   "prop.revolveSmoothnessFine": "Fin",
   "prop.revolveSmoothnessExtraFine": "Meget fin",
-  "prop.revolveSmoothnessHint": "Hvor fint de runde flader deles i facetter. Finere skjuler facetterne på et stort rundt legeme, men giver flere trekanter og et langsommere design.",
+  "prop.revolveSmoothnessHint": "Hvor fint buede flader deles i facetter. Finere skjuler facetterne på et stort buet legeme, men giver flere trekanter og et langsommere design.",
   "prop.steps": "Trin",
   "prop.torusSides": "Ringsider",
   "prop.torusSteps": "Rørtrin",

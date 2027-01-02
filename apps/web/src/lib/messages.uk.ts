@@ -7158,7 +7158,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.revolveSmoothnessStandard": "Стандартна",
   "prop.revolveSmoothnessFine": "Висока",
   "prop.revolveSmoothnessExtraFine": "Дуже висока",
-  "prop.revolveSmoothnessHint": "Наскільки дрібно круглі грані поділено на пласкі ділянки. Вища гладкість приховує їх на великому круглому тілі, але дає більше трикутників і сповільнює проєкт.",
+  "prop.revolveSmoothnessHint": "Наскільки дрібно вигнуті грані поділено на пласкі ділянки. Вища гладкість приховує їх на великому вигнутому тілі, але дає більше трикутників і сповільнює проєкт.",
   "prop.steps": "Кроки",
   "prop.torusSides": "Сторони кільця",
   "prop.torusSteps": "Кроки трубки",

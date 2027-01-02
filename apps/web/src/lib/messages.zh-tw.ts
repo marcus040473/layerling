@@ -6563,7 +6563,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "prop.revolveSmoothnessStandard": "標準",
   "prop.revolveSmoothnessFine": "精細",
   "prop.revolveSmoothnessExtraFine": "超精細",
-  "prop.revolveSmoothnessHint": "圓面被分成小平面的精細程度。更精細可在大型圓形實體上隱藏稜面，但會產生更多三角形，設計也更慢。",
+  "prop.revolveSmoothnessHint": "曲面被分成小平面的精細程度。更精細可在大型曲面實體上隱藏稜面，但會產生更多三角形，設計也更慢。",
   "prop.steps": "步數",
   "prop.torusSides": "環向邊數",
   "prop.torusSteps": "管向步數",

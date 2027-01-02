@@ -6595,7 +6595,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.revolveSmoothnessStandard": "표준",
   "prop.revolveSmoothnessFine": "고품질",
   "prop.revolveSmoothnessExtraFine": "초고품질",
-  "prop.revolveSmoothnessHint": "둥근 면을 얼마나 촘촘한 면 조각으로 나눌지 정합니다. 높일수록 큰 원형 바디의 각진 면이 보이지 않게 되지만, 삼각형 수가 늘어나 디자인 처리 속도가 느려집니다.",
+  "prop.revolveSmoothnessHint": "곡면을 얼마나 세밀한 면으로 나눌지 정합니다. 더 세밀할수록 큰 곡면 몸체의 각진 면을 숨기지만 삼각형이 늘어나 설계가 느려집니다.",
   "prop.steps": "단계 수",
   "prop.torusSides": "링 면 수",
   "prop.torusSteps": "파이프 분할 수",

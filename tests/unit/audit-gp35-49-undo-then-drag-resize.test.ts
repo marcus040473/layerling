@@ -54,7 +54,7 @@ describe("audit gp35-49: Undo then drag-resize runs thread recut, keep-parts reb
         gridfinityLabelsTooLow: () => false,
         gridfinityWallLabelsTooLow: () => false,
         createLocalId: (p: string) => p,
-        rebuildGroupFromParts: () => undefined,
+        rebuildGroupFromParts: () => undefined, rebuildSketchSmoothnessBody: async () => null, setSketchSmoothnessRef: { current: null },
       },
       platedGroup(20, { groupResize: "keepParts" }),
     );

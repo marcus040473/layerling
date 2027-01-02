@@ -6595,7 +6595,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.revolveSmoothnessStandard": "Standart",
   "prop.revolveSmoothnessFine": "İnce",
   "prop.revolveSmoothnessExtraFine": "Çok ince",
-  "prop.revolveSmoothnessHint": "Yuvarlak yüzeylerin ne kadar ince yüzeyciklere bölüneceği. Daha ince ayar büyük yuvarlak gövdelerde fasetleri gizler, ancak daha fazla üçgen üretir ve tasarımı yavaşlatır.",
+  "prop.revolveSmoothnessHint": "Kavisli yüzeylerin ne kadar ince yüzeyciklere bölüneceği. Daha ince ayar büyük kavisli gövdelerde fasetleri gizler, ancak daha fazla üçgen üretir ve tasarımı yavaşlatır.",
   "prop.steps": "Adımlar",
   "prop.torusSides": "Halka kenarları",
   "prop.torusSteps": "Boru adımları",

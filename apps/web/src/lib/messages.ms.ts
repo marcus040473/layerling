@@ -6595,7 +6595,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.revolveSmoothnessStandard": "Standard",
   "prop.revolveSmoothnessFine": "Halus",
   "prop.revolveSmoothnessExtraFine": "Sangat halus",
-  "prop.revolveSmoothnessHint": "Tahap kehalusan permukaan bulat dibahagikan kepada faset. Tetapan lebih halus menyamarkan faset pada badan bulat yang besar, tetapi menghasilkan lebih banyak segi tiga dan reka bentuk menjadi lebih perlahan.",
+  "prop.revolveSmoothnessHint": "Seberapa halus permukaan melengkung dipotong kepada faset. Lebih halus menyembunyikan faset pada badan melengkung besar, tetapi menghasilkan lebih banyak segi tiga dan reka bentuk lebih perlahan.",
   "prop.steps": "Langkah",
   "prop.torusSides": "Sisi gelang",
   "prop.torusSteps": "Langkah tiub",

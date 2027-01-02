@@ -6913,7 +6913,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.revolveSmoothnessStandard": "Standardní",
   "prop.revolveSmoothnessFine": "Jemná",
   "prop.revolveSmoothnessExtraFine": "Velmi jemná",
-  "prop.revolveSmoothnessHint": "Jak jemně se kulaté plochy dělí na fazety. Jemnější skryje fazety na velkém kulatém tělese, ale dá více trojúhelníků a pomalejší návrh.",
+  "prop.revolveSmoothnessHint": "Jak jemně se zakřivené plochy dělí na fazety. Jemnější skryje fazety na velkém zakřiveném tělese, ale dá více trojúhelníků a pomalejší návrh.",
   "prop.steps": "Počet stupňů",
   "prop.teeth": "Počet zubů",
   "prop.helixAngle": "Úhel šroubovice",

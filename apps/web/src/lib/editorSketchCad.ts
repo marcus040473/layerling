@@ -29,7 +29,8 @@ import type { ManifoldToplevel } from "manifold-3d";
 import type { CadModifierDeflection } from "@/lib/cadModifierTypes";
 import { SKETCH_EDGE_FAILED, SKETCH_INSET_UNSUPPORTED, SKETCH_STROKE_UNSUPPORTED, type SketchCadBuildResponse, type SketchPrism } from "@/lib/sketchCadTypes";
 import { insetSketchProfile } from "@/lib/faceTool";
-import type { SketchInset, SketchOperation, SketchProfile, SketchRevolveSettings, SketchStroke, WorkplaneShape } from "@/types/layerling";
+import { normalizeSketchSmoothness } from "@/lib/sketchCadDeflection";
+import type { SketchInset, SketchOperation, SketchProfile, SketchRevolveSettings, SketchSmoothness, SketchStroke, WorkplaneShape } from "@/types/layerling";
 import { MIN_SHAPE_DIMENSION, cleanModelDimension, getManifoldRuntime, meshForShape, shapePlacementOf } from "@/lib/editorMeshCore";
 
 export function emptySketchProfile(): SketchProfile {
@@ -313,15 +314,16 @@ export function sketchRebuildSnap(profile: SketchProfile, existing: WorkplaneSha
   return { x, y, z };
 }
 
-export async function cadShapeFromSketchProfile(profile: SketchProfile, height: number, existing?: WorkplaneShape | null, signal?: AbortSignal) {
+export async function cadShapeFromSketchProfile(profile: SketchProfile, height: number, existing?: WorkplaneShape | null, signal?: AbortSignal, smoothness: SketchSmoothness | undefined = existing?.sketchSmoothness) {
   if (signal?.aborted) throw sketchAbortError();
   const safeHeight = Math.max(MIN_SHAPE_DIMENSION, height);
+  const resolvedSmoothness = normalizeSketchSmoothness(smoothness);
   // A silhouette leaves its holes out first, so its outer line runs round the outside only (#197).
   const buildProfile = profile.silhouette ? silhouetteSketchProfile(profile) : profile;
   // A cutting edge (#982) is chamfered onto whatever the stroke is built as, the kernel's own outline or the straight pieces.
   const topChamfer = strokeEdgeChamfer(builtSketchStroke(profile), safeHeight);
   const buildOnWorker = (build: SketchProfile, stroke?: SketchStroke, inset?: SketchInset) =>
-    requestSketchCad({ type: "build", profile: cloneSketchProfile(build), height: safeHeight, ...(stroke ? { stroke } : {}), ...(inset ? { inset } : {}), ...(topChamfer > 0 ? { topChamfer } : {}) }, SKETCH_CAD_TIMEOUT_MS, signal);
+    requestSketchCad({ type: "build", profile: cloneSketchProfile(build), height: safeHeight, ...(stroke ? { stroke } : {}), ...(inset ? { inset } : {}), ...(topChamfer > 0 ? { topChamfer } : {}), ...(resolvedSmoothness ? { smoothness: resolvedSmoothness } : {}) }, resolvedSmoothness ? SKETCH_SWEEP_TIMEOUT_MS : SKETCH_CAD_TIMEOUT_MS, signal);
   // An icon tag layer laid in flush (#215): the layer above lies in a pocket in its top, which the 2D kernel builds as a mesh.
   // Text on an icon tag's back (tagBack.ts) is cut, or filled, the same way.
   const flushed = profile.flush?.pocket || profile.back ? flushSketchSolid(await getManifoldRuntime(), profile, safeHeight) : null;
@@ -401,13 +403,13 @@ export async function cadShapeFromSketchProfile(profile: SketchProfile, height: 
   if (stepped) {
     const mesh = shapeFromCadMesh(sketchMeshReference(source, existing), stepped.positions, new Float32Array(0), stepped.indices, "", undefined, sketchRebuildSnap(profile, existing, safeHeight));
     if (!mesh) throw new Error(t("sketch.edgeFailed"));
-    return withExtrudeDeformsKept({ ...mesh, cadBrep: undefined, cadBrepFrame: undefined, cadMeshDeflection: undefined, sketchProfile: cloneSketchProfile(profile), sketchOperation: "extrude" as const, sketchPose: undefined }, existing);
+    return withExtrudeDeformsKept({ ...mesh, cadBrep: undefined, cadBrepFrame: undefined, cadMeshDeflection: undefined, sketchProfile: cloneSketchProfile(profile), sketchOperation: "extrude" as const, sketchSmoothness: undefined, sketchPose: undefined }, existing);
   }
   if (!response || response.type === "error") throw new Error(response?.message ?? t("sketch.strokeEmpty"));
   const shape = shapeFromCadMesh(sketchMeshReference(source, existing), response.positions, response.normals, response.indices, response.brep, response.deflection ?? SKETCH_CAD_DEFLECTION, sketchRebuildSnap(profile, existing, safeHeight));
   if (!shape) throw new Error(t("sketch.solidEmpty"));
   // Built in the sketch's own coordinates, not baked where a body stands: no pose to keep.
-  return withExtrudeDeformsKept({ ...shape, sketchProfile: cloneSketchProfile(profile), sketchOperation: "extrude" as const, sketchPose: undefined }, existing);
+  return withExtrudeDeformsKept({ ...shape, sketchProfile: cloneSketchProfile(profile), sketchOperation: "extrude" as const, sketchSmoothness: resolvedSmoothness, sketchPose: undefined }, existing);
 }
 
 /**
@@ -473,8 +475,9 @@ const SWEEP_PROBLEM_MESSAGES: Record<SweepProblem, MessageKey> = {
  * line the path. An exact CAD body like an extruded one, so Fillet, Chamfer and the STEP export work.
  * Throws with a sentence for what is missing or what the kernel cannot sweep.
  */
-export async function cadShapeFromSketchSweep(profile: SketchProfile, existing?: WorkplaneShape | null, signal?: AbortSignal) {
+export async function cadShapeFromSketchSweep(profile: SketchProfile, existing?: WorkplaneShape | null, signal?: AbortSignal, smoothness: SketchSmoothness | undefined = existing?.sketchSmoothness) {
   if (signal?.aborted) throw sketchAbortError();
+  const resolvedSmoothness = normalizeSketchSmoothness(smoothness);
   const planned = sweepPlan(profile);
   if ("problem" in planned) {
     throw new Error(
@@ -483,7 +486,7 @@ export async function cadShapeFromSketchSweep(profile: SketchProfile, existing?:
         : t(SWEEP_PROBLEM_MESSAGES[planned.problem]),
     );
   }
-  const response = await requestSketchCad({ type: "build", profile: cloneSketchProfile(profile), height: MIN_SHAPE_DIMENSION, sweep: true }, SKETCH_SWEEP_TIMEOUT_MS, signal);
+  const response = await requestSketchCad({ type: "build", profile: cloneSketchProfile(profile), height: MIN_SHAPE_DIMENSION, sweep: true, ...(resolvedSmoothness ? { smoothness: resolvedSmoothness } : {}) }, SKETCH_SWEEP_TIMEOUT_MS, signal);
   if (response.type === "error") throw new Error(isProgramLoadErrorMessage(response.message) ? response.message : t("sketch.sweepFailed"));
   const source = canonicalizeShape({
     ...(existing ?? {
@@ -508,7 +511,7 @@ export async function cadShapeFromSketchSweep(profile: SketchProfile, existing?:
   });
   const shape = shapeFromCadMesh(sketchMeshReference(source, existing), response.positions, response.normals, response.indices, response.brep, response.deflection ?? SKETCH_CAD_DEFLECTION, sketchRebuildSnap(profile, existing, undefined, true));
   if (!shape) throw new Error(t("sketch.sweepFailed"));
-  return { ...shape, sketchProfile: cloneSketchProfile(profile), sketchOperation: "sweep" as const, sketchPose: undefined };
+  return { ...shape, sketchProfile: cloneSketchProfile(profile), sketchOperation: "sweep" as const, sketchSmoothness: resolvedSmoothness, sketchPose: undefined };
 }
 
 /**
@@ -517,12 +520,13 @@ export async function cadShapeFromSketchSweep(profile: SketchProfile, existing?:
  * which the kernel widens itself so its corners stay arcs; where it cannot, `filled` gives the line's area as straight
  * pieces instead. Throws with a sentence for what does not fit.
  */
-export async function cadShapeFromSketchLoft(sections: ReadonlyArray<SketchLoftSection & { filled: SketchProfile }>, smooth = false, signal?: AbortSignal) {
+export async function cadShapeFromSketchLoft(sections: ReadonlyArray<SketchLoftSection & { filled: SketchProfile }>, smooth = false, signal?: AbortSignal, smoothness?: SketchSmoothness) {
   if (signal?.aborted) throw sketchAbortError();
+  const resolvedSmoothness = normalizeSketchSmoothness(smoothness);
   const section = ({ profile, stroke, place }: SketchLoftSection): SketchLoftSection => ({ profile: cloneSketchProfile(profile), ...(stroke ? { stroke } : {}), place });
   // Through many sketches the kernel works for longer than a single sketch takes.
   const build = (parts: readonly SketchLoftSection[]) =>
-    requestSketchCad({ type: "build", profile: cloneSketchProfile(parts[0].profile), height: MIN_SHAPE_DIMENSION, loft: { sections: parts.map(section), smooth } }, parts.length > 2 ? SKETCH_SWEEP_TIMEOUT_MS : SKETCH_CAD_TIMEOUT_MS, signal);
+    requestSketchCad({ type: "build", profile: cloneSketchProfile(parts[0].profile), height: MIN_SHAPE_DIMENSION, loft: { sections: parts.map(section), smooth }, ...(resolvedSmoothness ? { smoothness: resolvedSmoothness } : {}) }, parts.length > 2 || resolvedSmoothness ? SKETCH_SWEEP_TIMEOUT_MS : SKETCH_CAD_TIMEOUT_MS, signal);
   let response = await build(sections);
   if (response.type === "error" && response.message === SKETCH_LOFT_STROKE_UNSUPPORTED) {
     response = await build(sections.map(({ filled, place }) => ({ profile: filled, place })));
@@ -587,7 +591,7 @@ async function cadShapeFromSketchRevolve(
       profile: cloneSketchProfile(profile),
       height: MIN_SHAPE_DIMENSION,
       revolve: { startAngle: settings.startAngle, sweepAngle: settings.sweepAngle, ...(settings.smoothness ? { smoothness: settings.smoothness } : {}) },
-    }, SKETCH_CAD_TIMEOUT_MS, signal);
+    }, settings.smoothness ? SKETCH_SWEEP_TIMEOUT_MS : SKETCH_CAD_TIMEOUT_MS, signal);
     if (response.type === "error") return null;
     const source = canonicalizeShape({
       id: existing?.id ?? createLocalId("sketch-revolve"),
@@ -1066,11 +1070,12 @@ export async function sketchBodyAsOperation(
   signal?: AbortSignal,
 ) {
   if (signal?.aborted) throw sketchAbortError();
+  const smoothness = existing.sketchSmoothness ?? existing.sketchRevolve?.smoothness;
   const built = operation === "revolve"
-    ? await shapeFromRevolvedSketchProfile(sketchProfileLeftOfAxis(profile), revolveSettings, null, signal)
+    ? await shapeFromRevolvedSketchProfile(sketchProfileLeftOfAxis(profile), { ...revolveSettings, ...(revolveSettings.smoothness === undefined && smoothness ? { smoothness } : {}) }, null, signal)
     : operation === "sweep"
-      ? await cadShapeFromSketchSweep(profile, null, signal)
-      : await cadShapeFromSketchProfile(profile, extrudeHeight, null, signal);
+      ? await cadShapeFromSketchSweep(profile, null, signal, smoothness)
+      : await cadShapeFromSketchProfile(profile, extrudeHeight, null, signal, smoothness);
   if (!built) return null;
   // Under the same id the body keeps its folder, look and links too (carryPreservedShapeMetadata): without its
   // folder the object list took the switch for taking it out of the folder (Antigravity round 35).

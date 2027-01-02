@@ -20,7 +20,7 @@ describe("Group D MCP commands and snapshot/autosave async guards", () => {
     // Every rebuild ends in the guard, and all of them come before the one commit (audit gp34-77).
     const rebuilds = sliceBetween("const sketchRebuilt = (rebuilt: WorkplaneShape", "const labelled = gridfinityLabelsToFollow(");
     expect(rebuilds.indexOf("assertTargetAsRead();")).toBeGreaterThan(-1);
-    expect(rebuilds.match(/ sketchRebuilt\(/g)).toHaveLength(3);
+    expect(rebuilds.match(/ sketchRebuilt\(/g)).toHaveLength(5);
     expect(rebuilds).not.toContain("commitShapes(");
   });
 

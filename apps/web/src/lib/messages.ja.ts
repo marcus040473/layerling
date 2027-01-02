@@ -6603,7 +6603,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.revolveSmoothnessStandard": "ふつう",
   "prop.revolveSmoothnessFine": "細かい",
   "prop.revolveSmoothnessExtraFine": "とても細かい",
-  "prop.revolveSmoothnessHint": "丸い面をどのくらい細かい平らな面に分けるかです。細かいと大きな丸いボディの角が目立ちませんが、三角形がふえてデザインがおそくなります。",
+  "prop.revolveSmoothnessHint": "曲面をどれだけ細かくファセットに分割するか。細かいほど大きな曲面ボディの段差が目立たなくなりますが、三角形が増えて設計が重くなります。",
   "prop.steps": "ステップ数",
   "prop.torusSides": "リングの分割数",
   "prop.torusSteps": "チューブの分割数",

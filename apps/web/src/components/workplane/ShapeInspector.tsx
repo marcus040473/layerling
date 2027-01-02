@@ -1,6 +1,6 @@
 "use client";
 
-import { offersSmoothLoft } from "@/lib/sketchLoft";
+import { offersLoftSmoothness, offersSmoothLoft } from "@/lib/sketchLoft";
 import { SOLID_COLORS } from "@/lib/solidColors";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { displayY, displayYTurn, insideZ, insideZTurn } from "@/lib/displayAxes";
@@ -950,7 +950,7 @@ import { DEFAULT_TAPER_DIMENSION_MAX, MAX_HIGH_RESOLUTION_SIDES, MAX_HIGH_RESOLU
 import { printerPresetById } from "@/lib/printBed";
 import { maxSideDrop, narrowBothEnds, narrowCrossWidth, narrowEndWidth, normalizeNarrowStart, normalizeSlopeCurve, normalizeSlopeFrom, normalizeSlopeSide, shapeHasNarrow, shapeHasSideDrop, shapeHasSlope, shapeSupportsNarrow, shapeSupportsSlope, SLOPE_MIN_END, slopeAlongWidth, slopeEndHeight, slopeSidesFor } from "@/lib/slopeAlong";
 import { DEFAULT_TAG_CABLE_DIAMETER, DEFAULT_TAG_CABLE_GRIP, MAX_TAG_CABLE_DIAMETER, MIN_TAG_CABLE_DIAMETER, maxTagCableGrip, minTagCableGrip, normalizeTagCable, tagCableOpening, tagCableThickness } from "@/lib/tagCable";
-import type { BlendDetail, TagCable, TextLogo, BentTubeInnerProfile, BentTubeProfile, GearType, GridfinityCompartmentLabel, GridfinityType, GridSize, MeasurementAccuracy, ShapeCustomization, SketchProfile, SketchStroke, SketchStrokeAlign, SketchStrokeJoin, TextEdgeSide, ThreadDrive, ThreadHead, ThreadProfile, ThreadRole, WorkplaneShape, WorkplaneWorkspaceSettings, TagBack } from "@/types/layerling";
+import type { BlendDetail, TagCable, TextLogo, BentTubeInnerProfile, BentTubeProfile, GearType, GridfinityCompartmentLabel, GridfinityType, GridSize, MeasurementAccuracy, ShapeCustomization, SketchProfile, SketchSmoothness, SketchStroke, SketchStrokeAlign, SketchStrokeJoin, TextEdgeSide, ThreadDrive, ThreadHead, ThreadProfile, ThreadRole, WorkplaneShape, WorkplaneWorkspaceSettings, TagBack } from "@/types/layerling";
 import { selectWholeValue } from "@/lib/numberField";
 import { formulaMatchesValue, formulaToRemember, withFieldFormula, type FieldFormulas } from "@/lib/fieldFormulas";
 import { useKeptColors, useRecentColors } from "@/lib/recentColors";
@@ -3980,6 +3980,21 @@ function getShapePropertiesWithAppLimits(
   if (shape.sketchProfile) {
     return [
       ...sketchFillProperties(shape.sketchProfile, onUpdate),
+      ...(shape.cadBrep
+        ? [{
+            type: "select" as const,
+            id: "sketchSmoothness",
+            label: t("prop.revolveSmoothness"),
+            value: shape.sketchSmoothness ?? "standard",
+            options: [
+              { value: "standard", label: t("prop.revolveSmoothnessStandard") },
+              { value: "fine", label: t("prop.revolveSmoothnessFine") },
+              { value: "extraFine", label: t("prop.revolveSmoothnessExtraFine") },
+            ],
+            hint: t("prop.revolveSmoothnessHint"),
+            onChange: (value: string) => onUpdate({ sketchSmoothness: value === "fine" || value === "extraFine" ? value : undefined }),
+          }]
+        : []),
       { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setDepth },
       { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setWidth },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
@@ -13097,6 +13112,7 @@ export function ShapeInspector({
   onCentreTextOnCircle,
   onHullKeepHolesChange,
   onLoftSmoothChange,
+  onSketchSmoothnessChange,
   onBlendChange,
   onGroupHoleDiameters,
   canSeparateParts = false,
@@ -13207,6 +13223,8 @@ export function ShapeInspector({
   /** A hull built again with its parts' holes kept open or filled (Discussion #1440). */
   onHullKeepHolesChange?: (keepHoles: boolean) => void;
   onLoftSmoothChange?: (smooth: boolean) => void;
+  /** An exact sketch loft built again more or less finely (Discussion #3380). */
+  onSketchSmoothnessChange?: (smoothness: SketchSmoothness | undefined) => void;
   /** A blend built again over another width or more or less finely (Discussion #2166). */
   onBlendChange?: (options: { radius?: number; detail?: BlendDetail }) => Promise<unknown> | void;
   /** The round holes of a group set to a new diameter, all or one (groupHoles.ts); built again by the editor. */
@@ -14516,20 +14534,48 @@ export function ShapeInspector({
         </div>
       ) : null}
 
-      {/* A loft through three sketches or more runs straight or smoothly (Discussion #3164); switching builds it again. */}
-      {offersSmoothLoft(shape) && onLoftSmoothChange ? (
+      {/* A loft through three sketches or more runs straight or smoothly (Discussion #3164), and any exact loft from two on can be cut finer (Discussion #3380). */}
+      {(offersSmoothLoft(shape) && onLoftSmoothChange) || (offersLoftSmoothness(shape) && onSketchSmoothnessChange) ? (
         <div className="property-card" data-help-section-all="intersection">
           <div className="property-list cylinder-wrap-body">
-            <ToggleProperty
-              label={t("inspector.loftSmooth")}
-              value={Boolean(shape.sketchLoftSmooth)}
-              disabled={frozen}
-              onChange={onLoftSmoothChange}
-            />
-            <p className="cylinder-wrap-hint">
-              {t("inspector.loftSmoothHint")}
-              <GuideHelpLink section="intersection" className="inspector-help-link" />
-            </p>
+            {offersSmoothLoft(shape) && onLoftSmoothChange ? (
+              <>
+                <ToggleProperty
+                  label={t("inspector.loftSmooth")}
+                  value={Boolean(shape.sketchLoftSmooth)}
+                  disabled={frozen}
+                  onChange={onLoftSmoothChange}
+                />
+                <p className="cylinder-wrap-hint">
+                  {t("inspector.loftSmoothHint")}
+                  <GuideHelpLink section="intersection" className="inspector-help-link" />
+                </p>
+              </>
+            ) : null}
+            {offersLoftSmoothness(shape) && onSketchSmoothnessChange ? (
+              <>
+                <SelectProperty
+                  type="select"
+                  id="sketchSmoothness"
+                  label={t("prop.revolveSmoothness")}
+                  value={shape.sketchSmoothness ?? "standard"}
+                  options={[
+                    { value: "standard", label: t("prop.revolveSmoothnessStandard") },
+                    { value: "fine", label: t("prop.revolveSmoothnessFine") },
+                    { value: "extraFine", label: t("prop.revolveSmoothnessExtraFine") },
+                  ]}
+                  hint={offersSmoothLoft(shape) && onLoftSmoothChange ? t("prop.revolveSmoothnessHint") : undefined}
+                  disabled={frozen}
+                  onChange={(value) => onSketchSmoothnessChange(value === "fine" || value === "extraFine" ? value : undefined)}
+                />
+                {!(offersSmoothLoft(shape) && onLoftSmoothChange) ? (
+                  <p className="cylinder-wrap-hint">
+                    {t("prop.revolveSmoothnessHint")}
+                    <GuideHelpLink section="intersection" className="inspector-help-link" />
+                  </p>
+                ) : null}
+              </>
+            ) : null}
           </div>
         </div>
       ) : null}

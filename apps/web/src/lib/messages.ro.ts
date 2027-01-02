@@ -6815,7 +6815,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.revolveSmoothnessStandard": "Standard",
   "prop.revolveSmoothnessFine": "Fină",
   "prop.revolveSmoothnessExtraFine": "Extra fină",
-  "prop.revolveSmoothnessHint": "Cât de fin sunt tăiate fețele rotunde în fațete. Mai fin ascunde fațetele pe un corp rotund mare, dar produce mai multe triunghiuri și un proiect mai lent.",
+  "prop.revolveSmoothnessHint": "Cât de fin sunt împărțite fețele curbe în fațete. Mai fin ascunde fațetele pe un corp curb mare, dar produce mai multe triunghiuri și un proiect mai lent.",
   "prop.steps": "Pași",
   "prop.torusSides": "Laturile inelului",
   "prop.torusSteps": "Pașii tubului",

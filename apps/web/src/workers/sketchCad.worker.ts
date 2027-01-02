@@ -7,7 +7,7 @@ import { announceKernel } from "@/lib/cadKernelGate";
 import { assertCadKernelRunnable } from "@/lib/wasmSupport";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { isProgramLoadError } from "@/lib/programLoadError";
-import { sketchCadDeflection, sketchRevolveCadDeflection } from "@/lib/sketchCadDeflection";
+import { sketchSmoothCadDeflection } from "@/lib/sketchCadDeflection";
 import { cadSketchRegions } from "@/lib/sketchCadProfile";
 import { buildExtrudedSketchSolid } from "@/lib/cadSketchExtrude";
 import { buildRevolvedSketchSolid } from "@/lib/cadSketchRevolve";
@@ -127,7 +127,8 @@ async function handleRequest(event: MessageEvent<SketchCadBuildRequest>) {
       if (!chamfered) throw new Error(SKETCH_EDGE_FAILED);
       result = chamfered;
     }
-    const deflection = request.deflection ?? (request.revolve ? sketchRevolveCadDeflection(request.profile, request.revolve.smoothness) : sketchCadDeflection(request.profile));
+    const smoothness = request.revolve ? request.revolve.smoothness : request.smoothness;
+    const deflection = request.deflection ?? sketchSmoothCadDeflection(request.profile, smoothness);
     // Written before the meshing: the kernel keeps the triangles on the shape and would write them into the stored
     // text too (a circle extruded: 965 bytes bare, 22 880 with its mesh), and a body stored with them can restore as
     // "not valid" for a later treatment (#215).

@@ -6800,7 +6800,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.revolveSmoothnessStandard": "רגילה",
   "prop.revolveSmoothnessFine": "עדינה",
   "prop.revolveSmoothnessExtraFine": "עדינה מאוד",
-  "prop.revolveSmoothnessHint": "כמה עדין הפאות העגולות נחתכות לפאות קטנות. עדין יותר מסתיר את הפאות בגוף עגול גדול, אבל יוצר יותר משולשים ועיצוב איטי יותר.",
+  "prop.revolveSmoothnessHint": "באיזו עדינות פאות מעוקלות מחולקות לפאות קטנות. עדין יותר מסתיר את הפאות בגוף מעוקל גדול, אך יוצר יותר משולשים ותכנון איטי יותר.",
   "prop.steps": "צעדים",
   "prop.torusSides": "צלעות הטבעת",
   "prop.torusSteps": "צעדי הצינור",

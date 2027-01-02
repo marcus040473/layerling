@@ -2982,6 +2982,9 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     ["startAngle", "sweepAngle", "sides", "quality"].forEach((field) => finiteNumber(settings[field], `${label}.sketchRevolve.${field}`));
     if (settings.pitch !== undefined) finiteNumber(settings.pitch, `${label}.sketchRevolve.pitch`);
   }
+  if (definition.sketchSmoothness !== undefined && definition.sketchSmoothness !== "fine" && definition.sketchSmoothness !== "extraFine") {
+    throw new Error(`${label}.sketchSmoothness is invalid`);
+  }
   if (kind === "thread") {
     // Fehlende Werte sind erlaubt: der Geometriebauer setzt dann seine
     // Vorgaben ein. Verboten ist nur ein Wert, den er nicht deuten kann - ein

@@ -1342,6 +1342,8 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   // Only a hull keeps its parts' holes, and only when told to: false is the same as left out.
   if (next.hullKeepHoles !== true || next.groupOperation !== "hull") delete next.hullKeepHoles;
   if (next.sketchLoftSmooth !== true || next.groupOperation !== "loft") delete next.sketchLoftSmooth;
+  const keepsSketchSmoothness = Boolean((next.sketchProfile && next.sketchOperation !== "revolve" && !next.sketchRevolve) || next.groupOperation === "loft");
+  if ((next.sketchSmoothness !== "fine" && next.sketchSmoothness !== "extraFine") || !keepsSketchSmoothness) delete next.sketchSmoothness;
   if (next.groupOperation !== "blend") {
     delete next.blendRadius;
     delete next.blendDetail;
@@ -2363,6 +2365,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.sketchProfile === b.sketchProfile &&
     a.sketchOperation === b.sketchOperation &&
     sketchRevolveEqual(a.sketchRevolve, b.sketchRevolve) &&
+    a.sketchSmoothness === b.sketchSmoothness &&
     a.edgeTreatments === b.edgeTreatments &&
     a.edgeTreatmentHistory === b.edgeTreatmentHistory &&
     a.cadDisplayEdges === b.cadDisplayEdges &&

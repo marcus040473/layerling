@@ -7172,7 +7172,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.revolveSmoothnessStandard": "Стандартная",
   "prop.revolveSmoothnessFine": "Высокая",
   "prop.revolveSmoothnessExtraFine": "Очень высокая",
-  "prop.revolveSmoothnessHint": "Насколько мелко круглые грани делятся на фасеты. Более высокая скрывает фасеты на большом круглом теле, но даёт больше треугольников и замедляет проект.",
+  "prop.revolveSmoothnessHint": "Насколько мелко изогнутые грани делятся на фасетки. Точнее скрывает грани на крупном изогнутом теле, но даёт больше треугольников и замедляет проект.",
   "prop.steps": "Шаги",
   "prop.torusSides": "Стороны кольца",
   "prop.torusSteps": "Шаги трубки",

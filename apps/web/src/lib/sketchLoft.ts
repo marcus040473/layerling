@@ -13,9 +13,10 @@ import { sketchPoseOf } from "@/lib/sketchPlacement";
 import { withSharedSeeThrough } from "@/lib/selectionTransparency";
 import { sketchBodyStretch, stretchedSketchProfile } from "@/lib/sketchResize";
 import { strokedSketchProfile } from "@/lib/sketchStroke";
+import { normalizeSketchSmoothness } from "@/lib/sketchCadDeflection";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { localizedThrownError } from "@/lib/userErrors";
-import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
+import type { SketchProfile, SketchSmoothness, WorkplaneShape } from "@/types/layerling";
 
 /**
  * Loft between sketches: two extruded sketch bodies or more - drawn here or imported from an SVG - become one body
@@ -109,13 +110,18 @@ export function offersSmoothLoft(shape: Pick<WorkplaneShape, "groupOperation" | 
   return shape.groupOperation === "loft" && (shape.groupedShapes?.length ?? 0) > 2;
 }
 
+/** Whether an exact loft offers the Smoothness setting (already from two sketches on; Discussion #3380). */
+export function offersLoftSmoothness(shape: Pick<WorkplaneShape, "groupOperation" | "groupedShapes" | "cadBrep">) {
+  return shape.groupOperation === "loft" && (shape.groupedShapes?.length ?? 0) >= 2 && Boolean(shape.cadBrep);
+}
+
 /**
  * A loft built again from its sketches, after Edit group or with other walls. A loft laid down since - a hull is built
  * standing and then turned - has its sketches standing on edge, which make no loft: they are turned back with it about
  * its middle, lofted upright, and the new body is turned as the old one was (Discussion #3164).
  */
 export async function rebuildSketchLoft(original: WorkplaneShape, parts: readonly WorkplaneShape[], signal?: AbortSignal): Promise<SketchLoftResult> {
-  const options = { smooth: original.sketchLoftSmooth, signal };
+  const options = { smooth: original.sketchLoftSmooth, smoothness: original.sketchSmoothness, signal };
   if (!tipped(original) || !parts.some(tipped)) return buildSketchLoftFromSelection(parts, options);
   const turn = quaternionForShape(original);
   const middle = new THREE.Vector3(original.x, (original.elevation ?? 0) + original.height / 2, original.z);
@@ -125,16 +131,18 @@ export async function rebuildSketchLoft(original: WorkplaneShape, parts: readonl
 }
 
 /** The loft of sketch bodies, as a group holding them; the same for the button, Edit group and the MCP. */
-export async function buildSketchLoftFromSelection(shapes: readonly WorkplaneShape[], options: { smooth?: boolean; signal?: AbortSignal } = {}): Promise<SketchLoftResult> {
+export async function buildSketchLoftFromSelection(shapes: readonly WorkplaneShape[], options: { smooth?: boolean; smoothness?: SketchSmoothness; signal?: AbortSignal } = {}): Promise<SketchLoftResult> {
   const parts = sketchLoftParts(shapes);
   if (!parts.ok) return { group: null, failureNotice: parts.reason };
   const bodies = parts.sections.map(({ body }) => body);
   const smooth = Boolean(options.smooth) && bodies.length > 2;
+  const smoothness = normalizeSketchSmoothness(options.smoothness);
   try {
     const body = await cadShapeFromSketchLoft(
       await Promise.all(parts.sections.map(({ body: part, y }) => loftSection(part as WorkplaneShape & { sketchProfile: SketchProfile }, y))),
       smooth,
       options.signal,
+      smoothness,
     );
     const group = canonicalizeShape({
       ...body,
@@ -146,6 +154,7 @@ export async function buildSketchLoftFromSelection(shapes: readonly WorkplaneSha
       hidden: false,
       groupOperation: "loft",
       ...(smooth ? { sketchLoftSmooth: true } : {}),
+      ...(smoothness ? { sketchSmoothness: smoothness } : {}),
       groupedBaseWidth: body.width,
       groupedBaseDepth: body.depth,
       groupedBaseHeight: body.height,

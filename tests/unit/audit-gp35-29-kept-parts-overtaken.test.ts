@@ -15,7 +15,7 @@ const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 function stage() {
   const made = resizeStage(piece, {
     groupsStretchedInstead, groupsToKeepParts, shapeWidth, shapeDepth, openGroupsRef: { current: [] },
-    gridfinityLabelsToFollow: () => [], rebuildGroupFromParts: () => undefined,
+    gridfinityLabelsToFollow: () => [], rebuildGroupFromParts: () => undefined, rebuildSketchSmoothnessBody: async () => null, setSketchSmoothnessRef: { current: null },
   }, platedGroup(20, { groupResize: "keepParts" }));
   made.names.keptPartsGroup = async (group: Parameters<typeof made.cut>[0]) => ({ group: await made.cut(group), mergeWarning: "", shrunk: 0 });
   return made;

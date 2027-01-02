@@ -6601,7 +6601,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.revolveSmoothnessStandard": "Normál",
   "prop.revolveSmoothnessFine": "Finom",
   "prop.revolveSmoothnessExtraFine": "Extra finom",
-  "prop.revolveSmoothnessHint": "Milyen finoman bontja a kerek lapokat sík darabokra. A finomabb egy nagy kerek testen elrejti a lapokat, de több háromszöget és lassabb tervet ad.",
+  "prop.revolveSmoothnessHint": "Milyen finoman osztja fel az ívelt felületeket lapocskákra. A finomabb elrejti a lapocskákat nagy ívelt testen, de több háromszöget ad és lassítja a tervet.",
   "prop.steps": "Lépések",
   "prop.torusSides": "Gyűrű oldalai",
   "prop.torusSteps": "Cső lépései",

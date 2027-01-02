@@ -45,6 +45,7 @@ const NO_GROUP = {
   // What a hull, a loft or a blend is built with.
   hullKeepHoles: undefined,
   sketchLoftSmooth: undefined,
+  sketchSmoothness: undefined,
   blendRadius: undefined,
   blendDetail: undefined,
 } as const;

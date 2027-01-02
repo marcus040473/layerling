@@ -7283,7 +7283,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.revolveSmoothnessStandard": "قياسية",
   "prop.revolveSmoothnessFine": "ناعمة",
   "prop.revolveSmoothnessExtraFine": "ناعمة جدًا",
-  "prop.revolveSmoothnessHint": "مدى دقة تقسيم الأوجه المستديرة إلى أوجه صغيرة. الأنعم يخفي الأوجه على جسم مستدير كبير، لكنه ينتج مثلثات أكثر وتصميمًا أبطأ.",
+  "prop.revolveSmoothnessHint": "مدى دقة تقسيم الأوجه المنحنية إلى أوجه صغيرة. الأنعم يخفي الأوجه على جسم منحنٍ كبير، لكنه ينتج مثلثات أكثر وتصميمًا أبطأ.",
   "prop.steps": "الخطوات",
   "prop.torusSides": "أضلاع الحلقة",
   "prop.torusSteps": "خطوات الأنبوب",
