@@ -832,7 +832,7 @@ export function forgetMoldMasterOffThread() {
 export function lidForShapesOffThread(targets: readonly WorkplaneShape[], options: LidOptions, signal?: AbortSignal, workspace?: WorkplaneWorkspaceSettings): Promise<LidShapeResult> {
   const onPage = () => lidForShapes([...targets], options, workspace);
   if (containsText([...targets])) return runFallback(onPage, signal, targets);
-  return runGeometryTask<LidShapeResult>("lid", { targets: [...targets], options, workspace }, onPage, () => ({ lid: null, error: t("status.computeTimedOut") }), signal);
+  return runGeometryTask<LidShapeResult>("lid", { targets: [...targets], options, workspace }, onPage, () => ({ lid: null, error: t("status.computeTimedOut") }), signal, false, undefined, false, true);
 }
 
 /**
@@ -842,7 +842,7 @@ export function lidForShapesOffThread(targets: readonly WorkplaneShape[], option
  */
 export function lidPreviewOffThread(targets: readonly WorkplaneShape[], options: LidOptions, signal?: AbortSignal, workspace?: WorkplaneWorkspaceSettings): Promise<LidShapeResult | { lid: null; text: true }> {
   if (containsText([...targets])) return signal?.aborted ? new Promise(() => {}) : Promise.resolve({ lid: null, text: true });
-  return runGeometryTask<LidShapeResult>("lid", { targets: [...targets], options, workspace }, () => lidForShapes([...targets], options, workspace), () => ({ lid: null, error: t("status.computeTimedOut") }), signal, true);
+  return runGeometryTask<LidShapeResult>("lid", { targets: [...targets], options, workspace }, () => lidForShapes([...targets], options, workspace), () => ({ lid: null, error: t("status.computeTimedOut") }), signal, true, undefined, false, true);
 }
 
 /** moldForShapes (lib/moldTool.ts) off the page: the mold or die for a master. */

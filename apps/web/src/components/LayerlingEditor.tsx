@@ -15913,7 +15913,15 @@ export function LayerlingEditor({
       centred = lidSetToPlateMiddle(workspaceSettingsRef.current, list.filter((shape) => boxIds.has(shape.id)), list.filter((shape) => ids.has(shape.id)));
       return lidSetMoved(list, ids, centred);
     };
-    if (!stillWanted() || signal?.aborted) return { ok: false as const, message: "" };
+    if (!stillWanted() || signal?.aborted || geometryAbortRef.current?.signal.aborted) return { ok: false as const, message: "" };
+    const withLidSignal = async <T,>(run: (active?: AbortSignal) => Promise<T>): Promise<T> => {
+      const combined = combineAbortSignals(geometryAbortRef.current?.signal, signal);
+      try {
+        return await run(combined.signal);
+      } finally {
+        combined.dispose();
+      }
+    };
     setNotice(t("lid.working"), true);
     // A body that has magnets' pockets or screws' holes from an earlier lid (Discussion #1985): the new lid's magnets or
     // screws take their place, posts and all. A lid that brings none leaves the body as it is, and is worked out as if
@@ -15926,14 +15934,18 @@ export function LayerlingEditor({
     const lidTargets = withoutCorners.targets;
     const bodyTargets = replacesCorners ? lidTargets : targets;
     // A box whose dividers are a loose insert is taken with them fixed in it: a lip and a label for every compartment.
-    const geometry = await lidGeometryTargets(lidTargets, signal);
+    const geometry = await withLidSignal((active) => lidGeometryTargets(lidTargets, active));
     if (changed()) return fail(t("lid.error.changed"));
     const twinned = geometry[0] !== lidTargets[0];
     // Called off, the worker's task never comes back: whoever waits for this lid is told so at once.
-    const result = await new Promise<Awaited<ReturnType<typeof lidForShapesOffThread>> | null>((resolve, reject) => {
-      signal?.addEventListener("abort", () => resolve(null), { once: true });
-      lidForShapesOffThread(geometry, options, signal, workspaceSettingsRef.current).then(resolve, reject);
-    });
+    const result = await withLidSignal((active) => new Promise<Awaited<ReturnType<typeof lidForShapesOffThread>> | null>((resolve, reject) => {
+      if (active?.aborted) {
+        resolve(null);
+        return;
+      }
+      active?.addEventListener("abort", () => resolve(null), { once: true });
+      lidForShapesOffThread(geometry, options, active, workspaceSettingsRef.current).then(resolve, reject);
+    }));
     if (!result) return { ok: false as const, message: "" };
     if (!result.lid) return fail(result.error);
     if (changed()) return fail(t("lid.error.changed"));
@@ -15960,7 +15972,7 @@ export function LayerlingEditor({
     // A lip or a rim that follows a leaning wall (issue #1868) stays the mesh lid: the exact one is upright. So does a lid
     // that leaves an opening through the body open (Discussion #1988): the exact one would close it.
     // Labelled, it stays the mesh lid too: the labels' places are worked out on it as it lies.
-    let lid = (result.leaning || result.openings || result.labels?.length || twinned ? null : await exactLid(lidTargets, options, result.lid, result.magnets, signal)) ?? result.lid;
+    let lid = (result.leaning || result.openings || result.labels?.length || twinned ? null : await withLidSignal((active) => exactLid(lidTargets, options, result.lid, result.magnets, active))) ?? result.lid;
     if (changed()) return fail(t("lid.error.changed"));
     // The compartments' labels: texts cut into the plate, so they can be changed later as any text can; in the face that
     // lies on the plate, mirrored front to back so they read right once the lid is turned over.
@@ -15969,7 +15981,7 @@ export function LayerlingEditor({
       const textAsset = toolbarShapeAssets.find((entry) => entry.kind === "text");
       if (textAsset) {
         const holes = lidLabelHoles(lid.id, result.labels, textAsset);
-        const engraved = await buildGroupedShapeOffThread([lid, ...holes], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+        const engraved = await withLidSignal((active) => buildGroupedShapeOffThread([lid, ...holes], workspaceSettingsRef.current.booleanTriangleLimit, active));
         if (changed()) return fail(t("lid.error.changed"));
         if (engraved.group) {
           lid = canonicalizeShape({ ...engraved.group, groupOperation: "group", name: lid.name });
@@ -15999,7 +16011,8 @@ export function LayerlingEditor({
           const text = makeShapeFromAsset(textAsset, { x: spot.point[0], z: spot.point[2], elevation: spot.point[1] - 0.1 });
           return canonicalizeShape({ ...text, id: createLocalId(`${sliders.id}-label-${index}`), text: label, width, depth: height, height: 0.7, hole: true, mirrorZ: true, ...(spot.turn ? { rotation: spot.turn } : {}), name: label });
         });
-        const engraved = await buildGroupedShapeOffThread([sliders, ...holes], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+        const engraved = await withLidSignal((active) => buildGroupedShapeOffThread([sliders, ...holes], workspaceSettingsRef.current.booleanTriangleLimit, active));
+        if (changed()) return fail(t("lid.error.changed"));
         if (engraved.group) latch = { ...latch, clips: canonicalizeShape({ ...engraved.group, groupOperation: "group", name: sliders.name }) };
       }
     }
@@ -16136,7 +16149,7 @@ export function LayerlingEditor({
     // A lone box's pins go on the group made of it and the lid's parts, not on the box inside it (Discussion #2464); a box taken out of an old lid group keeps its own;
     // of several bodies each keeps its own inside the group, and one lid group whose magnets are remade keeps its own. Pins shared by a selection named the old ids: they go.
     const singleBox = targets.length === 1 && !targets[0].hole && bodyTargets.length === 1 && !bodyTargets[0].hole && bodyTargets[0].id === targets[0].id;
-    const grouped = await groupedWithMagnets(bodyTargets.map((shape) => (shape.pinnedSelections || (singleBox && shape.pinnedSizes) ? { ...shape, pinnedSizes: singleBox ? undefined : shape.pinnedSizes, pinnedSelections: undefined } : shape)), { posts: [...posts, ...(hinge ? [hinge.knuckles] : []), ...(latch ? [latch.body] : []), ...boltLabels, ...(screwThread ? [screwThread] : []), ...(bayonet ? [bayonet.lugs] : []), ...(tether ? [tether.bead] : []), ...(gasket?.rim ? [gasket.rim] : [])], pockets }, (shapes) => buildGroupedShapeOffThread(shapes, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal));
+    const grouped = await groupedWithMagnets(bodyTargets.map((shape) => (shape.pinnedSelections || (singleBox && shape.pinnedSizes) ? { ...shape, pinnedSizes: singleBox ? undefined : shape.pinnedSizes, pinnedSelections: undefined } : shape)), { posts: [...posts, ...(hinge ? [hinge.knuckles] : []), ...(latch ? [latch.body] : []), ...boltLabels, ...(screwThread ? [screwThread] : []), ...(bayonet ? [bayonet.lugs] : []), ...(tether ? [tether.bead] : []), ...(gasket?.rim ? [gasket.rim] : [])], pockets }, (shapes) => withLidSignal((active) => buildGroupedShapeOffThread(shapes, workspaceSettingsRef.current.booleanTriangleLimit, active)));
     if (changed()) return fail(t("lid.error.changed"));
     if (!grouped.group) return fail(grouped.failureNotice ? localizedError(grouped.failureNotice) : t(screw ? "lid.error.screwKernel" : bayonet ? "lid.error.bayonetKernel" : slide ? "lid.error.slideKernel" : hinge ? "lid.error.hingeKernel" : result.magnets ? "lid.error.magnetsKernel" : "lid.error.cutsKernel"));
     const boxSource = targets.find((shape) => !shape.hole);
@@ -16303,8 +16316,16 @@ export function LayerlingEditor({
     const source = how.from ?? standing;
     const own = lids.length ? lidGroupOwnParts(source, how.isBox) : { parts: [], lidParts: false };
     // The box, or the group of it and the lid's parts, with the person's own parts in it again, under its id and look.
+    const withRemadeSignal = async <T,>(run: (active?: AbortSignal) => Promise<T>): Promise<T> => {
+      const combined = combineAbortSignals(geometryAbortRef.current?.signal, how.signal);
+      try {
+        return await run(combined.signal);
+      } finally {
+        combined.dispose();
+      }
+    };
     const withOwn = async (of: WorkplaneShape, parts: WorkplaneShape[]) => {
-      const built = await buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+      const built = await withRemadeSignal((active) => buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, active));
       if (!built.group) throw new Error(built.failureNotice || t("status.groupChanged"));
       return canonicalizeShape({ ...lidGroupWithBoxMetadata(source.hidden ? { ...of, hidden: true } : of, { ...built.group, groupOperation: "group", id: of.id, name: of.name }), pinnedSelections: of.pinnedSelections, ...lidGroupColours(source) });
     };
@@ -16360,7 +16381,9 @@ export function LayerlingEditor({
       const inner: WorkplaneShape = { ...body, id: createLocalId(`${body.id}-body`), hidden: false, pinnedSizes: undefined, pinnedSelections: undefined };
       // Labels stay with their compartments where the box has other ones now; set anew in the panel, they are as set.
       const labels = Array.isArray(link.options.labels) ? link.options.labels.map((label) => (typeof label === "string" ? label : "")) : [];
-      const rooms = !how.change && link.rooms?.length && labels.some(Boolean) ? await lidRoomsOffThread(await lidGeometryTargets([inner], how.signal)) : null;
+      const rooms = !how.change && link.rooms?.length && labels.some(Boolean)
+        ? await withRemadeSignal(async (active) => lidRoomsOffThread(await lidGeometryTargets([inner], active), active))
+        : null;
       if (!wanted()) {
         workDone();
         return { shapes: given, remade: 0, failed: null, last: null };
