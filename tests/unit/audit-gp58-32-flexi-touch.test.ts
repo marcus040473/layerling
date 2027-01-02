@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import * as THREE from "three";
-import manifoldModule from "manifold-3d";
 import { describe, expect, it } from "vitest";
 import { pickFlexiLinesOverlay, syncFlexiLinesOverlay } from "@/components/workplane/FlexiLinesOverlay";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
