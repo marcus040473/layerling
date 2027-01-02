@@ -363,6 +363,7 @@ import {
   historyForClosedOpenGroups,
   openGroupPartsTriangleCount,
   openGroupWorkKey,
+  partsUntouchedForSave,
   shapeTriangleCount,
   withGroupLinksOnPart,
   type ClosedOpenGroupOutcome,
@@ -24714,7 +24715,11 @@ export function LayerlingEditor({
       const shared = parts[0]?.listFolder;
       const remembered = original.groupedShapes ?? [];
       const moved = inOnePlace(parts) && shared !== original.listFolder && !(inOnePlace(remembered) && remembered[0]!.listFolder === shared);
-      const result = await rebuildGroupFromParts(moved ? { ...original, listFolder: shared } : original, parts, session.painted ?? []);
+      const effectiveOriginal = moved ? withListFolder(original, shared) : original;
+      const untouched = !session.painted?.length && partsUntouchedForSave(effectiveOriginal, parts);
+      const result = untouched
+        ? { group: effectiveOriginal, mergeWarning: "" }
+        : await rebuildGroupFromParts(effectiveOriginal, parts, session.painted ?? []);
       if (geometryAbortRef.current?.signal.aborted) return { ok: false, message: t("status.groupChanged") };
       if (
         projectInfoRef.current.projectId !== sourceProjectId ||
@@ -24730,7 +24735,7 @@ export function LayerlingEditor({
       const partIds = new Set(parts.map((shape) => shape.id));
       const message = result.mergeWarning || t("status.groupClosed", { name: displayShapeName(regrouped) });
       // Its box was changed while a lid's group was open: hinge and latches would stay at the old box's rim (Discussion #3087).
-      const boxChanged = levels.length === 1 && lidsAllOnTop(shapesRef.current, original)
+      const boxChanged = !untouched && levels.length === 1 && lidsAllOnTop(shapesRef.current, original)
         && lidGroupBoxChanged(madeToKeep(() => restoreGroupedChildren(original.hidden ? { ...original, hidden: false } : original)), parts);
       commitOpenGroupTransition(
         openGroupsRef.current.slice(0, -1).map((level, index, outer) => (index === outer.length - 1 ? withPaintOfClosedGroup(level, original.id, regrouped, parts, session.painted) : level)),

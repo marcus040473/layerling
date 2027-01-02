@@ -24,6 +24,7 @@ import {
   type NewPartPaint,
 } from "@/lib/groupPaint";
 import { withListFolder } from "@/lib/listFolders";
+import { localIdBase } from "@/lib/localIds";
 import { madeToKeep } from "@/lib/manifoldHandle";
 import { notesAfterShapeChange } from "@/lib/noteAnchoring";
 import { openGroupPartOrder, type OpenGroupLevel } from "@/lib/openGroupParts";
@@ -152,9 +153,64 @@ export function finalizeRebuiltGroup(
   return original.paint?.length && canPaintShape(filed) ? withRebasedPaint(original, filed) : filed;
 }
 
+const SINGLE_OWNER_LINK_KEYS_FOR_UNTOUCHED = [
+  "supportRibFor",
+  "vasePartOf",
+  "surfaceFillOf",
+  "gridfinityKeyOf",
+  "gridfinityClipOf",
+  "gridfinityLabelOf",
+] as const;
+
+/** Normalizes random `-ungroup-<uuid>` suffixes on cross-body links so opening twice produces the same untouched key. */
+function normalizeCrossBodyLinksForUntouched(shape: WorkplaneShape): WorkplaneShape {
+  let out: WorkplaneShape | null = null;
+  const set = <K extends keyof WorkplaneShape>(key: K, value: WorkplaneShape[K]) => {
+    out ??= { ...shape };
+    out[key] = value;
+  };
+  for (const key of SINGLE_OWNER_LINK_KEYS_FOR_UNTOUCHED) {
+    const val = shape[key];
+    if (typeof val === "string") {
+      const base = localIdBase(val);
+      if (base !== val) set(key, base);
+    }
+  }
+  if (shape.lidFor) {
+    const body = localIdBase(shape.lidFor.body);
+    const parts = shape.lidFor.parts?.map(localIdBase);
+    if (body !== shape.lidFor.body || parts?.some((id, index) => id !== shape.lidFor!.parts![index])) {
+      set("lidFor", { ...shape.lidFor, body, ...(parts ? { parts } : {}) });
+    }
+  }
+  if (shape.insertFor) {
+    const body = localIdBase(shape.insertFor.body);
+    if (body !== shape.insertFor.body) set("insertFor", { ...shape.insertFor, body });
+  }
+  if (shape.moldOf) {
+    const master = localIdBase(shape.moldOf.master);
+    if (master !== shape.moldOf.master) set("moldOf", { ...shape.moldOf, master });
+  }
+  if (shape.bentTubeLid?.of) {
+    const of = localIdBase(shape.bentTubeLid.of);
+    if (of !== shape.bentTubeLid.of) set("bentTubeLid", { ...shape.bentTubeLid, of });
+  }
+  if (shape.profileBarFill?.of) {
+    const of = localIdBase(shape.profileBarFill.of);
+    if (of !== shape.profileBarFill.of) set("profileBarFill", { ...shape.profileBarFill, of });
+  }
+  if (shape.linearCarriage?.rail?.of) {
+    const of = localIdBase(shape.linearCarriage.rail.of);
+    if (of !== shape.linearCarriage.rail.of) {
+      set("linearCarriage", { ...shape.linearCarriage, rail: { ...shape.linearCarriage.rail, of } });
+    }
+  }
+  return out ?? shape;
+}
+
 /** Compact part text for untouched checks: uses cached signatures for heavy meshes/BREPs so huge imports stay O(1). */
 function compactPartText(part: WorkplaneShape): string {
-  const { id: _id, locked: _locked, listFolder: _listFolder, ...own } = canonicalizeShape(part);
+  const { id: _id, locked: _locked, listFolder: _listFolder, ...own } = normalizeCrossBodyLinksForUntouched(canonicalizeShape(part));
   return JSON.stringify(own, (key, value) => {
     if (COMPACT_RESOURCE_KEYS.has(key) && value && typeof value === "object") {
       return objectResourceSignature(value as object).fingerprint;
