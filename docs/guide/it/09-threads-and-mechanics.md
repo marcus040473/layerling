@@ -20,7 +20,7 @@ Scegli {{ui:shape.thread}} nella libreria delle forme. In {{ui:inspector.threadR
 
 ![Una vite con testa cilindrica. A destra: tipo e forma della testa; più sotto, dimensione, passo e profilo.](shot:thread-screw)
 
-Scegli la dimensione in {{ui:prop.threadSize}} da un elenco: filettature metriche da M2 a M24, misure in pollici UNC e UNF da No. 4 a 1 pollice, UNEF da No. 12 a 1 11/16 pollici e 8-UN da 1 1/8 a 2 1/4 pollici, filettature per tubi da G1/16 a G4, oltre a filettature NPT e per bottiglie (più sotto). Per qualsiasi altra misura modifica tu {{ui:prop.diameter}} o {{ui:prop.pitch}}; l'elenco mostra allora {{ui:thread.customSize}}. Per le misure in pollici, le misure G o le misure NPT, il campo chiede {{ui:prop.threadsPerInch}} invece del passo in millimetri.
+Scegli la dimensione in {{ui:prop.threadSize}} da un elenco: filettature metriche da M2 a M24, misure in pollici UNC e UNF da No. 4 a 1 pollice, UNEF da No. 12 a 1 11/16 pollici e 8-UN da 1 1/8 a 2 1/4 pollici, filettature per tubi da G1/16 a G4, oltre a filettature NPT e per bottiglie (più sotto). Per qualsiasi altra misura modifica tu {{ui:prop.diameter}} o {{ui:prop.pitch}}; l'elenco mostra allora {{ui:thread.customSize}}. Per le misure in pollici, le misure G o le misure NPT, il campo chiede {{ui:prop.threadsPerInch}} invece del passo in millimetri. {{ui:prop.diameter}} può essere digitato fino a 500 mm per grandi coperchi e raccordi; il cursore si ferma ancora a 160 mm per scegliere facilmente le misure piccole.
 
 L’elenco raggruppa le misure per serie; una riga sotto il campo indica la serie scelta e propone esempi d’uso comune:
 
@@ -53,7 +53,7 @@ Altre impostazioni:
 
 Passando da {{ui:thread.rod}} a {{ui:thread.bore}} o viceversa, la lunghezza resta invariata. Dadi e viti partono dalle misure standard.
 
-- **{{ui:prop.quality}}:** regola il livello di dettaglio del calcolo della filettatura. Un valore più alto è più preciso ma più lento.
+- **{{ui:prop.quality}}:** regola il livello di dettaglio del calcolo della filettatura. Un valore più alto è più preciso ma più lento. Arriva fino a 180 e una filettatura larga si affina da sola per restare ben rotonda.
 
 Le filettature stampate richiedono qualche attenzione. Prima di stampare un pezzo grande, crea una coppia di vite e dado di prova e regola il gioco in base alla tua stampante.
 

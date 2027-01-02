@@ -20,7 +20,7 @@ V knjižnici oblik izberi {{ui:shape.thread}}. Pod {{ui:inspector.threadRole}} s
 
 ![Vijak z valjasto glavo. Desno sta vrsta in oblika glave, nižje velikost, korak in profil.](shot:thread-screw)
 
-Velikost izbereš pri {{ui:prop.threadSize}} s seznama: metrični od M2 do M24, palčni UNC in UNF od št. 4 do 1 palca, UNEF od št. 12 do 1 11/16 palca ter 8-UN od 1 1/8 do 2 1/4 palca, cevni navoji G1/16 do G4 ter navoji NPT in navoji za steklenice (spodaj). Za vsako drugo velikost sam spremeni {{ui:prop.diameter}} ali {{ui:prop.pitch}}; seznam potem pokaže {{ui:thread.customSize}}. Pri palčni velikosti, velikosti G ali velikosti NPT polje namesto koraka v milimetrih vpraša po {{ui:prop.threadsPerInch}}.
+Velikost izbereš pri {{ui:prop.threadSize}} s seznama: metrični od M2 do M24, palčni UNC in UNF od št. 4 do 1 palca, UNEF od št. 12 do 1 11/16 palca ter 8-UN od 1 1/8 do 2 1/4 palca, cevni navoji G1/16 do G4 ter navoji NPT in navoji za steklenice (spodaj). Za vsako drugo velikost sam spremeni {{ui:prop.diameter}} ali {{ui:prop.pitch}}; seznam potem pokaže {{ui:thread.customSize}}. Pri palčni velikosti, velikosti G ali velikosti NPT polje namesto koraka v milimetrih vpraša po {{ui:prop.threadsPerInch}}. {{ui:prop.diameter}} lahko za velike pokrove ali cevne kose vpišeš do 500 mm; drsnik se še vedno konča pri 160 mm, da ostanejo majhne mere preproste za izbiro.
 
 Seznam razvršča velikosti po vrstah, vrstica pod poljem pa navede vrsto izbrane velikosti, s primeri iz vsakdana:
 
@@ -52,7 +52,7 @@ Dodatne nastavitve:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} in {{ui:prop.rimChamfer}}:** Posnetja na koncih, da navoj čisto zaide in glava nima ostrega roba. Vsak konec palice, matice ali navojne luknje ima svoje posnetje, zato je zgornje lahko dolgo, spodnje pa kratko ali ga sploh ni. Vijak ima samo eno, na konici, z oznako {{ui:prop.chamfer}}. Pri matici ali navojni luknji je posnetje prostor, za katerega se ustje odpre čez zunanji premer; stožec poteka pod 45 stopinj naprej do jedra navoja, zato na zunanjem premeru ne ostane stopnice.
 
 Preklop navoja med {{ui:thread.rod}} in {{ui:thread.bore}} ohrani njegovo dolžino. Matica in vijak se začneta pri svojih standardnih merah.
-- **{{ui:prop.quality}}:** Kako fino se navoj izračuna. Višje je natančneje, a počasneje.
+- **{{ui:prop.quality}}:** Kako fino se navoj izračuna. Višje je natančneje, a počasneje. Seže do 180, širok navoj pa se samodejno zgladi, da ostane lepo okrogel.
 
 Natisnjeni navoji so poglavje zase. Pare vijaka in matice najprej naredi kot preizkus, preden natisneš velik del, in zračnost prilagodi svojemu tiskalniku.
 

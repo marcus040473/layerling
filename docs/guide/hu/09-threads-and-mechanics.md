@@ -20,7 +20,7 @@ Válaszd az alakzattárban a {{ui:shape.thread}} alakzatot. A {{ui:inspector.thr
 
 ![Egy hengeres fejű csavar. Jobbra: fajta és fejforma, lejjebb méret, menetemelkedés és profil.](shot:thread-screw)
 
-A méretet a {{ui:prop.threadSize}} alatt egy listából választod: metrikusat M2-től M24-ig, az UNC és UNF colos méreteket No. 4-től 1 colig az UNEF-et No. 12-től 1 11/16 colig és a 8-UN-t 1 1/8-tól 2 1/4 colig, a G1/16–G4 csőmeneteket, valamint NPT- és palackmeneteket (lejjebb). Bármilyen más mérethez módosítsd magad az {{ui:prop.diameter}} vagy a {{ui:prop.pitch}} értékét; a lista ekkor az {{ui:thread.customSize}} bejegyzést mutatja. Colos, G vagy NPT méretnél a mező a milliméterben megadott menetemelkedés helyett a {{ui:prop.threadsPerInch}} értéket kéri.
+A méretet a {{ui:prop.threadSize}} alatt egy listából választod: metrikusat M2-től M24-ig, az UNC és UNF colos méreteket No. 4-től 1 colig az UNEF-et No. 12-től 1 11/16 colig és a 8-UN-t 1 1/8-tól 2 1/4 colig, a G1/16–G4 csőmeneteket, valamint NPT- és palackmeneteket (lejjebb). Bármilyen más mérethez módosítsd magad az {{ui:prop.diameter}} vagy a {{ui:prop.pitch}} értékét; a lista ekkor az {{ui:thread.customSize}} bejegyzést mutatja. Colos, G vagy NPT méretnél a mező a milliméterben megadott menetemelkedés helyett a {{ui:prop.threadsPerInch}} értéket kéri. A {{ui:prop.diameter}} nagy tetőkhöz és csőidomokhoz akár 500 mm-ig is begépelhető; a csúszka továbbra is 160 mm-nél ér véget, hogy a kis méretek könnyen beállíthatók maradjanak.
 
 A lista sorozatonként csoportosítja a méreteket, a mező alatti sor pedig megnevezi a kiválasztott méret sorozatát, a hétköznapokból ismert példákkal:
 
@@ -52,7 +52,7 @@ További beállítások:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} és {{ui:prop.rimChamfer}}:** Letörések a végeken, hogy a menet tisztán induljon, és a fejnek ne legyen éles éle. Egy menetes szár, anya vagy menetes furat mindkét végének saját letörése van, így a teteje lehet hosszú, az alja rövid vagy semmilyen. A csavarnak csak a hegyén van egy, {{ui:prop.chamfer}} felirattal. Anyán vagy menetes furaton a letörés az a hely, amennyivel a nyílás a külső átmérőn túl kitágul; a kúp 45 fokban fut tovább le a menetmagig, így a külső átmérőnél nem marad perem.
 
 Ha egy menetet {{ui:thread.rod}} és {{ui:thread.bore}} között váltasz, megtartja a hosszát. Az anya és a csavar a szabványos méreteiből indul.
-- **{{ui:prop.quality}}:** Milyen finoman számolódik a menet. A magasabb pontosabb, de lassabb.
+- **{{ui:prop.quality}}:** Milyen finoman számolódik a menet. A magasabb pontosabb, de lassabb. Akár 180-ig is állítható, és a széles menet magától finomabb lesz, hogy szép kerek maradjon.
 
 A nyomtatott menetek külön témát érdemelnek. Mielőtt egy nagy alkatrészt nyomtatnál, előbb készíts próbaként egy csavar–anya párt, és igazítsd a hézagot a nyomtatódhoz.
 

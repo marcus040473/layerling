@@ -208,7 +208,7 @@ QR Code 與其他實體一樣：可以移動、旋轉、縮放（保持寬度與
 除了文字，也可以使用 {{ui:lightLetters.source.outline}}：先選取一個扁平實體，例如心形、草圖或匯入的標誌，再點擊 {{ui:lightLetters.useSelection}}；或者選擇一個 SVG 檔案。
 
 - **{{ui:lightLetters.depth}}：** LED 離蓋板太近時，會看到一個個光點。根據經驗，LED 到蓋板的距離至少要等於燈珠之間的間距：每公尺 60 顆時約 17 mm，120 顆時約 8 mm。COB 燈條看不到光點，可以離得更近。圖下方的提示會替你的發光字算好。
-- **{{ui:lightLetters.section.cover}}：** {{ui:lightLetters.cover.on}}，邊緣也會發光；或者 {{ui:lightLetters.cover.in}}，與側壁齊平，四周有一圈深色邊。用白色或半透明線材列印，厚 1 至 2 mm。{{ui:lightLetters.cover.fused}} 適合多色印表機：蓋板和側壁列印成一個零件，裝好燈條的背板再從後面壓進去。
+- **{{ui:lightLetters.section.cover}}：** {{ui:lightLetters.cover.on}}，邊緣也會發光；或者 {{ui:lightLetters.cover.in}}，與側壁齊平，四周有一圈深色邊。用白色或半透明線材列印，厚 1 至 2 mm。{{ui:lightLetters.cover.fused}} 適合多色印表機：蓋板和側壁列印成一個零件，裝好燈條的背板再從後面壓進去。 {{ui:lightLetters.cover.none}} 讓正面保持敞開，適合自製蓋板或直接外露的燈帶。
 - **{{ui:lightLetters.clearance}}** 與 **{{ui:lightLetters.grip}}：** 用[配合測試](chapter:printing)量出印表機間隙後，這裡的間隙就從那個數值開始。蓋板上的小筋不用膠水就能把它卡住。先只列印一個字試試：蓋板太緊就把間隙調大，太鬆就夾緊一些。
 - **{{ui:lightLetters.section.strip}}：** 選擇燈條寬度，大多數是 8 或 10 mm。平貼時光線直接照向蓋板，但一般燈條不能橫向彎曲，所以轉彎處要在裁切標記處剪斷。{{ui:lightLetters.stripPlace.wall}} 時，燈條能順著每一個彎走，更細的字裡也放得下。還可以用凹槽或低矮的擋邊標出燈條的位置。在心形這類較寬的形狀裡，燈條會排成幾行。
 - **{{ui:lightLetters.section.mounting}}：** 在第一個字或每個字上開出線孔，在字與字之間開口，並在背板上開螺絲孔或鑰匙孔。{{ui:lightLetters.base}} 可以用背後的連接條、沿著字形的輪廓板或一塊矩形板把字連在一起；不連接時，每個字都是獨立的實體，適合比列印平台還大的發光字。

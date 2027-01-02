@@ -20,7 +20,7 @@ Vložte {{ui:shape.thread}} a v {{ui:inspector.threadRole}} zvolte:
 
 ![Šroub s válcovou hlavou. Vpravo jsou typ dílu, hlava, velikost, stoupání a profil.](shot:thread-screw)
 
-{{ui:prop.threadSize}} nabízí metrické M2 až M24, palcové UNC a UNF od No. 4 po 1 palec, UNEF od No. 12 po 1 11/16 palce a 8-UN od 1 1/8 po 2 1/4 palce, trubkové G1/16 až G4 a také NPT a závity na lahve (níže). Pro jakoukoli jinou velikost změňte přímo {{ui:prop.diameter}} nebo {{ui:prop.pitch}}; seznam pak ukáže {{ui:thread.customSize}}. U palcových, G a NPT rozměrů se místo stoupání v mm zadává {{ui:prop.threadsPerInch}}.
+{{ui:prop.threadSize}} nabízí metrické M2 až M24, palcové UNC a UNF od No. 4 po 1 palec, UNEF od No. 12 po 1 11/16 palce a 8-UN od 1 1/8 po 2 1/4 palce, trubkové G1/16 až G4 a také NPT a závity na lahve (níže). Pro jakoukoli jinou velikost změňte přímo {{ui:prop.diameter}} nebo {{ui:prop.pitch}}; seznam pak ukáže {{ui:thread.customSize}}. U palcových, G a NPT rozměrů se místo stoupání v mm zadává {{ui:prop.threadsPerInch}}. {{ui:prop.diameter}} lze zapsat až do 500 mm (například pro velká víčka nebo potrubní díly); posuvník končí na 160 mm, aby se menší rozměry snadno nastavovaly.
 
 Seznam je rozdělen podle řad a pod ním je vysvětlení vybrané řady:
 
@@ -52,7 +52,7 @@ Další nastavení:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} a {{ui:prop.rimChamfer}}:** zkosení usnadní nasazení a odstraní ostrou hranu hlavy. Oba konce tyče, matice a otvoru mají vlastní velikost, například dlouhé horní a krátké či žádné spodní zkosení. Šroub má jen zkosení špičky {{ui:prop.chamfer}}. U matice a otvoru hodnota vyjadřuje rozšíření ústí za vnější průměr. Kužel pokračuje pod 45° až k jádru, bez schodu na vnějším průměru.
 
 Přepnutí {{ui:thread.rod}} a {{ui:thread.bore}} zachovává délku. Matice a šroub začínají standardními rozměry.
-- **{{ui:prop.quality}}:** jemnost výpočtu. Vyšší kvalita je přesnější, ale pomalejší.
+- **{{ui:prop.quality}}:** jemnost výpočtu. Vyšší kvalita je přesnější, ale pomalejší. Dosahuje až 180 a široký závit se sám zjemní, aby zůstal pěkně kulatý.
 
 Před velkým dílem nejprve vytiskněte šroub a matici na zkoušku a přizpůsobte vůle tiskárně.
 

@@ -20,7 +20,7 @@ Elige {{ui:shape.thread}} en la biblioteca de formas. En {{ui:inspector.threadRo
 
 ![Un tornillo de cabeza cilíndrica. A la derecha, el tipo y la forma de la cabeza; más abajo, el tamaño, el paso y el perfil.](shot:thread-screw)
 
-El tamaño se elige de una lista en {{ui:prop.threadSize}}: métricas de M2 a M24, las medidas en pulgadas UNC y UNF del n.º 4 a 1 pulgada, UNEF del n.º 12 a 1 11/16 pulgadas y 8-UN de 1 1/8 a 2 1/4 pulgadas, las roscas de tubo de G1/16 a G4, y roscas NPT y de botella (más abajo). Para cualquier otro tamaño, cambia tú el {{ui:prop.diameter}} o el {{ui:prop.pitch}}; la lista muestra entonces {{ui:thread.customSize}}. En una medida en pulgadas, en una G o en una NPT, el campo pide {{ui:prop.threadsPerInch}} en lugar del paso en milímetros.
+El tamaño se elige de una lista en {{ui:prop.threadSize}}: métricas de M2 a M24, las medidas en pulgadas UNC y UNF del n.º 4 a 1 pulgada, UNEF del n.º 12 a 1 11/16 pulgadas y 8-UN de 1 1/8 a 2 1/4 pulgadas, las roscas de tubo de G1/16 a G4, y roscas NPT y de botella (más abajo). Para cualquier otro tamaño, cambia tú el {{ui:prop.diameter}} o el {{ui:prop.pitch}}; la lista muestra entonces {{ui:thread.customSize}}. En una medida en pulgadas, en una G o en una NPT, el campo pide {{ui:prop.threadsPerInch}} en lugar del paso en milímetros. {{ui:prop.diameter}} puede escribirse hasta 500 mm para tapas grandes y piezas de tubería; el deslizador sigue terminando en 160 mm para elegir fácilmente medidas pequeñas.
 
 La lista agrupa los tamaños por series, y una línea bajo el campo indica la serie del tamaño elegido, con ejemplos que conoces del día a día:
 
@@ -52,7 +52,7 @@ Más ajustes:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} y {{ui:prop.rimChamfer}}:** Chaflanes en los extremos, para que la rosca empiece limpia y la cabeza no tenga una arista viva. Cada extremo de una varilla, una tuerca o un orificio roscado tiene su propio chaflán, así que arriba puede ser largo y abajo corto, o no haber ninguno. Un tornillo solo tiene uno, en la punta, con el nombre {{ui:prop.chamfer}}. En una tuerca o un orificio roscado, el chaflán es lo que la boca se abre más allá del diámetro exterior; el cono sigue a 45 grados hasta el núcleo de la rosca, así que no queda ningún escalón en el diámetro exterior.
 
 Al cambiar una rosca entre {{ui:thread.rod}} y {{ui:thread.bore}}, se conserva su longitud. Una tuerca y un tornillo empiezan con sus medidas normalizadas.
-- **{{ui:prop.quality}}:** La finura con la que se calcula la rosca. Cuanto más alta, más exacta, pero también más lenta.
+- **{{ui:prop.quality}}:** La finura con la que se calcula la rosca. Cuanto más alta, más exacta, pero también más lenta. Llega hasta 180, y una rosca ancha se afina por sí sola para mantenerse bien redonda.
 
 Las roscas impresas son un mundo aparte. Antes de imprimir una pieza grande, haz primero de prueba una pareja de tornillo y tuerca y ajusta la holgura a tu impresora.
 

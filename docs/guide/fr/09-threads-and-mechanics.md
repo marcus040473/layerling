@@ -20,7 +20,7 @@ Choisissez {{ui:shape.thread}} dans la bibliothèque de formes. Sous {{ui:inspec
 
 ![Une vis avec une tête cylindrique. À droite : type et forme de la tête, plus bas taille, pas et profil.](shot:thread-screw)
 
-Vous choisissez la taille sous {{ui:prop.threadSize}} dans une liste : métrique de M2 à M24, les tailles en pouces UNC et UNF du n° 4 à 1 pouce, UNEF du n° 12 à 1 11/16 pouce et 8-UN de 1 1/8 à 2 1/4 pouce, les filetages de tuyau G1/16 à G4, ainsi que les filetages NPT et de bouteille (plus bas). Pour toute autre taille, modifiez vous-même {{ui:prop.diameter}} ou {{ui:prop.pitch}} ; la liste affiche alors {{ui:thread.customSize}}. Pour une taille en pouces, une taille G ou une taille NPT, le champ demande {{ui:prop.threadsPerInch}} au lieu du pas en millimètres.
+Vous choisissez la taille sous {{ui:prop.threadSize}} dans une liste : métrique de M2 à M24, les tailles en pouces UNC et UNF du n° 4 à 1 pouce, UNEF du n° 12 à 1 11/16 pouce et 8-UN de 1 1/8 à 2 1/4 pouce, les filetages de tuyau G1/16 à G4, ainsi que les filetages NPT et de bouteille (plus bas). Pour toute autre taille, modifiez vous-même {{ui:prop.diameter}} ou {{ui:prop.pitch}} ; la liste affiche alors {{ui:thread.customSize}}. Pour une taille en pouces, une taille G ou une taille NPT, le champ demande {{ui:prop.threadsPerInch}} au lieu du pas en millimètres. {{ui:prop.diameter}} peut être saisi jusqu'à 500 mm pour de grands couvercles ou raccords ; le curseur s'arrête toujours à 160 mm pour garder un réglage fin des petites tailles.
 
 La liste regroupe les tailles par série, et une ligne sous le champ nomme la série de la taille que vous avez choisie, avec des exemples que vous connaissez de la vie quotidienne :
 
@@ -52,7 +52,7 @@ Plus de paramètres :
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} et {{ui:prop.rimChamfer}} :** Chanfreins aux extrémités pour que le filetage démarre proprement et que la tête n'ait pas d'arête vive. Chaque extrémité d'une tige, d'un écrou ou d'un trou taraudé possède son propre chanfrein, de sorte que le haut peut être long et le bas court ou nul. Une vis n'en a qu'une à son extrémité, étiquetée {{ui:prop.chamfer}}. Sur un écrou ou un trou taraudé, le chanfrein est la pièce dans laquelle la bouche s'ouvre au-delà du diamètre extérieur ; le cône s'étend à 45 degrés jusqu'au noyau du filetage, de sorte qu'aucun rebord n'est laissé au niveau du diamètre extérieur.
 
 La commutation d'un thread entre {{ui:thread.rod}} et {{ui:thread.bore}} conserve sa longueur. Un écrou et une vis partent de leurs mesures standards.
-- **{{ui:prop.quality}} :** Avec quelle précision le filetage est calculé. Plus haut, c'est plus précis, mais plus lent.
+- **{{ui:prop.quality}} :** Avec quelle précision le filetage est calculé. Plus haut, c'est plus précis, mais plus lent. Elle monte jusqu'à 180, et un filetage large s'affine de lui-même pour rester bien rond.
 
 Les filetages imprimés sont un sujet à part entière. Faites d'abord la paire vis et écrou à titre de test avant d'imprimer une grande pièce et ajustez le jeu à votre imprimante.
 

@@ -20,7 +20,7 @@ Vælg {{ui:shape.thread}} i formbiblioteket. Under {{ui:inspector.threadRole}} b
 
 ![En skrue med cylinderhoved. Til højre: type og hovedform, længere nede størrelse, deling og profil.](shot:thread-screw)
 
-Du vælger størrelsen under {{ui:prop.threadSize}} fra en liste: metrisk fra M2 til M24, tomme-størrelserne UNC og UNF fra No. 4 til 1 tomme, UNEF fra No. 12 til 1 11/16 tomme og 8-UN fra 1 1/8 til 2 1/4 tomme, rørgevindene G1/16 til G4 samt NPT- og flaskegevind (længere nede). Til enhver anden størrelse ændrer du selv {{ui:prop.diameter}} eller {{ui:prop.pitch}}; listen viser så {{ui:thread.customSize}}. For en tomme-, G- eller NPT-størrelse beder feltet om {{ui:prop.threadsPerInch}} i stedet for delingen i millimeter.
+Du vælger størrelsen under {{ui:prop.threadSize}} fra en liste: metrisk fra M2 til M24, tomme-størrelserne UNC og UNF fra No. 4 til 1 tomme, UNEF fra No. 12 til 1 11/16 tomme og 8-UN fra 1 1/8 til 2 1/4 tomme, rørgevindene G1/16 til G4 samt NPT- og flaskegevind (længere nede). Til enhver anden størrelse ændrer du selv {{ui:prop.diameter}} eller {{ui:prop.pitch}}; listen viser så {{ui:thread.customSize}}. For en tomme-, G- eller NPT-størrelse beder feltet om {{ui:prop.threadsPerInch}} i stedet for delingen i millimeter. {{ui:prop.diameter}} kan indtastes op til 500 mm (til store låg og rørstykker); skyderen slutter ved 160 mm, så små mål stadig er lette at vælge.
 
 Listen grupperer størrelserne efter serie, og en linje under feltet navngiver serien af den størrelse du valgte, med eksempler du kender fra hverdagen:
 
@@ -52,7 +52,7 @@ Flere indstillinger:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} og {{ui:prop.rimChamfer}}:** Faser i enderne så gevindet starter rent og hovedet ikke har nogen skarp kant. Hver ende af en stang, møtrik eller gevindhul har sin egen fas, så toppen kan være lang og bunden kort eller ingen. En skrue har kun én ved spidsen, mærket {{ui:prop.chamfer}}. På en møtrik eller gevindhul er fasen det rum munden åbner ud over yderdiameteren; keglen løber ved 45 grader ned til gevindkernen, så der ikke efterlades nogen hylde ved yderdiameteren.
 
 At skifte et gevind mellem {{ui:thread.rod}} og {{ui:thread.bore}} bevarer dets længde. En møtrik og en skrue starter fra deres standardmål.
-- **{{ui:prop.quality}}:** Hvor fint gevindet beregnes. Højere er mere nøjagtigt, men langsommere.
+- **{{ui:prop.quality}}:** Hvor fint gevindet beregnes. Højere er mere nøjagtigt, men langsommere. Den går op til 180, og et bredt gevind bliver finere af sig selv, så det forbliver pænt rundt.
 
 Printede gevind er et emne for sig. Lav skrue-møtrik-parret som test før du printer en stor del, og justér frirummet til din printer.
 

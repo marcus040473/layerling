@@ -20,7 +20,7 @@ Escolha {{ui:shape.thread}} na biblioteca de formas. Em {{ui:inspector.threadRol
 
 ![Um parafuso com cabeça cilíndrica. À direita: tipo e formato da cabeça; mais abaixo, tamanho, passo e perfil.](shot:thread-screw)
 
-Você escolhe o tamanho em {{ui:prop.threadSize}} numa lista: métricas de M2 a M24, em polegadas UNC e UNF de No. 4 a 1 polegada, UNEF de No. 12 a 1 11/16 polegada e 8-UN de 1 1/8 a 2 1/4 polegadas, roscas de tubo G1/16 a G4, e roscas NPT e de garrafa (mais abaixo). Para qualquer outro tamanho, altere você mesmo {{ui:prop.diameter}} ou {{ui:prop.pitch}}; a lista então mostra {{ui:thread.customSize}}. Para um tamanho em polegadas, G ou NPT, o campo pede {{ui:prop.threadsPerInch}} em vez do passo em milímetros.
+Você escolhe o tamanho em {{ui:prop.threadSize}} numa lista: métricas de M2 a M24, em polegadas UNC e UNF de No. 4 a 1 polegada, UNEF de No. 12 a 1 11/16 polegada e 8-UN de 1 1/8 a 2 1/4 polegadas, roscas de tubo G1/16 a G4, e roscas NPT e de garrafa (mais abaixo). Para qualquer outro tamanho, altere você mesmo {{ui:prop.diameter}} ou {{ui:prop.pitch}}; a lista então mostra {{ui:thread.customSize}}. Para um tamanho em polegadas, G ou NPT, o campo pede {{ui:prop.threadsPerInch}} em vez do passo em milímetros. {{ui:prop.diameter}} pode ser digitado até 500 mm para tampas grandes e conexões; o controle deslizante continua terminando em 160 mm para facilitar medidas pequenas.
 
 A lista agrupa os tamanhos por série, e uma linha abaixo do campo informa a série do tamanho escolhido, com exemplos conhecidos do dia a dia:
 
@@ -52,7 +52,7 @@ Mais configurações:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} e {{ui:prop.rimChamfer}}:** Chanfros nas pontas para a rosca começar limpa e a cabeça não ter aresta viva. Cada ponta de uma barra roscada, porca ou furo roscado tem seu próprio chanfro, então a de cima pode ser comprida e a de baixo curta ou nenhuma. Um parafuso tem apenas um na ponta, chamado {{ui:prop.chamfer}}. Numa porca ou num furo roscado, o chanfro é o espaço que a boca abre além do diâmetro externo; o cone desce a 45 graus até o núcleo da rosca, para não sobrar nenhum degrau no diâmetro externo.
 
 Alternar uma rosca entre {{ui:thread.rod}} e {{ui:thread.bore}} mantém o comprimento. Uma porca e um parafuso partem das medidas padrão.
-- **{{ui:prop.quality}}:** Quão finamente a rosca é calculada. Mais alto fica mais exato, porém mais lento.
+- **{{ui:prop.quality}}:** Quão finamente a rosca é calculada. Mais alto fica mais exato, porém mais lento. Vai até 180, e uma rosca larga fica mais fina por conta própria para continuar bem redonda.
 
 Roscas impressas são um assunto à parte. Faça o par de parafuso e porca como teste antes de imprimir uma peça grande e ajuste a folga para a sua impressora.
 

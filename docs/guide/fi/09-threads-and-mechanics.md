@@ -20,7 +20,7 @@ Valitse muotokirjastosta {{ui:shape.thread}}. Kohdassa {{ui:inspector.threadRole
 
 ![Sylinterikantainen ruuvi. Oikealla tyyppi ja kannan muoto, alempana koko, nousu ja profiili.](shot:thread-screw)
 
-Valitset koon listasta kohdassa {{ui:prop.threadSize}}: metriset koot M2–M24, tuumakoot UNC ja UNF koosta No. 4 kokoon 1 tuuma, UNEF koosta No. 12 kokoon 1 11/16 tuumaa sekä 8-UN koosta 1 1/8 kokoon 2 1/4 tuumaa, putkikierteet G1/16–G4 sekä NPT- ja pullokierteet (alempana). Jos tarvitset jonkin muun koon, muuta itse arvoa {{ui:prop.diameter}} tai {{ui:prop.pitch}}; listassa näkyy silloin {{ui:thread.customSize}}. Tuumakoolla, G-koolla tai NPT-koolla kenttä kysyy millimetreinä ilmoitetun nousun sijaan arvoa {{ui:prop.threadsPerInch}}.
+Valitset koon listasta kohdassa {{ui:prop.threadSize}}: metriset koot M2–M24, tuumakoot UNC ja UNF koosta No. 4 kokoon 1 tuuma, UNEF koosta No. 12 kokoon 1 11/16 tuumaa sekä 8-UN koosta 1 1/8 kokoon 2 1/4 tuumaa, putkikierteet G1/16–G4 sekä NPT- ja pullokierteet (alempana). Jos tarvitset jonkin muun koon, muuta itse arvoa {{ui:prop.diameter}} tai {{ui:prop.pitch}}; listassa näkyy silloin {{ui:thread.customSize}}. Tuumakoolla, G-koolla tai NPT-koolla kenttä kysyy millimetreinä ilmoitetun nousun sijaan arvoa {{ui:prop.threadsPerInch}}. {{ui:prop.diameter}} voidaan kirjoittaa jopa 500 mm:iin asti suuria kansia ja putkiosia varten; liukusäädin päättyy yhä 160 mm:iin, jotta pienet koot on helppo valita.
 
 Lista ryhmittelee koot sarjoihin, ja kentän alla oleva rivi nimeää valitsemasi koon sarjan arjesta tuttujen esimerkkien avulla:
 
@@ -52,7 +52,7 @@ Lisää asetuksia:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} ja {{ui:prop.rimChamfer}}:** viisteet päissä, jotta kierre alkaa siististi eikä kannassa ole terävää reunaa. Kierretangon, mutterin ja kierteitetyn reiän kummallakin päällä on oma viisteensä, joten yläpää voi olla pitkä ja alapää lyhyt tai viisteetön. Ruuvissa on viiste vain kärjessään nimellä {{ui:prop.chamfer}}. Mutterissa ja kierteitetyssä reiässä viiste on tila, jolla suuaukko avautuu ulkohalkaisijan yli; kartio jatkuu 45 asteen kulmassa alas kierteen sydämeen asti, jotta ulkohalkaisijan kohdalle ei jää olaketta.
 
 Kierteen vaihtaminen tyyppien {{ui:thread.rod}} ja {{ui:thread.bore}} välillä säilyttää sen pituuden. Mutteri ja ruuvi alkavat vakiomitoistaan.
-- **{{ui:prop.quality}}:** kuinka tarkasti kierre lasketaan. Suurempi arvo on tarkempi, mutta hitaampi.
+- **{{ui:prop.quality}}:** kuinka tarkasti kierre lasketaan. Suurempi arvo on tarkempi, mutta hitaampi. Se yltää arvoon 180 asti, ja leveä kierre hienonee itsestään pysyäkseen pyöreänä.
 
 Tulostetut kierteet ovat oma lukunsa. Tee ruuvi- ja mutteripari ensin koekappaleeksi ennen suuren osan tulostamista ja sovita väljyys tulostimellesi.
 

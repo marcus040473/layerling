@@ -20,7 +20,7 @@ summary: 相互配合的螺钉、螺母与螺纹孔，以及齿轮、弹簧、�
 
 ![一个带圆柱头的螺钉。右侧：类型和头部形状，往下是规格、螺距和牙型。](shot:thread-screw)
 
-在 {{ui:prop.threadSize}} 下从列表中选择规格：公制从 M2 到 M24，英制 UNC 和 UNF 从 No. 4 到 1 英寸、UNEF 从 No. 12 到 1 11/16 英寸、8-UN 从 1 1/8 到 2 1/4 英寸，管螺纹 G1/16 到 G4，以及 NPT 和瓶口螺纹（见下文）。需要其他规格时，自行修改 {{ui:prop.diameter}} 或 {{ui:prop.pitch}} 即可；列表随后会显示 {{ui:thread.customSize}}。对于英制、G 或 NPT 规格，该字段要求填写 {{ui:prop.threadsPerInch}}，而不是以毫米计的螺距。
+在 {{ui:prop.threadSize}} 下从列表中选择规格：公制从 M2 到 M24，英制 UNC 和 UNF 从 No. 4 到 1 英寸、UNEF 从 No. 12 到 1 11/16 英寸、8-UN 从 1 1/8 到 2 1/4 英寸，管螺纹 G1/16 到 G4，以及 NPT 和瓶口螺纹（见下文）。需要其他规格时，自行修改 {{ui:prop.diameter}} 或 {{ui:prop.pitch}} 即可；列表随后会显示 {{ui:thread.customSize}}。对于英制、G 或 NPT 规格，该字段要求填写 {{ui:prop.threadsPerInch}}，而不是以毫米计的螺距。 对于大盖子或管件，{{ui:prop.diameter}} 可直接输入至 500 mm；滑块仍停在 160 mm，以便轻松调节小尺寸。
 
 列表按系列对规格分组，字段下方的一行会给出所选规格的系列，并附上日常生活中熟悉的例子：
 
@@ -52,7 +52,7 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 - **{{ui:prop.threadChamferTop}}、{{ui:prop.threadChamferBottom}}、{{ui:prop.headChamfer}} 和 {{ui:prop.rimChamfer}}：** 两端的倒角，让螺纹起始干净，头部没有锐边。螺纹杆、螺母或螺纹孔的每一端都有自己的倒角，所以顶端可以长、底端可以短或没有。螺钉只在尖端有一个，标为 {{ui:prop.chamfer}}。在螺母或螺纹孔上，倒角是孔口超出外径的扩张量；锥面以 45 度一直延伸到螺纹芯部，因此外径处不会留下台阶。
 
 在 {{ui:thread.rod}} 和 {{ui:thread.bore}} 之间切换螺纹会保留其长度。螺母和螺钉则从各自的标准尺寸开始。
-- **{{ui:prop.quality}}：** 螺纹计算的精细程度。越高越精确，但越慢。
+- **{{ui:prop.quality}}：** 螺纹计算的精细程度。越高越精确，但越慢。 最高可达 180，大直径螺纹会自动加密细分以保持圆润。
 
 打印螺纹是另一个话题。在打印大零件之前，先做一对螺钉和螺母作为测试，并根据你的打印机调整间隙。
 

@@ -20,7 +20,7 @@ Pilih {{ui:shape.thread}} dalam pustaka bentuk. Di bawah {{ui:inspector.threadRo
 
 ![Skru dengan kepala silinder. Di sebelah kanan: jenis dan bentuk kepala, lebih ke bawah ialah saiz, pic dan profil.](shot:thread-screw)
 
-Anda memilih saiz di bawah {{ui:prop.threadSize}} daripada senarai: metrik dari M2 hingga M24, saiz inci UNC dan UNF dari No. 4 hingga 1 inci, UNEF dari No. 12 hingga 1 11/16 inci serta 8-UN dari 1 1/8 hingga 2 1/4 inci, ulir paip G1/16 hingga G4, serta ulir NPT dan botol (di bahagian bawah). Untuk saiz lain, ubah sendiri {{ui:prop.diameter}} atau {{ui:prop.pitch}}; senarai itu kemudian menunjukkan {{ui:thread.customSize}}. Untuk saiz inci, saiz G atau saiz NPT, medan ini meminta {{ui:prop.threadsPerInch}} berbanding pic dalam milimeter.
+Anda memilih saiz di bawah {{ui:prop.threadSize}} daripada senarai: metrik dari M2 hingga M24, saiz inci UNC dan UNF dari No. 4 hingga 1 inci, UNEF dari No. 12 hingga 1 11/16 inci serta 8-UN dari 1 1/8 hingga 2 1/4 inci, ulir paip G1/16 hingga G4, serta ulir NPT dan botol (di bahagian bawah). Untuk saiz lain, ubah sendiri {{ui:prop.diameter}} atau {{ui:prop.pitch}}; senarai itu kemudian menunjukkan {{ui:thread.customSize}}. Untuk saiz inci, saiz G atau saiz NPT, medan ini meminta {{ui:prop.threadsPerInch}} berbanding pic dalam milimeter. {{ui:prop.diameter}} boleh ditaip sehingga 500 mm untuk penutup besar dan penyambung paip; peluncur masih tamat pada 160 mm supaya saiz kecil kekal mudah dipilih.
 
 Senarai ini mengumpulkan saiz mengikut siri, dan satu baris di bawah medan menamakan siri bagi saiz yang anda pilih, berserta contoh yang biasa anda lihat dalam kehidupan seharian:
 
@@ -52,7 +52,7 @@ Tetapan lanjut:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} dan {{ui:prop.rimChamfer}}:** Serongan pada hujung supaya ulir bermula dengan kemas dan kepala tiada tepi tajam. Setiap hujung rod, nat atau lubang berulir mempunyai serongan tersendiri, jadi bahagian atas boleh panjang dan bahagian bawah pendek atau tiada. Skru hanya mempunyai satu di hujungnya, berlabel {{ui:prop.chamfer}}. Pada nat atau lubang berulir, serongan ialah ruang mulut yang terbuka melepasi diameter luar; konnya menurun pada 45 darjah terus ke teras ulir, supaya tiada tebing tertinggal pada diameter luar.
 
 Menukar ulir antara {{ui:thread.rod}} dan {{ui:thread.bore}} mengekalkan panjangnya. Nat dan skru bermula daripada ukuran piawainya.
-- **{{ui:prop.quality}}:** Sejauh mana halusnya ulir dikira. Lebih tinggi lebih tepat, tetapi lebih perlahan.
+- **{{ui:prop.quality}}:** Sejauh mana halusnya ulir dikira. Lebih tinggi lebih tepat, tetapi lebih perlahan. Nilainya sehingga 180, dan benang yang lebar menjadi lebih halus dengan sendiri supaya kekal bulat.
 
 Ulir bercetak ialah satu topik tersendiri. Hasilkan pasangan skru dan nat sebagai ujian terlebih dahulu sebelum anda mencetak bahagian yang besar, dan laraskan kelegaannya mengikut pencetak anda.
 

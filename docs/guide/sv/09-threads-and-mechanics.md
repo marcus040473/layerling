@@ -20,7 +20,7 @@ Välj {{ui:shape.thread}} i formbiblioteket. Under {{ui:inspector.threadRole}} b
 
 ![En skruv med cylindriskt huvud. Till höger: typ och huvudform, längre ned storlek, stigning och profil.](shot:thread-screw)
 
-Du väljer storlek under {{ui:prop.threadSize}} i en lista: metriskt från M2 till M24, tumstorlekarna UNC och UNF från No. 4 till 1 tum, UNEF från No. 12 till 1 11/16 tum och 8-UN från 1 1/8 till 2 1/4 tum, rörgängorna G1/16 till G4 samt NPT- och flaskgängor (längre ned). För en annan storlek ändrar du själv {{ui:prop.diameter}} eller {{ui:prop.pitch}}; listan visar då {{ui:thread.customSize}}. För en tum-, G- eller NPT-storlek frågar fältet efter {{ui:prop.threadsPerInch}} i stället för stigningen i millimeter.
+Du väljer storlek under {{ui:prop.threadSize}} i en lista: metriskt från M2 till M24, tumstorlekarna UNC och UNF från No. 4 till 1 tum, UNEF från No. 12 till 1 11/16 tum och 8-UN från 1 1/8 till 2 1/4 tum, rörgängorna G1/16 till G4 samt NPT- och flaskgängor (längre ned). För en annan storlek ändrar du själv {{ui:prop.diameter}} eller {{ui:prop.pitch}}; listan visar då {{ui:thread.customSize}}. För en tum-, G- eller NPT-storlek frågar fältet efter {{ui:prop.threadsPerInch}} i stället för stigningen i millimeter. {{ui:prop.diameter}} kan skrivas in upp till 500 mm för stora lock och rördelar; skjutreglaget slutar fortfarande vid 160 mm så att små storlekar förblir lätta att välja.
 
 Listan grupperar storlekarna efter serie, och en rad under fältet namnger serien för den storlek du valt, med vardagliga exempel:
 
@@ -52,7 +52,7 @@ Fler inställningar:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} och {{ui:prop.rimChamfer}}:** fasningar i ändarna så att gängan går i rent och huvudet saknar skarp kant. Varje ände på en gängstång, mutter eller ett gängat hål har sin egen fasning, så toppen kan vara lång och botten kort eller ingen alls. En skruv har bara en i sin spets, märkt {{ui:prop.chamfer}}. På en mutter eller ett gängat hål är fasningen det mått öppningen vidgar sig utanför ytterdiametern; konan fortsätter i 45 grader ned till gängans kärna, så att ingen avsats lämnas kvar vid ytterdiametern.
 
 Växlar du en gänga mellan {{ui:thread.rod}} och {{ui:thread.bore}} behålls dess längd. En mutter och en skruv utgår från sina standardmått.
-- **{{ui:prop.quality}}:** hur fint gängan beräknas. Högre ger exaktare form men tar längre tid.
+- **{{ui:prop.quality}}:** hur fint gängan beräknas. Högre ger exaktare form men tar längre tid. Den går upp till 180, och en bred gänga blir finare av sig själv så att den förblir rund.
 
 Utskrivna gängor är ett kapitel för sig. Gör paret skruv och mutter som ett prov först innan du skriver ut en stor del, och anpassa spelrummet efter din skrivare.
 

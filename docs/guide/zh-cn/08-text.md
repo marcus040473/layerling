@@ -208,7 +208,7 @@ SVG 需要闭合轮廓；只有开放线条的图形无法成为图标牌。填�
 除了文字，也可以使用 {{ui:lightLetters.source.outline}}：先选中一个扁平实体，例如心形、草图或导入的标志，再点击 {{ui:lightLetters.useSelection}}；或者选择一个 SVG 文件。
 
 - **{{ui:lightLetters.depth}}：** LED 离盖板太近时，会看到一个个光点。根据经验，LED 到盖板的距离至少要等于灯珠之间的间距：每米 60 颗时约 17 mm，120 颗时约 8 mm。COB 灯带看不到光点，可以离得更近。图下方的提示会替你的发光字算好。
-- **{{ui:lightLetters.section.cover}}：** {{ui:lightLetters.cover.on}}，边缘也会发光；或者 {{ui:lightLetters.cover.in}}，与侧壁齐平，四周有一圈深色边。用白色或半透明耗材打印，厚 1 至 2 mm。{{ui:lightLetters.cover.fused}} 适合多色打印机：盖板和侧壁打印成一个零件，装好灯带的背板再从后面压进去。
+- **{{ui:lightLetters.section.cover}}：** {{ui:lightLetters.cover.on}}，边缘也会发光；或者 {{ui:lightLetters.cover.in}}，与侧壁齐平，四周有一圈深色边。用白色或半透明耗材打印，厚 1 至 2 mm。{{ui:lightLetters.cover.fused}} 适合多色打印机：盖板和侧壁打印成一个零件，装好灯带的背板再从后面压进去。 {{ui:lightLetters.cover.none}} 使正面保持敞开，适合自制盖板或直接外露的灯带。
 - **{{ui:lightLetters.clearance}}** 和 **{{ui:lightLetters.grip}}：** 用[配合测试](chapter:printing)测出打印机间隙后，这里的间隙就从那个数值开始。盖板上的小筋不用胶水就能把它卡住。先只打印一个字试试：盖板太紧就把间隙调大，太松就夹紧一些。
 - **{{ui:lightLetters.section.strip}}：** 选择灯带宽度，大多数是 8 或 10 mm。平贴时光线直接照向盖板，但普通灯带不能横向弯曲，所以转弯处要在剪切标记处剪断。{{ui:lightLetters.stripPlace.wall}} 时，灯带能顺着每一个弯走，更细的字里也放得下。还可以用凹槽或低矮的挡边标出灯带的位置。在心形这样较宽的形状里，灯带会排成几行。
 - **{{ui:lightLetters.section.mounting}}：** 在第一个字或每个字上开出线孔，在字与字之间开口，并在背板上开螺丝孔或钥匙孔。{{ui:lightLetters.base}} 可以用背后的连接条、沿着字形的轮廓板或一块矩形板把字连在一起；不连接时，每个字都是独立的实体，适合比打印平台还大的发光字。

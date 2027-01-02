@@ -20,7 +20,7 @@ Wybierz {{ui:shape.thread}} w bibliotece kształtów. W {{ui:inspector.threadRol
 
 ![Śruba z łbem walcowym. Po prawej: rodzaj i kształt łba, niżej rozmiar, skok i zarys.](shot:thread-screw)
 
-Rozmiar wybierasz w {{ui:prop.threadSize}} z listy: metryczne od M2 do M24, calowe UNC i UNF od No. 4 do 1 cala, UNEF od No. 12 do 1 11/16 cala oraz 8-UN od 1 1/8 do 2 1/4 cala, gwinty rurowe od G1/16 do G4 oraz gwinty NPT i gwinty butelkowe (niżej). Dla każdego innego rozmiaru zmień po prostu {{ui:prop.diameter}} lub {{ui:prop.pitch}}; lista pokazuje wtedy {{ui:thread.customSize}}. Dla rozmiaru calowego, G albo NPT pole pyta o {{ui:prop.threadsPerInch}} zamiast skoku w milimetrach.
+Rozmiar wybierasz w {{ui:prop.threadSize}} z listy: metryczne od M2 do M24, calowe UNC i UNF od No. 4 do 1 cala, UNEF od No. 12 do 1 11/16 cala oraz 8-UN od 1 1/8 do 2 1/4 cala, gwinty rurowe od G1/16 do G4 oraz gwinty NPT i gwinty butelkowe (niżej). Dla każdego innego rozmiaru zmień po prostu {{ui:prop.diameter}} lub {{ui:prop.pitch}}; lista pokazuje wtedy {{ui:thread.customSize}}. Dla rozmiaru calowego, G albo NPT pole pyta o {{ui:prop.threadsPerInch}} zamiast skoku w milimetrach. {{ui:prop.diameter}} można wpisać aż do 500 mm (np. do dużych pokrywek i złączek); suwak nadal kończy się na 160 mm, aby małe rozmiary łatwo było ustawiać.
 
 Lista grupuje rozmiary według serii, a wiersz pod polem nazywa serię wybranego rozmiaru, z przykładami znanymi z codziennego życia:
 
@@ -52,7 +52,7 @@ Więcej ustawień:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} i {{ui:prop.rimChamfer}}:** fazki na końcach, żeby gwint czysto się zaczynał, a łeb nie miał ostrej krawędzi. Każdy koniec pręta, nakrętki albo otworu gwintowanego ma własną fazkę, więc górna może być długa, a dolna krótka albo żadna. Śruba ma tylko jedną, na końcu, opisaną jako {{ui:prop.chamfer}}. Na nakrętce albo otworze gwintowanym fazka to miejsce, o które wlot otwiera się ponad średnicę zewnętrzną. Stożek biegnie pod kątem 45 stopni aż do rdzenia gwintu, więc na średnicy zewnętrznej nie zostaje żaden stopień.
 
 Przełączenie gwintu między {{ui:thread.rod}} a {{ui:thread.bore}} zachowuje jego długość. Nakrętka i śruba zaczynają od swoich wymiarów standardowych.
-- **{{ui:prop.quality}}:** jak dokładnie liczony jest gwint. Wyżej to dokładniej, ale wolniej.
+- **{{ui:prop.quality}}:** jak dokładnie liczony jest gwint. Wyżej to dokładniej, ale wolniej. Sięga do 180, a szeroki gwint sam staje się drobniejszy, aby pozostał ładnie okrągły.
 
 Drukowane gwinty to osobny temat. Zanim wydrukujesz dużą część, zrób najpierw próbną parę śruby i nakrętki i dopasuj luz do swojej drukarki.
 

@@ -20,7 +20,7 @@ Alege {{ui:shape.thread}} în biblioteca de forme. La {{ui:inspector.threadRole}
 
 ![Un șurub cu cap cilindric. În dreapta: tipul și forma capului, mai jos dimensiunea, pasul și profilul.](shot:thread-screw)
 
-Alegi dimensiunea la {{ui:prop.threadSize}} dintr-o listă: metrice de la M2 la M24, dimensiunile în inci UNC și UNF de la No. 4 la 1 inch, UNEF de la No. 12 la 1 11/16 inch și 8-UN de la 1 1/8 la 2 1/4 inch, filetele de țeavă G1/16 la G4, precum și filetele NPT și de sticlă (mai jos). Pentru orice altă dimensiune, schimbă tu {{ui:prop.diameter}} sau {{ui:prop.pitch}}; lista arată atunci {{ui:thread.customSize}}. Pentru o dimensiune în inci, una G sau una NPT, câmpul cere {{ui:prop.threadsPerInch}} în loc de pasul în milimetri.
+Alegi dimensiunea la {{ui:prop.threadSize}} dintr-o listă: metrice de la M2 la M24, dimensiunile în inci UNC și UNF de la No. 4 la 1 inch, UNEF de la No. 12 la 1 11/16 inch și 8-UN de la 1 1/8 la 2 1/4 inch, filetele de țeavă G1/16 la G4, precum și filetele NPT și de sticlă (mai jos). Pentru orice altă dimensiune, schimbă tu {{ui:prop.diameter}} sau {{ui:prop.pitch}}; lista arată atunci {{ui:thread.customSize}}. Pentru o dimensiune în inci, una G sau una NPT, câmpul cere {{ui:prop.threadsPerInch}} în loc de pasul în milimetri. {{ui:prop.diameter}} poate fi tastat până la 500 mm pentru capace mari și fitinguri; cursorul se oprește în continuare la 160 mm, ca dimensiunile mici să rămână ușor de ales.
 
 Lista grupează dimensiunile pe serii, iar o linie sub câmp numește seria dimensiunii alese, cu exemple cunoscute din viața de zi cu zi:
 
@@ -52,7 +52,7 @@ Mai multe setări:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} și {{ui:prop.rimChamfer}}:** Teșituri la capete, astfel încât filetul să înceapă curat, iar capul să nu aibă muchii ascuțite. Fiecare capăt al unei tije, piulițe sau găuri filetate are teșitura lui, deci capătul de sus poate fi lung și cel de jos scurt sau fără. Un șurub are doar una la vârf, etichetată {{ui:prop.chamfer}}. La o piuliță sau o gaură filetată, teșitura este spațiul cu care se deschide gura dincolo de diametrul exterior; conul merge la 45 de grade mai departe până la miezul filetului, astfel încât nu rămâne nicio treaptă la diametrul exterior.
 
 Comutarea unui filet între {{ui:thread.rod}} și {{ui:thread.bore}} îi păstrează lungimea. O piuliță și un șurub pornesc de la măsurile lor standard.
-- **{{ui:prop.quality}}:** Cât de fin este calculat filetul. Mai mare înseamnă mai exact, dar mai lent.
+- **{{ui:prop.quality}}:** Cât de fin este calculat filetul. Mai mare înseamnă mai exact, dar mai lent. Merge până la 180, iar un filet lat devine mai fin de la sine ca să rămână frumos rotund.
 
 Filetele printate sunt un subiect aparte. Fă mai întâi perechea șurub și piuliță ca probă, înainte să printezi o piesă mare, și ajustează jocul la imprimanta ta.
 

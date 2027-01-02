@@ -20,7 +20,7 @@ summary: 能相互配合的螺絲、螺帽與螺紋孔，以及齒輪、彈簧�
 
 ![帶圓柱頭的螺絲。右側：類型與頭部形狀，往下是規格、螺距與牙型。](shot:thread-screw)
 
-在 {{ui:prop.threadSize}} 下從清單選擇規格：公制 M2 到 M24，英吋規格 UNC 與 UNF 從 No. 4 到 1 英吋、UNEF 從 No. 12 到 1 11/16 英吋、8-UN 從 1 1/8 到 2 1/4 英吋，管螺紋 G1/16 到 G4，以及 NPT 與瓶口螺紋（見下文）。需要其他規格時，自行修改 {{ui:prop.diameter}} 或 {{ui:prop.pitch}} 即可；清單隨後會顯示 {{ui:thread.customSize}}。英吋、G 或 NPT 規格時，欄位要求的是 {{ui:prop.threadsPerInch}}，而不是以公釐計的螺距。
+在 {{ui:prop.threadSize}} 下從清單選擇規格：公制 M2 到 M24，英吋規格 UNC 與 UNF 從 No. 4 到 1 英吋、UNEF 從 No. 12 到 1 11/16 英吋、8-UN 從 1 1/8 到 2 1/4 英吋，管螺紋 G1/16 到 G4，以及 NPT 與瓶口螺紋（見下文）。需要其他規格時，自行修改 {{ui:prop.diameter}} 或 {{ui:prop.pitch}} 即可；清單隨後會顯示 {{ui:thread.customSize}}。英吋、G 或 NPT 規格時，欄位要求的是 {{ui:prop.threadsPerInch}}，而不是以公釐計的螺距。 對於大蓋子或管件，{{ui:prop.diameter}} 可直接輸入至 500 mm；滑桿仍停在 160 mm，以便輕鬆調整小尺寸。
 
 清單依系列分組，欄位下方會標出所選規格所屬的系列，並附上日常生活中熟悉的例子：
 
@@ -52,7 +52,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 - **{{ui:prop.threadChamferTop}}、{{ui:prop.threadChamferBottom}}、{{ui:prop.headChamfer}} 與 {{ui:prop.rimChamfer}}：** 兩端的倒角，讓螺紋起牙乾淨、頭部沒有銳邊。螺桿、螺帽或螺紋孔的每一端都有自己的倒角，所以頂端可以長、底端可以短或不做。螺絲只在尖端有一個，標示為 {{ui:prop.chamfer}}。在螺帽或螺紋孔上，倒角是孔口超出外徑的擴口量；錐面以 45 度一路延伸到螺紋芯部，因此外徑處不會留下台階。
 
 在 {{ui:thread.rod}} 與 {{ui:thread.bore}} 之間切換螺紋會保留其長度。螺帽與螺絲則從各自的標準尺寸開始。
-- **{{ui:prop.quality}}：** 螺紋計算的精細程度。越高越精確，但越慢。
+- **{{ui:prop.quality}}：** 螺紋計算的精細程度。越高越精確，但越慢。 最高可達 180，大直徑螺紋會自動加密細分以保持圓潤。
 
 列印螺紋是另一個主題。列印大零件之前，先做一對螺絲與螺帽當測試，並依你的印表機調整間隙。
 

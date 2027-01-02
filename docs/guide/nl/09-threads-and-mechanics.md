@@ -20,7 +20,7 @@ Kies {{ui:shape.thread}} in de vormenbibliotheek. Onder {{ui:inspector.threadRol
 
 ![Een schroef met een cilinderkop. Rechts: soort en kopvorm, verder omlaag maat, spoed en profiel.](shot:thread-screw)
 
-De maat kies je onder {{ui:prop.threadSize}} uit een lijst: metrisch van M2 tot M24, de inchmaten UNC en UNF van No. 4 tot 1 inch, UNEF van No. 12 tot 1 11/16 inch en 8-UN van 1 1/8 tot 2 1/4 inch, de pijpdraden G1/16 tot G4, en NPT- en flessendraden (verderop). Voor elke andere maat pas je {{ui:prop.diameter}} of {{ui:prop.pitch}} zelf aan; de lijst toont dan {{ui:thread.customSize}}. Bij een inchmaat, een G-maat of een NPT-maat vraagt het veld om {{ui:prop.threadsPerInch}} in plaats van de spoed in millimeters.
+De maat kies je onder {{ui:prop.threadSize}} uit een lijst: metrisch van M2 tot M24, de inchmaten UNC en UNF van No. 4 tot 1 inch, UNEF van No. 12 tot 1 11/16 inch en 8-UN van 1 1/8 tot 2 1/4 inch, de pijpdraden G1/16 tot G4, en NPT- en flessendraden (verderop). Voor elke andere maat pas je {{ui:prop.diameter}} of {{ui:prop.pitch}} zelf aan; de lijst toont dan {{ui:thread.customSize}}. Bij een inchmaat, een G-maat of een NPT-maat vraagt het veld om {{ui:prop.threadsPerInch}} in plaats van de spoed in millimeters. {{ui:prop.diameter}} kan voor grote deksels of buisstukken tot 500 mm worden ingetypt; de schuifregelaar stopt nog steeds bij 160 mm zodat kleine maten makkelijk te kiezen blijven.
 
 De lijst groepeert de maten per serie, en een regel onder het veld noemt de serie van de maat die je koos, met voorbeelden die je uit het dagelijks leven kent:
 
@@ -52,7 +52,7 @@ Meer instellingen:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} en {{ui:prop.rimChamfer}}:** Afschuiningen aan de uiteinden, zodat de draad netjes begint en de kop geen scherpe rand heeft. Elk uiteinde van een draadeind, moer of getapt gat heeft een eigen afschuining, dus de bovenkant kan lang zijn en de onderkant kort of zonder. Een schroef heeft er maar één, aan zijn punt, met het label {{ui:prop.chamfer}}. Bij een moer of getapt gat is de afschuining de ruimte die de opening verder opent dan de buitendiameter; de kegel loopt onder 45 graden door tot aan de kern van de draad, zodat er bij de buitendiameter geen richel overblijft.
 
 Wissel je een schroefdraad tussen {{ui:thread.rod}} en {{ui:thread.bore}}, dan houdt hij zijn lengte. Een moer en een schroef beginnen vanuit hun standaardmaten.
-- **{{ui:prop.quality}}:** Hoe fijn de schroefdraad wordt berekend. Hoger is nauwkeuriger, maar trager.
+- **{{ui:prop.quality}}:** Hoe fijn de schroefdraad wordt berekend. Hoger is nauwkeuriger, maar trager. Deze loopt tot 180, en een brede schroefdraad wordt vanzelf fijner zodat hij mooi rond blijft.
 
 Geprinte schroefdraad is een onderwerp op zich. Maak eerst het paar van schroef en moer als test voordat je een groot onderdeel print, en stem de speling af op je printer.
 

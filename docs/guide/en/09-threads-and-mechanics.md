@@ -20,7 +20,7 @@ Choose {{ui:shape.thread}} in the shape library. Under {{ui:inspector.threadRole
 
 ![A screw with a cylinder head. On the right: kind and head shape, further down size, pitch and profile.](shot:thread-screw)
 
-You pick the size under {{ui:prop.threadSize}} from a list: metric from M2 to M24, the inch sizes UNC and UNF from No. 4 to 1 inch, UNEF from No. 12 to 1 11/16 inch and 8-UN from 1 1/8 to 2 1/4 inch, the pipe threads G1/16 to G4, and NPT and bottle threads (further down). For any other size, change {{ui:prop.diameter}} or {{ui:prop.pitch}} yourself; the list then shows {{ui:thread.customSize}}. For an inch size, a G size or an NPT size the field asks for {{ui:prop.threadsPerInch}} instead of the pitch in millimetres.
+You pick the size under {{ui:prop.threadSize}} from a list: metric from M2 to M24, the inch sizes UNC and UNF from No. 4 to 1 inch, UNEF from No. 12 to 1 11/16 inch and 8-UN from 1 1/8 to 2 1/4 inch, the pipe threads G1/16 to G4, and NPT and bottle threads (further down). For any other size, change {{ui:prop.diameter}} or {{ui:prop.pitch}} yourself; the list then shows {{ui:thread.customSize}}. For an inch size, a G size or an NPT size the field asks for {{ui:prop.threadsPerInch}} instead of the pitch in millimetres. {{ui:prop.diameter}} can be typed up to 500 mm for large lids and pipe fittings; the slider still ends at 160 mm so small sizes stay easy to pick.
 
 The list groups the sizes by series, and a line under the field names the series of the size you picked, with examples you know from everyday life:
 
@@ -52,7 +52,7 @@ More settings:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} and {{ui:prop.rimChamfer}}:** Chamfers at the ends so the thread starts cleanly and the head has no sharp edge. Each end of a rod, nut or tapped hole has its own chamfer, so the top can be long and the bottom short or none. A screw has only one at its tip, labelled {{ui:prop.chamfer}}. On a nut or tapped hole the chamfer is the room the mouth opens beyond the outer diameter; the cone runs at 45 degrees on down to the thread core, so no ledge is left at the outer diameter.
 
 Switching a thread between {{ui:thread.rod}} and {{ui:thread.bore}} keeps its length. A nut and a screw start from their standard measures.
-- **{{ui:prop.quality}}:** How finely the thread is calculated. Higher is more exact, but slower.
+- **{{ui:prop.quality}}:** How finely the thread is calculated. Higher is more exact, but slower. It goes up to 180, and a wide thread gets finer by itself so it stays round.
 
 Printed threads are a topic of their own. Make the screw-and-nut pair as a test first before you print a large part, and adjust the clearance to your printer.
 

@@ -20,7 +20,7 @@ Velg {{ui:shape.thread}} i formbiblioteket. Under {{ui:inspector.threadRole}} be
 
 ![En skrue med sylinderhode. Til høyre: type og hodeform, lenger ned størrelse, stigning og profil.](shot:thread-screw)
 
-Du velger størrelsen under {{ui:prop.threadSize}} fra en liste: metrisk fra M2 til M24, tommestørrelsene UNC og UNF fra No. 4 til 1 tomme, UNEF fra No. 12 til 1 11/16 tomme og 8-UN fra 1 1/8 til 2 1/4 tomme, rørgjengene G1/16 til G4, samt NPT- og flaskegjenger (lenger ned). For enhver annen størrelse endrer du {{ui:prop.diameter}} eller {{ui:prop.pitch}} selv; listen viser da {{ui:thread.customSize}}. For en tomme-, G- eller NPT-størrelse spør feltet etter {{ui:prop.threadsPerInch}} i stedet for stigningen i millimeter.
+Du velger størrelsen under {{ui:prop.threadSize}} fra en liste: metrisk fra M2 til M24, tommestørrelsene UNC og UNF fra No. 4 til 1 tomme, UNEF fra No. 12 til 1 11/16 tomme og 8-UN fra 1 1/8 til 2 1/4 tomme, rørgjengene G1/16 til G4, samt NPT- og flaskegjenger (lenger ned). For enhver annen størrelse endrer du {{ui:prop.diameter}} eller {{ui:prop.pitch}} selv; listen viser da {{ui:thread.customSize}}. For en tomme-, G- eller NPT-størrelse spør feltet etter {{ui:prop.threadsPerInch}} i stedet for stigningen i millimeter. {{ui:prop.diameter}} kan skrives inn opptil 500 mm for store lokk og rørdeler; glidebryteren slutter fortsatt på 160 mm slik at små størrelser er lette å velge.
 
 Listen grupperer størrelsene etter serie, og en linje under feltet oppgir serien til størrelsen du valgte, med eksempler du kjenner fra hverdagen:
 
@@ -52,7 +52,7 @@ Flere innstillinger:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} og {{ui:prop.rimChamfer}}:** Faser i endene slik at gjengen begynner rent og hodet ikke får noen skarp kant. Hver ende av en gjengestang, en mutter eller et gjenget hull har sin egen fas, slik at toppen kan være lang og bunnen kort eller ingen. En skrue har bare én fas ved spissen, merket {{ui:prop.chamfer}}. På en mutter eller et gjenget hull er fasen rommet åpningen utvider seg med utenfor den ytre diameteren; konen går i 45 grader videre ned til gjengekjernen, slik at det ikke blir stående noen kant ved ytterdiameteren.
 
 Bytter du en gjenge mellom {{ui:thread.rod}} og {{ui:thread.bore}}, beholder den lengden sin. En mutter og en skrue starter fra standardmålene sine.
-- **{{ui:prop.quality}}:** Hvor fint gjengen beregnes. Høyere gir mer nøyaktig form, men går tregere.
+- **{{ui:prop.quality}}:** Hvor fint gjengen beregnes. Høyere gir mer nøyaktig form, men går tregere. Den går opptil 180, og et bredt gjenge blir finere av seg selv slik at det holder seg rundt.
 
 Utskrevne gjenger er et kapittel for seg. Lag skrue- og mutterparet som en test først før du skriver ut en stor del, og tilpass klaringen til skriveren din.
 

@@ -20,7 +20,7 @@ Wähle {{ui:shape.thread}} in der Formenbibliothek. Unter {{ui:inspector.threadR
 
 ![Eine Schraube mit Zylinderkopf. Rechts stehen Art und Kopfform, weiter unten Größe, Steigung und Profil.](shot:thread-screw)
 
-Die Größe suchst du bei {{ui:prop.threadSize}} aus einer Liste: metrisch von M2 bis M24, die Zollgrößen UNC und UNF von Nr. 4 bis 1 Zoll, UNEF von Nr. 12 bis 1 11/16 Zoll und 8-UN von 1 1/8 bis 2 1/4 Zoll, die Rohrgewinde G1/16 bis G4 sowie NPT- und Flaschengewinde (weiter unten). Für jede andere Größe änderst du {{ui:prop.diameter}} oder {{ui:prop.pitch}} selbst; die Liste zeigt dann {{ui:thread.customSize}}. Bei einer Zoll-, G- oder NPT-Größe fragt das Feld nach {{ui:prop.threadsPerInch}} statt nach der Steigung in Millimetern.
+Die Größe suchst du bei {{ui:prop.threadSize}} aus einer Liste: metrisch von M2 bis M24, die Zollgrößen UNC und UNF von Nr. 4 bis 1 Zoll, UNEF von Nr. 12 bis 1 11/16 Zoll und 8-UN von 1 1/8 bis 2 1/4 Zoll, die Rohrgewinde G1/16 bis G4 sowie NPT- und Flaschengewinde (weiter unten). Für jede andere Größe änderst du {{ui:prop.diameter}} oder {{ui:prop.pitch}} selbst; die Liste zeigt dann {{ui:thread.customSize}}. Bei einer Zoll-, G- oder NPT-Größe fragt das Feld nach {{ui:prop.threadsPerInch}} statt nach der Steigung in Millimetern. {{ui:prop.diameter}} lässt sich für große Deckel oder Rohrstücke bis 500 mm eintippen; der Schieberegler endet weiter bei 160 mm, damit sich kleine Größen leicht einstellen lassen.
 
 Die Liste ordnet die Größen nach Reihen, und eine Zeile unter dem Feld nennt die Reihe der gewählten Größe, mit Beispielen aus dem Alltag:
 
@@ -52,7 +52,7 @@ Weitere Einstellungen:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} und {{ui:prop.rimChamfer}}:** Fasen an den Enden, damit das Gewinde sauber anläuft und der Kopf keine scharfe Kante hat. Jedes Ende von Stange, Mutter und Gewindeloch hat seine eigene Fase, oben kann sie also lang und unten kurz sein oder fehlen. Eine Schraube hat nur eine an der Spitze, sie heißt {{ui:prop.chamfer}}. Bei Mutter und Gewindeloch ist die Fase der Platz, um den sich die Mündung über den Außendurchmesser hinaus öffnet; der Kegel läuft unter 45 Grad weiter bis auf den Gewindekern, sodass am Außendurchmesser kein Absatz stehen bleibt.
 
 Beim Umschalten zwischen {{ui:thread.rod}} und {{ui:thread.bore}} bleibt die Länge erhalten. Mutter und Schraube beginnen mit ihren Normmaßen.
-- **{{ui:prop.quality}}:** Wie fein das Gewinde berechnet wird. Höher ist genauer, aber langsamer.
+- **{{ui:prop.quality}}:** Wie fein das Gewinde berechnet wird. Höher ist genauer, aber langsamer. Sie reicht bis 180, und ein weites Gewinde wird von selbst feiner, damit es schön rund bleibt.
 
 Gedruckte Gewinde sind eine Sache für sich. Stelle die Pärchen aus Schraube und Mutter zuerst als Test her, bevor du ein großes Teil druckst, und passe das Spiel an deinen Drucker an.
 
