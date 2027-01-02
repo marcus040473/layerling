@@ -11801,9 +11801,9 @@ export function LayerlingEditor({
     placementElevationRef.current = resolved.placementElevation;
     setHistoryIndex(resolved.index);
     setMateTool(null);
+    setShapes(resolved.shapes);
     setShellTool(null);
     setCarryIds(null);
-    setShapes(resolved.shapes);
     setOpenGroupLevels(openGroupHistoryRef.current.get(resolved.entry.fingerprint) ?? []);
     setNotes(resolved.notes);
     setSelectedIds(resolved.selectedIds);
