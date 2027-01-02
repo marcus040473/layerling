@@ -4167,8 +4167,10 @@ async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes:
     // Only where the faults leave it open: sorting out how a mesh of many such edges is wound takes minutes. The kernel
     // winds what it joined the right way round, so its volume is read straight off.
     const lostVolume = () => {
-      const apart = gruppe.reduce((sum, index) => sum + Math.abs(closedMeshVolume(meshes[index].vertices, meshes[index].faces)), 0);
-      return apart > 0 && !sameVolume(Math.abs(drawnMeshVolume(vereinigt!)), apart);
+      // Loose bricks reach into their wall, so the parts' sum says nothing; the whole is never less than its largest part.
+      const largest = Math.max(...gruppe.map((index) => Math.abs(closedMeshVolume(meshes[index].vertices, meshes[index].faces))));
+      const joined = Math.abs(drawnMeshVolume(vereinigt!));
+      return joined < largest && !sameVolume(joined, largest);
     };
     if (vereinigt && pairedParts && (cleanerApart || lostVolume())) {
       gruppe.forEach((index) => {
