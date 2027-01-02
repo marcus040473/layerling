@@ -429,6 +429,21 @@ describe("the roll along tufting's edges", () => {
       const turn = (Math.PI / 2) * (corner + k / n), side = (Math.PI / 2) * (corner + 0.5);
       return [(a - r) * Math.SQRT2 * Math.cos(side) + r * Math.cos(turn), (a - r) * Math.SQRT2 * Math.sin(side) + r * Math.sin(turn)];
     }));
+    /** Three quarters of a tube, open towards +x. */
+    const bow = (outer: number, inner: number, h: number, n = 36): number[] => {
+      const out: number[] = [];
+      const at = (r: number, k: number, y: number): Vec3 => [r * Math.cos(Math.PI * (0.25 + (1.5 * k) / n)), y, -r * Math.sin(Math.PI * (0.25 + (1.5 * k) / n))];
+      const quad = (a: Vec3, b: Vec3, c: Vec3, d: Vec3) => out.push(...a, ...b, ...c, ...a, ...c, ...d);
+      for (let k = 0; k < n; k += 1) {
+        quad(at(outer, k, 0), at(outer, k + 1, 0), at(outer, k + 1, h), at(outer, k, h));
+        quad(at(inner, k + 1, 0), at(inner, k, 0), at(inner, k, h), at(inner, k + 1, h));
+        quad(at(outer, k, h), at(outer, k + 1, h), at(inner, k + 1, h), at(inner, k, h));
+        quad(at(inner, k, 0), at(inner, k + 1, 0), at(outer, k + 1, 0), at(outer, k, 0));
+      }
+      quad(at(inner, 0, 0), at(outer, 0, 0), at(outer, 0, h), at(inner, 0, h));
+      quad(at(outer, n, 0), at(inner, n, 0), at(inner, n, h), at(outer, n, h));
+      return out;
+    };
     /** How high it stands over the face at `place`, cut through across it beside its middle: `up` along y, or outward along z. */
     const standing = ({ vertices: v, indices: I }: ReturnType<typeof layoutOf>, up: boolean, face: number, place: number) => {
       const [along, high] = up ? [2, 1] : [1, 2];
@@ -452,6 +467,10 @@ describe("the roll along tufting's edges", () => {
       ["a cup's rim", () => BODIES.cup, { spacing: 24, detail: "coarse" }, true, 36, 16.5, 1.5],
       ["an open box's rim", () => open(square(20), square(17), 40, 3), { spacing: 14, detail: "coarse" }, true, 40, 18.5, 1.5],
       ["a slim oval top", () => prism(ring(48, 1).map(([x, z]) => [30 * x, 3 * z]), 40), { spacing: 24, detail: "coarse", projection: "cylinder" }, true, 40, 0, 3],
+      ["an open box's rim, smaller than one cushion", () => open(square(10), square(8.5), 20, 3), { spacing: 12, detail: "coarse" }, true, 20, 9.25, 0.75],
+      ["an open box's rim with a strip between its rolls too narrow for cushions", () => open(square(20), square(13.5), 40, 3), { spacing: 14, detail: "coarse", tuftRimWidth: 2 }, true, 40, 16.75, 3.25],
+      ["a cup's rim picked beside a wide top as high", () => [...BODIES.cup, ...prism(ring(48, 15).map(([x, z]) => [x + 50, z]), 36)], { spacing: 24, detail: "coarse", projection: "cylinder", faces: [{ at: [34.5 / 83, 1, 0.5], normal: [0, 1, 0] }] }, true, 36, 16.5, 1.5],
+      ["a rim three quarters round", () => bow(20, 17, 30), { spacing: 24, detail: "coarse" }, true, 30, 18.5, 1.5],
       ["an open box with round corners, stitches taking much of the budget", () => open(rounded(24, 9), rounded(21, 6), 30, 3), { spacing: 12, detail: "coarse", tuftRim: "stitched" }, true, 30, 22.5, 1.5, 160_000],
     ];
     it.each(cases)("%s", (_, body, settings, up, face, middle, half, maxTriangles) => {
@@ -459,6 +478,32 @@ describe("the roll along tufting's edges", () => {
       expect(surfaceMeshReport(result.indices)).toMatchObject({ openEdges: 0, nonManifoldEdges: 0 });
       expect(standing(result, up, face, middle)).toBeLessThan(0.1 * half);
       for (const side of [-1, 1]) expect(standing(result, up, face, middle + 0.5 * side * half)).toBeGreaterThan(0.35 * half);
+    }, 120_000);
+  });
+
+  describe("leaves an edge between two sides seen in different planes as straight as it was", () => {
+    /** Four sides to a turn, an eighth of one on: a box 40 mm wide and high, its top edges cut off by 3 mm. */
+    const cutOff = () => {
+      const [wide, top] = [20, 17].map((a) => a * Math.SQRT2), turn = Math.SQRT1_2;
+      return lathe([[0, 0], [wide, 0], [wide, 37], [top, 40], [0, 40]], 4).map((_, k, p) => (k % 3 === 0 ? turn * (p[k] - p[k + 2]) : k % 3 === 1 ? p[k] : turn * (p[k - 2] + p[k])));
+    };
+    const angle = () => prism([[-20, -20], [20, -20], [20, 0], [0, 0], [0, 20], [-20, 20]], 40);
+    // Each edge: the way it runs, and where it lies along the two others; and how far apart the grid lays points on it.
+    const bodies: [string, () => number[], Settings, [number, number, number][], number][] = [
+      ["a box's cut off top edges", cutOff, { tuftRimWidth: 1.5, spacing: 6, depth: 1 }, [[0, 37, 20], [0, 40, 17], [0, 37, -20], [0, 40, -17]], 0.9],
+      ["an angle's ends", angle, { tuftRimWidth: 3, spacing: 14 }, [[1, 20, 0], [1, 0, -20]], 1.9],
+    ];
+    it.each(bodies.flatMap(([name, body, settings, edges, apart]) => (["plain", "piping"] as const).map((tuftRim) => [`${name}, ${tuftRim}`, body, { ...settings, tuftRim }, edges, apart] as const)))("%s", (_, body, settings, edges, apart) => {
+      const { vertices: v, indices } = layoutOf(body(), { detail: "coarse", topFree: 0, projection: "allRound", ...settings });
+      expect(surfaceMeshReport(indices)).toMatchObject({ openEdges: 0, nonManifoldEdges: 0 });
+      for (const [way, a, b] of edges) {
+        const [from, to] = way === 1 ? [5, 35] : [-14, 14], [i, j] = way === 1 ? [0, 2] : [1, 2];
+        // The points still on it, from its one end to the other.
+        const on = [from, to];
+        for (let p = 0; p < v.length; p += 3) if (Math.hypot(v[p + i] - a, v[p + j] - b) < 0.02 && v[p + way] > from && v[p + way] < to) on.push(v[p + way]);
+        on.sort((p, q) => p - q);
+        expect(Math.max(...on.slice(1).map((p, k) => p - on[k]))).toBeLessThan(apart);
+      }
     }, 120_000);
   });
 

@@ -2751,7 +2751,7 @@ export type SurfaceTextureLayout = {
   tuftUp?: { from: number; step: number; up: Float64Array; wide: Float64Array } | null;
   /** Tufted round the axis, per flat top or bottom (see capKey): how far inside its outline a place lies, mm (set by the session). */
   tuftCaps?: Map<string, (u: number, v: number) => number>;
-  /** Whether two rolls come out narrower than asked for on one of these or of `tuftSides`, and without a seam. */
+  /** Whether two rolls fill one of these or of `tuftSides`, narrower than asked for or a little wider, and without a seam. */
   tuftRollsNarrow?: boolean;
   /** Tufted all round: the flat sides its ranges do not end at the edges of - a pyramid's, a step's (see tuftSideEdges; set by the session). */
   tuftSides?: TuftSide[];
@@ -4298,6 +4298,63 @@ function lineReach(at: ArrayLike<number>, v: ArrayLike<number>, p: number, q: nu
   return Math.hypot(x - share * dx, y - share * dy, z - share * dz);
 }
 
+/** So many places along an outline are tried as a narrow face's tips, and so many looked at along the ways between two. */
+const TIP_PLACES = 96, TIP_LOOKS = 24;
+
+/**
+ * The two tips of a narrow face without a hole, as numbers of its outline's points: the ways from one to the other run
+ * beside each other all along. The points farthest apart are not them on one bent round its middle, three quarters of a tube.
+ */
+function outlineTips(points: [number, number][]): [number, number] {
+  const n = points.length;
+  const starts = new Float64Array(n + 1);
+  for (let k = 0; k < n; k += 1) starts[k + 1] = starts[k] + Math.hypot(points[(k + 1) % n][0] - points[k][0], points[(k + 1) % n][1] - points[k][1]);
+  const length = starts[n];
+  if (!(length > 0)) return [0, 0];
+  // Places evenly along it, close enough together to take the nearest one.
+  const fine = TIP_PLACES * 10;
+  const places = new Float64Array(fine * 2);
+  for (let i = 0, k = 0; i < fine; i += 1) {
+    const at = (i / fine) * length;
+    while (k < n - 1 && starts[k + 1] < at) k += 1;
+    const share = (at - starts[k]) / (starts[k + 1] - starts[k] || 1), [a, b] = points[k], [c, d] = points[(k + 1) % n];
+    places[i * 2] = a + share * (c - a);
+    places[i * 2 + 1] = b + share * (d - b);
+  }
+  /** How far apart the two ways between two places lie, summed up over as many looks as there are. */
+  const apart = (one: number, two: number) => {
+    const there = (two - one + fine) % fine, back = fine - there;
+    let sum = 0;
+    for (let k = 1; k < TIP_LOOKS; k += 1) {
+      const a = (Math.round(one + (there * k) / TIP_LOOKS) % fine) * 2, b = (Math.round(one - (back * k) / TIP_LOOKS + fine) % fine) * 2;
+      sum += Math.hypot(places[a] - places[b], places[a + 1] - places[b + 1]);
+    }
+    return sum;
+  };
+  let tips: [number, number] = [0, 0], least = Infinity;
+  for (let one = 0; one < fine; one += 10) {
+    for (let two = one + 10; two < fine; two += 10) {
+      const sum = apart(one, two);
+      if (sum < least) [least, tips] = [sum, [one, two]];
+    }
+  }
+  // The roll changes at a point of the outline: the best one near each.
+  const near = (place: number, other: number) => {
+    let best = 0, sum = Infinity, next = 0, gap = Infinity;
+    for (let k = 0; k < n; k += 1) {
+      const at = Math.round((starts[k] / length) * fine) % fine;
+      const off = Math.min((at - place + fine) % fine, (place - at + fine) % fine);
+      if (off < gap) [gap, next] = [off, k];
+      if (off > 20) continue;
+      const here = apart(at, other);
+      if (here < sum) [sum, best] = [here, k];
+    }
+    return sum < Infinity ? best : next;
+  };
+  const one = near(tips[0], tips[1]);
+  return [one, near(tips[1], Math.round((starts[one] / length) * fine) % fine)];
+}
+
 /**
  * Per line [from, to] of a narrow flat face's outline, which of the two rolls that fill it runs along it: on a ring the
  * outer or the inner, on one without a hole the ways from one of its tips to the other. `at`: a point in the face's plane.
@@ -4328,8 +4385,7 @@ function outlineHalves(lines: number[][], at: (p: number) => [number, number]) {
   }, false);
   for (const { way, points, area } of loops) {
     if (Math.sign(area) !== turn || holes.some((hole) => holds(points, hole.points[0]))) continue;
-    const farthest = ([a, b]: [number, number]) => points.reduce((best, [p, q], k) => (Math.hypot(p - a, q - b) > Math.hypot(points[best][0] - a, points[best][1] - b) ? k : best), 0);
-    const one = farthest(points[0]), two = farthest(points[one]);
+    const [one, two] = outlineTips(points);
     for (let k = Math.min(one, two); k < Math.max(one, two); k += 1) out[way[k]] = 1;
   }
   return out;
@@ -4438,16 +4494,19 @@ type TuftSide = { normal: [number, number, number]; at: number; edge: (k: number
 
 /** Tufted all round: the outline of the flat side a point lies on, if its lattices have to know it, for what is asked about next. */
 function aimTuftSides(x: number, y: number, z: number, nx: number, ny: number, nz: number, layout: SurfaceTextureLayout) {
-  let best: TuftSide | null = null, least = 0.5;
+  const best: (TuftSide | null)[] = [null, null, null], least = [0.5, 0.5, 0.5];
   for (const side of layout.tuftSides!) {
     const [a, b, c] = side.normal;
     if (Math.abs(a * x + b * y + c * z - side.at) > 2e-3) continue;
-    // On an edge, whose normal lies between: the side it leans to most.
+    // On an edge, whose normal lies between: the side it leans to most - of those to be seen in a lattice's plane, one on
+    // the edge between a step's two sides may be seen in either.
     const along = a * nx + b * ny + c * nz;
-    if (along > least) [best, least] = [side, along];
+    for (let k = 0; k < 3; k += 1) if (along > least[k] && Math.abs(side.normal[k]) > 0.1) [best[k], least[k]] = [side, along];
   }
-  const side = best;
-  for (const [k, chart] of [[0, 1], [1, 0], [2, 3]]) layout.tufts![chart].point.edge = side && Math.abs(side.normal[k]) > 0.1 ? (u, v) => side.edge(k, u, v) : null;
+  for (const [k, chart] of [[0, 1], [1, 0], [2, 3]]) {
+    const side = best[k];
+    layout.tufts![chart].point.edge = side ? (u, v) => side.edge(k, u, v) : null;
+  }
 }
 
 /** Tufted round the axis: what a lattice has to know of the point asked about next (see TuftPoint), at (a, b) across the axis and `h` along it. */
@@ -4468,6 +4527,8 @@ function tuftUpAt(h: number, layout: SurfaceTextureLayout) {
 
 /** With more flat sides than this a body is no longer seen side by side (see tuftSideEdges). */
 const TUFT_SIDES_MOST = 48;
+/** A flat side smaller than this, mm², takes no roll. */
+const SMALL_SIDE = 1;
 
 /** In as many strips along the axis a wall's slope is taken for tuftUp; a wall flatter than this (its normal's share across the axis) counts as this steep. */
 const TUFT_UP_STRIPS = 256;
@@ -9368,12 +9429,13 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
   }
 
   /**
-   * The share of their width `wide` two rolls come out at on a flat face, 1 where it has room for both: by how far its
-   * triangles reach from its outline (two points a line), `short` of which goes to what runs along a sharp edge.
+   * The share of their width two rolls come out at on a flat face they fill, 0 where it has room for cushions between them:
+   * by how far its triangles reach from its outline (two points a line), `short` of which goes to what runs along a sharp edge.
    */
-  function rollsNarrow(faces: number[], outline: number[], framed: (p: number, q: number) => number, short: number, wide: number) {
+  function rollsNarrow(s: SurfaceTextureSettings, faces: number[], outline: number[], framed: (p: number, q: number) => number, short: number) {
     const v = base.vertices, I = base.indices;
     const frames = Float64Array.from({ length: outline.length / 2 }, (_, k) => framed(outline[k * 2], outline[k * 2 + 1]));
+    const wide = s.tuftRimWidth, room = short + wide + (ROLLS_LEAVE / 2) * Math.min(...tuftAsked(s));
     let widest = 0;
     for (const f of faces) {
       const [p, q, r] = [0, 1, 2].map((k) => Array.from(v.slice(I[f * 3 + k] * 3, I[f * 3 + k] * 3 + 3)));
@@ -9384,9 +9446,9 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         for (let k = 0; k < frames.length; k += 1) least = Math.min(least, lineReach(at, v, outline[k * 2] * 3, outline[k * 2 + 1] * 3) - frames[k]);
         widest = Math.max(widest, least);
       }
-      if (widest >= short + wide) return 1;
+      if (widest >= room) return 0;
     }
-    return widest > short ? (widest - short) / wide : 1;
+    return Math.max(0, widest - short) / wide;
   }
 
   /**
@@ -9397,13 +9459,17 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const ax = AXIS_INDEX[s.axis], [i1, i2] = acrossAxes(s.axis);
     const v = base.vertices, I = base.indices, fn = surfaceFaceNormals(base);
     const smooth = smoothBaseVertices(s, layout).faces;
-    const outlines = new Map<string, Map<number, [number, number]>>();
+    const outlines = new Map<string, Map<number, [number, number]>>(), members = new Map<string, number[]>();
     for (let f = 0; f < I.length / 3; f += 1) {
       const level = v[I[f * 3] * 3 + ax];
       if (smooth[f] || Math.abs(fn[f * 3 + ax]) <= 0.99 || Math.abs(v[I[f * 3 + 1] * 3 + ax] - level) + Math.abs(v[I[f * 3 + 2] * 3 + ax] - level) > RIM_LEVEL) continue;
       const key = capKey(level, fn[f * 3 + ax]);
       let edges = outlines.get(key);
-      if (!edges) outlines.set(key, (edges = new Map()));
+      if (!edges) {
+        outlines.set(key, (edges = new Map()));
+        members.set(key, []);
+      }
+      members.get(key)!.push(f);
       // An edge two of its triangles share is not on the outline.
       for (let k = 0; k < 3; k += 1) {
         const p = I[f * 3 + k], q = I[f * 3 + ((k + 1) % 3)];
@@ -9419,13 +9485,12 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       const lines = Float64Array.from(sides.flatMap(([p, q]) => [v[p * 3 + i1], v[p * 3 + i2], v[q * 3 + i1], v[q * 3 + i2]]));
       const along = s.tuftRim === "stitched" ? alongOutline(sides, v) : null;
       // A face as narrow as a cup's rim: two rolls fill it, as wide as they have room.
-      let narrow = 1;
+      let narrow = 0;
       if (s.tuftRim !== "plain") {
-        const faces = Array.from({ length: I.length / 3 }, (_, f) => f).filter((f) => Math.abs(fn[f * 3 + ax]) > 0.99 && capKey(v[I[f * 3] * 3 + ax], fn[f * 3 + ax]) === key);
-        narrow = rollsNarrow(faces, sides.flat(), framed, short - s.tuftRimWidth, s.tuftRimWidth);
-        if (narrow < 1) layout.tuftRollsNarrow = true;
+        narrow = rollsNarrow(s, members.get(key)!, sides.flat(), framed, short - s.tuftRimWidth);
+        if (narrow > 0) layout.tuftRollsNarrow = true;
       }
-      const second = narrow < 1 ? outlineHalves(sides, (p) => [v[p * 3 + i1], v[p * 3 + i2]]) : null;
+      const second = narrow > 0 ? outlineHalves(sides, (p) => [v[p * 3 + i1], v[p * 3 + i2]]) : null;
       return [key, (a: number, b: number) => {
         let least = Infinity, one = Infinity, two = Infinity, at = 0;
         for (let k = 0; k < lines.length; k += 4) {
@@ -9442,7 +9507,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         }
         TUFT_EDGE_AT[2] = narrow;
         if (second) TUFT_EDGE_AT[3] = one - two;
-        return narrow < 1 ? Math.min(-1e-9, (least - short + s.tuftRimWidth) / narrow - s.tuftRimWidth) : least - short;
+        return narrow > 0 ? Math.min(-1e-9, (least - short + s.tuftRimWidth) / narrow - s.tuftRimWidth) : least - short;
       }];
     }));
   }
@@ -9472,13 +9537,17 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const wall = (s.keepEdges ? s.fade + s.margin : 0) + tuftWall(s) + (s.tuftRim === "plain" ? 0 : s.tuftRimWidth);
     const framed = framedEdges(s, smooth);
     const taken = new Uint8Array(T);
-    const sides: TuftSide[] = [];
+    const sides: TuftSide[] = [], found: { faces: number[]; lines: number[]; small: boolean }[] = [];
     for (let first = 0; first < T; first += 1) {
       if (taken[first] || smooth[first]) continue;
       const faces = [first];
       taken[first] = 1;
-      let lines: number[] = [];
-      const outline: number[] = [];
+      // By its whole outline, also where the lattice ends anyway: a point on its edge may be seen in the next side's
+      // plane, whose lattice does not end there, and frayed it.
+      const lines: number[] = [];
+      let within = false;
+      // The axis it is seen along: where it reaches the body's end that way, no lattice ends.
+      const seen = [0, 1, 2].reduce((most, c) => (Math.abs(fn[first * 3 + c]) > Math.abs(fn[first * 3 + most]) ? c : most), 0);
       let area = 0;
       for (let at = 0; at < faces.length; at += 1) {
         const f = faces[at];
@@ -9495,22 +9564,26 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           // A soft bend: the cushions run on over it.
           if (g >= 0 && dot(f, g) > sharp && !smooth[g]) continue;
           const p = I[f * 3 + k], q = I[f * 3 + ((k + 1) % 3)];
-          const ends = [0, 1, 2].some((c) => Math.abs(fn[first * 3 + c]) < 0.999 && Math.abs(v[p * 3 + c] - v[q * 3 + c]) < 1e-4 && (Math.abs(v[p * 3 + c] - base.min[c]) < 1e-3 || Math.abs(v[p * 3 + c] - base.min[c] - base.size[c]) < 1e-3));
-          if (!ends) lines.push(p, q);
-          outline.push(p, q);
+          const ends = [0, 1, 2].some((c) => c !== seen && Math.abs(v[p * 3 + c] - v[q * 3 + c]) < 1e-4 && (Math.abs(v[p * 3 + c] - base.min[c]) < 1e-3 || Math.abs(v[p * 3 + c] - base.min[c] - base.size[c]) < 1e-3));
+          if (!ends) within = true;
+          lines.push(p, q);
         }
       }
-      // A mesh of many small faces has no sides to speak of.
-      if (!lines.length || area < s.spacing * s.spacing) continue;
+      // Smaller than a cushion it is a side for a roll only: the rim of a small open box.
+      const small = area < s.spacing * s.spacing;
+      if (within && (!small || (s.tuftRim !== "plain" && area > SMALL_SIDE))) found.push({ faces, lines, small });
+    }
+    // A mesh of many small faces has no sides to speak of.
+    const large = found.filter(({ small }) => !small);
+    if (large.length > TUFT_SIDES_MOST) return undefined;
+    for (const { faces, lines } of found.length > TUFT_SIDES_MOST ? large : found) {
+      const [first] = faces;
       const normal: [number, number, number] = [fn[first * 3], fn[first * 3 + 1], fn[first * 3 + 2]];
-      const narrow = s.tuftRim === "plain" ? 1 : rollsNarrow(faces, outline, framed, wall - s.tuftRimWidth, s.tuftRimWidth);
-      if (narrow < 1) {
-        // Two rolls fill it: by its whole outline, also where the lattice ends anyway.
-        lines = outline;
-        layout.tuftRollsNarrow = true;
-      }
-      const [i, j] = projectionAxes([0, 1, 2].reduce((most, c) => (Math.abs(normal[c]) > Math.abs(normal[most]) ? c : most), 0));
-      const second = narrow < 1 ? outlineHalves(Array.from({ length: lines.length / 2 }, (_, k) => [lines[k * 2], lines[k * 2 + 1]]), (p) => [v[p * 3 + i], v[p * 3 + j]]) : null;
+      const narrow = s.tuftRim === "plain" ? 0 : rollsNarrow(s, faces, lines, framed, wall - s.tuftRimWidth);
+      if (narrow > 0) layout.tuftRollsNarrow = true;
+      const seen = [0, 1, 2].reduce((most, c) => (Math.abs(normal[c]) > Math.abs(normal[most]) ? c : most), 0);
+      const [i, j] = projectionAxes(seen);
+      const second = narrow > 0 ? outlineHalves(Array.from({ length: lines.length / 2 }, (_, k) => [lines[k * 2], lines[k * 2 + 1]]), (p) => [v[p * 3 + i], v[p * 3 + j]]) : null;
       const p0 = I[first * 3] * 3;
       const at = normal[0] * v[p0] + normal[1] * v[p0 + 1] + normal[2] * v[p0 + 2];
       const ends = Float64Array.from(lines.flatMap((p) => [v[p * 3], v[p * 3 + 1], v[p * 3 + 2]]));
@@ -9541,10 +9614,9 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           }
           TUFT_EDGE_AT[2] = narrow;
           if (second) TUFT_EDGE_AT[3] = one - two;
-          return narrow < 1 ? Math.min(-1e-9, (least - wall + s.tuftRimWidth) / narrow - s.tuftRimWidth) : least - wall;
+          return narrow > 0 ? Math.min(-1e-9, (least - wall + s.tuftRimWidth) / narrow - s.tuftRimWidth) : least - wall;
         },
       });
-      if (sides.length > TUFT_SIDES_MOST) return undefined;
     }
     return sides.length ? sides : undefined;
   }
