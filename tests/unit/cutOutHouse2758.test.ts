@@ -183,6 +183,9 @@ describe("Cut out a group of walls leaves no folded skins (#2758)", () => {
       expect(faces.topNet, `elevation ${elevation} top area`).toBeGreaterThan(9200);
       expect(faces.botNet, `elevation ${elevation} bottom area`).toBeGreaterThan(9200);
 
+      // At -1 the door sill ends flush with the top of the plate: the slot is open there too, without a skin of a thousandth.
+      if (elevation === -1) expect(faces.topNet, "the slot under the door sill is open").toBeLessThan(9390);
+
       // Total folded overlap stays minimal (house fixture's ~2-6 mm² touching-wall seam, plus ~11 mm² at e=-3 where a
       // house window ledge sits 0.0007 mm below y=2; vs 234-3709 mm² before fix).
       expect(foldedFaceOverlapAreaFromPositions(worldPos), `elevation ${elevation} total folded overlap`).toBeLessThan(25);
@@ -193,6 +196,17 @@ describe("Cut out a group of walls leaves no folded skins (#2758)", () => {
       expect(stats.volume, `elevation ${elevation} volume`).toBeGreaterThan(18500);
       expect(stats.volume, `elevation ${elevation} volume`).toBeLessThan(19500);
     }
+  });
+
+  it("keeps the slot under the door sill open when a bundle with a hole is grouped along", async () => {
+    const part = (id: string, width: number, hole: boolean) => makePlate({ id, hole, x: -67, z: 22, elevation: 5, width, depth: width, height: 4, size: width });
+    const children = [part("peg", 4, false), part("peg-hole", 2, true)];
+    const bundle = makePlate({ id: "bundle", x: -67, z: 22, elevation: 5, width: 4, depth: 4, height: 4, size: 4, groupOperation: "bundle", groupedShapes: children });
+    const result = await buildGroupedShapeFromSelection([makePlate(), makeHouse(-1), bundle], 2_000_000);
+    expect(result.group).toBeTruthy();
+    const faces = plateFaceAreas(worldPositionsOf(result.group!), new THREE.Vector3(0, 1, 0), new THREE.Vector3(2, 1, 22));
+    expect(faces.topNet).toBeGreaterThan(9200);
+    expect(faces.topNet).toBeLessThan(9390);
   });
 
   it("keeps faces clean when plate and house are rotated together by 30 degrees (in-plane and tilted 3D)", async () => {
@@ -221,6 +235,7 @@ describe("Cut out a group of walls leaves no folded skins (#2758)", () => {
 
         expect(faces.topGross - faces.topNet, `${label} e=${elevation} top folded`).toBeLessThan(0.05);
         expect(faces.botGross - faces.botNet, `${label} e=${elevation} bottom folded`).toBeLessThan(0.05);
+        if (elevation === -1) expect(faces.topNet, `${label} the slot under the door sill is open`).toBeLessThan(9390);
         expect(foldedFaceOverlapAreaFromPositions(worldPos), `${label} e=${elevation} total overlap`).toBeLessThan(15);
       }
     }
@@ -245,6 +260,7 @@ describe("Cut out a group of walls leaves no folded skins (#2758)", () => {
       const looseStats = analyzeTriangleSoup(loosePos);
 
       expect(looseFaces.topGross - looseFaces.topNet, `loose e=${elevation} top folded`).toBeLessThan(0.05);
+      if (elevation === -1) expect(looseFaces.topNet, "loose: the slot under the door sill is open").toBeLessThan(9390);
       expect(looseFaces.botGross - looseFaces.botNet, `loose e=${elevation} bottom folded`).toBeLessThan(0.05);
       expect(foldedFaceOverlapAreaFromPositions(loosePos), `loose e=${elevation} total overlap`).toBeLessThan(15);
       expect(looseStats.degenerateTriangles).toBe(0);

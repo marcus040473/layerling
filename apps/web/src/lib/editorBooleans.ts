@@ -212,6 +212,9 @@ function unwidenedCuttersUnion(
   return union.status() === "NoError" && union.numTri() > 0 ? union : null;
 }
 
+/** The cuts made again without the widening, whose skins foldCutterPaddingSteps may fold away. */
+const unwidenedCuts = new WeakSet<ManifoldSolid>();
+
 /**
  * After cutting `solid` with widened `cutterShapes`, checks whether the result introduces folded coplanar faces that
  * neither `solid` nor an unwidened (vertically padded only) cut has (#2758). Only then retries without lateral wall
@@ -228,6 +231,8 @@ export function subtractWithUnwidenedFallback(
   useBoxPrimitive = false,
 ): ManifoldSolid {
   if (wideCut.status() !== "NoError" || wideCut.numTri() < 1) return wideCut;
+  // A later cut of the same body, by a bundle beside it, still carries the skin of the one before.
+  if (unwidenedCuts.has(solid)) unwidenedCuts.add(wideCut);
   if (!cutterShapes.some((shape) => wallWidenedCutters.has(shape))) return wideCut;
   const wideFold = foldedFaceOverlapAreaFromManifold(wideCut);
   const foldTrigger = foldedFaceAreaThreshold(wideCut.surfaceArea());
@@ -242,7 +247,10 @@ export function subtractWithUnwidenedFallback(
   if (!unwidenedCutVolumeMatches(solid.volume(), wideCut.volume(), plainCut.volume())) return wideCut;
   const plainFold = foldedFaceOverlapAreaFromManifold(plainCut);
   const plainAdded = Math.max(0, plainFold - sourceFold);
-  if (plainAdded < wideAdded - foldTrigger && plainAdded <= wideAdded * 0.5) return plainCut;
+  if (plainAdded < wideAdded - foldTrigger && plainAdded <= wideAdded * 0.5) {
+    unwidenedCuts.add(plainCut);
+    return plainCut;
+  }
   return wideCut;
 }
 
@@ -5731,7 +5739,19 @@ function foldCutterPaddingSteps(result: ManifoldSolid, created: ManifoldSolid[])
   // the result is taken as a mesh of its own first. Nothing reads the triangles' source afterwards.
   const whole = result.asOriginal();
   created.push(whole);
-  return foldedThinWalls(whole, result, CUT_STEP_TOLERANCE, created);
+  const folded = foldedThinWalls(whole, result, CUT_STEP_TOLERANCE, created);
+  if (folded !== result || !unwidenedCuts.has(result)) return folded;
+  // A cutter that was not widened leaves a skin of a thousandth where its end lies flush with a face, a door sill level
+  // with the top of a plate (#2758). Folding it takes both its sides away, more surface than foldKeptShape allows, but
+  // next to no volume; a corner folded into a slanted face (Discussion #1272) takes far more.
+  const tidy = whole.setTolerance(CUT_STEP_TOLERANCE);
+  created.push(tidy);
+  if (tidy.status() !== "NoError" || tidy.numTri() < 1) return result;
+  const before = measured(result);
+  const after = measured(tidy);
+  // A skin holds at most half the surface that goes times its thickness.
+  const skinVolume = ((before.area - after.area) / 2) * CUT_STEP_TOLERANCE;
+  return after.area < before.area && Math.abs(after.volume - before.volume) <= skinVolume + 0.05 ? tidy : result;
 }
 
 /** How thin (mm) a triangle of a merged group may be before the kernel folds it away: well above the viewer's 1/10,000 mm, far below anything printable. */
