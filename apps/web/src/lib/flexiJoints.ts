@@ -974,38 +974,48 @@ function planAnyJoints(
       return { code: "tooThin", joint: index + 1, value: 2 * site.halfWidth };
     }
     scale = Math.max(MIN_ANY_SCALE, scale);
+    const leftNeed = (profile: ReturnType<typeof flexiAnyProfile>) => Math.max(profile.Rb, profile.Rc + profile.rt + options.clearance);
+    const rightNeed = (profile: ReturnType<typeof flexiAnyProfile>) => profile.Rb + options.clearance + profile.rt;
     let plan: FlexiAnyPlan | null = null;
     for (;;) {
       const profile = flexiAnyProfile(scale, options.clearance, options.swing);
-      const sphere = track(runtime.Manifold.sphere(profile.Rb, 32));
-      const placed = track(sphere.translate([u, site.v, site.bottom + profile.c]));
-      const trimBot = track(placed.trimByPlane([0, 0, 1], site.bottom));
-      const probe = track(trimBot.trimByPlane([0, 0, -1], -site.top));
-      const inside = track(body.intersect(probe));
-      if (probe.volume() > 1e-6 && inside.volume() >= 0.97 * probe.volume()) {
-        plan = {
-          u,
-          v: site.v,
-          bottom: site.bottom,
-          top: site.top,
-          scale: profile.scale,
-          rt: profile.rt,
-          bar: profile.bar,
-          Rc: profile.Rc,
-          Rb: profile.Rb,
-          c: profile.c,
-          swing: profile.swing,
-          halfWidth: site.halfWidth,
-        };
-        break;
+      if (u - leftNeed(profile) >= boundsMinU - 1e-6 && u + rightNeed(profile) <= boundsMaxU + 1e-6) {
+        const sphere = track(runtime.Manifold.sphere(profile.Rb, 32));
+        const placed = track(sphere.translate([u, site.v, site.bottom + profile.c]));
+        const trimBot = track(placed.trimByPlane([0, 0, 1], site.bottom));
+        const probe = track(trimBot.trimByPlane([0, 0, -1], -site.top));
+        const inside = track(body.intersect(probe));
+        if (probe.volume() > 1e-6 && inside.volume() >= 0.97 * probe.volume()) {
+          // Verify the ring's stub anchors into solid material behind clearBall (Rb + clearance) so Link B stays whole.
+          const anchorCyl = track(runtime.Manifold.cylinder(profile.rt, profile.rt, profile.rt, 16));
+          const anchor = track(track(anchorCyl.rotate([0, 90, 0])).translate([u + profile.Rb + options.clearance, site.v, site.bottom + profile.c]));
+          const anchorInside = track(body.intersect(anchor));
+          if (anchor.volume() > 1e-6 && anchorInside.volume() >= 0.9 * anchor.volume()) {
+            plan = {
+              u,
+              v: site.v,
+              bottom: site.bottom,
+              top: site.top,
+              scale: profile.scale,
+              rt: profile.rt,
+              bar: profile.bar,
+              Rc: profile.Rc,
+              Rb: profile.Rb,
+              c: profile.c,
+              swing: profile.swing,
+              halfWidth: site.halfWidth,
+            };
+            break;
+          }
+        }
       }
       if (scale <= MIN_ANY_SCALE + 1e-6) break;
       const nextScale = scale * 0.85;
       scale = nextScale < MIN_ANY_SCALE ? MIN_ANY_SCALE : nextScale;
     }
     if (!plan) {
-      if (u - minProfile.Rb < boundsMinU - 1e-6 || u + minProfile.Rc + minProfile.rt > boundsMaxU + 1e-6) {
-        return { code: "tooShort" };
+      if (u - leftNeed(minProfile) < boundsMinU - 1e-6 || u + rightNeed(minProfile) > boundsMaxU + 1e-6) {
+        return { code: "tooShort", joint: index + 1 };
       }
       return { code: "tooThin", joint: index + 1, value: 2 * site.halfWidth };
     }
