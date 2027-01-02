@@ -1087,7 +1087,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "flexi.error.changed": "تغيّر التصميم أثناء صنع الحلقات. حاول مرة أخرى.",
   "status.flexiMade": "صُنعت الحلقات المرنة: الحلقات: {links}، المفاصل: {joints}، ويتأرجح كل منها حتى {swing}° إلى الجانب. اطبعها كما هي، قطعة واحدة.",
   "status.flexiFolded": "صُنعت الحلقات المرنة: الشرائح: {links}، والمفصلات: {joints}، وتنطوي كل منها حتى {swing}° إلى الأعلى والأسفل. اطبعها كما هي موضوعة، قطعة واحدة.",
-  "status.flexiAny": "تم إنشاء حلقات مرنة: {links} حلقات بـ {joints} مفاصل، ينثني كل منها حتى {swing}° في جميع الاتجاهات.",
+  "status.flexiAny": "صُنعت الحلقات المرنة: الحلقات: {links}، المفاصل: {joints}، وينثني كل منها حتى {swing}° في جميع الاتجاهات.",
   "editor.tool.jigsaw": "بازل",
   "jigsaw.title": "بازل",
   "jigsaw.subtitle": "قصّ جسم مسطح إلى قطع بازل",

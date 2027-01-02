@@ -1067,7 +1067,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "flexi.error.changed": "Проєкт змінився під час створення ланок. Спробуйте ще раз.",
   "status.flexiMade": "Гнучкі ланки створено: ланок – {links}, шарнірів – {joints}, кожен відхиляється вбік до {swing}°. Друкуйте їх так, як вони лежать, одним цілим.",
   "status.flexiFolded": "Гнучкі ланки створено: смуг – {links}, завіс – {joints}, кожна згинається вгору й униз до {swing}°. Друкуйте їх так, як вони лежать, одним цілим.",
-  "status.flexiAny": "Гнучкі ланки створено: {links} ланок із {joints} шарнірами, кожен гнеться до {swing}° у всіх напрямках.",
+  "status.flexiAny": "Гнучкі ланки створено: ланок – {links}, шарнірів – {joints}, кожен гнеться до {swing}° у всіх напрямках.",
   "editor.tool.jigsaw": "Пазл",
   "jigsaw.title": "Пазл",
   "jigsaw.subtitle": "Розрізати плоске тіло на деталі пазла",

@@ -1036,7 +1036,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "flexi.error.changed": "Designen ändrades medan länkarna skapades. Försök igen.",
   "status.flexiMade": "Flexilänkar skapade: {links} länkar med {joints} leder, som var och en svänger upp till {swing}° åt sidan. Skriv ut dem som de ligger, i ett stycke.",
   "status.flexiFolded": "Flexilänkar skapade: {links} band med {joints} gångjärn, som vart och ett viks upp till {swing}° upp och ner. Skriv ut dem som de ligger, i ett stycke.",
-  "status.flexiAny": "Flexi-länkar skapade: {links} länkar med {joints} leder, var och en böjbar upp till {swing}° åt alla håll.",
+  "status.flexiAny": "Flexilänkar skapade: {links} länkar med {joints} leder, var och en böjbar upp till {swing}° åt alla håll.",
   "editor.tool.jigsaw": "Pussel",
   "jigsaw.title": "Pussel",
   "jigsaw.subtitle": "Skär en platt kropp i pusselbitar",

@@ -981,7 +981,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "flexi.fold": "Lipat ke atas dan bawah sebanyak",
   "flexi.foldHint": "Sudut maksimum setiap engsel boleh dilipat ke atas atau ke bawah sebelum jalur bersebelahan bersentuhan.",
   "flexi.helpFold": "Badan dipotong melintang sepanjangnya menjadi jalur, dengan engsel yang dicetak terus pada setiap potongan. Selepas dicetak, jalur boleh dilipat ke atas dan ke bawah seperti rantai kunci flexi. Letakkan badan rata pada Platform terlebih dahulu; di kawasan engsel, badan perlu setinggi kira-kira 5 mm dan selebar sekurang-kurangnya 12 mm.",
-  "flexi.helpAny": "Badan dipotong melintang kepada pautan dengan sendi bola-dan-gelang dicetak setempat pada setiap potongan supaya pautan boleh membengkok ke sisi, atas dan bawah. Letakkan badan rata di atas plat dahulu; di tempat sendi ia perlu sekurang-kurangnya kira-kira 6 mm tinggi dan 7.5 mm lebar (7.5 × 9.5 mm pada saiz piawai).",
+  "flexi.helpAny": "Badan dipotong melintang kepada pautan dengan sendi bola-dan-gelang dicetak setempat pada setiap potongan supaya pautan boleh membengkok ke sisi, atas dan bawah. Letakkan badan rata pada Platform terlebih dahulu; di tempat sendi ia perlu sekurang-kurangnya kira-kira 6 mm tinggi dan 7.5 mm lebar (7.5 × 9.5 mm pada saiz piawai).",
   "flexi.swingAny": "Bengkok ke semua arah",
   "flexi.swingAnyHint": "Sudut maksimum setiap sendi boleh membengkok ke sisi, atas atau bawah sebelum pautan bersebelahan bersentuhan (10° hingga 35°).",
   "flexi.autoSize": "Saiz sendi mengikut badan",

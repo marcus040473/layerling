@@ -1080,7 +1080,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "flexi.error.changed": "Модель изменилась, пока делались звенья. Попробуйте ещё раз.",
   "status.flexiMade": "Флекси-звенья готовы (звеньев: {links}, шарниров: {joints}), каждое поворачивается до {swing}° в сторону. Печатайте их как лежат, одной деталью.",
   "status.flexiFolded": "Флекси-звенья готовы (полос: {links}, шарниров: {joints}), каждый шарнир сгибается до {swing}° вверх и вниз. Печатайте их так, как они лежат, одним куском.",
-  "status.flexiAny": "Гибкие звенья созданы: {links} звеньев и {joints} шарниров, каждый гнётся до {swing}° во всех направлениях.",
+  "status.flexiAny": "Флекси-звенья готовы (звеньев: {links}, шарниров: {joints}), каждое гнётся до {swing}° во всех направлениях.",
   "editor.tool.jigsaw": "Пазл",
   "jigsaw.title": "Пазл",
   "jigsaw.subtitle": "Разрезать плоское тело на детали пазла",

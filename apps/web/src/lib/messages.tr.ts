@@ -1022,7 +1022,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "flexi.error.foldTooThin": "{joint}. eklem için yer yok: gövde orada yalnızca {size} genişliğinde, katlanan bir menteşe için yaklaşık {need} gerekir. Gövdeyi orada genişletin veya eklemleri kaydırın.",
   "flexi.error.foldTwoParts": "{joint}. eklem, gövdenin sapın yanındaki kanca gibi yan yana iki parça halinde uzandığı bir yerde kalıyor ve menteşe birinden diğerine ulaşamıyor. Eklemi o bölgeden çıkarın.",
   "flexi.error.tooFlat": "{joint}. eklem için yer yok: gövde orada yalnızca {size} yüksekliğinde. Bir eklem için en az yaklaşık 3 mm, tercihen 6 mm veya daha fazlası gerekir.",
-  "flexi.error.anyTooFlat": "Eklem {joint} için yer yok: gövde orada yalnızca {size} yüksekliğinde, her yöne eklem yaklaşık {need} gerektirir. Gövdeyi orada yükseltin veya eklemleri taşıyın.",
+  "flexi.error.anyTooFlat": "{joint}. eklem için yer yok: gövde orada yalnızca {size} yüksekliğinde, her yöne eklem yaklaşık {need} gerektirir. Gövdeyi orada yükseltin veya eklemleri taşıyın.",
   "flexi.error.tooClose": "{joint}. eklem bir öncekine çok yakın: eklemler arasında yaklaşık {size} mesafe gerekir. Daha az eklem veya daha küçük bir eklem seçin.",
   "flexi.error.empty": "{link}. halka boş kalacak. Daha az eklem seçin.",
   "flexi.error.kernel": "Halkalar oluşturulamadı: {message}",
