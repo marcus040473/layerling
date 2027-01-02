@@ -261,6 +261,23 @@ describe("tufting a ball, an egg or a dome", () => {
     }
   }, 120_000);
 
+  it("ends a height band in a clean line, not in the steps of its triangles", () => {
+    for (const projection of ["even", "cylinder"] as const) {
+      const made = applySurfaceTexture(onScreen(sphere()), tufted({ projection, tuftRim: "piping", tuftRimWidth: 4, depth: 1.5, zoneFrom: 20, zoneTo: 80 }), {});
+      const { vertices: v, indices: I } = made;
+      const off = (i: number) => Math.hypot(v[i * 3], v[i * 3 + 1], v[i * 3 + 2]) - R;
+      // Where the roll comes down to the ball at its upper end: the points there, each beside one that stands out.
+      const feet: number[] = [];
+      for (let t = 0; t < I.length; t += 3) {
+        for (const [p, q] of [[0, 1], [1, 2], [2, 0], [1, 0], [2, 1], [0, 2]].map(([a, b]) => [I[t + a], I[t + b]])) {
+          if (v[p * 3 + 1] > 17 && off(p) < 0.03 && off(q) > 0.25) feet.push(v[p * 3 + 1]);
+        }
+      }
+      expect(feet.length, projection).toBeGreaterThan(100);
+      expect(Math.max(...feet) - Math.min(...feet), projection).toBeLessThan(0.1);
+    }
+  }, 60_000);
+
   it("has the roll along the foot of a dome and none at its top", () => {
     const made = applySurfaceTexture(onScreen(paraboloid()), tufted({ projection: "even", tuftButton: "none", tuftRim: "stitched", tuftRimWidth: 5, depth: 1.5, keepEdges: true }), {});
     const report = surfaceMeshReport(made.indices, made.vertices.length / 3, false);

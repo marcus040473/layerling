@@ -4230,6 +4230,9 @@ function tuftRimMargin(s: SurfaceTextureSettings) {
   return s.keepEdges ? s.margin : 0;
 }
 
+/** So far beyond a height band's end, mm, the foot of a roll laid on a ball is not cut off. */
+const ROLL_BEYOND = 0.5;
+
 /** Between two rolls there has to be room for this share of a cushion, or there are none. */
 const ROLLS_LEAVE = 0.3;
 
@@ -9583,7 +9586,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           const places = endCuts(ends[way]).filter((place) => place < 0.9 * half);
           out = cutAt(out, group, [...places.map((place) => -half + place), ...places.map((place) => half - place)].sort((a, b) => a - b), Infinity, (u, v) => (way === 0 ? u : v) - at, rolled ? (u, v, f) => tuftRimShare(u, v, f) <= 1e-9 : null);
         }
-        if (rolled) out = cutAt(out, group, tuftRimCuts(frame, s.projection === "cylinder" ? chart !== TUFT_ROUND : Boolean(layout.tuftSides), tuftRimMargin(s) + tuftWall(s) > 0, Boolean(layout.tuftCapsNarrow)), 1e6, tuftRimShare);
+        if (rolled) out = cutAt(out, group, tuftRimCuts(frame, s.projection === "cylinder" ? chart !== TUFT_ROUND : Boolean(layout.tuftSides), tuftRimMargin(s) + tuftWall(s) > 0 || s.zoneFrom > 0 || s.zoneTo < 100, Boolean(layout.tuftCapsNarrow)), 1e6, tuftRimShare);
         if (ball) out = cutAt(out, group, endCuts(ends[2]), 1e6, () => ball.within());
         else if (chart !== TUFT_ROUND && (layout.tuftCaps || layout.tuftSides)) out = cutAt(out, group, endCuts(ends[2]), 1e6, (u, v, f) => (f.point.edge ? f.point.edge(u, v) : 1e6));
         const inside = (u: number, v: number) => (!frame.rangeU || (u >= frame.rangeU[0] && u <= frame.rangeU[1])) && (!frame.rangeV || (v >= frame.rangeV[0] && v <= frame.rangeV[1]));
@@ -11097,7 +11100,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       const zFrom = zMin + (s.zoneFrom / 100) * zH;
       const zTo = zMin + (s.zoneTo / 100) * zH;
       // Cut along the band's ends (see bandCut), the points on them belong to what stays smooth: they are its border.
-      const onEnd = endsUnderWall(s) ? SURFACE_MIN_EDGE : -1e-9;
+      // A roll laid on a ball comes down there by itself, and the band's height is not quite where its foot is all round.
+      const onEnd = endsUnderWall(s) ? SURFACE_MIN_EDGE : layout.tuftBall && s.tuftRim !== "plain" ? -ROLL_BEYOND : -1e-9;
       const cosBottom = Math.cos((s.bottomFree * Math.PI) / 180);
       const cosTop = Math.cos((s.topFree * Math.PI) / 180);
       const [i1, i2] = acrossAxes(s.axis);
