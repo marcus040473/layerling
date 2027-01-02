@@ -2800,7 +2800,7 @@ export function turnedItemScalePatch(
   heightAnchor: number,
   sized: (size: number) => number,
   ownHeightStays = false,
-  round = keepsRoundFootprint(shape),
+  round = keepsRoundFootprint(shape) || isRoundCone(shape),
   /** As for scaleSelectionItems; without it the stretch itself says so. */
   proportional?: boolean,
   /** True for Alt / Grow from the centre: keep the body's centre on heightAnchor instead of predicting bottom from uniformScale. */

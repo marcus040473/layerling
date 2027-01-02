@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ShapeInspector } from "@/components/workplane/ShapeInspector";
-import { cornerKeepsBothSides, resizeAnchorPointForFrame, resizeShapeAlongFrameNormal, resizeShapeFromFrameHandle, resizeSignsForHandle, type TransformDragState } from "@/components/workplane/viewportResize";
+import { cornerKeepsBothSides, resizeAnchorPointForFrame, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, resizeShapeFromFrameHandle, resizeSignsForHandle, type TransformDragState } from "@/components/workplane/viewportResize";
 import { shapeCenter } from "@/components/workplane/ViewportOverlays";
 import { selectionFrameForShapes } from "@/components/workplane/viewportShapeObjects";
 import { worldBoxOfShapes } from "@/lib/scaleByPercent";
@@ -184,6 +184,23 @@ describe("a round cone stays round", () => {
     const higher = changed(onPlate, resizeShapeAlongFrameNormal(onPlate, frame, frame.height + 10, false));
     expect(higher).toMatchObject(expected);
     expect(worldBoxOfShapes([higher]).min.y).toBeCloseTo(0, 5);
+  });
+
+  it("keeps a lying cone round and on the plate when it is pulled together with a box", () => {
+    const lying = shapeOf("cone", { width: 20, depth: 20, size: 20, height: 30, baseRadius: 10, topRadius: 4, rotationX: 90 });
+    const cone = { ...lying, elevation: -worldBoxOfShapes([lying]).min.y };
+    const shapes = [cone, shapeOf("box", { x: 40, width: 20, depth: 20, height: 20 })];
+    const frame = selectionFrameForShapes(shapes, shapes.map((shape) => shape.id), plate)!;
+    const signs = resizeSignsForHandle("right");
+    const start = frame.center.clone().add(new THREE.Vector3(frame.width / 2, 0, 0));
+    const items = shapes.map((shape) => ({ id: shape.id, startShape: shape, startCenter: shapeCenter(shape), startQuaternion: new THREE.Quaternion().setFromEuler(new THREE.Euler(THREE.MathUtils.degToRad(shape.rotationX ?? 0), 0, 0)) }));
+    const transform = { startShape: cone, items, selectionFrame: frame, scaleStartPoint: start, scaleSigns: signs, scaleAnchorPoint: resizeAnchorPointForFrame(frame, signs) } as unknown as TransformDragState;
+    const patches = resizeSelectionFromHandle(transform, start.clone().add(new THREE.Vector3(20, 0, 0)), "right", false, false, 0, 1000);
+    const wider = changed(cone, patches.find((entry) => entry.id === cone.id)!.patch);
+    expect(wider.width).toBeGreaterThan(25);
+    expect(wider.depth).toBeCloseTo(wider.width!, 5);
+    expect(wider.baseRadius).toBeCloseTo(wider.width! / 2, 4);
+    expect(worldBoxOfShapes([wider]).min.y).toBeCloseTo(0, 3);
   });
 
   it("offers no separate snap for width and depth at the corner of a round cone, only of an oval one", () => {
