@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
+import { fastBrickPiece } from "@/lib/brickFastGeometry";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { freeManifold, loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
@@ -428,6 +429,8 @@ function brickPart(rt: Runtime, keep: Keep, settings: BrickSettings): Manifold {
 
 function brickPiece(rt: Runtime, keep: Keep, settings: BrickSettings): Manifold {
   const m = brickMeasures(settings);
+  const fast = fastBrickPiece(rt, keep, settings, m);
+  if (fast) return fast;
   const type = settings.brickType;
   const body = brickIsMotionPart(type)
     ? motionBody(rt, keep, settings, m)
