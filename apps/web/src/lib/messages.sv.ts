@@ -11190,6 +11190,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "vase.verdictNotes": "Skrivs ut, läs tipsen",
   "vase.verdictDisclaimer": "En vägledning, ingen garanti: material, lagerhöjd och slicer avgör också.",
   "vaseCheck.reliefOverhang": "Relief: underkanterna har överhäng på upp till {angle}° mellan {from} och {to} höjd – slå på \"Utskriftsvänlig\", gör reliefen plattare eller skriv ut med stöd.",
+  "vaseCheck.reliefOverhangFlat": "Relief: underkanterna har överhäng på upp till {angle}° mellan {from} och {to} höjd – gör reliefen plattare eller skriv ut med stöd.",
   "vaseCheck.reliefFine": "Fina mönsterdelar: bara cirka {mm} breda på det smalaste stället – spetsar och ribbor kan brytas av; välj ett större mönster eller färre upprepningar.",
   "vaseCheck.reliefLidZone": "Mönstret når upp i halsen där locket ({lid}) sitter – håll halsen slät (mönster upp till {percent} %) så att locket passar rent och tätt.",
   // End of vase patterns.

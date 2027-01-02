@@ -11189,6 +11189,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "vase.verdictNotes": "Imprimable, voir les remarques",
   "vase.verdictDisclaimer": "Une indication, pas une garantie : le matériau, la hauteur de couche et le trancheur comptent aussi.",
   "vaseCheck.reliefOverhang": "Relief : les bords inférieurs surplombent jusqu'à {angle}° entre {from} et {to} de hauteur – activez « Facile à imprimer », aplatissez le relief ou imprimez avec des supports.",
+  "vaseCheck.reliefOverhangFlat": "Relief : les bords inférieurs surplombent jusqu'à {angle}° entre {from} et {to} de hauteur – aplatissez le relief ou imprimez avec des supports.",
   "vaseCheck.reliefFine": "Parties fines du motif : seulement {mm} de large environ à l'endroit le plus étroit – pointes et nervures peuvent casser ; prenez un motif plus grand ou moins de répétitions.",
   "vaseCheck.reliefLidZone": "Le motif monte jusque dans le col, où se place le {lid} – gardez le col lisse (motif jusqu'à {percent} %) pour que le couvercle s'ajuste proprement et ferme bien.",
   // End of vase patterns.

@@ -11198,6 +11198,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "vase.verdictNotes": "Imprimible, lee las notas",
   "vase.verdictDisclaimer": "Una orientación, no una garantía: el material, la altura de capa y el laminador también influyen.",
   "vaseCheck.reliefOverhang": "Relieve: los bordes inferiores sobresalen hasta {angle}° entre {from} y {to} de altura – activa «Apto para imprimir», haz el relieve más plano o imprime con soportes.",
+  "vaseCheck.reliefOverhangFlat": "Relieve: los bordes inferiores sobresalen hasta {angle}° entre {from} y {to} de altura – haz el relieve más plano o imprime con soportes.",
   "vaseCheck.reliefFine": "Partes finas del patrón: solo unos {mm} de ancho en el punto más estrecho – las puntas y los nervios pueden romperse; usa un patrón más grande o menos repeticiones.",
   "vaseCheck.reliefLidZone": "El patrón llega hasta el cuello, donde va «{lid}» – deja el cuello liso (patrón hasta {percent} %) para que la tapa encaje limpia y ajustada.",
   // End of vase patterns.

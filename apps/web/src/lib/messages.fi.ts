@@ -11166,6 +11166,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "vase.verdictNotes": "Tulostuu, lue huomautukset",
   "vase.verdictDisclaimer": "Ohjeellinen arvio, ei tae: myös materiaali, kerroskorkeus ja viipalointiohjelma vaikuttavat.",
   "vaseCheck.reliefOverhang": "Kohokuvio: alareunat muodostavat jopa {angle}° ylityksen korkeudella {from}–{to} – ota käyttöön ”Tulostusystävällinen”, madalla kohokuviota tai tulosta tukien kanssa.",
+  "vaseCheck.reliefOverhangFlat": "Kohokuvio: alareunat muodostavat jopa {angle}° ylityksen korkeudella {from}–{to} – madalla kohokuviota tai tulosta tukien kanssa.",
   "vaseCheck.reliefFine": "Hienot kuvion osat: kapeimmasta kohdasta vain noin {mm} leveät – kärjet ja rivat voivat katketa; suurenna kuviota tai vähennä toistoja.",
   "vaseCheck.reliefLidZone": "Kuvio ulottuu ylös kaulaan, johon {lid} asettuu – pidä kaula sileänä (kuvio enintään {percent} %), jotta kansi istuu siististi ja tiiviisti.",
   "vase.purpose": "Käyttötarkoitus",

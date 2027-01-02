@@ -11195,6 +11195,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "vase.verdictNotes": "Druckbar, Hinweise lesen",
   "vase.verdictDisclaimer": "Ein Anhaltspunkt, keine Garantie: Material, Schichthöhe und Slicer entscheiden mit.",
   "vaseCheck.reliefOverhang": "Relief: Unterkanten bis {angle}° überhängend zwischen {from} und {to} Höhe – „Druckfreundlich“ einschalten, das Relief flacher machen oder mit Stützen drucken.",
+  "vaseCheck.reliefOverhangFlat": "Relief: Unterkanten bis {angle}° überhängend zwischen {from} und {to} Höhe – das Relief flacher machen oder mit Stützen drucken.",
   "vaseCheck.reliefFine": "Feine Musterteile: an der engsten Stelle nur etwa {mm} breit – Spitzen und Rippen können abbrechen; ein größeres Muster oder weniger Wiederholungen nehmen.",
   "vaseCheck.reliefLidZone": "Das Muster reicht bis in den Hals, wo der {lid} sitzt – den Hals glatt lassen (Musterbereich bis {percent} %), damit der Deckel sauber und dicht passt.",
   // End of vase patterns.

@@ -11172,6 +11172,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "vase.verdictNotes": "Imprime, leia as notas",
   "vase.verdictDisclaimer": "Uma orientação, não uma garantia: material, altura da camada e fatiador também influenciam.",
   "vaseCheck.reliefOverhang": "Relevo: as bordas de baixo têm saliência de até {angle}° entre {from} e {to} de altura – ative \"Fácil de imprimir\", deixe o relevo mais baixo ou imprima com suportes.",
+  "vaseCheck.reliefOverhangFlat": "Relevo: as bordas de baixo têm saliência de até {angle}° entre {from} e {to} de altura – deixe o relevo mais baixo ou imprima com suportes.",
   "vaseCheck.reliefFine": "Partes finas do padrão: só cerca de {mm} de largura no ponto mais estreito – pontas e nervuras podem quebrar; use um padrão maior ou menos repetições.",
   "vaseCheck.reliefLidZone": "O padrão sobe até o gargalo, onde fica a tampa ({lid}) – mantenha o gargalo liso (padrão até {percent} %) para a tampa encaixar de forma limpa e firme.",
   "vase.purpose": "Uso",

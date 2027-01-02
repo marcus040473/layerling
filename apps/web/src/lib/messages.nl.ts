@@ -11196,6 +11196,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "vase.verdictNotes": "Printbaar, lees de tips",
   "vase.verdictDisclaimer": "Een richtlijn, geen garantie: materiaal, laaghoogte en slicer bepalen mee.",
   "vaseCheck.reliefOverhang": "Reliëf: onderranden hangen tot {angle}° over tussen {from} en {to} hoogte – zet „Printvriendelijk” aan, maak het reliëf vlakker of print met steunen.",
+  "vaseCheck.reliefOverhangFlat": "Reliëf: onderranden hangen tot {angle}° over tussen {from} en {to} hoogte – maak het reliëf vlakker of print met steunen.",
   "vaseCheck.reliefFine": "Fijne patroondelen: op het smalste punt maar ongeveer {mm} breed – punten en ribben kunnen afbreken; neem een groter patroon of minder herhalingen.",
   "vaseCheck.reliefLidZone": "Het patroon loopt door tot in de hals, waar het deksel ({lid}) zit – laat de hals glad (patroon tot {percent} %), zodat het deksel netjes past en goed sluit.",
   // End of vase patterns.

@@ -11474,6 +11474,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "vase.verdictNotes": "Se printează, citește observațiile",
   "vase.verdictDisclaimer": "Un ghid, nu o garanție: materialul, înălțimea stratului și slicerul decid și ele.",
   "vaseCheck.reliefOverhang": "Relief: muchiile de jos au surplomb de până la {angle}° între {from} și {to} de înălțime – activează Prietenos cu printarea, fă relieful mai plat sau printează cu suporturi.",
+  "vaseCheck.reliefOverhangFlat": "Relief: muchiile de jos au surplomb de până la {angle}° între {from} și {to} de înălțime – fă relieful mai plat sau printează cu suporturi.",
   "vaseCheck.reliefFine": "Părți fine ale modelului: late de doar aproximativ {mm} în locul cel mai îngust – vârfurile și nervurile se pot rupe; alege un model mai mare sau mai puține repetări.",
   "vaseCheck.reliefLidZone": "Modelul urcă în gât, unde stă {lid} – păstrează gâtul neted (model până la {percent} %) ca să se potrivească capacul curat și strâns.",
   "vase.purpose": "Utilizare",

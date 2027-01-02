@@ -11166,6 +11166,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "vase.verdictNotes": "Boleh dicetak; baca nota",
   "vase.verdictDisclaimer": "Panduan sahaja, bukan jaminan: bahan, ketinggian lapisan dan slicer turut menentukan hasil.",
   "vaseCheck.reliefOverhang": "Relief: tepi bawah mengalami overhang sehingga {angle}° pada ketinggian antara {from} hingga {to} — aktifkan Sesuai untuk cetakan, ratakan relief atau cetak dengan sokongan.",
+  "vaseCheck.reliefOverhangFlat": "Relief: tepi bawah mengalami overhang sehingga {angle}° pada ketinggian antara {from} hingga {to} — ratakan relief atau cetak dengan sokongan.",
   "vaseCheck.reliefFine": "Bahagian corak yang halus: lebarnya hanya kira-kira {mm} pada titik paling sempit — hujung dan rusuk mungkin patah; pilih corak lebih besar atau kurangkan ulangan.",
   "vaseCheck.reliefLidZone": "Corak memanjang ke leher, tempat {lid} dipasang — kekalkan leher licin (corak hingga {percent} %) supaya penutup muat dengan kemas dan rapat.",
   "vase.purpose": "Kegunaan",

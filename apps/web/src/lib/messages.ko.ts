@@ -11166,6 +11166,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "vase.verdictNotes": "출력 가능 (참고 사항 확인)",
   "vase.verdictDisclaimer": "참고용 안내이며 보증은 아닙니다. 재료, 레이어 높이 및 슬라이서 설정에 따라 결과가 달라질 수 있습니다.",
   "vaseCheck.reliefOverhang": "양각: 높이 {from}~{to} 구간에서 아래쪽 모서리가 최대 {angle}°까지 오버행됩니다. 출력 친화적 옵션을 켜거나 양각 높이를 낮추고, 또는 서포트를 사용해 출력하세요.",
+  "vaseCheck.reliefOverhangFlat": "양각: 높이 {from}~{to} 구간에서 아래쪽 모서리가 최대 {angle}°까지 오버행됩니다. 양각 높이를 낮추거나 서포트를 사용해 출력하세요.",
   "vaseCheck.reliefFine": "미세한 패턴 부분: 가장 좁은 곳의 너비가 약 {mm}에 불과해 끝부분이나 리브가 부러질 수 있습니다. 더 큰 패턴을 쓰거나 반복 횟수를 줄이세요.",
   "vaseCheck.reliefLidZone": "패턴이 {lid}이(가) 놓이는 목 부분까지 올라와 있습니다. 뚜껑이 깔끔하고 꽉 맞도록 목 부분을 매끄럽게 유지하세요(패턴 최대 {percent}%).",
   "vase.purpose": "용도",

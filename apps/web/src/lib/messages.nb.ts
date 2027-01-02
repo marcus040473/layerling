@@ -11166,6 +11166,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "vase.verdictNotes": "Kan skrives ut, les merknadene",
   "vase.verdictDisclaimer": "En veiledning, ikke en garanti: materiale, laghøyde og slicer avgjør også.",
   "vaseCheck.reliefOverhang": "Relieff: nedre kanter har overheng opptil {angle}° mellom {from} og {to} høyde – slå på «Utskriftsvennlig», gjør relieffet flatere eller skriv ut med støtte.",
+  "vaseCheck.reliefOverhangFlat": "Relieff: nedre kanter har overheng opptil {angle}° mellom {from} og {to} høyde – gjør relieffet flatere eller skriv ut med støtte.",
   "vaseCheck.reliefFine": "Fine mønsterdetaljer: bare rundt {mm} brede på det smaleste – spisser og ribber kan brekke av; velg et større mønster eller færre gjentakelser.",
   "vaseCheck.reliefLidZone": "Mønsteret går opp i halsen der det sitter {lid} – hold halsen glatt (mønster opptil {percent} %) slik at lokket passer rent og tett.",
   "vase.purpose": "Bruk",

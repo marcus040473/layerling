@@ -11755,6 +11755,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "vase.verdictNotes": "Da się wydrukować, przeczytaj uwagi",
   "vase.verdictDisclaimer": "Wskazówka, nie gwarancja: decydują też materiał, wysokość warstwy i slicer.",
   "vaseCheck.reliefOverhang": "Relief: dolne krawędzie tworzą nawis do {angle}° na wysokości od {from} do {to}. Włącz „Przyjazny dla druku”, spłaszcz relief albo drukuj z podporami.",
+  "vaseCheck.reliefOverhangFlat": "Relief: dolne krawędzie tworzą nawis do {angle}° na wysokości od {from} do {to}. Spłaszcz relief albo drukuj z podporami.",
   "vaseCheck.reliefFine": "Drobne elementy wzoru: w najwęższym miejscu tylko ok. {mm} szerokości, więc czubki i żebra mogą się odłamać. Weź większy wzór albo mniej powtórzeń.",
   "vaseCheck.reliefLidZone": "Wzór sięga w szyjkę, gdzie siedzi {lid}: zostaw gładką szyjkę (wzór do {percent} %), żeby pokrywka pasowała czysto i szczelnie.",
   // End of vase patterns.

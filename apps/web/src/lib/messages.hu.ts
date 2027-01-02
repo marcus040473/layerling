@@ -11172,6 +11172,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "vase.verdictNotes": "Nyomtatható, olvasd el a megjegyzéseket",
   "vase.verdictDisclaimer": "Útmutatás, nem garancia: az anyag, a rétegmagasság és a szeletelő is számít.",
   "vaseCheck.reliefOverhang": "Dombormű: az alsó élek legfeljebb {angle}°-ban nyúlnak túl {from} és {to} magasság között – kapcsold be a Nyomtatásbarát beállítást, tedd laposabbá a domborművet, vagy nyomtass támasszal.",
+  "vaseCheck.reliefOverhangFlat": "Dombormű: az alsó élek legfeljebb {angle}°-ban nyúlnak túl {from} és {to} magasság között – tedd laposabbá a domborművet, vagy nyomtass támasszal.",
   "vaseCheck.reliefFine": "Finom mintarészek: a legszűkebb helyen csak kb. {mm} szélesek – a csúcsok és bordák letörhetnek; válassz nagyobb mintát vagy kevesebb ismétlést.",
   "vaseCheck.reliefLidZone": "A minta felér a nyakba, ahol a(z) {lid} ül – hagyd simán a nyakat (minta eddig: {percent} %), hogy a fedél tisztán és szorosan illeszkedjen.",
   "vase.purpose": "Felhasználás",

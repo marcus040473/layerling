@@ -11196,6 +11196,7 @@ export const MESSAGES_EN = {
   "vase.verdictNotes": "Prints, read the notes",
   "vase.verdictDisclaimer": "A guide, not a guarantee: material, layer height and slicer decide as well.",
   "vaseCheck.reliefOverhang": "Relief: lower edges overhang by up to {angle}° between {from} and {to} of height – switch on Print-friendly, make the relief flatter or print with supports.",
+  "vaseCheck.reliefOverhangFlat": "Relief: lower edges overhang by up to {angle}° between {from} and {to} of height – make the relief flatter or print with supports.",
   "vaseCheck.reliefFine": "Fine pattern parts: only about {mm} wide at the narrowest place – tips and ribs may break off; take a larger pattern or fewer repeats.",
   "vaseCheck.reliefLidZone": "The pattern reaches up into the neck where the {lid} sits – keep the neck smooth (pattern up to {percent} %) so the lid fits cleanly and tightly.",
   // End of vase patterns.

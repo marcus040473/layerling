@@ -12021,6 +12021,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "vase.verdictNotes": "قابلة للطباعة، اقرأ الملاحظات",
   "vase.verdictDisclaimer": "إرشاد لا ضمان: المادة وارتفاع الطبقة وبرنامج التقطيع لها دور أيضًا.",
   "vaseCheck.reliefOverhang": "النقش البارز: الحواف السفلية بارزة حتى {angle}° بين ارتفاع {from} و{to} – فعّل «مناسب للطباعة»، أو اجعل النقش أقل بروزًا، أو اطبع بدعامات.",
+  "vaseCheck.reliefOverhangFlat": "النقش البارز: الحواف السفلية بارزة حتى {angle}° بين ارتفاع {from} و{to} – اجعل النقش أقل بروزًا أو اطبع بدعامات.",
   "vaseCheck.reliefFine": "أجزاء دقيقة من النقش: عرضها نحو {mm} فقط في أضيق موضع – قد تنكسر الأطراف والأضلاع؛ اختر نقشًا أكبر أو تكرارات أقل.",
   "vaseCheck.reliefLidZone": "يصل النقش إلى العنق حيث يجلس «{lid}» – أبقِ العنق أملس (النقش حتى {percent} %) ليركب الغطاء بدقة وإحكام.",
   // End of vase patterns.

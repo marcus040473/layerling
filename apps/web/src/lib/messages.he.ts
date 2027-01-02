@@ -11455,6 +11455,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "vase.verdictNotes": "מודפס, כדאי לקרוא את ההערות",
   "vase.verdictDisclaimer": "הנחיה, לא הבטחה: גם החומר, גובה השכבה והסלייסר קובעים.",
   "vaseCheck.reliefOverhang": "תבליט: קצוות תחתונים בתליה של עד {angle}° בין {from} ל-{to} גובה – להפעיל «ידידותי להדפסה», להשטיח את התבליט או להדפיס עם תמיכות.",
+  "vaseCheck.reliefOverhangFlat": "תבליט: קצוות תחתונים בתליה של עד {angle}° בין {from} ל-{to} גובה – להשטיח את התבליט או להדפיס עם תמיכות.",
   "vaseCheck.reliefFine": "חלקי דוגמה עדינים: במקום הצר ביותר רק כ-{mm} רוחב – קצוות וצלעות עלולים להישבר; לבחור דוגמה גדולה יותר או פחות חזרות.",
   "vaseCheck.reliefLidZone": "הדוגמה מגיעה עד הצוואר, שם יושב ה{lid} – להשאיר את הצוואר חלק (דוגמה עד {percent} %) כדי שהמכסה יתאים בצורה נקייה והדוקה.",
   "vase.purpose": "שימוש",

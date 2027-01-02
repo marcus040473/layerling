@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { Triangle, Vector3 } from "three";
 import { EFFECTS, buildVase, floorLayout, meshVolume, normalizeParams, patternFitsInside, vaseChecks, vaseShape } from "@/lib/vase/vase-geometry.mjs";
 import { offsetInwards } from "@/lib/vase/vase-inside.mjs";
+import { vaseNote } from "@/lib/vaseNotes";
 import { ensureVasePatternMaps } from "@/lib/vasePatternMaps";
 
 /**
@@ -149,10 +150,31 @@ describe("an inner wall that follows the pattern", () => {
     expect(normalizeParams({ innerShape: "unknown" }).innerShape).toBe("folgt");
   });
 
+  it("keeps its wall on strongly twisted or swaying patterns and steep flat ribs", () => {
+    const cases: Array<[Record<string, unknown>, number]> = [
+      [{ diameter: 80, wall: 0.8, ribCount: 32, ribDepth: 3, twist: 360 }, 0.8],
+      [{ diameter: 80, wall: 0.8, ribCount: 32, ribDepth: 2.5, swayAngle: 45, swayCount: 3 }, 0.8],
+      [{ diameter: 80, wall: 0.8, effect: "voronoi", voronoiDepth: 2, twist: 360 }, 0.8],
+      [{ diameter: 80, wall: 0.4, ribShape: "flach", ribCount: 24, ribDepth: 4 }, 0.4],
+    ];
+    for (const [over, wall] of cases) {
+      const { least } = thickness(buildVase(pot({ quality: "standard", ...over })), 34, 46);
+      expect(least, JSON.stringify(over)).toBeGreaterThan(0.7 * wall);
+    }
+  });
+
   it("is checked for what overhangs on the inside too", () => {
-    const relief = (innerShape: string) => vaseChecks(shade({ effect: "ziegel", reliefDepth: 2, printFriendly: "ja", innerShape })).filter((note) => note.startsWith("Relief:"));
-    expect(relief("folgt")).toHaveLength(0);
-    expect(relief("muster")).toHaveLength(1);
+    const relief = (over: Record<string, unknown>) => vaseChecks(shade({ effect: "ziegel", reliefDepth: 2, ...over })).filter((note) => note.startsWith("Relief:"));
+    expect(relief({ printFriendly: "ja", innerShape: "folgt" })).toHaveLength(0);
+    const insideOnly = relief({ printFriendly: "ja", innerShape: "muster" });
+    expect(insideOnly).toHaveLength(1);
+    expect(insideOnly[0]).not.toContain("Druckfreundlich");
+    expect(vaseNote(insideOnly[0], undefined, "en")).not.toContain("Print-friendly");
+    expect(vaseNote(insideOnly[0], undefined, "en")).toContain("make the relief flatter");
+    const outside = relief({ printFriendly: "nein", innerShape: "folgt" });
+    expect(outside).toHaveLength(1);
+    expect(outside[0]).toContain("Druckfreundlich");
+    expect(vaseNote(outside[0], undefined, "en")).toContain("Print-friendly");
   });
 
   it("closes a groove that is too narrow for the wall instead of thinning it", () => {

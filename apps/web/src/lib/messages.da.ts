@@ -11170,6 +11170,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "vase.verdictNotes": "Kan printes, læs noterne",
   "vase.verdictDisclaimer": "En rettesnor, ingen garanti: materiale, laghøjde og slicer har også betydning.",
   "vaseCheck.reliefOverhang": "Relief: underkanterne hænger over med op til {angle}° mellem {from} og {to} højde – slå »Printvenlig« til, gør relieffet fladere eller print med støtte.",
+  "vaseCheck.reliefOverhangFlat": "Relief: underkanterne hænger over med op til {angle}° mellem {from} og {to} højde – gør relieffet fladere eller print med støtte.",
   "vaseCheck.reliefFine": "Fine mønsterdele: kun ca. {mm} brede på det smalleste sted – spidser og ribber kan knække af; tag et større mønster eller færre gentagelser.",
   "vaseCheck.reliefLidZone": "Mønstret når op i halsen, hvor {lid} sidder – hold halsen glat (mønster op til {percent} %), så låget passer rent og tæt.",
   // End of vase patterns.

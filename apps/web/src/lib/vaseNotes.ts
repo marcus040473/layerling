@@ -114,6 +114,11 @@ const CHECKS: Note[] = [
     params: (m, fmt) => ({ angle: m[1], at: fmt.len(m[2]) }),
   },
   {
+    pattern: new RegExp(`^Relief: Unterkanten bis (\\d+)° überhängend zwischen ${NUMBER} und ${NUMBER} mm Höhe – das Relief flacher machen`),
+    key: "vaseCheck.reliefOverhangFlat",
+    params: (m, fmt) => ({ angle: m[1], from: fmt.lenNum(m[2]), to: fmt.len(m[3]) }),
+  },
+  {
     pattern: new RegExp(`^Relief: Unterkanten bis (\\d+)° überhängend zwischen ${NUMBER} und ${NUMBER} mm Höhe`),
     key: "vaseCheck.reliefOverhang",
     params: (m, fmt) => ({ angle: m[1], from: fmt.lenNum(m[2]), to: fmt.len(m[3]) }),

@@ -12007,6 +12007,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "vase.verdictNotes": "Natisne se, preberi opombe",
   "vase.verdictDisclaimer": "Smernica, ne jamstvo: odločajo tudi material, višina plasti in rezalnik.",
   "vaseCheck.reliefOverhang": "Relief: spodnji robovi previsijo do {angle}° med {from} in {to} višine – vklopi »Primerno za tisk«, naredi relief bolj plosk ali tiskaj s podporami.",
+  "vaseCheck.reliefOverhangFlat": "Relief: spodnji robovi previsijo do {angle}° med {from} in {to} višine – naredi relief bolj plosk ali tiskaj s podporami.",
   "vaseCheck.reliefFine": "Fini deli vzorca: na najožjem mestu široki le približno {mm} – konice in rebra se lahko odlomijo; vzemi večji vzorec ali manj ponovitev.",
   "vaseCheck.reliefLidZone": "Vzorec sega v vrat, kjer sedi {lid} – vrat naj ostane gladek (vzorec do {percent} %), da pokrov sede čisto in tesno.",
   // End of vase patterns.

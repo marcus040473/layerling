@@ -11177,6 +11177,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "vase.verdictNotes": "可打印，请看提示",
   "vase.verdictDisclaimer": "仅供参考，并非保证：材料、层高和切片软件也有影响。",
   "vaseCheck.reliefOverhang": "浮雕：在高度 {from} 到 {to} 之间，下边缘最多有 {angle}° 的悬垂——请打开“易于打印”、把浮雕做得更平，或加支撑打印。",
+  "vaseCheck.reliefOverhangFlat": "浮雕：在高度 {from} 到 {to} 之间，下边缘最多有 {angle}° 的悬垂——把浮雕做得更平，或加支撑打印。",
   "vaseCheck.reliefFine": "图案细部：最窄处只有约 {mm} 宽——尖端和肋条可能断掉；请选用更大的图案或减少重复次数。",
   "vaseCheck.reliefLidZone": "图案延伸到了{lid}所在的瓶颈——请保持瓶颈光滑（图案到 {percent} %），让盖子贴合得干净、严密。",
   // End of vase patterns.

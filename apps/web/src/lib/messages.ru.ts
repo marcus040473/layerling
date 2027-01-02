@@ -12000,6 +12000,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "vase.verdictNotes": "Печатается, см. советы",
   "vase.verdictDisclaimer": "Ориентир, а не гарантия: материал, высота слоя и слайсер тоже влияют.",
   "vaseCheck.reliefOverhang": "Рельеф: нижние края нависают до {angle}° на высоте от {from} до {to} — включите «Удобно для печати», сделайте рельеф площе или печатайте с поддержками.",
+  "vaseCheck.reliefOverhangFlat": "Рельеф: нижние края нависают до {angle}° на высоте от {from} до {to} — сделайте рельеф площе или печатайте с поддержками.",
   "vaseCheck.reliefFine": "Тонкие части узора: в самом узком месте всего около {mm} — кончики и рёбра могут отломиться; возьмите узор крупнее или меньше повторов.",
   "vaseCheck.reliefLidZone": "Узор заходит в горло, где сидит {lid}, — оставьте горло гладким (узор до {percent} %), чтобы крышка садилась ровно и плотно.",
   // End of vase patterns.

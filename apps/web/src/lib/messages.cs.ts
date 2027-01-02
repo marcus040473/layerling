@@ -11482,6 +11482,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "vase.verdictNotes": "Tisknutelné, čtěte rady",
   "vase.verdictDisclaimer": "Vodítko, ne záruka: rozhoduje i materiál, výška vrstvy a slicer.",
   "vaseCheck.reliefOverhang": "Reliéf: spodní hrany přečnívají až o {angle}° mezi {from} a {to} výšky – zapněte „Vhodné pro tisk“, udělejte reliéf plošší nebo tiskněte s podpěrami.",
+  "vaseCheck.reliefOverhangFlat": "Reliéf: spodní hrany přečnívají až o {angle}° mezi {from} a {to} výšky – udělejte reliéf plošší nebo tiskněte s podpěrami.",
   "vaseCheck.reliefFine": "Jemné části vzoru: v nejužším místě jen asi {mm} široké – špičky a žebra se mohou ulomit; zvolte větší vzor nebo méně opakování.",
   "vaseCheck.reliefLidZone": "Vzor sahá až do hrdla, kde sedí {lid} – nechte hrdlo hladké (vzor do {percent} %), aby víko dosedlo čistě a těsně.",
   // End of vase patterns.

@@ -2429,6 +2429,7 @@ function reliefChecks(p, shape, top) {
     return (r * rZ) / Math.hypot(r, rTheta, r * rZ)
   }
   const ranges = []
+  let outside = false
   const inside = p.innerShape === 'muster' && patternFitsInside(p)
   const from = (p.zoneFrom / 100) * p.height, to = Math.min(top, (p.zoneTo / 100) * p.height)
   // The first 2 mm stand on the bed: whatever leans out there is carried by it.
@@ -2441,7 +2442,7 @@ function reliefChecks(p, shape, top) {
       if (back > limit && back > 0.05 - tilt(shape.outerAt, th, z)) rowWorst = Math.max(rowWorst, back)
       const down = tilt(outer, th, z)
       // Only where the relief makes it worse than the profile alone, and beyond 45 degrees.
-      if (down > limit && down > tilt(shape.outerAt, th, z) + 0.05) rowWorst = Math.max(rowWorst, down)
+      if (down > limit && down > tilt(shape.outerAt, th, z) + 0.05) { rowWorst = Math.max(rowWorst, down); outside = true }
     }
     if (rowWorst > limit) {
       const last = ranges.at(-1)
@@ -2452,7 +2453,8 @@ function reliefChecks(p, shape, top) {
     const worst = ranges.reduce((a, b) => (b.max > a.max ? b : a))
     const deg = Math.round((Math.asin(Math.min(1, worst.max)) * 180) / Math.PI)
     const lo = Math.min(...ranges.map((r) => r.from)), hi = Math.max(...ranges.map((r) => r.to))
-    notes.push(`Relief: Unterkanten bis ${deg}° überhängend zwischen ${fmtMm(lo)} und ${fmtMm(hi)} mm Höhe – „Druckfreundlich“ einschalten, das Relief flacher machen oder mit Stützen drucken.`)
+    const advice = outside && p.printFriendly !== 'ja' ? '„Druckfreundlich“ einschalten, das Relief flacher machen oder mit Stützen drucken.' : 'das Relief flacher machen oder mit Stützen drucken.'
+    notes.push(`Relief: Unterkanten bis ${deg}° überhängend zwischen ${fmtMm(lo)} und ${fmtMm(hi)} mm Höhe – ${advice}`)
   }
   // The narrowest cell, and the finest feature in it.
   let smallest = Infinity
@@ -2724,7 +2726,7 @@ function buildVaseInternal(input, { part = 'body', positions: withPositions = tr
       const base = R(z) * sectionAt(theta, z), depth = effectAt(theta, z, base)
       return base - (plainAt && depth !== 0 ? depth * plainAt(theta, z, base) : depth)
     },
-    zs: reliefRows ?? rowHeights(0, Htop, H / rows / finer, []), columns: segments * finer, turnAt: gridTurn ?? (() => 0), wall: p.wall,
+    zs: reliefRows ?? rowHeights(0, Htop, H / rows / finer, []), columns: segments * finer, turnAt: gridTurn ?? turnedAt, wall: p.wall, finer,
   }) : null
   const smoothAt = offset ? smoothInsideAt(layout) : null
   const innerWallAt = offset ? (theta, z) => {
@@ -2798,8 +2800,8 @@ function buildVaseInternal(input, { part = 'body', positions: withPositions = tr
   const outerAtZ = new Map()
   for (let i = 0; i < zsOuter.length; i++) {
     const row = new Array(segments)
-    // (What was measured for the inner wall is the outer one, as long as no photo lies on it.)
-    const measured = offset && !photo && finer === 1 ? offset.row(zsOuter[i]) : null
+    // (What was measured for the inner wall is the outer one, as long as no photo lies on it and the row's angles match.)
+    const measured = offset && !photo && finer === 1 && (gridTurn || turnedAt(zsOuter[i]) === 0) ? offset.row(zsOuter[i]) : null
     const inset = measured ? edgeInset(p.rimEdge, edge.rim, Htop - zsOuter[i]) + edgeInset(p.baseEdge, edge.base, zsOuter[i]) : 0
     for (let j = 0; j < segments; j++) {
       let theta = (2 * Math.PI * j) / segments
@@ -2990,9 +2992,11 @@ function buildVaseInternal(input, { part = 'body', positions: withPositions = tr
     const inZone = (a, b) => zones.some((zn) => zn.z0 === a && zn.z1 === b)
     /** Inner wall from a to b: grid rows, zones (cut-out, cable slot) only with their borders. */
     const innerAtZ = new Map()
+    const isZoneBorder = (z) => zones.some((zn) => zn.z0 === z || zn.z1 === z)
     const innerWall = (a, b, step) => {
       let zs = adaptive ? adaptiveRows((z) => shape.innerAt(0, z), a, b, q.tol, q.maxStep, zones)
-        : innerTurn && a >= floorTop ? [a, ...reliefRows.filter((z) => z > a + 0.02 && z < b - 0.02), b] : rowHeights(a, b, step, zones)
+        : offset && a >= floorTop ? [a, ...wallRows.filter((z) => (isZoneBorder(z) ? z > a + 1e-9 && z < b - 1e-9 : z > a + 0.02 && z < b - 0.02)), b]
+        : rowHeights(a, b, step, zones)
       // Lid: groove or thread (with the transition below it) in fine rows - 16 per pitch, or 0.2 mm.
       if (shape.lid && (shape.lid.kind !== 'schraube' || shape.threadFits)) {
         const fine = shape.lid.kind === 'schraube' ? shape.lid.pitch / 16 : 0.2

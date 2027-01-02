@@ -11173,6 +11173,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "vase.verdictNotes": "Stampabile, leggi le note",
   "vase.verdictDisclaimer": "Un'indicazione, non una garanzia: contano anche materiale, altezza dello strato e slicer.",
   "vaseCheck.reliefOverhang": "Rilievo: i bordi inferiori sporgono fino a {angle}° tra {from} e {to} di altezza – attiva «Adatto alla stampa», rendi il rilievo più piatto o stampa con supporti.",
+  "vaseCheck.reliefOverhangFlat": "Rilievo: i bordi inferiori sporgono fino a {angle}° tra {from} e {to} di altezza – rendi il rilievo più piatto o stampa con supporti.",
   "vaseCheck.reliefFine": "Parti sottili del motivo: solo circa {mm} di larghezza nel punto più stretto – punte e nervature possono rompersi; scegli un motivo più grande o meno ripetizioni.",
   "vaseCheck.reliefLidZone": "Il motivo arriva fino al collo, dove si trova «{lid}» – lascia liscio il collo (motivo fino al {percent} %) perché il coperchio si chiuda in modo pulito e aderente.",
   // End of vase patterns.

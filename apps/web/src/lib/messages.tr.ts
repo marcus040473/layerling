@@ -11166,6 +11166,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "vase.verdictNotes": "Basılır, notları okuyun",
   "vase.verdictDisclaimer": "Bir yol gösterici, garanti değil: malzeme, katman yüksekliği ve dilimleyici de belirleyicidir.",
   "vaseCheck.reliefOverhang": "Kabartma: alt kenarlar {from} ile {to} yükseklik arasında {angle}°'ye kadar sarkıyor – Baskı dostu seçeneğini açın, kabartmayı daha yassı yapın veya destekle basın.",
+  "vaseCheck.reliefOverhangFlat": "Kabartma: alt kenarlar {from} ile {to} yükseklik arasında {angle}°'ye kadar sarkıyor – kabartmayı daha yassı yapın veya destekle basın.",
   "vaseCheck.reliefFine": "İnce desen parçaları: en dar yerde yalnızca yaklaşık {mm} genişlikte – uçlar ve nervürler kırılabilir; daha büyük bir desen veya daha az tekrar seçin.",
   "vaseCheck.reliefLidZone": "Desen, {lid} kapağının oturduğu boyna kadar uzanıyor – kapağın temiz ve sıkı oturması için boynu düz bırakın (desen en fazla %{percent}).",
   "vase.purpose": "Kullanım",

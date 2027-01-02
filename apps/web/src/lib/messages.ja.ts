@@ -11174,6 +11174,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "vase.verdictNotes": "プリント可・注意を確認",
   "vase.verdictDisclaimer": "目安であり、保証ではありません。材料、積層ピッチ、スライサーによっても変わります。",
   "vaseCheck.reliefOverhang": "模様: 高さ{from}〜{to}のあいだで、下側のふちが最大{angle}°オーバーハングします。「プリントしやすく」をオンにするか、模様を低くするか、サポートを付けてプリントしてください。",
+  "vaseCheck.reliefOverhangFlat": "模様: 高さ{from}〜{to}のあいだで、下側のふちが最大{angle}°オーバーハングします。模様を低くするか、サポートを付けてプリントしてください。",
   "vaseCheck.reliefFine": "細い模様: いちばんせまいところで約{mm}しかありません。先やリブが折れることがあります。模様を大きくするか、くり返しをへらしてください。",
   "vaseCheck.reliefLidZone": "模様が、{lid}がはまる首の中までとどいています。ふたがきれいにぴったり合うように、首はなめらかにしてください（模様は{percent} %まで）。",
   "vase.purpose": "用途",
