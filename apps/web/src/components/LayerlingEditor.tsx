@@ -158,6 +158,8 @@ import {
 } from "@/lib/stepperMotors";
 import { foldingHandleOf, foldingHandleShape, regeneratedFoldingHandleShape } from "@/lib/editorFoldingHandle";
 import { frenchCleatOf, frenchCleatShape, regeneratedFrenchCleatShape } from "@/lib/editorFrenchCleat";
+import { drawerCabinetOf, drawerCabinetShape, regeneratedDrawerCabinetShape } from "@/lib/editorDrawerCabinet";
+import { DRAWER_CABINET_DEFAULTS, DRAWER_CABINET_HANDLES, DRAWER_CABINET_LIMITS, DRAWER_CABINET_PARTS, drawerCabinetSizes, normalizeDrawerCabinetSettings, type DrawerCabinetSettings } from "@/lib/drawerCabinet";
 import { FRENCH_CLEAT_DEFAULTS, FRENCH_CLEAT_LIMITS, FRENCH_CLEAT_PARTS, normalizeFrenchCleatSettings, type FrenchCleatSettings } from "@/lib/frenchCleat";
 import { energyChainFootprint, energyChainOf, energyChainShape, regeneratedEnergyChainShape } from "@/lib/editorEnergyChain";
 import { chainPinPlay, DEFAULT_ENERGY_CHAIN, ENERGY_CHAIN_SIZES, energyChainLength, energyChainSpec, linksForLength, MAX_CHAIN_PIN_PLAY, MAX_CHAIN_TOTAL_MM, MIN_CHAIN_PIN_PLAY, normalizeEnergyChain } from "@/lib/energyChain";
@@ -395,8 +397,8 @@ import { nameForNewGroup } from "@/lib/groupName";
 import { maxOf } from "@/lib/meshSurfaceFit";
 import { normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
 import { normalizeSkadisBoardPattern, skadisBoardPatternSetting } from "@/lib/skadisBoardPattern";
-import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisHookMarksSetting, skadisCompartmentWidthsPatch, skadisCompartmentWidthsSetting, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness, skadisRailSlotSetting } from "@/lib/skadisGeometry";
-import { vesaPlate100Asset, stepperMotorAsset, linearRailAsset, clipboardShape, displayShapeName, hasOwnShapeName, keepDefaultName, keepDefaultNames, typedNamePatch, withNameOf, withNewName, iconTagAsset, qrCodeAsset, lightLettersAsset, tubeHolderAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, frenchCleatAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisHookMarksSetting, skadisCompartmentWidthsPatch, skadisCompartmentWidthsSetting, skadisCupDiametersSetting, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness, skadisRailSlotSetting } from "@/lib/skadisGeometry";
+import { vesaPlate100Asset, stepperMotorAsset, linearRailAsset, clipboardShape, displayShapeName, hasOwnShapeName, keepDefaultName, keepDefaultNames, typedNamePatch, withNameOf, withNewName, iconTagAsset, qrCodeAsset, lightLettersAsset, tubeHolderAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, frenchCleatAsset, drawerCabinetAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_GEAR_BACKLASH, wormGearPairPlacement } from "@/lib/gearGeometry";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { PORT_PRESET_ORDER, PORT_PRESETS, portPresetSize, type PortPreset } from "@/lib/portGeometry";
@@ -437,7 +439,7 @@ import {
   validateBellEndMcpParams,
 } from "@/lib/tubeBell";
 import { assertMcpChannelBranchResult, assertMcpChannelDovetailResult, channelBranchPlan, channelDovetailPlan, validateChannelBranchMcpParams, validateChannelDovetailMcpParams, type ChannelBranchEnd } from "@/lib/uChannelDovetail";
-import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpGemstonePatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpLatchSizePatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
+import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpGemstonePatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpLatchSizePatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisCupRowSize, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, notesWithTyped, referencePoints } from "@/lib/workplaneNotes";
 import { activePlateSpan, GUIDE_LINE_EDGES, guideLinesForBox, type GuideLineEdge, type GuideLineSegment } from "@/lib/guideLines";
@@ -4829,6 +4831,7 @@ export function LayerlingEditor({
   /** Builds a folding handle from the library (Discussion #1897), as the fan is built. */
   const placeFoldingHandleRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => void) | null>(null);
   const placeFrenchCleatRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => void) | null>(null);
+  const placeDrawerCabinetRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => void) | null>(null);
   /** Builds the energy chain from the library, lying on the plate as it is printed. */
   const placeEnergyChainRef = useRef<((point?: PlacementPoint) => Promise<void>) | null>(null);
   const notesRef = useRef(notes);
@@ -5986,7 +5989,7 @@ export function LayerlingEditor({
     brailleCruiseReqRef.current += 1;
     const brailleCruiseReq = brailleCruiseReqRef.current;
     // The icon tag, the QR code and the SBC board are not carried, so this is where they are put in (#1170).
-    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === toolInsertAsset.id || asset.id === lightLettersAsset.id || asset.id === tubeHolderAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === stepperMotorAsset.id || asset.id === linearRailAsset.id || asset.id === foldingHandleAsset.id || asset.id === frenchCleatAsset.id || asset.id === energyChainAsset.id) storeRecentShape(asset.id);
+    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === toolInsertAsset.id || asset.id === lightLettersAsset.id || asset.id === tubeHolderAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === stepperMotorAsset.id || asset.id === linearRailAsset.id || asset.id === foldingHandleAsset.id || asset.id === frenchCleatAsset.id || asset.id === drawerCabinetAsset.id || asset.id === energyChainAsset.id) storeRecentShape(asset.id);
     // The icon tag has no shape to carry: it starts from an SVG file, in its own window.
     if (asset.id === iconTagAsset.id) {
       setQrCodePanelOpen(false);
@@ -6049,6 +6052,11 @@ export function LayerlingEditor({
     // The French cleat (Discussion #1625) too.
     if (asset.id === frenchCleatAsset.id) {
       placeFrenchCleatRef.current?.();
+      return;
+    }
+    // The drawer cabinet (Discussion #3322) too.
+    if (asset.id === drawerCabinetAsset.id) {
+      placeDrawerCabinetRef.current?.();
       return;
     }
     // The energy chain too, lying on the plate as it is printed.
@@ -10628,6 +10636,10 @@ export function LayerlingEditor({
       }
       if (asset.id === frenchCleatAsset.id) {
         placeFrenchCleatRef.current?.(point, onFace);
+        return;
+      }
+      if (asset.id === drawerCabinetAsset.id) {
+        placeDrawerCabinetRef.current?.(point, onFace);
         return;
       }
       if (asset.id === energyChainAsset.id) {
@@ -26314,6 +26326,27 @@ export function LayerlingEditor({
   placeFrenchCleatRef.current = placeFrenchCleat;
 
   /**
+   * The drawer cabinet from the library (Discussion #3322): the default walls and a drawer, with the
+   * printer's play where one is known, lying on the face they were dropped on or on the workplane at the point, selected.
+   */
+  const placeDrawerCabinet = useCallback(async (point?: PlacementPoint, onFace?: PlacementWorkplane) => {
+    const sourceProjectId = projectInfoRef.current.projectId;
+    setNotice(t("drawerCabinet.building"), true);
+    try {
+      const play = getPrinterPlay();
+      const built = await wholeOnThePage(() => drawerCabinetShape({ ...DRAWER_CABINET_DEFAULTS, ...(play === null ? {} : { play }) }));
+      if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
+      const workplane = onFace ?? placementWorkplaneRef.current;
+      const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
+      commitShapes([...shapesRef.current, shape], [shape.id], t("status.shapeAdded", { name: displayShapeName(shape) }));
+    } catch (error) {
+      if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
+      setNotice(error instanceof Error ? localizedError(error.message) : t("drawerCabinet.failed"), true);
+    }
+  }, [droppedUnderHistory, commitShapes, newShapeOrigin, setNotice]);
+  placeDrawerCabinetRef.current = placeDrawerCabinet;
+
+  /**
    * The energy chain from the library: the default chain, its links lying in the spiral they are printed in, on the
    * plate (never on a face: it is printed as it lies), selected.
    */
@@ -26702,6 +26735,24 @@ export function LayerlingEditor({
     commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.frenchCleatRegenerated", { name: displayShapeName(next) }));
   }, [droppedUnderHistory, commitShapes, selectedShape, selectedShapes.length]);
 
+  /** The drawer cabinet card: another size, other compartments or joints, made again where the cabinet lies. */
+  const regenerateSelectedDrawerCabinet = useCallback(async (settings: DrawerCabinetSettings) => {
+    const current = selectedShapes.length === 1 ? selectedShape : null;
+    if (!current || !drawerCabinetOf(current)) return;
+    const sourceFingerprint = projectShapesFingerprint([current]);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
+    const next = await regeneratedDrawerCabinetShape(current, settings);
+    if (droppedUnderHistory(sourceProjectId)) return;
+    if (geometryAbortRef.current?.signal.aborted) return;
+    const currentTarget = shapesRef.current.find((shape) => shape.id === current.id);
+    if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
+      setNotice(t("threadInsert.status.changedWhile"));
+      return;
+    }
+    commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.drawerCabinetRegenerated", { name: displayShapeName(next) }));
+  }, [droppedUnderHistory, commitShapes, selectedShape, selectedShapes.length]);
+
   /** The energy chain card: another size, length, windows or ends, made again where the selected chain lies. */
   const regenerateSelectedEnergyChain = useCallback(async (settings: EnergyChainSettings) => {
     // By id from the newest shapes: a change waiting for the one before it calls with a selection from before that commit.
@@ -26737,6 +26788,11 @@ export function LayerlingEditor({
     const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? frenchCleatOf(selectedShape) : null;
     return settings ? { settings, onRegenerate: regenerateSelectedFrenchCleat } : null;
   }, [regenerateSelectedFrenchCleat, selectedShape, selectedShapes.length]);
+
+  const drawerCabinetControls = useMemo(() => {
+    const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? drawerCabinetOf(selectedShape) : null;
+    return settings ? { settings, onRegenerate: regenerateSelectedDrawerCabinet } : null;
+  }, [regenerateSelectedDrawerCabinet, selectedShape, selectedShapes.length]);
 
   /** Lays the selected building part's cutout beside it, as a hole that stands where it goes (archPartCutoutShape). */
   const addArchPartCutout = useCallback(() => {
@@ -28155,6 +28211,12 @@ export function LayerlingEditor({
           if (shape.kind === "skadis" && params.skadisHookMarks !== undefined) shape = { ...shape, skadisHookMarks: skadisHookMarksSetting(params.skadisHookMarks, shape.skadisPart) };
           // The box's compartment widths are checked the same way, and its dividers across follow them.
           if (shape.kind === "skadis" && params.skadisCompartmentWidths !== undefined) shape = { ...shape, ...skadisCompartmentWidthsPatch(skadisCompartmentWidthsSetting(params.skadisCompartmentWidths, shape.skadisPart)) };
+          // Several cups in a row (Discussion #3303) set the width and depth they need, unless those are asked for.
+          if (shape.kind === "skadis" && params.skadisCupDiameters !== undefined) {
+            const diameters = skadisCupDiametersSetting(params.skadisCupDiameters, shape.skadisPart);
+            shape = { ...shape, skadisCupDiameters: diameters };
+            if (normalizeSkadisPart(shape.skadisPart) === "cup") shape = { ...shape, ...mcpSkadisCupRowSize(shape, {}, params) };
+          }
           if (shape.kind === "cove" && params.coveLand !== undefined) shape = { ...shape, coveLand: mcpCoveLand(params.coveLand, shapeWidth(shape), shape.height) };
           if (shape.kind === "cove" && params.coveRadius !== undefined) shape = { ...shape, coveRadius: mcpCoveRadius(params.coveRadius, shapeWidth(shape), shape.height, shape.coveLand ?? 0) };
           if (typeof params.tubeBoreHole === "boolean" && (shape.kind === "tube" || shape.kind === "ring" || shape.kind === "bentTube" || (shape.kind === "skadis" && shape.skadisPart === "tClipSeat"))) shape = { ...shape, tubeBoreHole: params.tubeBoreHole || undefined };
@@ -31643,6 +31705,46 @@ export function LayerlingEditor({
         return { object: mcpShapeSummary(shape), settings };
       }
 
+      if (command.action === "create_drawer_cabinet") {
+        // A drawer cabinet (Discussion #3322) as the library places it: every setting optional, each within its limits.
+        const input: Partial<DrawerCabinetSettings> = {};
+        if (params.part !== undefined) {
+          if (!DRAWER_CABINET_PARTS.includes(params.part as DrawerCabinetSettings["part"])) throw new Error(`part must be one of ${DRAWER_CABINET_PARTS.join(", ")}`);
+          input.part = params.part as DrawerCabinetSettings["part"];
+        }
+        if (params.handle !== undefined) {
+          if (!DRAWER_CABINET_HANDLES.includes(params.handle as DrawerCabinetSettings["handle"])) throw new Error(`handle must be one of ${DRAWER_CABINET_HANDLES.join(", ")}`);
+          input.handle = params.handle as DrawerCabinetSettings["handle"];
+        }
+        for (const key of Object.keys(DRAWER_CABINET_LIMITS) as Array<keyof typeof DRAWER_CABINET_LIMITS>) {
+          const value = params[key];
+          if (value === undefined) continue;
+          const limits = DRAWER_CABINET_LIMITS[key];
+          const whole = key === "columns" || key === "rows";
+          if (typeof value !== "number" || !Number.isFinite(value) || value < limits.min || value > limits.max) throw new Error(`${key} must be ${limits.min} to ${limits.max}${whole ? "" : " mm"}`);
+          if (whole && !Number.isInteger(value)) throw new Error(`${key} must be a whole number`);
+          input[key] = value;
+        }
+        for (const axis of ["x", "z"] as const) {
+          if (params[axis] !== undefined && (typeof params[axis] !== "number" || !Number.isFinite(params[axis]))) throw new Error(`${axis} must be a number`);
+        }
+        mcpCheckRange([["x", params.x], ["z", params.z]], MCP_MAX_POSITION, true);
+        const play = input.play ?? getPrinterPlay();
+        const settings = normalizeDrawerCabinetSettings({ ...DRAWER_CABINET_DEFAULTS, ...(play === null ? {} : { play }), ...input }) ?? DRAWER_CABINET_DEFAULTS;
+        const sourceProjectId = projectInfoRef.current.projectId;
+        const built = await wholeOnThePage(() => drawerCabinetShape(settings));
+        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the drawer cabinet");
+        const shape = canonicalizeShape({
+          ...built,
+          ...(typeof params.x === "number" ? { x: params.x } : {}),
+          ...(typeof params.z === "number" ? { z: params.z } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
+        });
+        commitShapes([...currentShapes(), shape], shape.id, t("status.shapeAdded", { name: displayShapeName(shape) }));
+        const { room, drawers } = drawerCabinetSizes(settings);
+        return { object: mcpShapeSummary(shape), settings, drawers, drawerRoom: room };
+      }
+
       if (command.action === "create_energy_chain") {
         // An energy chain as the library places it: every setting optional, each within its limits.
         const sourceProjectId = projectInfoRef.current.projectId;
@@ -32154,6 +32256,7 @@ export function LayerlingEditor({
             clickBumps: params.clickBumps,
             clickBumpHeight: params.clickBumpHeight,
             clickBumpsOn: params.clickBumpsOn,
+            clickBumpCount: params.clickBumpCount,
             slideStops: params.slideStops,
             slideStopBumps: params.slideStopBumps,
             slideStopHeight: params.slideStopHeight,
@@ -39868,6 +39971,7 @@ export function LayerlingEditor({
           linearCarriage={historyViewState ? null : linearCarriageControls}
           foldingHandle={historyViewState ? null : foldingHandleControls}
           frenchCleat={historyViewState ? null : frenchCleatControls}
+          drawerCabinet={historyViewState ? null : drawerCabinetControls}
           energyChain={historyViewState ? null : energyChainControls}
           toolInsert={historyViewState ? null : toolInsertControls}
           lightLetters={historyViewState ? null : lightLettersControls}

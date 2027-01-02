@@ -6,7 +6,10 @@ import { LidPanel } from "@/components/workplane/LidPanel";
 import { LID_DEFAULTS, type LidOptions } from "@/lib/lidTool";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 
-/* "Click bumps on" (Discussion #2378): offered for a lip's bumps over a box with compartments, under one lid or several. */
+/*
+ * "Click bumps on" (Discussion #2378): offered for a lip's bumps over a box with compartments, under one lid or several.
+ * "Bumps on the longest side" (Discussion #3344): offered wherever the bumps go round a lip or a rim.
+ */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -63,6 +66,27 @@ describe("the lid panel's walls for the click bumps", () => {
   it("stays away without dividers, bumps or a lip", () => {
     for (const [settings, rooms] of [[{}, 1], [{ clickBumps: false }, 3], [{ type: "cap" }, 3]] as const) {
       expect(mount(settings, rooms).group).toBeNull();
+      unmount();
+    }
+  });
+});
+
+describe("the lid panel's number of click bumps", () => {
+  const slider = () => container!.querySelector<HTMLInputElement>('input[type="range"][aria-label="Bumps on the longest side (0 = automatic)"]');
+
+  it("takes 0 to 20 on a lip or a rim", () => {
+    for (const type of ["plug", "cap", "both"] as const) {
+      mount({ type, clickBumpCount: 5 }, 1);
+      expect(slider(), type).not.toBeNull();
+      expect([slider()!.min, slider()!.max, slider()!.value]).toEqual(["0", "20", "5"]);
+      unmount();
+    }
+  });
+
+  it("stays away without bumps, and on a lid that slides", () => {
+    for (const settings of [{ clickBumps: false }, { type: "slide" }, { type: "slideOver" }, { type: "flat" }] as const) {
+      mount(settings, 1);
+      expect(slider()).toBeNull();
       unmount();
     }
   });

@@ -1,6 +1,6 @@
 import type { CookieCutterOptions } from "@/lib/cookieCutter";
 import type { HolePatternSettings } from "@/lib/holePattern";
-import { LID_HINGE_TYPES, lidClickBumpsFit, lidFlipTopFits, lidGasketFits, lidGripFits, lidHandleFits, lidHingeHasDots, lidHingeStyle, lidIsBayonet, lidLabelsFit, lidLatchesFit, lidSlides, lidTakesMagnets, lidTopEdgeFits, type LidOptions } from "@/lib/lidTool";
+import { LID_HINGE_TYPES, lidClickBumpCountFits, lidClickBumpsFit, lidFlipTopFits, lidGasketFits, lidGripFits, lidHandleFits, lidHingeHasDots, lidHingeStyle, lidIsBayonet, lidLabelsFit, lidLatchesFit, lidSlides, lidTakesMagnets, lidTopEdgeFits, type LidOptions } from "@/lib/lidTool";
 import { MOLD_CAST_MATERIAL_DATA, type MoldAxis, type MoldOptions } from "@/lib/moldTool";
 
 /*
@@ -93,6 +93,7 @@ export function mcpLidUsed(options: LidOptions, stops: boolean): Used {
     ...(hinged && !dots ? pick(options, "hingePin") : {}),
     ...(hinged && !dots && style !== "pivot" ? pick(options, "hingeKnuckles") : {}),
     ...(options.clickBumps && lidClickBumpsFit(options) ? pick(options, "clickBumpHeight") : {}),
+    ...(lidClickBumpCountFits(options) ? pick(options, "clickBumpCount") : {}),
     ...(stops ? pick(options, "slideStopHeight") : {}),
     ...(options.handle === "notch" && lidHandleFits(options) && !lidSlides(options) && !hinged ? pick(options, "notches") : {}),
     ...(type === "screwIn" || (type === "screw" && options.threadStandard === "own") ? pick(options, "threadPitch", "threadTurns", "threadOffset") : {}),

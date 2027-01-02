@@ -51,6 +51,10 @@ const boxes: Options[] = [
   // Compartments of different widths, each with its own notch (Discussion #3303), fixed and as a loose insert.
   { width: 150, skadisDividersX: 2, skadisCompartmentWidths: "60 90 30", skadisNotchFront: true, skadisNotchWidth: 40 },
   { width: 150, skadisDividersX: 2, skadisCompartmentWidths: "30 90 60", skadisDividerInsert: true, skadisNotchFront: true, skadisNotchDepth: 25 },
+  // A loose insert without any divider, and one whose wall the notches leave whole (Discussion #3354).
+  { skadisInsert: true, skadisNotchLeft: true, skadisNotchFront: true },
+  { skadisInsert: true, skadisNotchBoxOnly: true, skadisNotchLeft: true, skadisNotchRight: true, skadisNotchFront: true, skadisNotchDepth: 30, skadisDividerHeight: 40 },
+  { skadisInsert: true, skadisNotchBoxOnly: true, skadisDividersX: 1, skadisSnapLock: true, skadisNotchFront: true, skadisLabel: false },
   { width: 80, skadisLabel: true, skadisLabelThickness: 1.5, skadisDividersX: 3 },
   { holder: 5, skadisWall: 6 },
   { skadisSnapLock: true },
@@ -79,6 +83,12 @@ const cups: Options[] = [
   { skadisSnapLock: true, width: 100, height: 70, holder: 40, skadisHookMarks: "PH-/HPP", skadisRound: 0.6 },
   { width: 100, skadisHookCount: 1 },
   { skadisSnapLock: true, width: 100, height: 70, holder: 40, skadisHookCount: 2, skadisRound: 0.6 },
+  // Several cups in a row (Discussion #3303): round and oval, of one size and of several, with every notch.
+  { width: 188, height: 60, holder: 94, skadisCupDiameters: "60 90 30", skadisNotchFront: true, skadisNotchLeft: true, skadisNotchRight: true },
+  { width: 106, holder: 54, skadisCupDiameters: "50 50", skadisFloor: 0 },
+  { width: 84, holder: 44, skadisWall: 3, skadisCupDiameters: "38 37" },
+  { width: 150, holder: 40, skadisSnapLock: true, skadisCupDiameters: "40 80 40", skadisNotchFront: true },
+  { width: 120, holder: 90, skadisWall: 1.2, skadisHookCount: 2, skadisRound: 0.6, skadisCupDiameters: "20 90 20" },
 ];
 
 describe("the Nordic Box and the Nordic Cup as exact bodies", () => {

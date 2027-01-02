@@ -35,7 +35,7 @@ import { normalizeHirthTeeth, normalizeHirthToothHeight } from "@/lib/hirthGeome
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
 import { normalizeKeyholeLip, normalizeKeyholeShank } from "@/lib/keyholeShape";
 import { hingePlan } from "@/lib/hingeGeometry";
-import { DEFAULT_SKADIS_SCREW_SIZE, DEFAULT_SKADIS_SPACER, skadisCompartmentWidthsPatch, skadisCompartmentWidthsSetting, normalizeSkadisBoard, normalizeSkadisDividers, normalizeSkadisHookCount, normalizeSkadisPart, normalizeSkadisScrewSize, normalizeSkadisScrewSpacing, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, skadisBoardHookedDepth, skadisHasSnapLock, skadisSnapLockBox, skadisTakesSnapLock, snapPegSize } from "@/lib/skadisGeometry";
+import { DEFAULT_SKADIS_SCREW_SIZE, DEFAULT_SKADIS_SPACER, skadisHasInsert, skadisCompartmentWidthsPatch, skadisCompartmentWidthsSetting, skadisCupDiametersSetting, skadisCupRowHolder, skadisCupRowInside, skadisCupRowIsRound, skadisCupRowPatch, skadisDepthForHolder, skadisHolderDepth, normalizeSkadisBoard, normalizeSkadisDividers, normalizeSkadisHookCount, normalizeSkadisPart, normalizeSkadisScrewSize, normalizeSkadisScrewSpacing, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, skadisBoardHookedDepth, skadisHasSnapLock, skadisSnapLockBox, skadisTakesSnapLock, snapPegSize } from "@/lib/skadisGeometry";
 import { DEFAULT_SKADIS_PATTERN_RIB, normalizeSkadisPatternRib } from "@/lib/skadisBoardPattern";
 
 /**
@@ -83,7 +83,7 @@ export const MCP_SHAPE_SETTING_KEYS = [
   "gridfinityCompartmentsX", "gridfinityCompartmentsZ", "gridfinityDividerThickness", "gridfinityDividerHeight", "gridfinityDividerPositionsX", "gridfinityDividerPositionsZ", "gridfinityCompartmentLabels", "gridfinityCompartmentSplits", "gridfinityOpenings", "gridfinityOpeningCorner", "gridfinityOpeningCornerSize", "gridfinityOutline",
   "knurlPattern", "knurlCount", "knurlDepth", "knurlAngle", "knurlChamfer",
   "dovetailNeckWidth", "dovetailClearance",
-  "skadisClearance", "skadisFillet", "skadisRound", "skadisPart", "skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisScrewHoles", "skadisScrewSpacing", "skadisScrewSize", "skadisPieceScrews", "skadisBoardHooks", "skadisBoardPattern", "skadisPatternRib", "skadisDividersX", "skadisDividersZ", "skadisDividerThickness", "skadisDividerHeight", "skadisDividerInsert", "skadisCompartmentWidths", "skadisLabel", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisHookEveryRow", "skadisHookMarks", "skadisHookCount", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed", "skadisOpenEdges", "skadisRailSlot", "skadisHookStyle", "skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap", "skadisSnapLock",
+  "skadisClearance", "skadisFillet", "skadisRound", "skadisPart", "skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisScrewHoles", "skadisScrewSpacing", "skadisScrewSize", "skadisPieceScrews", "skadisBoardHooks", "skadisBoardPattern", "skadisPatternRib", "skadisDividersX", "skadisDividersZ", "skadisDividerThickness", "skadisDividerHeight", "skadisDividerInsert", "skadisInsert", "skadisNotchBoxOnly", "skadisCompartmentWidths", "skadisCupDiameters", "skadisLabel", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisHookEveryRow", "skadisHookMarks", "skadisHookCount", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed", "skadisOpenEdges", "skadisRailSlot", "skadisHookStyle", "skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap", "skadisSnapLock",
   "loftBottomOutline", "loftTopOutline", "loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftBottomSides", "loftTopSides", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftBottomLip", "loftTopLip", "loftTwist", "loftTiltX", "loftTiltZ", "loftSmooth", "loftSegments", "loftSections", "loftThrough", "slotEndRatio", "coveRadius", "coveLand", "torusTubeRatio", "torusAngle", "torusRingAngle", "cylinderAngle", "boxFrame", "boxFrameX", "boxFrameY", "boxFrameZ", "boxFrameEven", "boxFrameInnerOwn", "boxFrameInnerRadius", "boxFrameInnerEach", "boxFrameInnerTop", "boxFrameInnerFront", "boxFrameInnerSide", "torusHollow", "torusWall",
   "screwHoleShaft", "screwHoleHeadDepth", "screwHoleAngle", "drillPointAngle", "cornerRelief", "flareBottom", "flareTop", "flareChamfer", "screwHoleSlot", "screwHoleRecess", "screwHoleChamfer", "screwHoleBridge", "portProfile", "portClearance",
   "cornerFillet", "polygonFlat", "polygonRoof", "topBottomFillet", "bottomFillet", "roundedBoxQuality",
@@ -1111,8 +1111,35 @@ export function mcpSkadisSnapLockPatch(target: WorkplaneShape, patch: Partial<Wo
 }
 
 const SKADIS_BOARD_SWITCH_KEYS = ["skadisSlotChamfer", "skadisSplitBed", "skadisScrewSpacing", "skadisScrewSize", "skadisPieceScrews", "skadisBoardHooks", "skadisOpenEdges", "skadisBoardPattern", "skadisPatternRib"] as const;
-const SKADIS_BIN_SWITCH_KEYS = ["skadisLabel", "skadisDividersX", "skadisDividersZ", "skadisDividerThickness", "skadisDividerHeight", "skadisDividerInsert", "skadisCompartmentWidths"] as const;
+const SKADIS_BIN_SWITCH_KEYS = ["skadisLabel", "skadisDividersX", "skadisDividersZ", "skadisDividerThickness", "skadisDividerHeight", "skadisDividerInsert", "skadisInsert", "skadisNotchBoxOnly", "skadisCompartmentWidths"] as const;
 const SKADIS_HOLDER_SWITCH_KEYS = ["skadisWall", "skadisFloor", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisHookEveryRow"] as const;
+
+/**
+ * The size several Nordic Cups in a row take over the AI interface (Discussion #3303), as in the inspector: new
+ * diameters set the width and the depth, and another wall keeps the cups as wide inside. A width or depth in the same
+ * request holds; with the width alone the cups stay round. `shape` is the cup before, `patch` what changes. Null where
+ * the size stays.
+ */
+export function mcpSkadisCupRowSize(shape: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Pick<WorkplaneShape, "width" | "depth" | "size"> | null {
+  const next = { ...shape, ...patch };
+  const before = { ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) };
+  const widthAsked = params.width !== undefined || params.size !== undefined;
+  const depthAsked = params.depth !== undefined || params.size !== undefined;
+  if (widthAsked && depthAsked) return null;
+  const inside = skadisCupRowInside(before);
+  let diameters = next.skadisCupDiameters;
+  if (params.skadisCupDiameters === undefined) {
+    if (params.skadisWall === undefined || widthAsked || depthAsked || !inside || !skadisCupRowIsRound(before)) return null;
+    diameters = inside.map((cup) => cup.width).join(" ");
+  } else if (!diameters && !inside) return null;
+  let { width, depth } = skadisCupRowPatch(next, diameters, skadisHolderDepth(before.depth, before.skadisClearance));
+  if (widthAsked) {
+    width = next.width ?? width;
+    depth = skadisDepthForHolder(diameters ? skadisCupRowHolder(diameters.split(" ").map(Number), width, next.skadisWall) : width, next.skadisClearance);
+  }
+  if (depthAsked) depth = next.depth ?? depth;
+  return { width, depth, size: resizedShapeSize(width, depth) };
+}
 
 /**
  * Keeps Wall-System (Skadis) fields aligned with ShapeInspector on MCP update_object: on part switches, clears only
@@ -1139,6 +1166,7 @@ export function mcpSkadisUpdatePatch(target: WorkplaneShape, patch: Partial<Work
     if (params.skadisHookCount === undefined) clearIfPresent("skadisHookCount");
     if (part !== "board") SKADIS_BOARD_SWITCH_KEYS.forEach(clearIfPresent);
     if (part !== "rail") clearIfPresent("skadisRailSlot");
+    if (part !== "cup") clearIfPresent("skadisCupDiameters");
     if (part !== "tClipSeat") {
       clearIfPresent("tubeBoreHole");
       clearIfPresent("tClipSeatWall");
@@ -1201,16 +1229,28 @@ export function mcpSkadisUpdatePatch(target: WorkplaneShape, patch: Partial<Work
   // spaces them evenly again.
   if (params.skadisCompartmentWidths !== undefined) Object.assign(out, skadisCompartmentWidthsPatch(skadisCompartmentWidthsSetting(params.skadisCompartmentWidths, part)));
   else if (params.skadisDividersX !== undefined) clearIfPresent("skadisCompartmentWidths");
-  if (part === "bin" && (out.skadisDividersX !== undefined || params.skadisDividersX !== undefined || params.skadisDividersZ !== undefined)) {
+  if (params.skadisCupDiameters !== undefined) out.skadisCupDiameters = skadisCupDiametersSetting(params.skadisCupDiameters, part);
+  if (part === "cup" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length) {
+    const sized = mcpSkadisCupRowSize(target, { ...patch, ...out }, params);
+    if (sized) Object.assign(out, mcpSkadisKeepingBottom(target, patch, sized));
+  }
+  if (part === "bin" && (out.skadisDividersX !== undefined || ["skadisDividersX", "skadisDividersZ", "skadisInsert", "skadisDividerInsert", "skadisNotchBoxOnly"].some((key) => params[key] !== undefined))) {
     const dx = normalizeSkadisDividers(out.skadisDividersX ?? patch.skadisDividersX ?? target.skadisDividersX);
     const dz = normalizeSkadisDividers(patch.skadisDividersZ ?? target.skadisDividersZ);
     if (dx === 0 && ("skadisDividersX" in patch || target.skadisDividersX !== undefined)) out.skadisDividersX = undefined;
     if (dz === 0 && ("skadisDividersZ" in patch || target.skadisDividersZ !== undefined)) out.skadisDividersZ = undefined;
-    if (dx + dz === 0) {
+    // Either switch takes a loose insert away, whichever of them made it; off is not stored, as in the inspector.
+    const off = params.skadisInsert === false || (params.skadisDividerInsert === false && params.skadisInsert !== true);
+    if (off) clearIfPresent("skadisInsert");
+    if (dx + dz === 0 || params.skadisDividerInsert === false || (off && params.skadisDividerInsert !== true)) clearIfPresent("skadisDividerInsert");
+    // An insert without dividers keeps the thickness and the height, which are its wall's (Discussion #3354); the notches
+    // in the box only go with the insert.
+    const loose = skadisHasInsert({ ...target, ...patch, ...out, skadisPart: part });
+    if (dx + dz === 0 && !loose) {
       clearIfPresent("skadisDividerThickness");
       clearIfPresent("skadisDividerHeight");
-      clearIfPresent("skadisDividerInsert");
     }
+    if (!loose || params.skadisNotchBoxOnly === false) clearIfPresent("skadisNotchBoxOnly");
   }
   return out;
 }

@@ -77,11 +77,13 @@ describe("Audit gp29-01: drop stale energyChain metadata when baking/rewriting m
     expect(stepSourceForShape(sheared)).toBe("unsupported");
 
     // Aslant resize on a mesh-backed energy chain group must also drop energyChain.
-    const tiltedGroup: WorkplaneShape = { ...bakedGroup, rotationX: 35 };
+    // A settings card left on the sheared mesh would build the body again (PR #3357).
+    const tiltedGroup: WorkplaneShape = { ...bakedGroup, rotationX: 35, drawerCabinet: {} as WorkplaneShape["drawerCabinet"] };
     const groupFrame = selectionFrameForShapes([tiltedGroup, helper], [tiltedGroup.id, helper.id])!;
     const groupPatch = resizeImportedShapeAlongFrameNormal(tiltedGroup, groupFrame, groupFrame.height * 1.4, false);
     expect(groupPatch).not.toBeNull();
     expect(({ ...tiltedGroup, ...groupPatch! }).energyChain).toBeUndefined();
+    expect(({ ...tiltedGroup, ...groupPatch! }).drawerCabinet).toBeUndefined();
 
     // 3. shapeFromCadMesh (baking an OCCT edge treatment/hollow result) drops energyChainPart.
     const pos = new Float32Array([0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 0, 10]);
