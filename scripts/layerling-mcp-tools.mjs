@@ -3523,6 +3523,31 @@ export const tools = [
     },
   },
   {
+    name: "layerling_create_drawer_cabinet",
+    description: "A drawer cabinet for small parts (Discussion #3322): walls printed flat and slotted together, and the drawers that fit. Sides onto the base from behind, crossed shelves and dividers between them from behind, back in from above, top on from the front. Print `drawers` copies of the drawer (in the result, with `drawerRoom`, the room in each). Compartments are at least 20 x 15 mm, which limits columns and rows. layerling_ungroup_objects gives the parts one by one. Measures in mm. One undo step.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        part: { type: "string", enum: ["all", "walls", "drawer", "assembled"], description: "all (default): walls and one drawer. assembled: the finished cabinet, only to look at." },
+        handle: { type: "string", enum: ["pull", "notch", "none"], description: "A lip in front (default) or a notch." },
+        width: { type: "number", minimum: 60, maximum: 600, description: "Outside (default 160)." },
+        height: { type: "number", minimum: 40, maximum: 600, description: "Default 120." },
+        depth: { type: "number", minimum: 40, maximum: 400, description: "Without the pulls (default 100)." },
+        columns: { type: "integer", minimum: 1, maximum: 12, description: "Default 3." },
+        rows: { type: "integer", minimum: 1, maximum: 12, description: "Default 3." },
+        wall: { type: "number", minimum: 3, maximum: 8, description: "Base, top and sides (default 4)." },
+        divider: { type: "number", minimum: 1.2, maximum: 5, description: "Shelves, dividers and back (default 2)." },
+        play: { type: "number", minimum: 0, maximum: 0.5, description: "On each side of a part in its groove (default the printer's play, else 0.2)." },
+        gap: { type: "number", minimum: 0.2, maximum: 2, description: "Round each drawer (default 0.5)." },
+        drawerWall: { type: "number", minimum: 0.8, maximum: 3, description: "Default 1.2." },
+        x: { type: "number" },
+        z: { type: "number" },
+        name: { type: "string" },
+      },
+    },
+  },
+  {
     name: "layerling_create_energy_chain",
     description: "An energy chain (cable chain), like Energy chain in the editor's shape library: closed links printed in one piece, lying on their side in a spiral (the links print without supports; the end pieces — or without them, the last link — need painted supports), a beak stop on each link that holds it straight (2.1 degrees past straight) and lets it bend one way only, to R18 (10x15) or R27 (15x20). `size` 10x15 (default) or 15x20 (the 10x15 scaled). `lengthMm` the length, from one end piece's outer edge to the other's (without end pieces from end to end), made of whole links, at most 1500 mm. `windows` true cuts windows in the channel walls (lighter). `ends` (default true) adds the two end pieces, a U bracket with four countersunk screw holes (M3, M4 on 15x20) each, printed with the chain, and their two sliding doors beside it. `x` and `z` move its middle (mm). The settings stay on the group (summary `energyChain`) and its properties card makes it again. One undo step.",
     inputSchema: {

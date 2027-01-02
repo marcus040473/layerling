@@ -55,7 +55,7 @@ import { PinnedSizeOverlay } from "@/components/workplane/PinnedSizeOverlay";
 import { groupedShapesWithPartPin, pinnedSizesOf, selectionPinKey, selectionPinnedAxes, toggleSelectionPinChanges, togglePinnedSizePatch, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { SnapGridControl, SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { shouldShowStudUnit } from "@/components/workplane/UnitsSwitch";
-import { CompactMeasureField, SelectionInspector, ShapeInspector, TagSideViewContext, type BentTubeSegmentPick, type GridfinityLabelTextControls, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type LinearCarriageControls, type LinearRailControls, type StepperMotorControls, type FoldingHandleControls, type FrenchCleatControls, type EnergyChainControls, type LightLettersControls, type ToolInsertControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
+import { CompactMeasureField, SelectionInspector, ShapeInspector, TagSideViewContext, type BentTubeSegmentPick, type GridfinityLabelTextControls, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type LinearCarriageControls, type LinearRailControls, type StepperMotorControls, type FoldingHandleControls, type FrenchCleatControls, type DrawerCabinetControls, type EnergyChainControls, type LightLettersControls, type ToolInsertControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import { textLetterSize, textLetterSizePatch, type NameTagStack } from "@/lib/nameTag";
 import { sizesKeepingBaseline } from "@/lib/textBaselineAlign";
 import { lazyPanel } from "@/lib/lazyPanel";
@@ -506,6 +506,7 @@ type WorkplaneViewportProps = {
   /** The folding handle card's wiring (Discussion #1897). */
   foldingHandle?: FoldingHandleControls | null;
   frenchCleat?: FrenchCleatControls | null;
+  drawerCabinet?: DrawerCabinetControls | null;
   /** The energy chain card's wiring. */
   energyChain?: EnergyChainControls | null;
   /** The tool insert card's wiring (Discussion #2427). */
@@ -2965,6 +2966,7 @@ export function WorkplaneViewport({
   linearCarriage,
   foldingHandle,
   frenchCleat,
+  drawerCabinet,
   energyChain,
   toolInsert,
   lightLetters,
@@ -15311,6 +15313,7 @@ export function WorkplaneViewport({
           linearCarriage={linearCarriage}
           foldingHandle={foldingHandle}
           frenchCleat={frenchCleat}
+          drawerCabinet={drawerCabinet}
           energyChain={energyChain}
           toolInsert={toolInsert}
           lightLetters={lightLetters}

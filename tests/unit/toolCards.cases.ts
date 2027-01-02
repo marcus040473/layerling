@@ -169,7 +169,7 @@ describe("the table of help cards", () => {
     expect(shared, `${language}: duplicate card texts`).toEqual([]);
   }, 30_000);
 
-  it("uses only real shape-settings {{ui:...}} keys (or listed cross-references) in all 156 shape library rows across all languages", async () => {
+  it("uses only real shape-settings {{ui:...}} keys (or listed cross-references) in all 157 shape library rows across all languages", async () => {
     const settingsFiles = [
       "apps/web/src/components/workplane/ShapeInspector.tsx",
       "apps/web/src/components/workplane/ThreadInsertPanel.tsx",
@@ -198,7 +198,7 @@ describe("the table of help cards", () => {
       readFileSync(join(root, "docs/guide", language, "03-shapes.md"), "utf8").replace(/^---[\s\S]*?---\r?\n/, "");
     const messagesEn = await cachedMessages("en");
     const enRows = sectionTableRows(shapeChapterBody("en"), 1);
-    expect(enRows).toHaveLength(156);
+    expect(enRows).toHaveLength(157);
     const enRowKeys = enRows.map((row: string[], index: number) => {
       const keys = [...new Set([...row[1].matchAll(/\{\{ui:([\w.]+)\}\}/g)].map((m) => m[1]))].sort();
       for (const key of keys) {
@@ -214,7 +214,7 @@ describe("the table of help cards", () => {
     for (const language of Object.keys(GUIDE_LANGUAGES)) {
       if (language === "en") continue;
       const rows = sectionTableRows(shapeChapterBody(language), 1);
-      expect(rows, `${language}: row count`).toHaveLength(156);
+      expect(rows, `${language}: row count`).toHaveLength(157);
       rows.forEach((row: string[], index: number) => {
         const keys = [...new Set([...row[1].matchAll(/\{\{ui:([\w.]+)\}\}/g)].map((m) => m[1]))].sort();
         expect(keys, `${language} row ${index + 1} (${row[0]}): {{ui:...}} keys must match EN`).toEqual(enRowKeys[index]);
