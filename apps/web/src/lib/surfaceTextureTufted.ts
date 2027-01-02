@@ -563,6 +563,8 @@ function cushionHeight(u: number, v: number, s: TuftSettings, f: TuftFrame, rest
     }
   }
 
+  // How far above its seams the cushion lies here, before a button or the end of the tufting draws it down.
+  const above = height - floor;
   // The button draws the cushions down to its foot.
   if (hasButton) {
     const pull = buttonPull(R, p.reach);
@@ -586,8 +588,10 @@ function cushionHeight(u: number, v: number, s: TuftSettings, f: TuftFrame, rest
       const from = f.ball.on.from(f.ball.chart, p.mu + f.u0, p.mv + f.v0);
       value = cover(s.tuftSurface, from.du / s.tuftSurfaceSize + 2 * (from.i % 64), from.dv / s.tuftSurfaceSize + 2 * (from.j % 64), 0, s.seed);
     } else value = cover(s.tuftSurface, (x / W) * nx, (y / W) * nx, f.around * nx, s.seed);
-    // It runs out towards a seam, so that stays one clean line, and what is sewn on it has no cover.
-    if (!sewn) height -= sunk * (1 - value) * clamp01((height - floor) / (2 * sunk));
+    // It runs out towards a seam, a button's foot and the tufting's end, so those stay one clean line, and what is sewn on
+    // has no cover. Not wherever it lies lower than the seams: beside shallow ones it was missing all round the buttons
+    // and along a box's corners.
+    if (!sewn) height -= sunk * (1 - value) * clamp01(Math.min(above, height) / (2 * sunk));
   }
   return clamp01(height);
 }

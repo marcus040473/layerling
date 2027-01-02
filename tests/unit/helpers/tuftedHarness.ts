@@ -35,6 +35,23 @@ export function prism(outline: [number, number][], h: number, tip = false): numb
   return out;
 }
 
+/** An upright box open at the top: a prism over `outer`, hollow within `inner` (as many points) down to `floor`. */
+export function openBox(outer: [number, number][], inner: [number, number][], h: number, floor: number): number[] {
+  const out: number[] = [];
+  const n = outer.length;
+  const at = (outline: [number, number][], k: number, y: number): Vec3 => [outline[k % n][0], y, -outline[k % n][1]];
+  for (let k = 0; k < n; k += 1) {
+    out.push(...at(outer, k, 0), ...at(outer, k + 1, 0), ...at(outer, k + 1, h), ...at(outer, k, 0), ...at(outer, k + 1, h), ...at(outer, k, h));
+    out.push(...at(inner, k, floor), ...at(inner, k + 1, h), ...at(inner, k + 1, floor), ...at(inner, k, floor), ...at(inner, k, h), ...at(inner, k + 1, h));
+    out.push(...at(outer, k, h), ...at(outer, k + 1, h), ...at(inner, k + 1, h), ...at(outer, k, h), ...at(inner, k + 1, h), ...at(inner, k, h));
+    if (k > 0 && k < n - 1) {
+      out.push(...at(outer, 0, 0), ...at(outer, k + 1, 0), ...at(outer, k, 0));
+      out.push(...at(inner, 0, floor), ...at(inner, k, floor), ...at(inner, k + 1, floor));
+    }
+  }
+  return out;
+}
+
 export const ring = (n: number, r: number, turn = 0): [number, number][] => Array.from({ length: n }, (_, k) => [r * Math.cos((2 * Math.PI * k) / n + turn), r * Math.sin((2 * Math.PI * k) / n + turn)]);
 export const square = (a: number): [number, number][] => [[a, a], [-a, a], [-a, -a], [a, -a]];
 

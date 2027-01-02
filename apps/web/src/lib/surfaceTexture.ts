@@ -2756,6 +2756,8 @@ export type SurfaceTextureLayout = {
   tuftRollsNarrow?: boolean;
   /** Tufted all round: the flat sides its ranges do not end at the edges of - a pyramid's, a step's (see tuftSideEdges; set by the session). */
   tuftSides?: TuftSide[];
+  /** Tufted round the axis: whether the body has flat walls, though no outline of its own (see `outline`): one with its edges cut off. */
+  flatWalls?: boolean;
   /** Half-timbering: its posts and storeys as fitted (see fitTimber). */
   timber?: SurfaceTimber;
   /**
@@ -3507,7 +3509,7 @@ export function surfaceTextureValueAt(x: number, y: number, z: number, nx: numbe
   const sum = wx + wy + wz || 1;
   const ax = AXIS_INDEX[s.axis];
   const normal = [nx, ny, nz];
-  if (layout.tuftSides) aimTuftSides(x, y, z, nx / nl, ny / nl, nz / nl, layout);
+  const alone = layout.tuftSides ? aimTuftSides(x, y, z, nx / nl, ny / nl, nz / nl, layout) : -1;
   const along = (k: number, u: number, v: number, uAxis: number) => {
     const face = allRoundFace(pos[k], normal[k] / nl);
     if (k !== ax) return patternValue(u, v, s, layout, uAxis, face, normal[k]);
@@ -3515,6 +3517,7 @@ export function surfaceTextureValueAt(x: number, y: number, z: number, nx: numbe
     const lean = LEANING_PATTERNS.includes(s.pattern) ? leanBlend(Math.hypot(...acrossAxes(s.axis).map((i) => normal[i])) / nl) : 0;
     return lean > 0 ? (1 - lean) * flat + lean * leaningValue(pos, normal, ax, uAxis, s, layout) : flat;
   };
+  if (alone >= 0) return alone === 0 ? along(0, y, z, 1) : alone === 1 ? along(1, x, z, 0) : along(2, x, y, 3);
   // Seen along z, a top or bottom: its bricks fitted of its own (see SurfaceTextureLayout.capBricks).
   // A projection without weight is not asked for (on a box's face two of three).
   return ((wx > 0 ? wx * along(0, y, z, 1) : 0) + (wy > 0 ? wy * along(1, x, z, 0) : 0) + (wz > 0 ? wz * along(2, x, y, 3) : 0)) / sum;
@@ -4484,8 +4487,19 @@ function capKey(at: number, normal: number) {
 /** A flat side of a body: its plane (the normal and how far along it), and how far inside its outline the place (u, v) of the plane it is seen in along axis k lies, mm. */
 type TuftSide = { normal: [number, number, number]; at: number; edge: (k: number, u: number, v: number) => number };
 
-/** Tufted all round: the outline of the flat side a point lies on, if its lattices have to know it, for what is asked about next. */
+/** The axis a flat side is seen along, all round: the one its normal looks along most, the first of two it looks along alike. */
+function seenAlong(nx: number, ny: number, nz: number) {
+  const a = Math.abs(nx) + 1e-4, b = Math.abs(ny), c = Math.abs(nz);
+  return a >= b && a >= c ? 0 : b + 1e-4 >= c ? 1 : 2;
+}
+
+/**
+ * Tufted all round: the outline of the flat side a point lies on, if its lattices have to know it, for what is asked about
+ * next. Gives the axis a slanting side is seen along alone, or -1: blended, as a bent body is, an octagon's slanting sides
+ * had two lattices one over the other.
+ */
 function aimTuftSides(x: number, y: number, z: number, nx: number, ny: number, nz: number, layout: SurfaceTextureLayout) {
+  let alone = -1;
   const best: (TuftSide | null)[] = [null, null, null], least = [0.5, 0.5, 0.5];
   for (const side of layout.tuftSides!) {
     const [a, b, c] = side.normal;
@@ -4493,12 +4507,14 @@ function aimTuftSides(x: number, y: number, z: number, nx: number, ny: number, n
     // On an edge, whose normal lies between: the side it leans to most - of those to be seen in a lattice's plane, one on
     // the edge between a step's two sides may be seen in either.
     const along = a * nx + b * ny + c * nz;
+    if (along > 0.99 && Math.max(Math.abs(a), Math.abs(b), Math.abs(c)) < WALL_ALONE) alone = seenAlong(a, b, c);
     for (let k = 0; k < 3; k += 1) if (along > least[k] && Math.abs(side.normal[k]) > 0.1) [best[k], least[k]] = [side, along];
   }
   for (const [k, chart] of [[0, 1], [1, 0], [2, 3]]) {
     const side = best[k];
     layout.tufts![chart].point.edge = side ? (u, v) => side.edge(k, u, v) : null;
   }
+  return alone;
 }
 
 /** Tufted round the axis: what a lattice has to know of the point asked about next (see TuftPoint), at (a, b) across the axis and `h` along it. */
@@ -4516,6 +4532,9 @@ function tuftUpAt(h: number, layout: SurfaceTextureLayout) {
   const k = Math.min(way.up.length - 2, Math.floor(at));
   return way.up[k] + (at - k) * (way.up[k + 1] - way.up[k]);
 }
+
+/** A face that goes further round the axis than this (radians) is a flat wall (see flatWalls). */
+const FLAT_WALL_TURN = 0.6;
 
 /** With more flat sides than this a body is no longer seen side by side (see tuftSideEdges). */
 const TUFT_SIDES_MOST = 48;
@@ -5240,6 +5259,11 @@ function targetEdge(s: SurfaceTextureSettings) {
 /** The squares tufting's flat faces are cut into before they are refined are at most this large, mm (see squareStart). */
 const SQUARE_START = 6;
 
+/** Whether tufting's grid starts from squares (see squareStart): on flat faces, round the axis too where the body has sides. */
+function inSquares(s: SurfaceTextureSettings, layout: SurfaceTextureLayout) {
+  return s.pattern === "tufted" && (s.projection !== "cylinder" || layout.outline !== null || Boolean(layout.flatWalls));
+}
+
 /** The grid's finest edge for tufting, mm: no nozzle draws finer. */
 const TUFT_MIN_EDGE = 0.12;
 
@@ -5297,6 +5321,10 @@ function tuftEdge(s: SurfaceTextureSettings) {
 
 /** The grid takes at most this share of the budget once its buttons are refined, or they are refined less: the rest is for the cuts. */
 const TUFT_GRID_SHARE = 0.72;
+/** And this one where its cuts did not fit in: they take about as many again as there are, and the stitches some before. */
+const TUFT_CUT_SHARE = 0.38;
+/** The cuts along the seams and round the buttons make about as many triangles of one, without those close beside the seams. */
+const TUFT_CUT_GROWTH = 2.2;
 
 /** In how many steps across the roll along tufting's ends is cut. */
 const RIM_STEPS: Record<SurfaceTextureDetail, number> = { coarse: 5, medium: 8, fine: 12 };
@@ -9393,24 +9421,39 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
   /**
    * The faces to refine cut into squares along the axes first, their size what halving them a few times takes to `edge`.
    * Halved as they come, a box's sides went from half as fine as asked for to twice as fine, four times the triangles, in one step:
-   * the budget took the coarser one, and the cushions' leather was lost in it.
+   * the budget took the coarser one, and the cushions' leather was lost in it. Round the axis the walls are cut along the
+   * outline instead: along two axes a slanting side was cut twice over.
    */
-  function squareStart(mesh: SurfaceMesh, edge: number, smoothFace: Uint8Array) {
+  function squareStart(mesh: SurfaceMesh, edge: number, smoothFace: Uint8Array, s: SurfaceTextureSettings, layout: SurfaceTextureLayout) {
     const side = (edge / Math.SQRT2) * 0.999;
     const P = side * 2 ** Math.max(0, Math.floor(Math.log2(SQUARE_START / side)));
     const fn = surfaceFaceNormals(base);
     // Across one axis after the other, all faces along it at once: cut face by face, one got the next one's points on
     // the edge they share and was no longer a plain rectangle to cut.
     let out = mesh;
-    for (let k = 0; k < 3; k += 1) {
+    const round = s.projection === "cylinder" ? AXIS_INDEX[s.axis] : -1;
+    const wall = (f: number) => Math.abs(fn[f * 3 + round]) < 0.7;
+    // Up the walls first, a row as low as the grid is fine beside a top and a bottom with the pattern on them: the points
+    // their cuts leave on the edge then reach no further than that, or the cushions' leather was drawn out below it.
+    const capped = round >= 0 && mesh.parents.some((f) => !smoothFace[f] && !wall(f));
+    for (const k of round < 0 ? [0, 1, 2] : [...(capped && 2 * side < base.size[round] ? [round] : []), round, ...acrossAxes(s.axis)]) {
       const [a, b] = projectionAxes(k);
       const v = out.vertices, parents = out.parents;
       const field = Float64Array.from({ length: v.length / 3 }, (_, i) => v[i * 3 + k] - base.min[k]);
-      const sliced = Uint8Array.from({ length: parents.length }, (_, f) => (!smoothFace[parents[f]] && Math.abs(fn[parents[f] * 3 + k]) < 0.7 ? 1 : 0));
+      const sliced = Uint8Array.from({ length: parents.length }, (_, f) => (!smoothFace[parents[f]] && Math.abs(fn[parents[f] * 3 + k]) < 0.7 && (round < 0 || k === round || !wall(parents[f])) ? 1 : 0));
       // A whole number of them from end to end of the body.
       const size = base.size[k] / Math.max(1, Math.ceil(base.size[k] / P - 1e-6));
+      const ends = out === mesh && capped;
       // Along the cut: on a straight face one of the two others stays the same.
-      if (sliced.includes(1)) out = sliceByField(out, field, (i, j) => field[j] - field[i], size, [0], sliced, (i, j) => v[j * 3 + a] - v[i * 3 + a] + v[j * 3 + b] - v[i * 3 + b]);
+      if (sliced.includes(1)) out = sliceByField(out, field, (i, j) => field[j] - field[i], ends ? 1e7 : size, ends ? [side, base.size[k] - side] : [0], sliced, (i, j) => v[j * 3 + a] - v[i * 3 + a] + v[j * 3 + b] - v[i * 3 + b]);
+    }
+    if (round >= 0) {
+      const v = out.vertices, parents = out.parents, [i1, i2] = acrossAxes(s.axis);
+      const turn = 2 * Math.PI * layout.radius;
+      const field = Float64Array.from({ length: v.length / 3 }, (_, i) => aroundAngle(layout, v[i * 3 + i1], v[i * 3 + i2]) * layout.radius);
+      const sliced = Uint8Array.from({ length: parents.length }, (_, f) => (!smoothFace[parents[f]] && wall(parents[f]) ? 1 : 0));
+      const step = (i: number, j: number) => field[j] - field[i] - turn * Math.round((field[j] - field[i]) / turn);
+      if (sliced.includes(1)) out = sliceByField(out, field, step, turn / Math.max(1, Math.ceil(turn / P - 1e-6)), [0], sliced, (i, j) => v[j * 3 + round] - v[i * 3 + round]);
     }
     return soundOr(mesh, out);
   }
@@ -9507,6 +9550,23 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     }));
   }
 
+  /** Whether a face with the pattern on it goes a good way round the axis by itself: a flat wall, not a strip of a round one. */
+  function flatWalls(s: SurfaceTextureSettings, layout: SurfaceTextureLayout) {
+    const v = base.vertices, I = base.indices, fn = surfaceFaceNormals(base);
+    const ax = AXIS_INDEX[s.axis], [i1, i2] = acrossAxes(s.axis), [c1, c2] = layout.center;
+    const smooth = smoothBaseVertices(s, layout).faces;
+    for (let f = 0; f < I.length / 3; f += 1) {
+      if (smooth[f] || Math.abs(fn[f * 3 + ax]) > 0.7) continue;
+      for (let k = 0; k < 3; k += 1) {
+        const p = I[f * 3 + k] * 3, q = I[f * 3 + ((k + 1) % 3)] * 3;
+        const a = v[p + i1] - c1, b = v[p + i2] - c2, c = v[q + i1] - c1, d = v[q + i2] - c2;
+        const near = 0.1 * layout.radius;
+        if (Math.hypot(a, b) > near && Math.hypot(c, d) > near && Math.abs(Math.atan2(a * d - b * c, a * c + b * d)) > FLAT_WALL_TURN) return true;
+      }
+    }
+    return false;
+  }
+
   /**
    * Tufted all round: each flat side by the sharp edges round it that lie slanting or within the body, a pyramid's or a
    * step's - there its cushions ran on to the edge and met the next side's in two flat faces. The edges where the
@@ -9542,7 +9602,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       const lines: number[] = [];
       let within = false;
       // The axis it is seen along: where it reaches the body's end that way, no lattice ends.
-      const seen = [0, 1, 2].reduce((most, c) => (Math.abs(fn[first * 3 + c]) > Math.abs(fn[first * 3 + most]) ? c : most), 0);
+      const seen = seenAlong(fn[first * 3], fn[first * 3 + 1], fn[first * 3 + 2]);
       let area = 0;
       for (let at = 0; at < faces.length; at += 1) {
         const f = faces[at];
@@ -9576,7 +9636,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       const normal: [number, number, number] = [fn[first * 3], fn[first * 3 + 1], fn[first * 3 + 2]];
       const narrow = s.tuftRim === "plain" ? 0 : rollsNarrow(s, faces, lines, framed, wall - s.tuftRimWidth);
       if (narrow > 0) layout.tuftRollsNarrow = true;
-      const seen = [0, 1, 2].reduce((most, c) => (Math.abs(normal[c]) > Math.abs(normal[most]) ? c : most), 0);
+      const seen = seenAlong(...normal);
       const [i, j] = projectionAxes(seen);
       const second = narrow > 0 ? outlineHalves(Array.from({ length: lines.length / 2 }, (_, k) => [lines[k * 2], lines[k * 2 + 1]]), (p) => [v[p * 3 + i], v[p * 3 + j]]) : null;
       const p0 = I[first * 3] * 3;
@@ -9621,7 +9681,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
    * line, over the grid it came out in a zigzag - and beside them where a cushion rises steeply, along the plain frame,
    * and in rings round the buttons, whose rims are steep. Per input face in the plane it is seen in, or round the axis.
    */
-  function tuftCuts(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: SurfaceTextureLayout, edge: number, scale: number, maxTriangles: number, smoothFace: Uint8Array) {
+  function tuftCuts(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: SurfaceTextureLayout, edge: number, scale: number, maxTriangles: number, smoothFace: Uint8Array, again = false): SurfaceMesh & { uncut?: boolean } {
     const frames = layout.tufts;
     if (!frames) return mesh;
     const ax = AXIS_INDEX[s.axis];
@@ -9637,7 +9697,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       const n = [Math.abs(fn[f * 3]), Math.abs(fn[f * 3 + 1]), Math.abs(fn[f * 3 + 2])];
       if (s.projection === "cylinder") return layout.tuftCaps?.has(capKey(base.vertices[base.indices[f * 3] * 3 + ax], fn[f * 3 + ax])) && n[ax] > 0.99 ? i1 + 3 : TUFT_ROUND;
       if (s.projection === "flat") return n[ax] < 0.1 ? 255 : i1;
-      return n[0] >= n[1] && n[0] >= n[2] ? 1 : n[1] >= n[2] ? 0 : 3;
+      return [1, 0, 3][seenAlong(n[0], n[1], n[2])];
     });
     const used = [...new Set(charts)].filter((c) => c !== 255);
     // Lattices are cut one by one: each has its own size, and a point on the edge of two its own place in either. Those of a
@@ -9708,8 +9768,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       return cur;
     };
     // A finer grid along stitches may leave the cuts no room, and all came out jagged without them: coarser there then.
-    let first: SurfaceMesh | null = null;
-    for (const leaner of [1, 1.6, 2.5]) {
+    let first: SurfaceMesh | null = null, failed = Infinity;
+    for (const leaner of again ? [2.5, 4, Infinity] : [1, 1.6, 2.5]) {
       let fine = mesh;
       if (s.tuftSeam === "stitched" || s.tuftSeam === "cord") {
         // A cord is the same all along; a stitch is not.
@@ -9722,12 +9782,17 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       }
       // The buttons take what the cuts below leave of the budget; coarser where that is too little for their own surface.
       const smoothFaced = s.tuftButtonSurface === "smooth";
-      for (const coarser of [1, 1.3, 1.7, 2.3, 3.4].filter((c) => c >= leaner)) {
+      for (const coarser of [1, 1.3, 1.7, 2.3, 3.4].filter((c) => c >= Math.min(leaner, 3.4))) {
         const buttons = refineNear(fine, (c) => coarser * tuftButtonEdge(s, sizes[c].button), (c) => sizes[c].button, (u, v, frame) => Math.max(0, tuftButtonAway(u, v, s, frame)));
         if (buttons.limited || (buttons.indices.length / 3 > Math.max(TUFT_GRID_SHARE * maxTriangles, (1.1 * mesh.indices.length) / 3) && coarser < 3)) continue;
         fine = buttons;
         break;
       }
+      // Once the cuts did not fit in, they are not begun before what was made finer leaves them room.
+      if (again && Number.isFinite(leaner) && (fine.limited || (fine.indices.length / 3) * TUFT_CUT_GROWTH > maxTriangles)) continue;
+      // No more room than where they did not fit in before.
+      if (fine.indices.length > 0.95 * failed) continue;
+      failed = fine.indices.length;
       // Cuts only add triangles: once they go beyond the budget the rest of a pass is not begun, as its result is not taken.
       let over = false;
       /** Cut along the places `levels` of a distance (mm), only in triangles that reach them and lie within `within`. */
@@ -9772,7 +9837,9 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       const besides = { coarse: [[0.12], []], medium: [[0.04, 0.16], [0.1], []], fine: [[0.02, 0.07, 0.18], [0.08], []] }[s.detail];
       for (const [pass, beside] of besides.entries()) {
         // The cuts take a good half as many triangles again as there are, or more: not begun where they cannot fit in.
-        if (pass < besides.length - 1 && (fine.indices.length / 3) * (pass === 0 ? 1.5 : 1.25) > maxTriangles) continue;
+        // Once they did not, only where they surely do: each pass takes its time.
+        const grown = again ? (pass === 0 ? 2.7 : 2.4) : pass === 0 ? 1.5 : 1.25;
+        if (pass < besides.length - 1 && (fine.indices.length / 3) * grown > maxTriangles) continue;
         let out = fine;
         over = false;
         for (const group of groups) {
@@ -9835,7 +9902,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       // Nothing was made finer that could be left coarser.
       if (fine.indices.length < 1.02 * mesh.indices.length) break;
     }
-    return asInput(first ?? mesh);
+    return { ...asInput(first ?? mesh), uncut: true };
   }
 
   /** Cut where a ball's charts meet; every triangle's parent then tells its chart too: that times the number of input faces, and the face. */
@@ -10207,6 +10274,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     // Grooves: the finest step across, for refining where the pattern fades in (see refineTransitions).
     let crossMax = 0;
     let raised = false;
+    /** Tufting's grid once more, at another size. */
+    let regrid: ((edge: number) => SurfaceMesh) | null = null;
     const cracks = s.pattern === "cracks";
     const text = s.pattern === "text";
     const once = imageOnce(s);
@@ -10232,7 +10301,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       edge = Math.min(tileFaces?.all ? 10 : targetEdge(s), 10) * scale;
       // Estimate first and rather get coarser than stop at the budget. Smooth faces stay coarse and do not count.
       // Tufting covered with leather or cloth is laid in squares (see squareStart), of two triangles half as wide as long.
-      const squares = s.pattern === "tufted" && s.tuftSurface !== "smooth" && s.projection !== "cylinder";
+      const squares = s.tuftSurface !== "smooth" && inSquares(s, layout);
       const minEdge = Math.sqrt(squares ? (4.2 * texturableArea(smooth.points)) / (TUFT_GRID_SHARE * maxTriangles) : texturableArea(smooth.points) / (0.15 * maxTriangles));
       raised = edge < minEdge;
       if (raised) edge = minEdge;
@@ -10479,7 +10548,9 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       // A flat top or bottom round the axis that is not cut: refined in the plane with flips (see refinePlanar), not
       // by halving the strips CAD gives it in.
       const capFree = caps && !straight ? Uint8Array.from(caps, (k) => (k === 255 ? 0 : 1)) : null;
-      let start = capFree && hasNeedles(baseMesh(base), capFree) ? refinePlanar(baseMesh(base), capFree, edge, budget) : baseMesh(base);
+      // Not tufting's in squares: those take its needles too, and the points made on a narrow rim's edges drew the walls
+      // below it into fans of needles from top to bottom, over which the cushions' leather came out in long threads.
+      let start = capFree && !inSquares(s, layout) && hasNeedles(baseMesh(base), capFree) ? refinePlanar(baseMesh(base), capFree, edge, budget) : baseMesh(base);
       // Rope in rings: cut along the joints between them, or the notch frayed over the grid.
       if (caps && s.pattern === "rope") start = capRingCuts(start, s, layout, s.spacing, [0], Uint8Array.from(caps, (k) => (k === 255 ? 1 : 0)), budget, smooth.faces);
       // Bark's side round a cylinder in long strips: cut across first (see cutStrips). Not yet the other patterns': halving
@@ -10489,7 +10560,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       // halved, a cylinder 50 mm across spent the budget on slivers and came out twice as coarse as asked, Fine no finer
       // than Medium, and the picture's outlines in steps of that grid. Wrinkle paint too: halved, a cup 40 mm across spent
       // the budget on slivers, and its ridges came out in blocks. And tufting's, whose cuts then cut every sliver.
-      if ((s.pattern === "bark" || s.pattern === "timber" || s.pattern === "stones" || s.pattern === "image" || s.pattern === "wrinkle" || s.pattern === "tufted") && s.projection === "cylinder" && !layout.outline) start = cutStrips(start, s, layout, edge, smooth.faces);
+      if ((s.pattern === "bark" || s.pattern === "timber" || s.pattern === "stones" || s.pattern === "image" || s.pattern === "wrinkle" || s.pattern === "tufted") && s.projection === "cylinder" && !layout.outline && !inSquares(s, layout)) start = cutStrips(start, s, layout, edge, smooth.faces);
       // Bricks, squares and the other patterns cut along their joints leave out triangles with a corner on the axis too,
       // and refine so coarsely that a pointed top stayed plain (see openTips).
       if (cellsAreCut(s)) start = openTips(start, s, layout, roundSkip);
@@ -10511,7 +10582,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         keep = longer;
       }
       const even = (e: number): SurfaceMesh => {
-        const from = s.pattern === "tufted" && s.projection !== "cylinder" ? squareStart(start, e, smooth.faces) : start;
+        const from = inSquares(s, layout) ? squareStart(start, e, smooth.faces, s, layout) : start;
         const plain = from === start ? keep : new Uint8Array(from.vertices.length / 3);
         if (plain !== keep) plain.set(keep);
         // Tufting leaves the faces that stay smooth as they are: a box's top took as many triangles as its sides.
@@ -10519,10 +10590,11 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         return { ...split, parents: Uint32Array.from(split.parents, (f) => from.parents[f]) };
       };
       mesh = even(edge);
+      if (s.pattern === "tufted") regrid = even;
       // Halving takes up to four times the triangles in one pass: when the budget stopped it half way, the grid would be
       // uneven and the pattern neither cut nor refined. Rather a little coarser all over.
       // (Tufting's squares come out in any size asked for: a little at a time.)
-      const coarser = s.pattern === "tufted" && s.projection !== "cylinder" ? 1.1 : 1.25;
+      const coarser = inSquares(s, layout) ? 1.1 : 1.25;
       for (let tries = 0; mesh.limited && tries < 8; tries += 1) {
         edge *= coarser;
         raised = true;
@@ -10689,8 +10761,21 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const cutFaces = straight ? Uint8Array.from(straight, (k, f) => (k === 255 && !smooth.faces[f] ? 0 : 1)) : tileFaces ? Uint8Array.from(smooth.faces, (sm, f) => (sm || tileFaces.group[f] >= 0 ? 1 : 0)) : smooth.faces;
     if (s.pattern === "weave" && s.projection === "cylinder" && !mesh.limited) mesh = weaveCuts(mesh, s, layout, maxTriangles, smooth.faces);
     if (s.pattern === "carbon" && s.projection === "cylinder" && !mesh.limited) mesh = carbonCuts(mesh, s, layout, maxTriangles, smooth.faces);
-    if (s.projection === "cylinder" && layout.outline?.corners.length && standsOut(s) && !mesh.limited) mesh = cornerCuts(mesh, s, layout, maxTriangles, smooth.faces);
-    if (s.pattern === "tufted" && !mesh.limited) mesh = tuftCuts(mesh, s, layout, edge, scale, maxTriangles, smooth.faces);
+    const cornered = (m: SurfaceMesh) => (s.projection === "cylinder" && layout.outline?.corners.length && standsOut(s) && !m.limited ? cornerCuts(m, s, layout, maxTriangles, smooth.faces) : m);
+    mesh = cornered(mesh);
+    if (s.pattern === "tufted" && !mesh.limited) {
+      const first = tuftCuts(mesh, s, layout, edge, scale, maxTriangles, smooth.faces), firstEdge = edge;
+      let cut = first;
+      // No room for the cuts: seams went without their stitches and buttons came out jagged. Rather a coarser grid.
+      for (let tries = 0; cut.uncut && regrid && tries < 6; tries += 1) {
+        edge *= Math.max(1.12, tries > 0 ? 0 : Math.sqrt(mesh.indices.length / 3 / (TUFT_CUT_SHARE * maxTriangles)));
+        raised = true;
+        const next = cornered(regrid(edge));
+        if (!next.limited && (next.indices.length / 3) * TUFT_CUT_GROWTH <= maxTriangles) cut = tuftCuts(next, s, layout, edge, scale, maxTriangles, smooth.faces, true);
+      }
+      if (cut.uncut) edge = firstEdge;
+      mesh = cut.uncut ? first : cut;
+    }
     if (!slice && !cracks && !stones && !stuckOn(s) && s.pattern !== "wrinkle" && s.pattern !== "tufted" && !mesh.limited && !cellSliced) mesh = refineFlanks(mesh, s, layout, edge / 2.5, maxTriangles, cutFaces);
     // Bumps laid evenly: cut round their rims, after their flanks were refined. A rim cut first had its sides halved by
     // the refining, and a point between two corners of the rim lies inside the bump: it stood up, a tooth on the rim.
@@ -11291,6 +11376,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       }
     }
     if (s.pattern === "tufted" && layout.flatCaps) layout.tuftCaps = tuftCapEdges(s, layout);
+    if (s.pattern === "tufted" && s.projection === "cylinder") layout.flatWalls = flatWalls(s, layout);
     if (s.pattern === "tufted" && s.projection === "allRound" && layout.tufts) layout.tuftSides = tuftSideEdges(s, layout);
     if (layout.flatCaps) {
       layout.inRims = capRims(s, layout);
