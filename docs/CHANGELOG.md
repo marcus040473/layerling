@@ -40,6 +40,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Lampshade, vase and plant pot: the help of Inner wall is clearer (Discussion #3246, asked by btTeddy):** It now says that the inner wall follows the outline, while patterns such as grooves stay on the outside only.
 
+- **Channel Y piece and Channel X piece (Discussion #3344, asked by @thelarsensmandk-creator; plazmabokor):** Two new entries beside the **Channel T piece**. The Y parts a U channel into two equal branches, each turned aside by the same **Branch angle** (20 to 80 degrees, 45 to start with); the X has a second branch opposite the first. The branches of an X and the first of a Y end plain, in a dovetail socket or in a tail, every open end can be pulled on the workplane, and the snap-on lid follows round all corners. **Piece shape** in Properties turns a T, Y or X into another. They are exact bodies as the T piece is. MCP: `channelBranchForm`, `channelBranchAngle` and `channelBranchOpposite`.
+
 ## 2.1.0
 
 - **Printable PDFs in 28 languages, on a page of their own:** Six new PDFs join the shape catalogue: **Tools, Settings & Shortcuts**, a two-page shortcut and mouse card, 3D printing and clearances, sketch mode, a quick start for beginners and schools, and standard parts with their sizes. They are written from the program's own texts and values, so they match the version in use. The page is linked as **PDFs** in the footer of the start page and of the user guide and found by the command search; the settings and the keyboard shortcuts have a button for theirs. Every PDF opens in a new tab, from the user guide as well.

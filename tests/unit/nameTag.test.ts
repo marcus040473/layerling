@@ -293,7 +293,7 @@ describe("finding the name tag (#215)", () => {
     // beyond the kinds, plus the thread
     // insert, magnet pocket and drilling jig tools, the light letters, the LED tube holder (Discussion #3276) and the roof (#1931), and the building parts' eight further styles. The double
     // countersink is not listed on its own (#621): one entry less. The building bricks add thirty-five more sizes, types and parts (six fewer since Discussion #1865). The French cleat (Discussion #1625) is one more, the stepper motor another, and the linear rail one more. The channel T piece after the bent tube is another.
-    expect(libraryShapeAssets).toHaveLength(toolbarShapeAssets.length + 78);
+    expect(libraryShapeAssets).toHaveLength(toolbarShapeAssets.length + 80);
     // The catalogue of kinds keeps one tile per kind.
     expect(toolbarShapeAssets.some((asset) => asset.id === "nameTag")).toBe(false);
     expect(parseDroppedShapeAsset(JSON.stringify(nameTagAsset))).toMatchObject({ id: "nameTag", kind: "text" });

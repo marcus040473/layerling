@@ -115,6 +115,14 @@
   "about": "Une dérivation en T pour une goulotte de câbles ou de LED, faite avec la goulotte en U du tube courbé.",
   "example": "Un embranchement où une bande de LED part le long d'une étagère."
  },
+ "channelWye": {
+  "about": "Une fourche en Y pour une goulotte de câbles ou de LED, faite avec la goulotte en U du tube courbé.",
+  "example": "L'endroit où un faisceau de câbles se sépare vers deux bureaux."
+ },
+ "channelCross": {
+  "about": "Un croisement pour goulottes de câbles ou de LED, fait avec la goulotte en U du tube courbé.",
+  "example": "L'endroit où deux passages de câbles se croisent sur un mur."
+ },
  "pipeFitting": {
   "about": "Coude, manchon, té ou culotte, avec des emboîtures femelles ou mâles aux extrémités.",
   "example": "Raccorder deux tuyaux d'aspiration de poussière."

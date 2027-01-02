@@ -102,6 +102,8 @@ Jokainen muoto kaikkine asetuksineen, arvoalueineen ja vaikutuksineen on myös [
 | {{ui:shape.tube}} | Suora ontto putki tai holkki pyöreällä, neliömäisellä, kuusikulmaisella tai kahdeksankulmaisella profiililla. Syötä mitkä tahansa kaksi arvoista {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} ja {{ui:prop.bentTubeWall}}, niin kolmas lasketaan automaattisesti. |
 | {{ui:shape.bentTube}} | Enintään kahdestatoista suorasta osasta ja mutkasta koottu putki tai U-kouru kanaville ja kaapeleille. U-kouruun voi lisätä myös osan {{ui:prop.uChannelLid}}. |
 | {{ui:shape.channelTee}} | U-kouru, jossa on haara ja lohenpyrstöpäät, jotka napsahtavat muihin kouruihin. {{ui:prop.channelBranch}} suorassa U-kourussa tekee saman kappaleen. |
+| {{ui:shape.channelWye}} | U-kouru, joka jakautuu kahtia: haarojen suunnan määrää {{ui:prop.channelBranchAngle}}, ja päissä on lohenpyrstöt. |
+| {{ui:shape.channelCross}} | Kaksi U-kourua, jotka risteävät suorassa kulmassa, lohenpyrstö kaikissa neljässä päässä. |
 | {{ui:shape.pipeFitting}} | Kulma (15°–180°), liitin, T-haara, Y-haara (30°–60°), ristihaara, kaksois-Y-haara tai kaksoiskulma poistoilmalle, purunpoistolle ja letkusovittimille. Jokainen pää voi olla muhvi ({{ui:pipeFitting.connection.socket}}) tai kara ({{ui:pipeFitting.connection.spigot}}) missä tahansa koossa. |
 | {{ui:shape.vase}} | Astia omalla ääriviivalla, rivoilla, kierteellä ja pintakuvioilla maljakoille ja koreille. Kytke {{ui:prop.vaseVaseMode}} päälle yksiseinäistä spiraalitulostusta varten. |
 | {{ui:vase.purposePot}} | Kukkaruukku, jonka pohjassa on {{ui:prop.vaseDrainHoles}} ja halutessa sopiva {{ui:prop.vaseSaucer}}, sisäruukku tai seinäkiinnike. |

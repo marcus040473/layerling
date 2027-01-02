@@ -1637,6 +1637,9 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.channelDovetailGap === b.channelDovetailGap &&
     a.channelBranch === b.channelBranch &&
     a.channelBranchLength === b.channelBranchLength &&
+    a.channelBranchForm === b.channelBranchForm &&
+    a.channelBranchAngle === b.channelBranchAngle &&
+    a.channelBranchOpposite === b.channelBranchOpposite &&
     (a.bellCut === b.bellCut || (Boolean(a.bellCut) && Boolean(b.bellCut) && a.bellCut!.end === b.bellCut!.end && a.bellCut!.pipeRadius === b.bellCut!.pipeRadius && a.bellCut!.bellRadius === b.bellCut!.bellRadius && a.bellCut!.coneStart === b.bellCut!.coneStart && a.bellCut!.coneEnd === b.bellCut!.coneEnd)) &&
     a.tClipSeatWall === b.tClipSeatWall &&
     a.washer === b.washer &&

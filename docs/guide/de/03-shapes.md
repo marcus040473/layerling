@@ -102,6 +102,8 @@ Jede Form mit allen Einstellungen, ihren Bereichen und ihrer Wirkung steht auße
 | {{ui:shape.tube}} | Ein gerades hohles Rohr oder eine Buchse mit rundem, eckigem, sechs- oder achteckigem Profil. Zwei Werte aus {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} und {{ui:prop.bentTubeWall}} ergeben den dritten. |
 | {{ui:shape.bentTube}} | Ein Rohr oder U-Kanal aus bis zu zwölf geraden Stücken und Bögen für Leitungen und Kabel. Ein U-Kanal bekommt auf Wunsch einen {{ui:prop.uChannelLid}}. |
 | {{ui:shape.channelTee}} | Ein U-Kanal mit Abzweig und Schwalbenschwanz-Enden, die an andere Kanäle klicken. {{ui:prop.channelBranch}} an einem geraden U-Kanal ergibt dasselbe Teil. |
+| {{ui:shape.channelWye}} | Ein U-Kanal, der sich in zwei teilt, jeder um den {{ui:prop.channelBranchAngle}} abgewinkelt, mit Schwalbenschwanz-Enden. |
+| {{ui:shape.channelCross}} | Zwei U-Kanäle, die sich im rechten Winkel kreuzen, mit Schwalbenschwanz-Enden an allen vier Seiten. |
 | {{ui:shape.pipeFitting}} | Ein Bogen (15° bis 180°), Verbinder, T-Stück, Y-Abzweig (30° bis 60°), Kreuz, Doppel-Y oder Doppelbogen für Abluft, Absaugung, Rohrmöbel und Schlauchadapter. Jedes Ende kann eine Muffe ({{ui:pipeFitting.connection.socket}}) mit Anschlag oder ein Stutzen ({{ui:pipeFitting.connection.spigot}}) sein, in beliebiger Größenkombination. |
 | {{ui:shape.vase}} | Ein Gefäß mit eigener Form, Rippen, Drehung und Mustern für Vasen und Körbe. Mit {{ui:prop.vaseVaseMode}} druckt es sich in einer durchgehenden Spiralwand. |
 | {{ui:vase.purposePot}} | Ein Pflanztopf, auf Wunsch mit {{ui:prop.vaseSaucer}}, Einsatz oder Wandhalter. {{ui:prop.vaseDrainHoles}} im Boden lassen überschüssiges Wasser ab. |

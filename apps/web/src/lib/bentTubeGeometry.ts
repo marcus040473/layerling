@@ -24,10 +24,11 @@ import {
   type ChannelDovetailMode,
   type ChannelDovetailPlan,
   channelRidge,
-  DEFAULT_CHANNEL_BRANCH_LENGTH,
-  MAX_CHANNEL_BRANCH_LENGTH,
-  normalizeChannelBranch,
+  CHANNEL_BRANCH_FIELDS,
+  channelBranchFields,
+  channelBranchSocket,
   type ChannelBranchEnd,
+  type ChannelBranchForm,
 } from "@/lib/uChannelDovetail";
 import { reversedFace, teeArcPoint, teePolygons, teeShape, type TeePoint, type TeeShape } from "@/lib/uChannelTee";
 import type { BentTubeInnerProfile, BentTubeLid, BentTubeProfile, BentTubeSegment, WorkplaneShape } from "@/types/layerling";
@@ -127,6 +128,10 @@ export type BentTubeShapeFields = {
   /** U channel only, a straight one: a side branch from its middle, by what the branch's end is, and how far it reaches from there. */
   channelBranch?: ChannelBranchEnd;
   channelBranchLength?: number;
+  /** What the branch makes of the channel, a T piece when left out; a Y piece's angle, and the end of an X piece's second branch. */
+  channelBranchForm?: ChannelBranchForm;
+  channelBranchAngle?: number;
+  channelBranchOpposite?: ChannelBranchEnd;
   /** Internal explicit bell profile for splitBentTubeBore / cutLoosePieces (never saved). */
   bellCut?: BellCutProfile;
 };
@@ -150,6 +155,10 @@ export type BentTubeSettings = {
   /** U channel only, a straight one: a side branch from its middle, by what the branch's end is, and how far it reaches from there. */
   channelBranch?: ChannelBranchEnd;
   channelBranchLength?: number;
+  /** What the branch makes of the channel, a T piece when left out; a Y piece's angle, and the end of an X piece's second branch. */
+  channelBranchForm?: ChannelBranchForm;
+  channelBranchAngle?: number;
+  channelBranchOpposite?: ChannelBranchEnd;
   bellCut?: BellCutProfile;
 };
 
@@ -335,7 +344,7 @@ export function bentTubeSettings(shape: BentTubeShapeFields): BentTubeSettings {
   const wall = normalizeBentTubeWall(shape.bentTubeWall, profile, innerProfile, size, quality, width);
   const bellEnd = normalizeBellEnd(shape.bellEnd);
   const channelDovetail = normalizeChannelDovetail(shape.channelDovetail);
-  const channelBranch = normalizeChannelBranch(shape.channelBranch);
+  const branch = channelBranchFields(shape);
   return {
     profile,
     innerProfile,
@@ -348,19 +357,21 @@ export function bentTubeSettings(shape: BentTubeShapeFields): BentTubeSettings {
     ...(bellEnd !== "none" ? { bellEnd } : {}),
     ...(typeof shape.bellDepth === "number" && Number.isFinite(shape.bellDepth) ? { bellDepth: clamp(shape.bellDepth, MIN_BELL_DEPTH, MAX_BELL_DEPTH) } : {}),
     ...(typeof shape.bellClearance === "number" && Number.isFinite(shape.bellClearance) ? { bellClearance: clamp(shape.bellClearance, MIN_BELL_CLEARANCE, MAX_BELL_CLEARANCE) } : {}),
-    // The gap goes with every socket, the branch's too.
+    // The gap goes with every socket, a branch's too.
     ...(channelDovetail !== "none" ? { channelDovetail } : {}),
-    ...(channelDovetail !== "none" || channelBranch === "socket" ? { channelDovetailGap: normalizeChannelDovetailGap(shape.channelDovetailGap) } : {}),
-    ...(channelBranch ? { channelBranch, channelBranchLength: clamp(finite(shape.channelBranchLength, DEFAULT_CHANNEL_BRANCH_LENGTH), 0, MAX_CHANNEL_BRANCH_LENGTH) } : {}),
+    ...(channelDovetail !== "none" || channelBranchSocket(branch) ? { channelDovetailGap: normalizeChannelDovetailGap(shape.channelDovetailGap) } : {}),
+    ...branch,
     ...(shape.bellCut ? { bellCut: shape.bellCut } : {}),
   };
 }
+
+type ChannelBranchField = (typeof CHANNEL_BRANCH_FIELDS)[number];
 
 /**
  * The stored fields exactly as the geometry will read them. The rectangle's width only for a rectangle, so the other
  * tubes are stored as before; a width kept from a rectangle stays, should the profile become a rectangle again.
  */
-export function normalizedBentTubeFields(shape: BentTubeShapeFields): Required<Omit<BentTubeShapeFields, "bentTubeProfileWidth" | "bentTubeLid" | "bellEnd" | "bellDepth" | "bellClearance" | "channelDovetail" | "channelDovetailGap" | "channelBranch" | "channelBranchLength" | "bellCut">> & Pick<BentTubeShapeFields, "bentTubeProfileWidth" | "bellEnd" | "bellDepth" | "bellClearance" | "channelDovetail" | "channelDovetailGap" | "channelBranch" | "channelBranchLength" | "bellCut"> {
+export function normalizedBentTubeFields(shape: BentTubeShapeFields): Required<Omit<BentTubeShapeFields, "bentTubeProfileWidth" | "bentTubeLid" | "bellEnd" | "bellDepth" | "bellClearance" | "channelDovetail" | "channelDovetailGap" | ChannelBranchField | "bellCut">> & Pick<BentTubeShapeFields, "bentTubeProfileWidth" | "bellEnd" | "bellDepth" | "bellClearance" | "channelDovetail" | "channelDovetailGap" | ChannelBranchField | "bellCut"> {
   const settings = bentTubeSettings(shape);
   const bellFields: Pick<BentTubeShapeFields, "bellEnd" | "bellDepth" | "bellClearance" | "bellCut"> = {};
   if (settings.bellEnd && settings.bellEnd !== "none") {
@@ -382,7 +393,7 @@ export function normalizedBentTubeFields(shape: BentTubeShapeFields): Required<O
     ...bellFields,
     ...(settings.channelDovetail ? { channelDovetail: settings.channelDovetail } : {}),
     ...(settings.channelDovetailGap !== undefined ? { channelDovetailGap: settings.channelDovetailGap } : {}),
-    ...(settings.channelBranch ? { channelBranch: settings.channelBranch, channelBranchLength: settings.channelBranchLength } : {}),
+    ...channelBranchFields(settings),
   };
 }
 
@@ -830,15 +841,15 @@ function mergedStraightPieces(raw: readonly BentTubePathPiece[]): BentTubePathPi
   return merged;
 }
 
-/** How thick a U channel's floor is along its middle: a T piece with a joint has the joint's floor all over. */
+/** How thick a U channel's floor is along its middle: a T, Y or X piece with a joint has the joint's floor all over. */
 export function uChannelFloor(settings: BentTubeSettings) {
   const branch = channelBranchPlan(settings);
   const dovetail = channelDovetailPlan(settings);
-  const joined = settings.lidPlay === null && branch.end !== null && (dovetail.mode !== "none" || branch.end !== "plain");
+  const joined = settings.lidPlay === null && branch.end !== null && (dovetail.mode !== "none" || branch.end !== "plain" || (branch.opposite ?? "plain") !== "plain");
   return joined ? dovetail.floor : settings.wall;
 }
 
-/** The T piece in the tube's own frame: the shape and how a point of it is set there. Null without a branch. */
+/** The T, Y or X piece in the tube's own frame: the shape and how a point of it is set there. Null without a branch. */
 function channelTee(settings: BentTubeSettings): { shape: TeeShape; place: (point: TeePoint) => Vec3; frame: number[]; length: number } | null {
   if (!settings.channelBranch) return null;
   const plan = channelBranchPlan(settings);
@@ -853,16 +864,23 @@ function channelTee(settings: BentTubeSettings): { shape: TeeShape; place: (poin
     // From the underside of the lid's plate down the skirt, round the hook and back over the plate.
     ? lidHalf(uChannelLidProfilePoints(width, size, wall, settings.lidPlay!, false).map(([a, b]) => [a, b + size / 2]))
     : [[0, 0], [w, 0], [w, top - 3 * ridge], [w + ridge, top - 2 * ridge], [w, top - ridge], [w, top], [inner, top], [inner, floor], [0, floor]];
+  const start = !lid && (dovetail.mode === "start" || dovetail.mode === "both") ? "socket" : "plain";
+  const end = !lid && (dovetail.mode === "end" || dovetail.mode === "both") ? "tail" : "plain";
+  const aside = (plan.angle * Math.PI) / 180;
   const shape = teeShape({
-    half, side: w, radius: plan.radius, length: plan.length, branch: plan.branchLength, floor, gap: dovetail.gap,
-    start: !lid && (dovetail.mode === "start" || dovetail.mode === "both") ? "socket" : "plain",
-    end: !lid && (dovetail.mode === "end" || dovetail.mode === "both") ? "tail" : "plain",
-    branchEnd: plan.end,
+    half, side: w, radius: plan.radius, middle: plan.middle, floor, gap: dovetail.gap,
+    // The start, the branch, the end and an X piece's second branch. A Y piece's end is its other branch, as long as the first.
+    arms: [
+      { way: Math.PI, reach: plan.middle, end: start },
+      { way: 2 * Math.PI - aside, reach: plan.branchLength, end: plan.end },
+      plan.form === "wye" ? { way: 2 * Math.PI + aside, reach: plan.branchLength, end } : { way: 2 * Math.PI, reach: plan.length - plan.middle, end },
+      ...(plan.opposite ? [{ way: 2.5 * Math.PI, reach: plan.branchLength, end: plan.opposite }] : []),
+    ],
     ...(lid ? {} : { section: { size, width, wall, ridge } }),
   });
   const [run] = mergedStraightPieces(bentTubePathPieces(settings));
   const { frame } = run;
-  // The branch leaves on the side a first bend turns to when it is not rolled. The lid is drawn turned over, as it is printed.
+  // The first branch leaves on the side a first bend turns to when it is not rolled. The lid is drawn turned over, as it is printed.
   const place = ([s, u, z]: TeePoint): Vec3 => {
     const [a, b] = lid ? [u, size / 2 - z] : [-u, z - size / 2];
     return [0, 4, 8].map((row) => frame[row] * b + frame[row + 1] * s + frame[row + 2] * a + frame[row + 3]) as Vec3;
@@ -878,7 +896,7 @@ function lidHalf(points: Profile2D): Array<[number, number]> {
   return [[0, side[0][1]], ...side, [0, side[side.length - 1][1]]];
 }
 
-/** The T piece as one piece of flat faces and turned walls for the exact body. */
+/** The T, Y or X piece as one piece of flat faces and turned walls for the exact body. */
 function channelTeePiece(settings: BentTubeSettings): FacesPiece | null {
   const tee = channelTee(settings);
   if (!tee) return null;
@@ -1179,7 +1197,7 @@ function buildDovetailedChannelMesh(settings: BentTubeSettings): BentTubeMesh | 
     return index;
   };
   if (tee) {
-    teePolygons(tee.shape, arcSteps(90, settings.quality)).forEach((drawn) => {
+    teePolygons(tee.shape, (degrees) => arcSteps(degrees, settings.quality)).forEach((drawn) => {
       const face = [...drawn].reverse();
       const corners = face.map((point) => vertex(tee.place(point)));
       faceTriangles(face).forEach((triangle) => indices.push(...triangle.map((corner) => corners[corner])));
@@ -1634,13 +1652,19 @@ function startOffset(shape: Placement & BentTubeShapeFields, fitted: { width: nu
   return { offset: sub(start, [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2]), height: max[1] - min[1] };
 }
 
-/** The middle of the side branch's opening and the way out of it, in the frame of the path; null without a branch. */
-export function bentTubeBranchOpening(settings: BentTubeSettings): { point: Vec3; way: Vec3 } | null {
+export type ChannelBranchOpening = { key: "branch" | "end" | "opposite"; point: Vec3; way: Vec3 };
+
+/** The middle of each opening the branch's length sets and the way out of it, in the frame of the path: a Y piece's end is one of them. */
+export function bentTubeBranchOpenings(settings: BentTubeSettings): ChannelBranchOpening[] {
   const tee = channelTee(settings);
-  if (!tee) return null;
-  const { branchLength } = channelBranchPlan(settings);
-  const at = (out: number) => tee.place([tee.length / 2, -out, settings.size / 2]);
-  return { point: at(branchLength), way: sub(at(branchLength + 1), at(branchLength)) };
+  if (!tee) return [];
+  const { branchLength, form, angle, middle } = channelBranchPlan(settings);
+  const opening = (key: ChannelBranchOpening["key"], aside: number): ChannelBranchOpening => {
+    const at = (out: number) => tee.place([middle + out * Math.cos(aside), out * Math.sin(aside), settings.size / 2]);
+    return { key, point: at(branchLength), way: sub(at(branchLength + 1), at(branchLength)) };
+  };
+  const turn = (angle * Math.PI) / 180;
+  return [opening("branch", -turn), ...(form === "wye" ? [opening("end", turn)] : form === "cross" ? [opening("opposite", turn)] : [])];
 }
 
 /** The least a segment's straight length can be: a bell end, a dovetail end and a side branch each keep their straight run. */
@@ -1653,7 +1677,7 @@ export function bentTubeSegmentLeastLength(shape: BentTubeShapeFields, index: nu
   return Math.max(
     bentTubeSegmentMinLength(segments, bentTubeBellPlanFromSettings(settings), index),
     bentTubeSegmentMinLength(segments, { active: dovetail.mode !== "none", effectiveBellEnd: dovetail.mode, limits: dovetail }, index),
-    // The three ends of a T piece need the channel's whole length, whichever piece of it is shortened.
+    // The ends of a T, Y or X piece need the channel's whole length, whichever piece of it is shortened.
     branch.end ? Math.ceil((branch.minLength - branch.length + segments[index].length) * 100 - 1e-9) / 100 : 0,
   );
 }
@@ -1693,8 +1717,9 @@ export function bentTubeParameterPatch(
   const clearedBell: Partial<BentTubeShapeFields> = current.bellEnd !== undefined && nextFields.bellEnd === undefined
     ? { bellEnd: undefined, bellDepth: undefined, bellClearance: undefined }
     : {};
-  if (current.channelBranch !== undefined && nextFields.channelBranch === undefined) {
-    Object.assign(clearedBell, { channelBranch: undefined, channelBranchLength: undefined });
+  // Looked up on the shape itself: a file another version saved can hold a form, an angle or a second end without a branch.
+  for (const key of CHANNEL_BRANCH_FIELDS) {
+    if (shape[key] !== undefined && nextFields[key] === undefined) Object.assign(clearedBell, { [key]: undefined });
   }
   if (current.channelDovetailGap !== undefined && nextFields.channelDovetailGap === undefined) {
     Object.assign(clearedBell, { channelDovetailGap: undefined });
@@ -1733,7 +1758,7 @@ export function bentTubeParameterPatch(
   const before = beforeStart.offset;
   const after = afterStart.offset;
   // The start's height: the body's floor, half its height up to its centre, and the start's offset from that centre.
-  const elevation = changes.bentTubeSegments !== undefined || "channelDovetail" in changes || "channelBranch" in changes || "channelBranchLength" in changes
+  const elevation = changes.bentTubeSegments !== undefined || "channelDovetail" in changes || CHANNEL_BRANCH_FIELDS.some((key) => key in changes)
     ? { elevation: (shape.elevation ?? 0) + beforeStart.height / 2 + before[1] - after[1] - afterStart.height / 2 }
     : {};
   return {
@@ -1751,7 +1776,7 @@ export function bentTubeParameterPatch(
 }
 
 /**
- * The patch for a new width, height or wall from the panel. A T piece stays one: where its three ends need more room
+ * The patch for a new width, height or wall from the panel. A T, Y or X piece stays one: where its ends need more room
  * than the channel is long, the last segment grows by what is missing.
  */
 export function bentTubeSectionPatch(
@@ -1762,10 +1787,42 @@ export function bentTubeSectionPatch(
   const next = normalizedBentTubeFields({ ...normalizedBentTubeFields(shape), ...changes });
   const { length, minLength } = channelBranchPlan(bentTubeSettings(next));
   if (length >= minLength) return bentTubeParameterPatch(shape, changes);
-  const segments = next.bentTubeSegments;
-  const last = segments[segments.length - 1];
-  const grown = Math.ceil((last.length + minLength - length) * 100 - 1e-9) / 100;
   // As any new width, height or wall it leaves the floor where it is; a new path alone would keep the start's height.
-  const { elevation: _startHeight, ...patch } = bentTubeParameterPatch(shape, { ...changes, bentTubeSegments: [...segments.slice(0, -1), { ...last, length: grown }] });
+  const { elevation: _startHeight, ...patch } = bentTubeParameterPatch(shape, { ...changes, bentTubeSegments: lengthenedBy(next.bentTubeSegments, minLength - length) });
   return patch;
+}
+
+function lengthenedBy(segments: readonly BentTubeSegment[], missing: number) {
+  const last = segments[segments.length - 1];
+  return [...segments.slice(0, -1), { ...last, length: Math.ceil((last.length + missing) * 100 - 1e-9) / 100 }];
+}
+
+/**
+ * The patch that makes a T, Y or X piece of a branched channel, or turns a Y piece's branches by another angle. Each
+ * end keeps its reach as far as the corners leave room: a Y piece's channel ends where the branches part, the other two
+ * go on for as much again.
+ */
+export function channelBranchFormPatch(shape: Placement & BentTubeShapeFields, changes: Pick<BentTubeShapeFields, "channelBranchForm" | "channelBranchAngle">): Partial<WorkplaneShape> {
+  const before = channelBranchPlan(bentTubeSettings(shape));
+  const fields = normalizedBentTubeFields(shape);
+  const form = changes.channelBranchForm ?? before.form;
+  const share = (form === "wye" ? 0.5 : 1) / (before.form === "wye" ? 0.5 : 1);
+  const next: BentTubeShapeFields = {
+    ...changes, channelBranchForm: form,
+    // The second branch of an X piece starts with the end the first one has, also one the channel is too small for now.
+    ...(form === "cross" && before.form !== "cross" ? { channelBranchOpposite: shape.bentTubeLid ? "plain" : fields.channelBranch ?? "plain" } : {}),
+    bentTubeSegments: fields.bentTubeSegments.map((segment) => ({ ...segment, length: Math.min(MAX_BENT_TUBE_SEGMENT_LENGTH, segment.length * share) })),
+  };
+  const { length, minLength } = channelBranchPlan(bentTubeSettings({ ...fields, ...next }));
+  return bentTubeParameterPatch(shape, length >= minLength ? next : { ...next, bentTubeSegments: lengthenedBy(next.bentTubeSegments!, minLength - length) });
+}
+
+/**
+ * The patch that takes the side branches away. What a Y piece leaves is as long as a T piece of it would be, so that the
+ * branch can be put back: its stem alone is too short for one.
+ */
+export function channelBranchRemovedPatch(shape: Placement & BentTubeShapeFields): Partial<WorkplaneShape> {
+  const { form } = channelBranchPlan(bentTubeSettings(shape));
+  const { bentTubeSegments } = form === "wye" ? { ...shape, ...channelBranchFormPatch(shape, { channelBranchForm: "tee" }) } : shape;
+  return bentTubeParameterPatch(shape, { channelBranch: undefined, channelBranchLength: undefined, ...(form === "wye" ? { bentTubeSegments } : {}) });
 }

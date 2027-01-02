@@ -126,7 +126,7 @@ import {
   MIN_BENT_TUBE_WALL,
   bentTubeSettings,
 } from "@/lib/bentTubeGeometry";
-import { CHANNEL_BRANCH_ENDS, channelBranchPlan, DEFAULT_CHANNEL_BRANCH_LENGTH, DEFAULT_CHANNEL_DOVETAIL_GAP, MAX_CHANNEL_BRANCH_LENGTH, MAX_CHANNEL_DOVETAIL_GAP, MIN_CHANNEL_DOVETAIL_GAP } from "@/lib/uChannelDovetail";
+import { CHANNEL_BRANCH_ENDS, CHANNEL_BRANCH_FORMS, channelBranchPlan, channelBranchSocket, DEFAULT_CHANNEL_BRANCH_ANGLE, DEFAULT_CHANNEL_BRANCH_LENGTH, DEFAULT_CHANNEL_DOVETAIL_GAP, MAX_CHANNEL_BRANCH_ANGLE, MAX_CHANNEL_BRANCH_LENGTH, MAX_CHANNEL_DOVETAIL_GAP, MIN_CHANNEL_BRANCH_ANGLE, MIN_CHANNEL_DOVETAIL_GAP } from "@/lib/uChannelDovetail";
 import { numberLocale, shownNumber, t, type MessageKey } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import {
@@ -455,7 +455,7 @@ type ShapeSpecialNumberKey = "corrugatedThickness" | "corrugatedPitch" | "profil
   | "shapedTop" | "shapedBottom" | "shapedTopRim" | "shapedBottomRim" | "shapedWall" | "shapedSide" | "shapedWidest" | "shapedFullness"
   | "turningKnobDiameter" | "turningKnobLobes" | "turningKnobLength" | "turningKnobHubDiameter" | "turningKnobFlutes" | "turningKnobCollarHeight" | "turningKnobCollarDiameter" | "turningKnobChamfer"
   | "shelfConnectorBoardThickness" | "shelfConnectorClearance" | "shelfConnectorArmLength" | "shelfConnectorGripDepth" | "shelfConnectorWall" | "shelfConnectorBase" | "shelfConnectorBraceSize" | "shelfConnectorScrewHole" | "shelfConnectorScrewHead"
-  | "bellDepth" | "bellClearance" | "channelDovetailGap" | "channelBranchLength"
+  | "bellDepth" | "bellClearance" | "channelDovetailGap" | "channelBranchLength" | "channelBranchAngle"
   | "pipeFittingAngle" | "pipeFittingBendRadius" | "pipeFittingMiddleLength" | "pipeFittingWall" | "pipeFittingClearance" | "pipeFittingEndADiameter" | "pipeFittingEndALength" | "pipeFittingEndACentre" | "pipeFittingEndBDiameter" | "pipeFittingEndBLength" | "pipeFittingEndBCentre" | "pipeFittingEndCDiameter" | "pipeFittingEndCLength" | "pipeFittingEndDDiameter" | "pipeFittingEndDLength"
   | "eggWidth" | "eggHeight" | "eggHole" | "eggWall" | "eggNeck" | "eggPitch" | "eggGap" | "eggBead" | "eggTeeth" | "eggCrackWidth" | "eggCrackDepth"
   | "bearingBore" | "bearingOuterDiameter" | "bearingWidth" | "bearingClearance" | "bearingRidgeDepth"
@@ -464,7 +464,7 @@ type ShapeSpecialNumberKey = "corrugatedThickness" | "corrugatedPitch" | "profil
   | "trapezohedronTopFlat" | "trapezohedronBottomFlat";
 type ShapeSpecialField =
   | { type: "number"; key: ShapeSpecialNumberKey; label: string; defaultValue: number; min: number; max: number; step?: number; unit?: string }
-  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "ratchetDirection" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline" | "arrowStyle" | "eggParts" | "profileBarType" | "corrugatedType" | "gemCut" | "shapedBottomMode" | "turningKnobGrip" | "turningKnobCenter" | "turningKnobHexSize" | "shelfConnectorType" | "shelfConnectorBrace" | "pipeFittingType" | "pipeFittingEndAConnection" | "pipeFittingEndBConnection" | "pipeFittingEndCConnection" | "pipeFittingEndDConnection" | "bellEnd" | "channelDovetail" | "channelBranch"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
+  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "ratchetDirection" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline" | "arrowStyle" | "eggParts" | "profileBarType" | "corrugatedType" | "gemCut" | "shapedBottomMode" | "turningKnobGrip" | "turningKnobCenter" | "turningKnobHexSize" | "shelfConnectorType" | "shelfConnectorBrace" | "pipeFittingType" | "pipeFittingEndAConnection" | "pipeFittingEndBConnection" | "pipeFittingEndCConnection" | "pipeFittingEndDConnection" | "bellEnd" | "channelDovetail" | "channelBranch" | "channelBranchForm" | "channelBranchOpposite"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
   | { type: "text"; key: "text"; label: string; defaultValue: string; maxLength: number };
 
 function clamp(value: number, min: number, max: number) {
@@ -1063,12 +1063,19 @@ export function specialFieldsForShape(
       // The dovetail ends belong to the U channel, and their gap to a socket: shown by what is saved, as no tube starts so.
       ...(customization.bentTubeProfile === "uChannel" ? [
         { type: "select", key: "channelDovetail", label: t("prop.channelDovetail"), defaultValue: "none", options: bellOptions },
-        // The side branch a T piece was saved with, which the library's T piece starts with.
+        // The side branch a T piece was saved with, which the library's T, Y and X pieces start with.
         ...(customization.channelBranch ? [
           { type: "select", key: "channelBranch", label: t("prop.channelBranch"), defaultValue: "tail", options: CHANNEL_BRANCH_ENDS.map((value) => ({ value, label: t(`channelBranch.${value}`) })) },
-          { type: "number", key: "channelBranchLength", label: t("prop.channelBranchLength"), defaultValue: DEFAULT_CHANNEL_BRANCH_LENGTH, min: channelBranchPlan(bentTubeSettings(customization)).minBranchLength, max: MAX_CHANNEL_BRANCH_LENGTH, step: 0.5, unit: "mm" },
+          { type: "select", key: "channelBranchForm", label: t("prop.channelBranchForm"), defaultValue: "tee", options: CHANNEL_BRANCH_FORMS.map((value) => ({ value, label: t(`channelBranch.${value}`) })) },
+          ...(customization.channelBranchForm === "wye" ? [
+            { type: "number", key: "channelBranchAngle", label: t("prop.channelBranchAngle"), defaultValue: DEFAULT_CHANNEL_BRANCH_ANGLE, min: MIN_CHANNEL_BRANCH_ANGLE, max: MAX_CHANNEL_BRANCH_ANGLE, step: 1, unit: "°" },
+          ] satisfies ShapeSpecialField[] : []),
+          ...(customization.channelBranchForm === "cross" ? [
+            { type: "select", key: "channelBranchOpposite", label: t("prop.channelBranchOpposite"), defaultValue: "tail", options: CHANNEL_BRANCH_ENDS.map((value) => ({ value, label: t(`channelBranch.${value}`) })) },
+          ] satisfies ShapeSpecialField[] : []),
+          { type: "number", key: "channelBranchLength", label: t("prop.channelBranchLength"), defaultValue: DEFAULT_CHANNEL_BRANCH_LENGTH, min: channelBranchPlan(bentTubeSettings(customization)).minBranchLength, max: Math.max(MAX_CHANNEL_BRANCH_LENGTH, channelBranchPlan(bentTubeSettings(customization)).minBranchLength), step: 0.5, unit: "mm" },
         ] satisfies ShapeSpecialField[] : []),
-        ...(customization.channelDovetail === "start" || customization.channelDovetail === "both" || customization.channelBranch === "socket" ? [
+        ...(customization.channelDovetail === "start" || customization.channelDovetail === "both" || channelBranchSocket(customization) ? [
           { type: "number", key: "channelDovetailGap", label: t("prop.channelDovetailGap"), defaultValue: DEFAULT_CHANNEL_DOVETAIL_GAP, min: MIN_CHANNEL_DOVETAIL_GAP, max: MAX_CHANNEL_DOVETAIL_GAP, step: 0.01, unit: "mm" },
         ] satisfies ShapeSpecialField[] : []),
       ] satisfies ShapeSpecialField[] : []),

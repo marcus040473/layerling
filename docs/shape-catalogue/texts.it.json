@@ -115,6 +115,14 @@
   "about": "Una derivazione a T per una canalina di cavi o LED, fatta con la canalina a U del tubo curvo.",
   "example": "Un incrocio dove una striscia LED svolta lungo una mensola."
  },
+ "channelWye": {
+  "about": "Una biforcazione a Y per una canalina di cavi o LED, fatta con la canalina a U del tubo curvo.",
+  "example": "Dove un fascio di cavi si divide verso due scrivanie."
+ },
+ "channelCross": {
+  "about": "Un incrocio per canaline di cavi o LED, fatto con la canalina a U del tubo curvo.",
+  "example": "Dove due percorsi di cavi si incrociano su una parete."
+ },
  "pipeFitting": {
   "about": "Gomito, manicotto, raccordo a T o a Y, con estremità femmina o maschio.",
   "example": "Unire due tubi per l'aspirazione della polvere."

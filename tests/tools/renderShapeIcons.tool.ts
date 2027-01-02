@@ -39,7 +39,7 @@ import { createScrewHoleGeometry } from "@/lib/screwHoleGeometry";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
 import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
 import { createThreadGeometry } from "@/lib/threadGeometry";
-import { bentTubeNaturalDimensions, createBentTubeGeometry } from "@/lib/bentTubeGeometry";
+import { bentTubeNaturalDimensions, createBentTubeGeometry, type BentTubeShapeFields } from "@/lib/bentTubeGeometry";
 import { createGearGeometry, wormGearPairPlacement } from "@/lib/gearGeometry";
 import { createHirthGeometry } from "@/lib/hirthGeometry";
 import { createBearingGeometry } from "@/lib/bearingGeometry";
@@ -961,21 +961,27 @@ describe("palette icons", () => {
         build: () => createBentTubeGeometry({ ...fields, ...natural }),
       });
     }
-    {
-      const fields = {
-        bentTubeProfile: "uChannel" as const,
+    for (const [id, own] of [
+      ["channelTee", {}],
+      ["channelWye", { channelBranchForm: "wye", bentTubeSegments: [{ length: 30, bendAngle: 0, bendRadius: 15, roll: 0 }] }],
+      ["channelCross", { channelBranchForm: "cross", channelBranchOpposite: "tail" }],
+    ] as const) {
+      const fields: BentTubeShapeFields = {
+        bentTubeProfile: "uChannel",
         bentTubeSize: 11,
         bentTubeProfileWidth: 20,
         bentTubeWall: 2,
         bentTubeQuality: 48,
         bentTubeSegments: [{ length: 60, bendAngle: 0, bendRadius: 15, roll: 0 }],
-        channelDovetail: "both" as const,
-        channelBranch: "tail" as const,
+        channelDovetail: "both",
+        channelBranch: "tail",
         channelBranchLength: 30,
+        ...own,
+        ...("bentTubeSegments" in own ? { bentTubeSegments: [...own.bentTubeSegments] } : {}),
       };
       const natural = bentTubeNaturalDimensions(fields);
       render({
-        name: "apps/web/public/assets/editor/shape-icons-gray/channelTee.png",
+        name: `apps/web/public/assets/editor/shape-icons-gray/${id}.png`,
         height: natural.height,
         lay: false,
         azimuth: 215,

@@ -2580,6 +2580,14 @@ function validateBellEndDefinition(definition: Record<string, unknown>, label: s
     const length = finiteNumber(definition.channelBranchLength, `${label}.channelBranchLength`);
     if (length < 0 || length > 100_000) throw new Error(`${label}.channelBranchLength is outside the supported range`);
   }
+  // Nor is another form or a second end: a T piece and a plain end then (channelBranchFields).
+  for (const key of ["channelBranchForm", "channelBranchOpposite"]) {
+    if (definition[key] !== undefined && definition[key] !== null && typeof definition[key] !== "string") throw new Error(`${label}.${key} must be a name`);
+  }
+  if (definition.channelBranchAngle !== undefined && definition.channelBranchAngle !== null) {
+    const angle = finiteNumber(definition.channelBranchAngle, `${label}.channelBranchAngle`);
+    if (Math.abs(angle) > 360) throw new Error(`${label}.channelBranchAngle is outside the supported range`);
+  }
 }
 
 function validateShapeDefinition(definition: Record<string, unknown>, label: string) {

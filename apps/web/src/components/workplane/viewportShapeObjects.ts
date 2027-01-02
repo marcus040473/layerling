@@ -741,6 +741,9 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     channelDovetailGap: shape.channelDovetailGap,
     channelBranch: shape.channelBranch,
     channelBranchLength: shape.channelBranchLength,
+    channelBranchForm: shape.channelBranchForm,
+    channelBranchAngle: shape.channelBranchAngle,
+    channelBranchOpposite: shape.channelBranchOpposite,
     bellCut: shape.bellCut,
     keyholeShank: shape.keyholeShank,
     keyholeLip: shape.keyholeLip,
@@ -1810,6 +1813,9 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     channelDovetailGap: shape.channelDovetailGap,
     channelBranch: shape.channelBranch,
     channelBranchLength: shape.channelBranchLength,
+    channelBranchForm: shape.channelBranchForm,
+    channelBranchAngle: shape.channelBranchAngle,
+    channelBranchOpposite: shape.channelBranchOpposite,
     bellCut: shape.bellCut,
     keyholeShank: shape.keyholeShank,
     keyholeLip: shape.keyholeLip,
@@ -4205,6 +4211,9 @@ function bentTubeOptions(shape: WorkplaneShape) {
     channelDovetailGap: shape.channelDovetailGap,
     channelBranch: shape.channelBranch,
     channelBranchLength: shape.channelBranchLength,
+    channelBranchForm: shape.channelBranchForm,
+    channelBranchAngle: shape.channelBranchAngle,
+    channelBranchOpposite: shape.channelBranchOpposite,
     bellCut: shape.bellCut,
   };
 }
@@ -5597,6 +5606,9 @@ export function createShapeObject(
         channelDovetailGap: shape.channelDovetailGap,
         channelBranch: shape.channelBranch,
         channelBranchLength: shape.channelBranchLength,
+        channelBranchForm: shape.channelBranchForm,
+        channelBranchAngle: shape.channelBranchAngle,
+        channelBranchOpposite: shape.channelBranchOpposite,
         bellCut: shape.bellCut,
       })), material, shape);
       break;

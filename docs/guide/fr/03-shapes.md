@@ -102,6 +102,8 @@ Chaque forme, avec tous ses réglages, leurs limites et leur effet, figure aussi
 | {{ui:shape.tube}} | Un tuyau droit creux ou manchon à section ronde, carrée, hexagonale ou octogonale. Saisissez deux des valeurs {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} et {{ui:prop.bentTubeWall}} et la troisième suit. |
 | {{ui:shape.bentTube}} | Un tuyau ou profilé en U composé d'un maximum de douze tronçons droits et coudes pour gaines et passages de câbles. Un profilé en U peut aussi recevoir un {{ui:prop.uChannelLid}}. |
 | {{ui:shape.channelTee}} | Une goulotte en U avec dérivation et extrémités à queue d'aronde qui se clipsent sur d'autres goulottes. {{ui:prop.channelBranch}} sur une goulotte en U droite donne la même pièce. |
+| {{ui:shape.channelWye}} | Une goulotte en U qui se sépare en deux, chaque branche déviée selon {{ui:prop.channelBranchAngle}}, avec des extrémités à queue d'aronde. |
+| {{ui:shape.channelCross}} | Deux goulottes en U qui se croisent à angle droit, avec une queue d'aronde aux quatre extrémités. |
 | {{ui:shape.pipeFitting}} | Coude (15° à 180°), manchon, té, culotte Y (30° à 60°), croix, double culotte Y ou double coude pour extraction, aspiration et adaptateurs de tuyaux. Chaque extrémité peut être femelle ({{ui:pipeFitting.connection.socket}}) ou mâle ({{ui:pipeFitting.connection.spigot}}) à la taille voulue. |
 | {{ui:shape.vase}} | Un récipient avec contour libre, côtes, torsion et motifs de surface pour vases et paniers. Activez {{ui:prop.vaseVaseMode}} pour l'impression en spirale à paroi simple. |
 | {{ui:vase.purposePot}} | Un pot de fleur avec {{ui:prop.vaseDrainHoles}} au fond et, au choix, une {{ui:prop.vaseSaucer}} assortie, un pot intérieur ou un support mural. |

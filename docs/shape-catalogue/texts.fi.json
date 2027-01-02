@@ -115,6 +115,14 @@
   "about": "T-muotoinen haara kaapeli- tai LED-kourulle, tehty taivutetun putken U-kourusta.",
   "example": "Haarautuma, jossa LED-nauha kääntyy hyllyn suuntaan."
  },
+ "channelWye": {
+  "about": "Y-muotoinen haarautuma kaapeli- tai LED-kourulle, tehty taivutetun putken U-kourusta.",
+  "example": "Kohta, jossa kaapelinippu jakautuu kahdelle työpöydälle."
+ },
+ "channelCross": {
+  "about": "Risteys kaapeli- tai LED-kouruille, tehty taivutetun putken U-kourusta.",
+  "example": "Kohta, jossa kaksi kaapelireittiä risteää seinällä."
+ },
  "pipeFitting": {
   "about": "Kulmaliitin, jatkomuhvi, T-haara tai viistohaara, päissä muhvit tai istukat.",
   "example": "Kahden purunpoistoletkun liittäminen."

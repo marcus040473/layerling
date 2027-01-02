@@ -102,6 +102,8 @@ Cada forma com todos os ajustes, seus intervalos e efeitos também está no [cat
 | {{ui:shape.tube}} | Um tubo reto oco ou bucha com perfil redondo, quadrado, sextavado ou octogonal. Informe duas medidas entre {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} e {{ui:prop.bentTubeWall}} e a terceira acompanha. |
 | {{ui:shape.bentTube}} | Um tubo ou canaleta em U montada com até doze trechos retos e curvas para dutos e passagens de cabos. Uma canaleta em U também pode receber uma {{ui:prop.uChannelLid}}. |
 | {{ui:shape.channelTee}} | Uma canaleta em U com derivação e pontas em rabo de andorinha que encaixam em outras canaletas. {{ui:prop.channelBranch}} em uma canaleta em U reta dá a mesma peça. |
+| {{ui:shape.channelWye}} | Uma canaleta em U que se divide em duas, cada ramo desviado conforme {{ui:prop.channelBranchAngle}}, com pontas em rabo de andorinha. |
+| {{ui:shape.channelCross}} | Duas canaletas em U que se cruzam em ângulo reto, com rabo de andorinha nas quatro pontas. |
 | {{ui:shape.pipeFitting}} | Joelho (15° a 180°), luva, T, Y (30° a 60°), cruzeta, Y duplo ou joelho duplo para exaustão, coleta de pó e adaptadores de mangueira, com bolsa ({{ui:pipeFitting.connection.socket}}) ou ponta ({{ui:pipeFitting.connection.spigot}}) em qualquer medida. |
 | {{ui:shape.vase}} | Um recipiente com contorno próprio, nervuras, torção e padrões na superfície para vasos e cestos. Ative {{ui:prop.vaseVaseMode}} para imprimir em espiral de parede única. |
 | {{ui:vase.purposePot}} | Um vaso de planta com {{ui:prop.vaseDrainHoles}} no fundo e opção de {{ui:prop.vaseSaucer}} combinando, vaso interno ou suporte de parede. |

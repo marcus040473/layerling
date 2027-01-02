@@ -102,6 +102,8 @@ Her şekil, tüm ayarları, aralıkları ve etkileriyle [şekil kataloğunda (PD
 | {{ui:shape.tube}} | Yuvarlak, kare, altıgen veya sekizgen kesitli düz içi boş boru ya da manşon. {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} ve {{ui:prop.bentTubeWall}} değerlerinden herhangi ikisini girin, üçüncüsü otomatik hesaplanır. |
 | {{ui:shape.bentTube}} | Kablo ve hava hatları için en fazla on iki düz parça ve dirsekten oluşan boru veya U kanal. U kanal için ayrıca {{ui:prop.uChannelLid}} eklenebilir. |
 | {{ui:shape.channelTee}} | Yan kolu ve diğer kanallara geçen kırlangıç kuyruğu uçları olan bir U kanal. Düz bir U kanalda {{ui:prop.channelBranch}} aynı parçayı verir. |
+| {{ui:shape.channelWye}} | İkiye ayrılan bir U kanal; kolların sapmasını {{ui:prop.channelBranchAngle}} belirler, uçları kırlangıç kuyruğudur. |
+| {{ui:shape.channelCross}} | Dik açıyla kesişen iki U kanal, dört ucunda da kırlangıç kuyruğu vardır. |
 | {{ui:shape.pipeFitting}} | Egzoz, toz toplama ve hortum adaptörleri için dirsek (15°–180°), manşon, T, Y parça (30°–60°), istavroz, çift Y parça veya çift dirsek; her uç herhangi bir çapta yuva ({{ui:pipeFitting.connection.socket}}) veya geçme uç ({{ui:pipeFitting.connection.spigot}}) olabilir. |
 | {{ui:shape.vase}} | Vazolar ve sepetler için özel kontur, kaburga, büküm ve yüzey desenli kap. Tek duvarlı spiral baskı için {{ui:prop.vaseVaseMode}} seçeneğini açın. |
 | {{ui:vase.purposePot}} | Tabanında {{ui:prop.vaseDrainHoles}} bulunan saksı; isteğe bağlı uyumlu {{ui:prop.vaseSaucer}}, iç saksı veya duvar askısı ile. |

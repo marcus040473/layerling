@@ -1162,6 +1162,9 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
         channelDovetailGap: shape.channelDovetailGap,
         channelBranch: shape.channelBranch,
         channelBranchLength: shape.channelBranchLength,
+        channelBranchForm: shape.channelBranchForm,
+        channelBranchAngle: shape.channelBranchAngle,
+        channelBranchOpposite: shape.channelBranchOpposite,
         bellCut: shape.bellCut,
       });
       break;

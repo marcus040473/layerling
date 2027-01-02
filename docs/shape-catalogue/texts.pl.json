@@ -115,6 +115,14 @@
   "about": "Odgałęzienie w kształcie T do korytka na kable lub LED, z korytka U giętej rury.",
   "example": "Rozgałęzienie, w którym taśma LED skręca wzdłuż półki."
  },
+ "channelWye": {
+  "about": "Rozwidlenie w kształcie Y do korytka na kable lub LED, z korytka U giętej rury.",
+  "example": "Miejsce, gdzie wiązka kabli rozdziela się do dwóch biurek."
+ },
+ "channelCross": {
+  "about": "Skrzyżowanie korytek na kable lub LED, z korytka U giętej rury.",
+  "example": "Miejsce, gdzie dwie trasy kabli krzyżują się na ścianie."
+ },
  "pipeFitting": {
   "about": "Kolanko, złączka, trójnik T lub Y z kielichami lub króćcami na końcach.",
   "example": "Łączenie dwóch węży odciągu pyłu."

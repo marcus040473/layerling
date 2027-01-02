@@ -115,6 +115,14 @@
   "about": "Uma derivação em T para uma canaleta de cabos ou LED, feita com a canaleta em U do tubo curvado.",
   "example": "Uma junção onde uma fita de LED vira ao longo de uma prateleira."
  },
+ "channelWye": {
+  "about": "Uma bifurcação em Y para uma canaleta de cabos ou LED, feita com a canaleta em U do tubo curvado.",
+  "example": "Onde um feixe de cabos se divide para duas mesas."
+ },
+ "channelCross": {
+  "about": "Um cruzamento para canaletas de cabos ou LED, feito com a canaleta em U do tubo curvado.",
+  "example": "Onde dois trajetos de cabos se cruzam em uma parede."
+ },
  "pipeFitting": {
   "about": "Cotovelo, luva, tê ou Y, com bocais fêmea ou macho nas pontas.",
   "example": "Unir duas mangueiras de coleta de pó."

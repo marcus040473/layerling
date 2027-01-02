@@ -10,7 +10,7 @@ import { normalizeShaftBoreForm } from "@/lib/shaftBore";
 import { normalizeShellGrid, shellGridMagnetHole } from "@/lib/shellGridLimits";
 import { shelfConnectorPlan } from "@/lib/shelfConnector";
 import { normalizeSkadisPart, skadisBoardHookPlaces, skadisDividerPlan } from "@/lib/skadisGeometry";
-import { channelBranchPlan, channelDovetailPlan } from "@/lib/uChannelDovetail";
+import { channelBranchHasSocket, channelBranchPlan, channelDovetailPlan } from "@/lib/uChannelDovetail";
 import { shapeDepth, shapeSupportsTaper, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -117,9 +117,9 @@ function idleNewSettings(shape: WorkplaneShape, params: Record<string, unknown>)
     const settings = bentTubeSettings(shape);
     const { mode } = channelDovetailPlan(settings);
     // The socket of a side branch carries the gap too.
-    const gap = channelBranchPlan(settings).end === "socket" ? [] : ["channelDovetailGap"];
+    const gap = channelBranchHasSocket(channelBranchPlan(settings)) ? [] : ["channelDovetailGap"];
     if (mode === "none") say(asked(params, ["channelDovetail", ...gap]), "the dovetail ends need bentTubeProfile uChannel without its lid, wide and high enough, and enough straight run at the ends (see channelDovetail)");
-    else if (mode === "end") say(asked(params, gap), "only a socket carries the gap (channelDovetail start or both, or channelBranch socket)");
+    else if (mode === "end") say(asked(params, gap), "only a socket carries the gap (channelDovetail start or both, or channelBranch socket or channelBranchOpposite socket)");
   }
   if (shape.kind === "counterbore" && given(params.screwHoleBridge)) {
     const clamped = mcpLimitNote(params, { screwHoleBridge: normalizeScrewHoleBridge(shape.screwHoleBridge, shape.height, shape.screwHoleHeadDepth, shape.kind) });

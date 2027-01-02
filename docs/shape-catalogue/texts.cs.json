@@ -115,6 +115,14 @@
   "about": "Odbočka ve tvaru T pro kabelový nebo LED kanál, z U profilu ohnuté trubky.",
   "example": "Rozbočení, kde LED pásek odbočuje podél police."
  },
+ "channelWye": {
+  "about": "Rozdvojení ve tvaru Y pro kabelový nebo LED kanál, z U profilu ohnuté trubky.",
+  "example": "Místo, kde se svazek kabelů dělí ke dvěma stolům."
+ },
+ "channelCross": {
+  "about": "Křížení kabelových nebo LED kanálů, z U profilu ohnuté trubky.",
+  "example": "Místo, kde se na stěně kříží dvě kabelové trasy."
+ },
  "pipeFitting": {
   "about": "Koleno, spojka, T-kus nebo Y-odbočka s hrdly nebo nátrubky na koncích.",
   "example": "Spojení dvou hadic odsávání prachu."

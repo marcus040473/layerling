@@ -102,6 +102,8 @@ Elke vorm met alle instellingen, hun bereik en werking staat ook in de [vormenca
 | {{ui:shape.tube}} | Een rechte holle buis of huls met een rond, vierkant, zes- of achthoekig profiel. Vul twee waarden in van {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} en {{ui:prop.bentTubeWall}} en de derde volgt vanzelf. |
 | {{ui:shape.bentTube}} | Een buis of U-goot uit maximaal twaalf rechte stukken en bochten voor leidingen en kabels. Een U-goot kan ook een {{ui:prop.uChannelLid}} krijgen. |
 | {{ui:shape.channelTee}} | Een U-goot met aftakking en zwaluwstaarten die op andere goten klikken. {{ui:prop.channelBranch}} op een rechte U-goot geeft hetzelfde stuk. |
+| {{ui:shape.channelWye}} | Een U-goot die in tweeën splitst, elke tak gedraaid volgens {{ui:prop.channelBranchAngle}}, met zwaluwstaarten. |
+| {{ui:shape.channelCross}} | Twee U-goten die elkaar haaks kruisen, met zwaluwstaarten aan alle vier de kanten. |
 | {{ui:shape.pipeFitting}} | Bocht (15° tot 180°), koppeling, T-stuk, Y-stuk (30° tot 60°), kruisstuk, dubbel Y-stuk of dubbele bocht voor afzuiging en slangadapters, met mof ({{ui:pipeFitting.connection.socket}}) of spie ({{ui:pipeFitting.connection.spigot}}) in elke maat. |
 | {{ui:shape.vase}} | Een vaas of mand met een eigen contour, ribbels, draaiing en oppervlaktestructuur. Zet {{ui:prop.vaseVaseMode}} aan om in een enkele spiraalwand te printen. |
 | {{ui:vase.purposePot}} | Een plantenpot met {{ui:prop.vaseDrainHoles}} in de bodem en naar wens een bijpassende {{ui:prop.vaseSaucer}}, binnenpot of wandhouder. |

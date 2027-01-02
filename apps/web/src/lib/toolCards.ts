@@ -169,6 +169,8 @@ export const TOOL_CARDS: Record<string, ToolCardSource> = {
   "shape-tube": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.tube", from: "table" },
   "shape-bentTube": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.bentTube", from: "table" },
   "shape-channelTee": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.channelTee", from: "table" },
+  "shape-channelWye": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.channelWye", from: "table" },
+  "shape-channelCross": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.channelCross", from: "table" },
   "shape-pipeFitting": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.pipeFitting", from: "table" },
   "shape-vase": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.vase", from: "table" },
   "shape-planter": { chapter: "03", section: "all-shapes-at-a-glance", key: "vase.purposePot", from: "table" },

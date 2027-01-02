@@ -115,6 +115,14 @@
   "about": "Odcep v obliki črke T za kabelski ali LED kanal, narejen iz U-kanala ukrivljene cevi.",
   "example": "Razcep, kjer LED trak zavije ob polici."
  },
+ "channelWye": {
+  "about": "Razcep v obliki črke Y za kabelski ali LED kanal, narejen iz U-kanala ukrivljene cevi.",
+  "example": "Kjer se snop kablov razdeli k dvema mizama."
+ },
+ "channelCross": {
+  "about": "Križišče za kabelske ali LED kanale, narejeno iz U-kanala ukrivljene cevi.",
+  "example": "Kjer se na steni križata dve kabelski poti."
+ },
  "pipeFitting": {
   "about": "Koleno, spojka, T-kos ali Y-odcep z objemkami ali nastavki na koncih.",
   "example": "Spajanje dveh cevi za odsesavanje prahu."
