@@ -319,7 +319,7 @@ A(z) {{ui:workspace.zoomSpeed}} egy csúszka lassútól gyorsig: milyen gyorsan 
 
 A(z) {{ui:workspace.startView}} azt a szöget adja meg, amelyben egy új terv megnyílik, és amelyhez a(z) {{ui:camera.home}} visszatér. Forgasd és nagyítsd a nézetet, ahogy tetszik, majd kattints a(z) {{ui:workspace.startViewUseCurrent}} gombra; a(z) {{ui:workspace.startViewStandard}} visszahozza a szokásos elölről-jobbról nézetet. Ebben a böngészőben minden tervre érvényes. Egy újra megnyitott terv továbbra is úgy nyílik meg, ahogy otthagytad.
 
-A(z) {{ui:workspace.overhangAngle}} az a szög, amelytől egy lap túlnyúlásnak számít, ha a láthatósági menüben bekapcsolod a túlnyúlások megjelenítését: az ilyen lapok piros-fehér sraffozást kapnak. A 30° óvatos, a 70° jó nyomtatási hűtéssel számol; a 45° a szokásos kiindulás. Amíg látszanak, a nézet alatti sor megadja a legmeredekebb túlnyúlást, és hogy hány cm² igényel támaszt.
+A(z) {{ui:workspace.overhangAngle|45}} az a szög, amelytől egy lap túlnyúlásnak számít, ha a láthatósági menüben bekapcsolod a túlnyúlások megjelenítését: az ilyen lapok piros-fehér sraffozást kapnak. A 30° óvatos, a 70° jó nyomtatási hűtéssel számol; a 45° a szokásos kiindulás. Amíg látszanak, a nézet alatti sor megadja a legmeredekebb túlnyúlást, és hogy hány cm² igényel támaszt.
 
 A(z) {{ui:workspace.booleanTriangleLimit}} korlátozza, hány háromszöge lehet egy importált hálónak, amikor vágod, egyesíted vagy metszed, mert ez a böngésződben számolódik. A korlát fölötti háló nem kerül feldolgozásra; előbb egyszerűsítsd a hálót, vagy emeld a korlátot, ha a számítógéped bírja. Egy magasabb korlát néhány másodpercre lefagyaszthatja a szerkesztőt.
 

@@ -318,7 +318,7 @@ Skitsevisningen har sine egne farver: {{ui:workspace.sketchBackground}} for vind
 
 {{ui:workspace.startView}} bestemmer den vinkel, et nyt design åbner i, og som {{ui:camera.home}} vender tilbage til. Drej og zoom visningen, som du kan lide den, og klik så {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} giver den sædvanlige visning forfra til højre igen. Det gælder alle designs i denne browser. Et design, du åbner igen, åbner stadig, som du forlod det.
 
-{{ui:workspace.overhangAngle}} er den vinkel, hvorfra en flade tæller som et overhæng, når du slår **Vis overhæng** til i menuen ved siden af øjet: de flader skraveres rødt og hvidt. 30° er det forsigtige valg, 70° regnes på god køling af printet; 45° er det sædvanlige startpunkt. Så længe de vises, siger en linje under visningen det stejleste overhæng og hvor mange cm² der skal have støtte.
+{{ui:workspace.overhangAngle|45}} er den vinkel, hvorfra en flade tæller som et overhæng, når du slår **Vis overhæng** til i menuen ved siden af øjet: de flader skraveres rødt og hvidt. 30° er det forsigtige valg, 70° regnes på god køling af printet; 45° er det sædvanlige startpunkt. Så længe de vises, siger en linje under visningen det stejleste overhæng og hvor mange cm² der skal have støtte.
 
 {{ui:workspace.booleanTriangleLimit}} sætter en grænse for, hvor mange trekanter et importeret mesh må have, når du skærer det, samler det eller tager et snit i det, fordi det beregnes i din browser. Et mesh over grænsen behandles ikke; forenkler meshet først, eller hæv grænsen, hvis din computer kan klare det. En højere grænse kan få editoren til at hænge i nogle få sekunder.
 

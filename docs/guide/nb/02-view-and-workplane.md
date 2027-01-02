@@ -319,7 +319,7 @@ Skissevisningen har sine egne farger: {{ui:workspace.sketchBackground}} for vind
 
 {{ui:workspace.startView}} bestemmer vinkelen et nytt design åpner i, og som {{ui:camera.home}} går tilbake til. Drei og zoom visningen slik du liker den, og klikk deretter på {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} henter tilbake den vanlige visningen forfra til høyre. Det gjelder for alle design i denne nettleseren. Et design du åpner på nytt, åpner fortsatt slik du forlot det.
 
-{{ui:workspace.overhangAngle}} er vinkelen der en flate regnes som et overheng når du slår på «Vis overheng» i visningsmenyen: disse flatene skraveres rødt og hvitt. 30° er forsiktig, 70° regner med god kjøling av utskriften; 45° er det vanlige utgangspunktet. Mens de vises, forteller en linje under visningen hva det bratteste overhenget er, og hvor mange cm² som trenger støtte.
+{{ui:workspace.overhangAngle|45}} er vinkelen der en flate regnes som et overheng når du slår på «Vis overheng» i visningsmenyen: disse flatene skraveres rødt og hvitt. 30° er forsiktig, 70° regner med god kjøling av utskriften; 45° er det vanlige utgangspunktet. Mens de vises, forteller en linje under visningen hva det bratteste overhenget er, og hvor mange cm² som trenger støtte.
 
 {{ui:workspace.booleanTriangleLimit}} begrenser hvor mange trekanter et importert nett kan ha når du skjærer i det, slår det sammen eller tar skjæringen av det, fordi dette beregnes i nettleseren din. Et nett over grensen blir ikke behandlet; forenkle nettet først, eller øk grensen hvis datamaskinen din tåler det. En høyere grense kan få redigeringsvisningen til å fryse i noen sekunder.
 

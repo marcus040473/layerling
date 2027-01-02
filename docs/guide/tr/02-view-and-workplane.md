@@ -319,7 +319,7 @@ Altındaki {{ui:workspace.holeOpacity}}, deliklerin yüzde 10 ile 90 arasında n
 
 {{ui:workspace.startView}}, yeni bir tasarımın açılacağı ve {{ui:camera.home}} ile geri dönülecek açıyı belirler. Görünümü istediğiniz gibi döndürüp yakınlaştırın, ardından {{ui:workspace.startViewUseCurrent}} düğmesine tıklayın; {{ui:workspace.startViewStandard}} ön sağdan bakan standart görünümü geri getirir. Bu ayar bu tarayıcıdaki her tasarım için geçerlidir. Daha önce açtığınız bir tasarım ise yine bıraktığınız şekilde açılır.
 
-{{ui:workspace.overhangAngle}}, görünürlük menüsünden Sarkmaları göster seçeneğini açtığınızda bir yüzeyin sarkma sayılacağı açıdır: bu yüzeyler kırmızı ve beyaz çizgilerle taranır. 30° temkinli bir değerdir, 70° baskıda iyi soğutmaya güvenir; 45° ise yaygın başlangıç değeridir. Sarkmalar gösterilirken görünümün altındaki bir satır en dik sarkmayı ve kaç cm² alanın destek gerektirdiğini yazar.
+{{ui:workspace.overhangAngle|45}}, görünürlük menüsünden Sarkmaları göster seçeneğini açtığınızda bir yüzeyin sarkma sayılacağı açıdır: bu yüzeyler kırmızı ve beyaz çizgilerle taranır. 30° temkinli bir değerdir, 70° baskıda iyi soğutmaya güvenir; 45° ise yaygın başlangıç değeridir. Sarkmalar gösterilirken görünümün altındaki bir satır en dik sarkmayı ve kaç cm² alanın destek gerektirdiğini yazar.
 
 {{ui:workspace.booleanTriangleLimit}}, içe aktarılan bir ağda kesme, birleştirme veya kesiştirme yaparken ağın en fazla kaç üçgene sahip olabileceğini sınırlar; çünkü bu hesaplama tarayıcınızda yapılır. Sınırın üzerindeki bir ağ işlenmez; önce ağı sadeleştirin veya bilgisayarınız kaldırabiliyorsa sınırı yükseltin. Daha yüksek bir sınır, düzenleyiciyi birkaç saniyeliğine dondurabilir.
 

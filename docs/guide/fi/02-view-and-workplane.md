@@ -319,7 +319,7 @@ Sen alla oleva {{ui:workspace.holeOpacity}} määrittää, kuinka peittävinä r
 
 {{ui:workspace.startView}} määrittää kulman, jossa uusi suunnitelma avautuu ja johon {{ui:camera.home}} palaa. Käännä ja zoomaa näkymä haluamaksesi ja napsauta sitten {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} palauttaa tavanomaisen näkymän edestä oikealta. Se koskee kaikkia suunnitelmia tässä selaimessa. Aiemmin avaamasi suunnitelma avautuu edelleen sellaisena kuin sen jätit.
 
-{{ui:workspace.overhangAngle}} on kulma, josta alkaen pinta lasketaan ylitykseksi, kun kytket näkyvyysvalikosta päälle vaihtoehdon ”Näytä ylitykset”: kyseiset pinnat raidoitetaan punavalkoisiksi. 30° on varovainen, 70° luottaa tulosteen hyvään jäähdytykseen; 45° on tavanomainen alkuarvo. Kun ne ovat näkyvissä, näkymän alla oleva rivi kertoo jyrkimmän ylityksen ja kuinka monta cm² tarvitsee tukia.
+{{ui:workspace.overhangAngle|45}} on kulma, josta alkaen pinta lasketaan ylitykseksi, kun kytket näkyvyysvalikosta päälle vaihtoehdon ”Näytä ylitykset”: kyseiset pinnat raidoitetaan punavalkoisiksi. 30° on varovainen, 70° luottaa tulosteen hyvään jäähdytykseen; 45° on tavanomainen alkuarvo. Kun ne ovat näkyvissä, näkymän alla oleva rivi kertoo jyrkimmän ylityksen ja kuinka monta cm² tarvitsee tukia.
 
 {{ui:workspace.booleanTriangleLimit}} rajoittaa, kuinka monta kolmiota tuodussa verkossa saa olla, kun leikkaat, yhdistät tai otat siitä leikkauksen, koska tämä lasketaan selaimessasi. Rajan ylittävää verkkoa ei käsitellä; yksinkertaista verkko ensin tai nosta rajaa, jos tietokoneesi jaksaa sen. Korkeampi raja voi pysäyttää muokkaimen muutamaksi sekunniksi.
 

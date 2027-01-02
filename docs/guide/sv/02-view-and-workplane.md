@@ -319,7 +319,7 @@ Skissläget har sina egna färger: {{ui:workspace.sketchBackground}} för områd
 
 {{ui:workspace.startView}} ställer in vinkeln som en ny design öppnas i och som {{ui:camera.home}} går tillbaka till. Vrid och zooma vyn som du vill ha den och klicka på {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} återställer den vanliga vyn snett framifrån höger. Det gäller för varje design i den här webbläsaren. En design som du öppnar igen öppnas ändå som du lämnade den.
 
-{{ui:workspace.overhangAngle}} anger från vilken vinkel en yta räknas som överhäng när du slår på Visa överhäng i visningsmenyn: dessa ytor skraffas i rött och vitt. 30° är försiktigt, 70° räknar med stark utskriftskylning; 45° är vanligt startvärde. Medan de visas berättar en rad under vyn vad som är det brantaste överhänget och hur många cm² som behöver stöd.
+{{ui:workspace.overhangAngle|45}} anger från vilken vinkel en yta räknas som överhäng när du slår på Visa överhäng i visningsmenyn: dessa ytor skraffas i rött och vitt. 30° är försiktigt, 70° räknar med stark utskriftskylning; 45° är vanligt startvärde. Medan de visas berättar en rad under vyn vad som är det brantaste överhänget och hur många cm² som behöver stöd.
 
 {{ui:workspace.booleanTriangleLimit}} begränsar hur många trianglar ett importerat nät får ha när du skär, slår ihop eller tar snitt med det, eftersom allt beräknas i webbläsaren. Ett nät över gränsen bearbetas inte; förenkla nätet först eller höj gränsen om datorn orkar. En högre gräns kan frysa redigeraren i några sekunder.
 

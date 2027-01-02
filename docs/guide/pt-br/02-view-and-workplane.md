@@ -319,7 +319,7 @@ A vista de esboço tem suas próprias cores: {{ui:workspace.sketchBackground}} p
 
 {{ui:workspace.startView}} define o ângulo em que um novo projeto abre e ao qual {{ui:camera.home}} retorna. Gire e dê zoom na vista do jeito que preferir, depois clique em {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} traz de volta a vista comum pela frente à direita. Vale para todo projeto neste navegador. Um projeto que você reabre continua abrindo do jeito que você o deixou.
 
-{{ui:workspace.overhangAngle}} é o ângulo a partir do qual uma face conta como saliência quando você liga Mostrar saliências no menu de visibilidade: essas faces ficam hachuradas em vermelho e branco. 30° é cuidadoso, 70° conta com boa refrigeração da peça; 45° é o padrão inicial. Enquanto são exibidas, uma linha sob a vista informa a saliência mais íngreme e quantos cm² precisam de suportes.
+{{ui:workspace.overhangAngle|45}} é o ângulo a partir do qual uma face conta como saliência quando você liga Mostrar saliências no menu de visibilidade: essas faces ficam hachuradas em vermelho e branco. 30° é cuidadoso, 70° conta com boa refrigeração da peça; 45° é o padrão inicial. Enquanto são exibidas, uma linha sob a vista informa a saliência mais íngreme e quantos cm² precisam de suportes.
 
 {{ui:workspace.booleanTriangleLimit}} limita quantos triângulos uma malha importada pode ter ao cortar, unir ou intersectar, porque isso é calculado no seu navegador. Uma malha acima do limite não é processada; simplifique a malha primeiro, ou aumente o limite se o seu computador aguentar. Um limite maior pode travar o editor por alguns segundos.
 

@@ -319,7 +319,7 @@ Vederea schiței are culorile ei proprii: {{ui:workspace.sketchBackground}} pent
 
 {{ui:workspace.startView}} stabilește unghiul în care se deschide un proiect nou și la care revine {{ui:camera.home}}. Rotește și mărește vederea cum îți place, apoi fă clic pe {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} readuce vederea obișnuită din față-dreapta. Este valabilă pentru toate proiectele din acest browser. Un proiect pe care îl redeschizi se deschide în continuare așa cum l-ai lăsat.
 
-{{ui:workspace.overhangAngle}} este unghiul de la care o față contează ca surplomb când activezi Arată surplombul în meniul de vizibilitate: acele fețe sunt hașurate în roșu și alb. 30° este prudent, 70° se bazează pe o răcire bună a printării; 45° este începutul obișnuit. Cât timp sunt afișate, o linie de sub vedere spune cel mai abrupt surplomb și câți cm² au nevoie de suporturi.
+{{ui:workspace.overhangAngle|45}} este unghiul de la care o față contează ca surplomb când activezi Arată surplombul în meniul de vizibilitate: acele fețe sunt hașurate în roșu și alb. 30° este prudent, 70° se bazează pe o răcire bună a printării; 45° este începutul obișnuit. Cât timp sunt afișate, o linie de sub vedere spune cel mai abrupt surplomb și câți cm² au nevoie de suporturi.
 
 {{ui:workspace.booleanTriangleLimit}} limitează câte triunghiuri poate avea o plasă importată când o decupezi, o reunești sau o intersectezi, pentru că aceasta se calculează în browserul tău. O plasă peste limită nu este procesată; simplific-o mai întâi sau mărește limita dacă o suportă calculatorul tău. O limită mai mare poate bloca editorul câteva secunde.
 

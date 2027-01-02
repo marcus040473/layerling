@@ -319,7 +319,7 @@ De schetsweergave heeft eigen kleuren: {{ui:workspace.sketchBackground}} voor he
 
 {{ui:workspace.startView}} bepaalt de hoek waarin een nieuw ontwerp opent en waarnaar {{ui:camera.home}} teruggaat. Draai en zoom de weergave zoals je hem graag hebt en klik dan op {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} brengt het gewone aanzicht van rechtsvoor terug. Het geldt voor elk ontwerp in deze browser. Een ontwerp dat je opnieuw opent, opent nog steeds zoals je het achterliet.
 
-{{ui:workspace.overhangAngle}} is de hoek vanaf welke een vlak als overhang telt als je Overhangen tonen in het zichtbaarheidsmenu aanzet: die vlakken worden rood-wit gearceerd. 30° is voorzichtig, 70° rekent op goede koeling van de print; 45° is het gebruikelijke begin. Zolang ze getoond worden, zegt een regel onder de weergave wat de steilste overhang is en hoeveel cm² steun nodig heeft.
+{{ui:workspace.overhangAngle|45}} is de hoek vanaf welke een vlak als overhang telt als je Overhangen tonen in het zichtbaarheidsmenu aanzet: die vlakken worden rood-wit gearceerd. 30° is voorzichtig, 70° rekent op goede koeling van de print; 45° is het gebruikelijke begin. Zolang ze getoond worden, zegt een regel onder de weergave wat de steilste overhang is en hoeveel cm² steun nodig heeft.
 
 {{ui:workspace.booleanTriangleLimit}} beperkt hoeveel driehoeken een geïmporteerde mesh mag hebben als je hem snijdt, samenvoegt of doorsnijdt, omdat dat in je browser berekend wordt. Een mesh boven de grens wordt niet verwerkt; vereenvoudig de mesh eerst, of verhoog de grens als je computer het aankan. Een hogere grens kan de editor een paar seconden laten vastlopen.
 
