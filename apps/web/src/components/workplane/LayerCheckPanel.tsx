@@ -452,7 +452,7 @@ export function LayerCheckPanel({
               <div className="layer-view-readout" aria-live="polite">
                 <strong>{t("layerCheck.view.layer", { number: view.layer, count })}</strong>
                 <span>{layerInfo ? length(layerInfo.top) : ""}</span>
-                <span>{layerInfo ? t("layerCheck.view.info", { islands: layerInfo.islands, area: formatPrintCheckArea(layerInfo.areaMm2) }) : ""}</span>
+                <span>{layerInfo ? t("layerCheck.view.info", { islands: layerInfo.islands, area: formatPrintCheckArea(layerInfo.areaMm2, workspace) }) : ""}</span>
                 {active ? <span className={`layer-view-active ${active.level}`}>{findingKindName(active)}</span> : null}
               </div>
               <LayerSlider

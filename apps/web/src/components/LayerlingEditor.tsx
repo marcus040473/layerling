@@ -9,7 +9,8 @@ import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { UnsavedDesignBanner, type UnsavedDesign } from "@/components/UnsavedDesignBanner";
 import { type GroupHoleChange, withHoleDiameters } from "@/lib/groupHoles";
 import { watchAutoTitles } from "@/lib/autoButtonTitles";
-import { currentSketchDraftWrite, deferSketchDraftDeletion, deleteSketchDraft, hasUnstoredSketchDrafts, loadSketchDraft, saveSketchDraft, sketchHasWork, type SketchDraft } from "@/lib/sketchDraftStore";
+import { currentSketchDraftWrite, deferSketchDraftDeletion, deleteSketchDraft, hasUnstoredSketchDrafts, loadSketchDraft, onSketchDraftUnstoredChange, saveSketchDraft, sketchHasWork, type SketchDraft } from "@/lib/sketchDraftStore";
+import { SCALE_MIN_SIZE_MM } from "@/lib/scaleByPercent";
 import { normalizeNarrowStart, normalizeSlopeCurve, normalizeSlopeFrom, normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope } from "@/lib/slopeAlong";
 import { AlertTriangle, LoaderCircle, X } from "lucide-react";
 import { bodyLocked, clearShapeLock, firstInnerShapeLocked, groupHeld, holdsShapeLock, patchFitsShapeLock, shapeLockBroken, shouldLockSelectionShape } from "@/lib/shapeLock";
@@ -43,7 +44,9 @@ import { normalizeLoftMiddles, type LoftMeasures } from "@/lib/loftGeometry";
 import { loneMeasured, measuredOf } from "@/lib/hiddenSelection";
 import { eggHasOpenWall, validateEggOpenWallMcpParams } from "@/lib/eggPlan";
 import { hingePartScope, hingeWorldParts } from "@/lib/hingeParts";
-import { copyViaSelectionField, decodeClipboardPayload, encodeClipboardPayload, LOCAL_CLIPBOARD_LIMIT, newestClipboard, type ClipboardPayload } from "@/lib/clipboardPayload";
+import { clipboardTextCouldBeNewer, copyViaSelectionField, decodeClipboardPayload, encodeClipboardPayload, exceedsClipboardTextLimit, LOCAL_CLIPBOARD_LIMIT, newestClipboard, nextClipboardCopiedAt, SYSTEM_CLIPBOARD_PREFIX, type ClipboardPayload } from "@/lib/clipboardPayload";
+import { CLIPBOARD_META_STORAGE_KEY, defaultLargeClipboard } from "@/lib/clipboardStore";
+import { defaultSystemClipboard } from "@/lib/clipboardSystem";
 import { bentTubeNaturalDimensions, bentTubeParameterPatch, bentTubeSettings, normalizedBentTubeFields } from "@/lib/bentTubeGeometry";
 import { GRIDFINITY_LABEL_OUTSIDE_KEYS, GRIDFINITY_SWALLOWTAIL_KEY_THICKNESS, MIN_GRIDFINITY_STRIP, gridfinityHasLabelText, gridfinityOutlineFit, gridfinityOutlineFromLoops, gridfinityOutlineToPlate, gridfinityPlan, gridfinityPlateFlat, gridfinityPlatePieceClips, gridfinityPlateSplitsWithClips, gridfinityPlateSplitsWithPuzzle, gridfinityPlatePieceKeys, gridfinityPaddingStripShapes, gridfinityPlatePieces, gridfinityPlateSplit, gridfinityPaddingStrips, gridfinityPlateToWorld, gridfinitySceneWithKeys, gridfinitySceneWithLabels, gridfinitySwapLabels, gridfinityLabelOutsideSlot, gridfinityLabelOutsideSet, gridfinitySceneWithPieces, gridfinitySwallowtailKeyCount, gridfinitySwallowtailKeyProfile, gridfinitySwallowtailKeys, GRIDFINITY_CLIP_LENGTH, MAX_GRIDFINITY_CLIP_COUNT, gridfinityClipCount, gridfinityClipProfile, gridfinityClips, gridfinitySceneWithClips } from "@/lib/gridfinityGeometry";
 import { gridfinityLabelLayout, gridfinityLabelSlot, gridfinityLabelWithText, gridfinityLabelsToFollow, gridfinityLabelsTooLow, gridfinityWallLabelsTooLow, gridfinitySceneWithLabelsFollowed, gridfinitySwapLabelPlateSizes, gridfinitySwapLabelPlates, gridfinitySwapLabelShapes } from "@/lib/gridfinitySwapLabelShapes";
@@ -57,7 +60,7 @@ import { DEFAULT_THREAD_PROFILE, defaultThreadHeadHeight, normalizeThreadHeadHei
 import { cableTagWallParts, holdsCutCable, isCutCableTag, offsetThroughOutlines } from "@/lib/outlineOffset";
 import { denseBodyMessage, MeshTooDenseError } from "@/lib/meshTooDense";
 import { curvedTextCentredOn, curvedTextCircleCentre, curvedTextPatch, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_SPACING, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_SPACING, textPathAsDrawn, textPathMiddle } from "@/lib/textGeometry";
-import { textPathFromParams, textPathFromSketch, textPathSketch } from "@/lib/textPath";
+import { MIN_TEXT_PATH_LENGTH, textPathFromParams, textPathFromSketch, textPathSketch } from "@/lib/textPath";
 import { isTextEdgeSide, normalizeTextEdge } from "@/lib/textEdge";
 import { tagBackArgument } from "@/lib/tagBack";
 import { DEFAULT_TEXT_LAYERS, layerTextKeyringArgument, placedKeyring, layerTextLayersError, normalizeTextLayers, resolveLayerTextKeyrings, tagFlushArgument, type NameTagKeyring, type TextLayer } from "@/lib/textLayers";
@@ -360,6 +363,7 @@ import {
   historyForClosedOpenGroups,
   openGroupPartsTriangleCount,
   openGroupWorkKey,
+  partsUntouchedForSave,
   shapeTriangleCount,
   withGroupLinksOnPart,
   type ClosedOpenGroupOutcome,
@@ -1167,7 +1171,6 @@ type BooleanAutomationResult = {
 const SHARED_CLIPBOARD_STORAGE_KEY = "layerling.clipboard";
 /** The hidden nodes with the scene as text (data-codex-state, data-codex-summary): while developing only. */
 const DEBUG_STATE_NODES = process.env.NODE_ENV !== "production";
-const SYSTEM_CLIPBOARD_PREFIX = "LAYERLING/1\n";
 /** How long Ctrl+V waits for the browser's paste event before pasting as the Paste button does (#1548), in ms. */
 const PASTE_EVENT_WAIT_MS = 250;
 /** How long the AI bridge waits for a resized sketch body to be built again before the next command (Discussion #2591). */
@@ -1208,9 +1211,12 @@ const MIN_EDGE_MODIFIER_AMOUNT = 0.001;
 const LARGEST_EDGE_AMOUNT_TIMEOUT_MS = 90_000;
 
 
-function parseClipboardShapes(serialized: string): ClipboardPayload<WorkplaneShape> | null {
+function parseClipboardShapes(serialized: string, minCopiedAt = 0): ClipboardPayload<WorkplaneShape> | null {
+  if (!clipboardTextCouldBeNewer(serialized, minCopiedAt)) return null;
   const payload = decodeClipboardPayload(serialized);
   if (!payload) return null;
+  if (minCopiedAt > 0 && payload.copiedAt <= minCopiedAt) return null;
+  if (payload.tooLarge) return { copiedAt: payload.copiedAt, shapes: [], tooLarge: true };
   registerClipboardFonts(payload.fonts);
   const shapes = payload.shapes.flatMap((entry) => {
     const shape = clipboardShape(entry);
@@ -1225,7 +1231,7 @@ function parseClipboardShapes(serialized: string): ClipboardPayload<WorkplaneSha
  */
 let pageClipboard: ClipboardPayload<WorkplaneShape> | null = null;
 
-function readSharedClipboard(): ClipboardPayload<WorkplaneShape> | null {
+function readLocalStorageClipboard(minCopiedAt = 0): ClipboardPayload<WorkplaneShape> | null {
   if (typeof window === "undefined") {
     return null;
   }
@@ -1233,23 +1239,47 @@ function readSharedClipboard(): ClipboardPayload<WorkplaneShape> | null {
     const stored = window.localStorage.getItem(SHARED_CLIPBOARD_STORAGE_KEY);
     if (!stored) return null;
     // A large copy from an older layerling may still sit here and crowd out
-    // the project list; the tab and the system clipboard carry large copies.
+    // the project list; the tab, IndexedDB and the system clipboard carry large copies.
     if (stored.length > LOCAL_CLIPBOARD_LIMIT) {
       window.localStorage.removeItem(SHARED_CLIPBOARD_STORAGE_KEY);
       return null;
     }
-    return parseClipboardShapes(stored);
+    return parseClipboardShapes(stored, minCopiedAt);
   } catch {
     return null;
   }
 }
 
-async function readSystemClipboard(): Promise<ClipboardPayload<WorkplaneShape> | null> {
+async function readSharedClipboard(minCopiedAt = 0, knownShapes?: readonly WorkplaneShape[]): Promise<ClipboardPayload<WorkplaneShape> | null> {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  const local = readLocalStorageClipboard(minCopiedAt);
+  const afterLocal = Math.max(minCopiedAt, local?.copiedAt ?? 0);
+  const large = await defaultLargeClipboard.readIfNewer(afterLocal, knownShapes);
+  let largeValidated: ClipboardPayload<WorkplaneShape> | null = null;
+  if (large) {
+    registerClipboardFonts(large.fonts);
+    const shapes = large.shapes.flatMap((entry) => {
+      const shape = clipboardShape(entry);
+      return shape ? [shape] : [];
+    });
+    if (shapes.length > 0) largeValidated = { copiedAt: large.copiedAt, shapes };
+  }
+  return newestClipboard([local, largeValidated]);
+}
+
+async function readSystemClipboard(minCopiedAt = 0): Promise<ClipboardPayload<WorkplaneShape> | null> {
+  if (defaultSystemClipboard.canSkipSystemClipboardRead(minCopiedAt)) {
+    return null;
+  }
   if (typeof navigator === "undefined" || !navigator.clipboard?.readText) {
     return null;
   }
   try {
-    return systemClipboardShapes(await navigator.clipboard.readText());
+    const parsed = systemClipboardShapes(await navigator.clipboard.readText(), minCopiedAt);
+    defaultSystemClipboard.markSystemClipboardChecked(minCopiedAt, Boolean(parsed));
+    return parsed;
   } catch {
     return null;
   }
@@ -1259,10 +1289,15 @@ async function readSystemClipboard(): Promise<ClipboardPayload<WorkplaneShape> |
  * The shapes in a text from the system clipboard, when layerling put it there. Windows hands the line break after the
  * prefix back as \r\n (#1548), which the prefix alone did not match.
  */
-function systemClipboardShapes(value: string): ClipboardPayload<WorkplaneShape> | null {
+function systemClipboardShapes(value: string, minCopiedAt = 0): ClipboardPayload<WorkplaneShape> | null {
   const text = value.replace(/^(LAYERLING\/1)\r\n/, "$1\n");
-  if (!text.startsWith(SYSTEM_CLIPBOARD_PREFIX)) return null;
-  return parseClipboardShapes(text.slice(SYSTEM_CLIPBOARD_PREFIX.length));
+  if (!text.startsWith(SYSTEM_CLIPBOARD_PREFIX)) {
+    if (value) defaultSystemClipboard.markSystemClipboardChecked(minCopiedAt, false);
+    return null;
+  }
+  const parsed = parseClipboardShapes(text.slice(SYSTEM_CLIPBOARD_PREFIX.length), minCopiedAt);
+  defaultSystemClipboard.markSystemClipboardChecked(minCopiedAt, Boolean(parsed));
+  return parsed;
 }
 
 function copyTextWithSelectionFallback(value: string) {
@@ -1280,10 +1315,13 @@ function copyTextWithSelectionFallback(value: string) {
   textarea.style.opacity = "0";
   document.body.appendChild(textarea);
   textarea.select();
+  defaultSystemClipboard.setRunningSelectionFallback(true);
   try {
     document.execCommand("copy");
   } catch {
     // The modern Clipboard API below may still succeed.
+  } finally {
+    defaultSystemClipboard.setRunningSelectionFallback(false);
   }
   textarea.remove();
   previousFocus?.focus({ preventScroll: true });
@@ -1294,29 +1332,45 @@ function writeSharedClipboard(shapes: WorkplaneShape[], copiedAt: number) {
     return;
   }
   pageClipboard = { copiedAt, shapes };
-  let serialized: string;
-  try {
-    const fonts = clipboardFonts(shapes);
-    serialized = encodeClipboardPayload(serializeShapesForSync(shapes), copiedAt, fonts.length ? JSON.stringify(fonts) : undefined);
-  } catch {
-    // A copy past what one text can hold (a mesh of millions of triangles: "Invalid string length") stays in the tab
-    // alone, as a copy too large for the other places does; it must not break Copy or Cut, and an older copy left in
-    // local storage must not be pasted in another tab instead.
+  const fonts = clipboardFonts(shapes);
+  const persistLarge = () => {
+    // Too large for local storage or synchronous JSON text: keep immutable meshes shared in-tab, persist
+    // compact shapes + deduplicated binary Float32/Float64 mesh buffers to IndexedDB asynchronously for
+    // other tabs and reloads, and write the system-clipboard text asynchronously via ClipboardItem (up to
+    // SYSTEM_CLIPBOARD_LIMIT, or a tiny tombstone marker above it) without blocking the main thread.
     try {
       window.localStorage.removeItem(SHARED_CLIPBOARD_STORAGE_KEY);
     } catch {
       // storage unavailable
     }
+    void defaultLargeClipboard.scheduleWrite(shapes, copiedAt, fonts.length ? fonts : undefined);
+    void defaultSystemClipboard.writeLargeCopy(shapes, copiedAt, {
+      fonts: fonts.length ? fonts : undefined,
+      writeSelectionFallback: copyTextWithSelectionFallback,
+    });
+  };
+  if (exceedsClipboardTextLimit(shapes, LOCAL_CLIPBOARD_LIMIT)) {
+    persistLarge();
     return;
   }
+  let serialized: string;
   try {
-    if (serialized.length > LOCAL_CLIPBOARD_LIMIT) {
-      // Too large for the small local storage: an older copy must not stay
-      // behind there either, or another tab would paste that instead.
-      window.localStorage.removeItem(SHARED_CLIPBOARD_STORAGE_KEY);
-    } else {
-      window.localStorage.setItem(SHARED_CLIPBOARD_STORAGE_KEY, serialized);
-    }
+    serialized = encodeClipboardPayload(serializeShapesForSync(shapes), copiedAt, fonts.length ? JSON.stringify(fonts) : undefined);
+  } catch {
+    // A copy past what one text can hold (e.g. a mesh of millions of triangles: "Invalid string length")
+    // falls back to the binary IndexedDB clipboard instead of breaking Copy or Cut.
+    persistLarge();
+    return;
+  }
+  if (serialized.length > LOCAL_CLIPBOARD_LIMIT) {
+    // Actual serialised text still exceeded local storage: route through the non-blocking large path.
+    persistLarge();
+    return;
+  }
+  defaultSystemClipboard.onSmallCopy(copiedAt);
+  void defaultLargeClipboard.clearForSmallCopy(copiedAt);
+  try {
+    window.localStorage.setItem(SHARED_CLIPBOARD_STORAGE_KEY, serialized);
   } catch {
     try {
       window.localStorage.removeItem(SHARED_CLIPBOARD_STORAGE_KEY);
@@ -4202,6 +4256,7 @@ export function LayerlingEditor({
   const pasteAtPointerRef = useRef<(() => PasteSpot | null) | null>(null);
   const pasteKeyAtRef = useRef<PasteSpot | null>(null);
   const [systemClipboardSupported, setSystemClipboardSupported] = useState(false);
+  const [hasDeferredClipboard, setHasDeferredClipboard] = useState(false);
   const [history, setHistory] = useState<EditorHistoryEntry[]>(() => (initialHistoryStateRef.current as EditorHistoryState).entries);
   const [historyIndex, setHistoryIndex] = useState(() => (initialHistoryStateRef.current as EditorHistoryState).index);
   useEffect(() => {
@@ -5704,20 +5759,39 @@ export function LayerlingEditor({
   useEffect(() => {
     setSystemClipboardSupported(Boolean(navigator.clipboard));
     const adoptShared = () => {
-      const shared = newestClipboard([pageClipboard, readSharedClipboard()]);
+      const shared = newestClipboard([pageClipboard, readLocalStorageClipboard(clipboardCopiedAtRef.current)]);
       if (shared && shared.copiedAt >= clipboardCopiedAtRef.current) {
         clipboardCopiedAtRef.current = shared.copiedAt;
         setClipboard(shared.shapes);
       }
+      setHasDeferredClipboard(defaultLargeClipboard.hasLargeCopy(clipboardCopiedAtRef.current));
     };
     adoptShared();
     const onStorage = (event: StorageEvent) => {
-      if (event.key === SHARED_CLIPBOARD_STORAGE_KEY) {
+      if (event.key === SHARED_CLIPBOARD_STORAGE_KEY || event.key === CLIPBOARD_META_STORAGE_KEY) {
+        defaultSystemClipboard.notifyExternalCopy();
         adoptShared();
       }
     };
+    const unsubscribeLarge = defaultLargeClipboard.subscribe((meta) => {
+      defaultSystemClipboard.notifyExternalCopy(meta?.copiedAt);
+      setHasDeferredClipboard(Boolean(meta && meta.copiedAt > clipboardCopiedAtRef.current));
+    });
+    const flushLarge = () => {
+      void defaultLargeClipboard.flushPendingWrite();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") flushLarge();
+    };
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    window.addEventListener("pagehide", flushLarge);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("pagehide", flushLarge);
+      document.removeEventListener("visibilitychange", onVisibility);
+      unsubscribeLarge();
+    };
   }, []);
 
   // shapesRef follows no render: whoever calls setShapes writes it first. A render of the step before, finished late, put it
@@ -9308,6 +9382,41 @@ export function LayerlingEditor({
     sketchOperationSwitchRef.current = draft.switchedFrom
       ?? (ownOperation && ownOperation !== draft.operation ? { operation: ownOperation, workplane: draft.workplane } : null);
   }, [beginSketch, shapes, sketchActive, sketchDraftLoaded]);
+  const [sketchDraftUnstored, setSketchDraftUnstored] = useState(false);
+  const [dismissedSketchDraftSession, setDismissedSketchDraftSession] = useState<number | null>(null);
+  useEffect(() => {
+    if (!projectId) {
+      setSketchDraftUnstored(false);
+      return;
+    }
+    setSketchDraftUnstored(hasUnstoredSketchDrafts(projectId));
+    const unsubscribe = onSketchDraftUnstoredChange((id, isUnstored) => {
+      if (id === projectId) setSketchDraftUnstored(isUnstored);
+    });
+    const retryOnReturn = () => {
+      if (document.visibilityState === "visible" && hasUnstoredSketchDrafts(projectId)) sketchDraftWriteRef.current?.();
+    };
+    document.addEventListener("visibilitychange", retryOnReturn);
+    return () => {
+      unsubscribe();
+      document.removeEventListener("visibilitychange", retryOnReturn);
+    };
+  }, [projectId]);
+  const sketchDraftUnsavedNoticeShown = useMemo(() => {
+    if (toolbarMode !== "sketch" || !sketchActive || !projectId || !sketchDraftUnstored || !sketchHasWork(sketchProfile)) return false;
+    if (dismissedSketchDraftSession === sketchSessionRef.current) return false;
+    // When editing an existing saved body's sketch with no changes yet, the sketch is already safe on that body.
+    if (!projectUnsaved && !sketchOperationSwitchRef.current && openedSketchRef.current && editingSketchShapeId) {
+      const editedBody = shapes.find((shape) => shape.id === editingSketchShapeId) ?? null;
+      if (editedBody && sketchEditChange(openedSketchRef.current, editedBody, {
+        profile: sketchProfile,
+        operation: sketchOperation,
+        revolve: sketchRevolveSettings,
+        extrudeHeight: sketchExtrudeHeight,
+      }) === "none") return false;
+    }
+    return true;
+  }, [dismissedSketchDraftSession, editingSketchShapeId, projectId, projectUnsaved, shapes, sketchActive, sketchDraftUnstored, sketchExtrudeHeight, sketchOperation, sketchProfile, sketchRevolveSettings, toolbarMode]);
 
   /**
    * What the open sketch becomes - extruded, revolved or swept - changed while drawing (#655). The sketch
@@ -10052,7 +10161,13 @@ export function LayerlingEditor({
       } : point),
     };
     // An open end dropped on another open end becomes one point with it, so a gap closes (#698).
-    commitSketchProfile(joinOpenEnds(next, id) ?? next, t("status.sketchPointMoved"), undefined, false, true);
+    const merged = new Map<string, string>();
+    const committed = joinOpenEnds(next, id, { merged }) ?? next;
+    if (!commitSketchProfile(committed, t("status.sketchPointMoved"), undefined, false, true)) return;
+    if (merged.size > 0) {
+      setSketchSelection((selection) => remapSketchSelection(selection, merged, committed));
+      setSketchActivePointId((active) => (active && merged.has(active) ? merged.get(active)! : active));
+    }
   }, [commitSketchProfile, sketchProfile]);
 
   const transformSketchPoints = useCallback((points: SketchPoint[], message = "Sketch geometry transformed", keyRunKey?: string, images?: SketchImagePlace[]) => {
@@ -10375,7 +10490,19 @@ export function LayerlingEditor({
       }
       const drawn = textPathFromSketch(drawnProfile, Boolean(editedBody.textPath?.upright));
       if ("problem" in drawn) {
-        setNotice(t(drawn.problem === "many" ? "status.textPathMany" : "status.textPathNone"), true);
+        const workspace = workspaceSettingsRef.current;
+        const unit = lengthDisplayUnit(workspace);
+        const textPathMessage = drawn.problem === "many"
+          ? t("status.textPathMany")
+          : unit.label === "mm"
+            ? t("status.textPathNone")
+            : t("status.textPathNoneUnit", {
+              min: formatLengthWithUnit(MIN_TEXT_PATH_LENGTH, {
+                ...workspace,
+                accuracy: Math.max(workspace.accuracy, unit.label === "ft" ? 4 : 2) as MeasurementAccuracy,
+              }),
+            });
+        setNotice(textPathMessage, true);
         return;
       }
       if (bodyLocked(editedBody)) {
@@ -11935,7 +12062,7 @@ export function LayerlingEditor({
   }, [commitShapes, liveSelection]);
 
   /** The selection scaled by a percentage (#179), not laid in yet: the MCP action first makes sure that the drawers of its boxes can follow. */
-  const planScaleByPercent = useCallback((ids: readonly string[], percent: number, mode: ScalePercentSettings["mode"]) => {
+  const planScaleByPercent = useCallback((ids: readonly string[], percent: number, mode: ScalePercentSettings["mode"], options?: { inMillimeters?: boolean }) => {
     const idSet = new Set(ids);
     const targets = shapesRef.current.filter((shape) => idSet.has(shape.id) && !bodyLocked(shape));
     if (targets.length === 0) {
@@ -11949,11 +12076,15 @@ export function LayerlingEditor({
       return { ok: false as const, message: localizedThrownError(error) };
     }
     if (!result.ok) {
+      const workspace = workspaceSettingsRef.current;
+      const useMm = options?.inMillimeters || lengthDisplayUnit(workspace).label === "mm";
       const message = result.reason === "percent"
         ? t("scalePercent.errorPercent")
         : result.reason === "zoneTooLarge"
           ? t("scalePercent.errorZoneTooLarge")
-          : t(result.reason === "tooSmall" ? "scalePercent.errorTooSmall" : result.reason === "zoneMesh" ? "scalePercent.errorZoneMesh" : result.reason === "zoneGroup" ? "scalePercent.errorZoneGroup" : "scalePercent.errorTooLarge", { name: result.name ?? "" });
+          : result.reason === "tooSmall" && !useMm
+            ? t("scalePercent.errorTooSmallUnit", { name: result.name ?? "", min: formatGapWithUnit(SCALE_MIN_SIZE_MM, workspace) })
+            : t(result.reason === "tooSmall" ? "scalePercent.errorTooSmall" : result.reason === "zoneMesh" ? "scalePercent.errorZoneMesh" : result.reason === "zoneGroup" ? "scalePercent.errorZoneGroup" : "scalePercent.errorTooLarge", { name: result.name ?? "" });
       return { ok: false as const, message };
     }
     // Only parts of one size, each on its own: nothing to change, and no undo step for it.
@@ -12181,11 +12312,12 @@ export function LayerlingEditor({
       setNotice(t("status.selectShapeFirst"));
       return;
     }
-    const copiedAt = Date.now();
+    const copiedAt = nextClipboardCopiedAt(Date.now(), clipboardCopiedAtRef.current, pageClipboard?.copiedAt);
     clipboardCopiedAtRef.current = copiedAt;
     // Kept as if on the first plate: pasting puts it on the plate you are on (Discussion #2124).
     const copied = shapesOntoFirstPlate(workspaceSettingsRef.current, selectedShapes);
     setClipboard(copied);
+    setHasDeferredClipboard(false);
     writeSharedClipboard(copied, copiedAt);
     setNotice(tPlural(selectedShapes.length, "status.copiedOne", "status.copiedMany"));
   }, [liveSelection]);
@@ -12201,13 +12333,20 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
     // The newest copy wins, wherever it landed: this tab, another tab (local
-    // storage) or another browser (system clipboard).
-    const newest = newestClipboard([
+    // storage or IndexedDB) or another browser (system clipboard). Skip parsing
+    // external/stored copies whose timestamp is no newer than what this tab holds.
+    const localBest = newestClipboard([
       { copiedAt: clipboardCopiedAtRef.current, shapes: clipboard },
       pageClipboard,
-      readSharedClipboard(),
-      systemText === undefined ? await readSystemClipboard() : systemClipboardShapes(systemText),
     ]);
+    const minCopiedAt = localBest?.copiedAt ?? 0;
+    const [shared, systemRaw] = await Promise.all([
+      readSharedClipboard(minCopiedAt, shapesRef.current),
+      systemText === undefined ? readSystemClipboard(minCopiedAt) : null,
+    ]);
+    const afterShared = Math.max(minCopiedAt, shared?.copiedAt ?? 0);
+    const system = systemText === undefined ? systemRaw : systemClipboardShapes(systemText, afterShared);
+    const newest = system?.tooLarge && system.copiedAt > afterShared ? null : newestClipboard([localBest, shared, system]);
     if (geometryAbortRef.current?.signal.aborted) return;
     if (sketchOnScreenRef.current) return;
     if (historyViewStateRef.current) {
@@ -12246,6 +12385,7 @@ export function LayerlingEditor({
     }
     if (newest && newest.copiedAt !== clipboardCopiedAtRef.current) {
       clipboardCopiedAtRef.current = newest.copiedAt;
+      pageClipboard = newest;
       setClipboard(sourceClipboard);
     }
     const nameCopy = createCopyNamer(shapeNamesIn(shapesRef.current));
@@ -12285,7 +12425,11 @@ export function LayerlingEditor({
       if (!pasteKeyPendingRef.current || isTypingTarget(event.target) || sketchOnScreenRef.current || historyViewStateRef.current) return;
       pasteKeyPendingRef.current = 0;
       event.preventDefault();
-      void pasteShapeRef.current(event.clipboardData?.getData("text/plain") ?? "", pasteKeyAtRef.current);
+      const ownCopiedAt = Math.max(clipboardCopiedAtRef.current, pageClipboard?.copiedAt ?? 0);
+      const systemText = (pageClipboard?.shapes.length ?? 0) > 0 && defaultSystemClipboard.canSkipSystemClipboardRead(ownCopiedAt)
+        ? ""
+        : (event.clipboardData?.getData("text/plain") ?? "");
+      void pasteShapeRef.current(systemText, pasteKeyAtRef.current);
     };
     document.addEventListener("paste", handlePaste);
     return () => document.removeEventListener("paste", handlePaste);
@@ -19945,10 +20089,11 @@ export function LayerlingEditor({
     // A U channel's lid goes along, as Delete takes it, and comes back with its channel when pasted.
     const taken = withTheirLids(shapes, new Set(selectedIds));
     const gone = new Set(taken);
-    const copiedAt = Date.now();
+    const copiedAt = nextClipboardCopiedAt(Date.now(), clipboardCopiedAtRef.current, pageClipboard?.copiedAt);
     clipboardCopiedAtRef.current = copiedAt;
     const copied = shapesOntoFirstPlate(workspaceSettingsRef.current, taken);
     setClipboard(copied);
+    setHasDeferredClipboard(false);
     writeSharedClipboard(copied, copiedAt);
     commitShapes(
       shapes.filter((shape) => !gone.has(shape)),
@@ -24577,7 +24722,11 @@ export function LayerlingEditor({
       const shared = parts[0]?.listFolder;
       const remembered = original.groupedShapes ?? [];
       const moved = inOnePlace(parts) && shared !== original.listFolder && !(inOnePlace(remembered) && remembered[0]!.listFolder === shared);
-      const result = await rebuildGroupFromParts(moved ? { ...original, listFolder: shared } : original, parts, session.painted ?? []);
+      const effectiveOriginal = moved ? withListFolder(original, shared) : original;
+      const untouched = !session.painted?.length && partsUntouchedForSave(effectiveOriginal, parts);
+      const result = untouched
+        ? { group: effectiveOriginal, mergeWarning: "" }
+        : await rebuildGroupFromParts(effectiveOriginal, parts, session.painted ?? []);
       if (geometryAbortRef.current?.signal.aborted) return { ok: false, message: t("status.groupChanged") };
       if (
         projectInfoRef.current.projectId !== sourceProjectId ||
@@ -24593,7 +24742,7 @@ export function LayerlingEditor({
       const partIds = new Set(parts.map((shape) => shape.id));
       const message = result.mergeWarning || t("status.groupClosed", { name: displayShapeName(regrouped) });
       // Its box was changed while a lid's group was open: hinge and latches would stay at the old box's rim (Discussion #3087).
-      const boxChanged = levels.length === 1 && lidsAllOnTop(shapesRef.current, original)
+      const boxChanged = !untouched && levels.length === 1 && lidsAllOnTop(shapesRef.current, original)
         && lidGroupBoxChanged(madeToKeep(() => restoreGroupedChildren(original.hidden ? { ...original, hidden: false } : original)), parts);
       commitOpenGroupTransition(
         openGroupsRef.current.slice(0, -1).map((level, index, outer) => (index === outer.length - 1 ? withPaintOfClosedGroup(level, original.id, regrouped, parts, session.painted) : level)),
@@ -30523,7 +30672,7 @@ export function LayerlingEditor({
           if (!Number.isFinite(percent)) throw new Error(`scale must be between ${MODEL_SCALE_RATIO_MIN} and ${MODEL_SCALE_RATIO_MAX}, realSize a size in mm above 0`);
         }
         const unscaled = new Map(currentShapes().map((shape) => [shape.id, shape]));
-        const result = planScaleByPercent(ids, percent, mode);
+        const result = planScaleByPercent(ids, percent, mode, { inMillimeters: true });
         if (!result.ok) throw new Error(result.message);
         // A box whose drawer must fit it is hollowed again first: where that is refused, nothing is scaled.
         if (result.commit) result.commit.lay(await resizedLikeAsked(result.commit.shapes));
@@ -39287,13 +39436,19 @@ export function LayerlingEditor({
       }
 
       if (shortcut && !event.altKey && key === "v") {
+        // With Shift at the pointer, when it stands over the view (Discussion #2203); else as Ctrl+V.
+        const at = event.shiftKey ? pasteAtPointerRef.current?.() ?? null : null;
+        const ownCopiedAt = Math.max(clipboardCopiedAtRef.current, pageClipboard?.copiedAt ?? 0);
+        if ((pageClipboard?.shapes.length ?? 0) > 0 && defaultSystemClipboard.canSkipSystemClipboardRead(ownCopiedAt)) {
+          event.preventDefault();
+          void pasteShapeRef.current("", at);
+          return;
+        }
         // The browser's own paste follows the key and brings the system clipboard with it, unasked (#1548); the
         // paste listener below takes it. Should it not come, the paste runs as from the Paste button.
         const press = pasteKeyPressRef.current + 1;
         pasteKeyPressRef.current = press;
         pasteKeyPendingRef.current = press;
-        // With Shift at the pointer, when it stands over the view (Discussion #2203); else as Ctrl+V.
-        const at = event.shiftKey ? pasteAtPointerRef.current?.() ?? null : null;
         pasteKeyAtRef.current = at;
         window.setTimeout(() => {
           if (pasteKeyPendingRef.current !== press) return;
@@ -40388,7 +40543,7 @@ export function LayerlingEditor({
         canLoftSketches={!selectionLocked && !selectionBodyLocked && selectionLoftable}
         canUngroup={canUngroupSelection(selectedShapes, selectedSeparatesBySketch)}
         canModifySelection={hasSelection && !selectionLocked}
-        hasClipboard={clipboard.length > 0 || systemClipboardSupported}
+        hasClipboard={clipboard.length > 0 || hasDeferredClipboard || systemClipboardSupported}
         hasSelection={hasSelection}
         selectionFacts={toolbarSelectionFacts}
         hiddenShapeCount={shapes.filter((shape) => shape.hidden).length}
@@ -41163,7 +41318,22 @@ export function LayerlingEditor({
       {overhangLine ? (
         <div className={`overhang-figures${overhangWarning ? (openGroup ? " stacked-2" : " stacked-1") : ""}`} role="status" data-testid="overhang-figures">
           <span className="overhang-figures-swatch" aria-hidden="true" />
-          <span>{overhangFiguresText(overhangLine)}</span>
+          <span>{overhangFiguresText(overhangLine, workspaceSettings)}</span>
+        </div>
+      ) : null}
+      {sketchDraftUnsavedNoticeShown ? (
+        <div className="sketch-draft-unsaved-notice" role="status" aria-live="polite" data-testid="sketch-draft-unsaved-notice">
+          <AlertTriangle size={15} aria-hidden="true" />
+          <span>{t("status.sketchDraftNotSaved")}</span>
+          <button
+            type="button"
+            className="sketch-draft-unsaved-dismiss"
+            aria-label={t("status.dismiss")}
+            title={t("status.dismiss")}
+            onClick={() => setDismissedSketchDraftSession(sketchSessionRef.current)}
+          >
+            <X size={13} strokeWidth={2.6} aria-hidden="true" />
+          </button>
         </div>
       ) : null}
       {overhangWarning ? (

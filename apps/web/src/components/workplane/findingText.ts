@@ -22,7 +22,7 @@ export function formatSharePercent(value: number) {
 /** The measured figure in words, as fits the kind: "62°", "span 30 mm", "0.4 mm thick". Empty when there is none. */
 export function findingValueText(finding: Finding, workspace: Units, extra: { wall?: number } = {}) {
   if (finding.kind === "adhesion") {
-    return Number.isFinite(finding.areaMm2) ? t("finding.value.firstLayer", { area: formatPrintCheckArea(finding.areaMm2) }) : "";
+    return Number.isFinite(finding.areaMm2) ? t("finding.value.firstLayer", { area: formatPrintCheckArea(finding.areaMm2, workspace) }) : "";
   }
   const value = finding.value;
   if (value === undefined || !Number.isFinite(value)) return "";
@@ -66,7 +66,7 @@ export function findingLine(finding: Finding, workspace: Units, extra: { wall?: 
   const place = findingPlaceText(finding, workspace);
   const value = findingValueText(finding, workspace, extra);
   const what = [findingKindName(finding), value].filter(Boolean).join(" ");
-  const area = finding.areaMm2 > 0 && finding.kind !== "adhesion" ? `, ${formatPrintCheckArea(finding.areaMm2)}` : "";
+  const area = finding.areaMm2 > 0 && finding.kind !== "adhesion" ? `, ${formatPrintCheckArea(finding.areaMm2, workspace)}` : "";
   return place ? `${place}: ${what}${area}` : `${what}${area}`;
 }
 

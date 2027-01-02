@@ -519,6 +519,7 @@ function collect(
         const center = point(10, 20);
         const major = point(11, 21);
         const ratio = coord(first(entity, 40), 1);
+        if (Math.hypot(major.x, major.y) <= 1e-9 || Math.abs(ratio) <= 1e-9) break;
         // The minor axis is the extrusion crossed with the major one: drawn with its extrusion down, it points the other way.
         const turn = num(first(entity, 230), 1) < 0 ? -1 : 1;
         const minor = { x: -major.y * ratio * turn, y: major.x * ratio * turn };

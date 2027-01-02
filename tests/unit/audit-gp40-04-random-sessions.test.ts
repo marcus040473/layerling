@@ -574,7 +574,7 @@ describe("audit gp40-04: seeded random editor sessions (Manifold kernel)", () =>
         const openLevels = (await editor.getScene()).openGroups?.length ?? 0;
         if (openLevels) {
           const openScene = await editor.getScene();
-          // Done builds a stretched group anew even if nothing in it changed; the file then keeps the group as it was.
+          // Done keeps an untouched open group identical to before it was opened, matching the saved file.
           const untouched = new Map((openScene.openGroups ?? []).flatMap(({ groupId, partIds }) => {
             const before = openedAs.get(groupId);
             return before && before.parts === partsJson(openScene.rawShapes, partIds) ? [[groupId, before.digest] as const] : [];
@@ -589,8 +589,12 @@ describe("audit gp40-04: seeded random editor sessions (Manifold kernel)", () =>
             expect(openSave.ok, `seed=${seed} save with open group`).toBe(true);
             const fromOpen = await importLylProject(base64ToUint8Array(openSave.data!.base64 as string));
             const byId = (list: WorkplaneShape[]) => [...list].sort((one, two) => one.id.localeCompare(two.id)).map(shapeDigest);
-            const wanted = byId(closedScene.rawShapes).map((digest) => untouched.get(digest.id) ?? digest);
-            expect(compareDigests(wanted, byId(fromOpen.shapes), `seed=${seed} open_group_save`), trace.join(" -> ")).toBeNull();
+            const closedDigests = byId(closedScene.rawShapes);
+            for (const [gid, origDigest] of untouched) {
+              const afterDone = closedDigests.find((digest) => digest.id === gid);
+              if (afterDone) expect(compareDigests([origDigest], [afterDone], `seed=${seed} untouched_done`), trace.join(" -> ")).toBeNull();
+            }
+            expect(compareDigests(closedDigests, byId(fromOpen.shapes), `seed=${seed} open_group_save`), trace.join(" -> ")).toBeNull();
           } else {
             // Done refuses these parts: saving to a file must say so too, not write loose parts.
             expect(openSave.ok, `seed=${seed} save with a group that cannot be built`).toBe(false);

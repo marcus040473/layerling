@@ -54,6 +54,15 @@ code still carries it - so a lower number further down is older, not newer.
 - **Tavern sign:** The guild sign of the architecture parts is a closed mesh again.
 - **Bodies with a surface pattern as a part of its own:** STL, 3MF and the weight estimate are ready many times faster. Mirrored groups and bundles of several colours keep their colours when they are stretched or shortened.
 - **Flexi joints on drawn lines:** A piece that stays loose is blamed on the line that lacks a hinge, and a stretch too narrow names the least width that works. Escape and a second finger call off a line being drawn, and the active **Draw line** button shows in the dark theme.
+- **Checks in inches, feet, centimetres and metres:** **Check print**, **Check clearance**, the layer view, the mold window and the overhang line give areas and volumes in the units of the work area. The nozzle stays in millimetres.
+- **Sketch drafts that cannot be stored:** When the browser has no room for the sketch you are drawing, a line below says so once, and goes when the draft is stored again.
+- **My shapes:** In Arabic and Hebrew the buttons of a tile no longer cover its picture, and renaming, deleting and moving have room in a narrow shape list that shows pictures only.
+- **Calling off Split, Flexi joints, Jigsaw puzzle, Mold and STEP export:** The next step starts at once instead of waiting for the one called off.
+- **Flexi joints on stepped bodies:** Lines can be drawn over the whole body where its plate is lower than half its height, and the ends of a line are easier to take with a finger.
+- **Sketch:** An open end dropped on another one stays selected as the point both became.
+- **Copying large imports:** Copy, cut and paste of bodies with hundreds of thousands of triangles no longer hold up the editor. Another tab and a reloaded page paste them too, and so do other browsers and the desktop app up to about 500,000 triangles.
+- **Done on an unchanged group:** A stretched group or bundle that was opened and closed without a change stays exactly as it was. Before, a tube in it could get its old wall back.
+- **Damaged and mislabelled files:** A picture, a PDF or a ZIP that was only renamed to .stl is refused instead of giving random triangles, and damaged .lyl files are explained in your language.
 - **Keyboard focus:** With folded toolbar groups, or the library opened from the favourites, closing a window puts the focus back on the button you can see.
 
 - **Favourites: magnet pocket, thread insert and drilling jig too (Discussion #2963, reported by uggyuggy):** These three cards of the shape library open a tool instead of adding a shape and could not be favourites. Right click or a long press now adds them like any shape, also while the selection does not fit; they stand in the favourites bar and in the library's Favourites section, greyed out with the reason when the tool needs another selection.

@@ -32,6 +32,7 @@ const IDENTITY_M: Matrix4x3 = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
 function parseMatrix(attr: string | null): Matrix4x3 {
   if (!attr) return IDENTITY_M;
   const values = attr.trim().split(/\s+/).map(Number);
+  // As slicers read it: a part whose transform is broken stands at its own origin, the rest of the file is still good.
   if (values.length !== 12 || values.some((v) => !Number.isFinite(v))) return IDENTITY_M;
   return values as unknown as Matrix4x3;
 }
@@ -668,6 +669,8 @@ function parseModelPart(bytes: Uint8Array, options: ThreeMfReadOptions): ModelPa
   const saved = options.saved === true;
   const rawXml = new TextDecoder("utf-8").decode(bytes);
   const { xml, fastVertices, fastTriangles, fastAttrPrefix } = stripFastMeshBlocks(rawXml, saved);
+  // The format forbids them, and entities can blow a small file up. A design that already holds such a file still opens.
+  if (!saved && /<!(?:DOCTYPE|ENTITY)\b/i.test(xml)) throw new Error("3MF XML must not contain DOCTYPE or ENTITY declarations");
   const doc = parseXmlString(xml, "3MF XML");
   const objects = new Map<string, Element>();
   doc.querySelectorAll("object").forEach((el) => {

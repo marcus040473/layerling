@@ -3,8 +3,8 @@ import { act, createElement, useRef } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useBuildPlates } from "@/components/workplane/useBuildPlates";
-import { plateCenterX, sharedPlateOfSelection } from "@/lib/buildPlates";
-import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import { MAX_BUILD_PLATES, plateCenterX, plateCenterZ, sharedPlateOfSelection } from "@/lib/buildPlates";
+import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
 import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -69,7 +69,11 @@ afterEach(() => {
 
 type Plates = ReturnType<typeof useBuildPlates>;
 
-function mountHook(initialShapes: WorkplaneShape[], initialWorkspace: WorkplaneWorkspaceSettings = threePlates) {
+function mountHook(
+  initialShapes: WorkplaneShape[],
+  initialWorkspace: WorkplaneWorkspaceSettings = threePlates,
+  options: { roundPlate?: boolean; refuseWorkspaceChange?: () => boolean } = {},
+) {
   let workspace = initialWorkspace;
   let shapes = initialShapes;
   let selectedIds: string[] = [];
@@ -97,7 +101,7 @@ function mountHook(initialShapes: WorkplaneShape[], initialWorkspace: WorkplaneW
       selectedCount: selectedIds.length,
       selectionFollowPaused: paused,
       overhangs: [],
-      roundPlate: false,
+      roundPlate: options.roundPlate ?? false,
       commitShapes: (next, nextSel) => {
         shapes = next;
         shapesRef.current = next;
@@ -108,7 +112,10 @@ function mountHook(initialShapes: WorkplaneShape[], initialWorkspace: WorkplaneW
         rerender();
         return true;
       },
-      updateWorkspace: ({ workspace: next }) => {
+      updateWorkspace: ({ workspace: next, snap }) => {
+        if (options.refuseWorkspaceChange?.()) return;
+        // Mirrors LayerlingEditor.updateProjectWorkspaceSettings: identical settings do not re-render.
+        if (workplaneSettingsFingerprint(workspace, snap) === workplaneSettingsFingerprint(next, snap)) return;
         workspace = next;
         workspaceRef.current = next;
         rerender();
@@ -230,5 +237,50 @@ describe("useBuildPlates follows the selection's plate (#3372)", () => {
     // Move plate 1 to index 1: active follows the moved plate to 1, body "c" shifts to index 0, selection must not pull active to 0.
     act(() => hook.current!.move(0, 1));
     expect(hook.current!.active).toBe(1);
+  });
+
+  it("does not swallow the next selection after a no-op or refused setPerRow, while real row changes keep active (Audit gp58-35)", () => {
+    const a = box("a", 0);
+    const b = box("b", plateCenterX(threePlates, 1));
+    let refused = false;
+    const { hook, setSelection } = mountHook([a, b], threePlates, { refuseWorkspaceChange: () => refused });
+    expect(hook.current!.active).toBe(0);
+
+    // No-op setPerRow(0) when platesPerRow is already undefined: updateWorkspace bails out without re-rendering.
+    act(() => hook.current!.setPerRow(0));
+    setSelection(["b"]);
+    expect(hook.current!.active).toBe(1);
+
+    // Refused setPerRow(1) (e.g. open group or History view): must not leak suppression to the next selection.
+    refused = true;
+    act(() => hook.current!.setPerRow(1));
+    refused = false;
+    setSelection(["a"]);
+    expect(hook.current!.active).toBe(0);
+
+    // Explicit bar click to plate 3, then a real row layout change: active stays on plate 3 despite body "a" staying selected.
+    act(() => hook.current!.select(2));
+    expect(hook.current!.active).toBe(2);
+    act(() => hook.current!.setPerRow(2));
+    expect(hook.current!.active).toBe(2);
+  });
+
+  it("follows selection across multi-row 12-plate and round-plate layouts", () => {
+    const twelveRows: WorkplaneWorkspaceSettings = {
+      ...DEFAULT_WORKPLANE_WORKSPACE,
+      plates: Array.from({ length: MAX_BUILD_PLATES }, () => ""),
+      platesPerRow: 4,
+    };
+    const last = MAX_BUILD_PLATES - 1;
+    const shapes = Array.from({ length: MAX_BUILD_PLATES }, (_, i) => box(`p${i}`, plateCenterX(twelveRows, i), plateCenterZ(twelveRows, i)));
+    const { hook, setSelection } = mountHook(shapes, twelveRows, { roundPlate: true });
+
+    setSelection([`p${last}`]);
+    expect(hook.current!.active).toBe(last);
+    expect(hook.current!.plateSwitch).toBe(0);
+
+    // Selecting across two rows keeps active unchanged.
+    setSelection(["p0", `p${last}`]);
+    expect(hook.current!.active).toBe(last);
   });
 });

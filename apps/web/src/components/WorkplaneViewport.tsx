@@ -11126,7 +11126,7 @@ export function WorkplaneViewport({
             return;
           }
         } else if (onFlexiLineDragRef.current) {
-          const hit = pickFlexiLinesOverlay(state, event.clientX, event.clientY);
+          const hit = pickFlexiLinesOverlay(state, event.clientX, event.clientY, event.pointerType);
           if (hit) {
             const pt = flexiLinePlanePoint(state, event.clientX, event.clientY, overlay.outline);
             if (pt) {

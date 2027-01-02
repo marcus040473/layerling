@@ -1263,7 +1263,7 @@ export function articulateSolid(runtime: ManifoldToplevel, body: ManifoldSolid, 
   }
 }
 
-/** Extracts the body's footprint halfway up in mm from its left and front edge, for live line validation. */
+/** Extracts the body's projected footprint in mm from its left and front edge, for live line validation. */
 export function extractFlexiOutlineFromSolid(
   runtime: ManifoldToplevel,
   body: ManifoldSolid,
@@ -1277,8 +1277,7 @@ export function extractFlexiOutlineFromSolid(
   const depth = localBox.max[1] - localBox.min[1];
   const height = localBox.max[2] - localBox.min[2];
   if (!(width > 1e-4 && depth > 1e-4 && height > 1e-4)) return null;
-  const midW = (localBox.min[2] + localBox.max[2]) / 2;
-  const section = local.slice(midW);
+  const section = local.project();
   created.push(section);
   const simple = section.simplify(0.002);
   created.push(simple);
@@ -1422,10 +1421,16 @@ function articulateLinesSolid(
     );
     let remove: ManifoldSolid = groove;
     const D = s.R + c + 0.6;
+    const waZ = halfSwingRad > 1e-6 ? Math.min(extentZ, Math.max(0.01, (D - sh) / Math.tan(halfSwingRad))) : extentZ;
+    const waO = sh + waZ * Math.tan(halfSwingRad);
     const wa = (sg: -1 | 1): [number, number][] => (
-      sg < 0
-        ? [[-sh, w], [-o, w + extentZ], [-D, w + extentZ], [-D, w - extentZ], [-o, w - extentZ]]
-        : [[sh, w], [o, w - extentZ], [D, w - extentZ], [D, w + extentZ], [o, w + extentZ]]
+      waO >= D - 1e-6
+        ? (sg < 0
+            ? [[-sh, w], [-D, w + waZ], [-D, w - waZ]]
+            : [[sh, w], [D, w - waZ], [D, w + waZ]])
+        : (sg < 0
+            ? [[-sh, w], [-waO, w + waZ], [-D, w + waZ], [-D, w - waZ], [-waO, w - waZ]]
+            : [[sh, w], [waO, w - waZ], [D, w - waZ], [D, w + waZ], [waO, w + waZ]])
     );
 
     for (const v of r.hinges) {

@@ -230,17 +230,48 @@ function hasBinaryStlBytes(bytes: Uint8Array) {
   return false;
 }
 
+function startsWithBytes(bytes: Uint8Array, signature: readonly number[], offset = 0) {
+  if (bytes.byteLength < offset + signature.length) return false;
+  for (let i = 0; i < signature.length; i += 1) {
+    if (bytes[offset + i] !== signature[i]) return false;
+  }
+  return true;
+}
+
+/**
+ * Recognizes common non-STL container/media headers (PNG, ZIP/3MF/.lyl, PDF, JPEG, GIF, WebP, GZIP,
+ * WOFF/WOFF2/TTC fonts, UTF-16 text) so renamed foreign files cannot accidentally pass the binary STL
+ * byte-length check when bytes 80..83 happen to decode to a small face count.
+ */
+function hasForeignFileSignature(bytes: Uint8Array) {
+  if (startsWithBytes(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return true; // PNG
+  if (startsWithBytes(bytes, [0x50, 0x4b, 0x03, 0x04]) || startsWithBytes(bytes, [0x50, 0x4b, 0x05, 0x06])) return true; // ZIP / 3MF / .lyl
+  if (startsWithBytes(bytes, [0x25, 0x50, 0x44, 0x46, 0x2d])) return true; // %PDF-
+  if (startsWithBytes(bytes, [0xff, 0xd8, 0xff])) return true; // JPEG
+  if (startsWithBytes(bytes, [0x47, 0x49, 0x46, 0x38, 0x37, 0x61]) || startsWithBytes(bytes, [0x47, 0x49, 0x46, 0x38, 0x39, 0x61])) return true; // GIF87a / GIF89a
+  if (startsWithBytes(bytes, [0x52, 0x49, 0x46, 0x46]) && startsWithBytes(bytes, [0x57, 0x45, 0x42, 0x50], 8)) return true; // RIFF....WEBP
+  if (startsWithBytes(bytes, [0x1f, 0x8b, 0x08])) return true; // GZIP
+  if (startsWithBytes(bytes, [0x77, 0x4f, 0x46, 0x46]) || startsWithBytes(bytes, [0x77, 0x4f, 0x46, 0x32]) || startsWithBytes(bytes, [0x74, 0x74, 0x63, 0x66])) return true; // WOFF / WOFF2 / TTC
+  // UTF-16LE / UTF-16BE BOM followed by NUL-interleaved ASCII text.
+  if (bytes.byteLength >= 6 && bytes[0] === 0xff && bytes[1] === 0xfe && bytes[3] === 0x00 && bytes[5] === 0x00) return true;
+  if (bytes.byteLength >= 6 && bytes[0] === 0xfe && bytes[1] === 0xff && bytes[2] === 0x00 && bytes[4] === 0x00) return true;
+  return false;
+}
+
 /**
  * Reads a binary STL directly into the single Float32 position list, avoiding STLLoader's throwaway
  * normals/colors/geometry buffers and rejecting truncated or corrupt face counts before allocating.
  * Returns null for ASCII STLs so STLLoader parses them.
  */
-function readBinaryStlPositions(buffer: ArrayBuffer, usesLayerlingYUp: boolean): Float32Array | null {
+function readBinaryStlPositions(buffer: ArrayBuffer, usesLayerlingYUp: boolean, saved = false): Float32Array | null {
   if (buffer.byteLength < STL_BINARY_HEADER_BYTES) return null;
+  const bytes = new Uint8Array(buffer);
+  if (!saved && hasForeignFileSignature(bytes)) {
+    throw new Error("STL file is truncated or corrupt");
+  }
   const view = new DataView(buffer);
   const faces = view.getUint32(80, true);
   const expected = STL_BINARY_HEADER_BYTES + faces * STL_BINARY_TRIANGLE_BYTES;
-  const bytes = new Uint8Array(buffer);
   const isBinary = expected === buffer.byteLength
     || asciiSolidOffset(bytes) === null
     || (faces > 0 && expected < buffer.byteLength && hasBinaryStlBytes(bytes));
@@ -408,7 +439,7 @@ export function importedShapeFromStl(fileName: string, buffer: ArrayBuffer, opti
     throw new Error("STL file is empty (0 bytes)");
   }
   // Layerling's binary STL exports have always been Z-up; only its ASCII exports used Y-up.
-  let rawPositions = readBinaryStlPositions(buffer, options.yUp === true);
+  let rawPositions = readBinaryStlPositions(buffer, options.yUp === true, options.saved === true);
   // Read otherwise than a design reads its kept file: the body then carries its mesh itself.
   let carriesMesh = false;
   if (rawPositions === null) {

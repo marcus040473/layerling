@@ -143,11 +143,18 @@ export function backupFolderPaths(folders: ReadonlyArray<readonly string[]>, fol
   return folders.map((folder) => backupFolderPath(folder, folderFallback));
 }
 
+/** Whether every folder name in a backup ZIP path is safe to restore (no traversal, separators or control chars). */
+export function isSafeBackupFolderPath(parts: readonly string[]) {
+  return parts.every((part) => part !== "." && part !== ".." && !/[\\:\u0000-\u001f]/.test(part));
+}
+
 /** A design's file name and the folders it was in, from its path in the ZIP. */
 export function designPlace(path: string) {
   const parts = path.split("/").filter(Boolean);
-  const name = parts.pop() ?? path;
-  return { name, folder: parts[0] === DESIGN_FOLDERS_BACKUP_ROOT ? parts.slice(1) : [] };
+  const rawName = parts.pop() ?? path;
+  const name = rawName.includes("\\") ? rawName.split("\\").filter(Boolean).pop() ?? rawName : rawName;
+  const rawFolder = parts[0] === DESIGN_FOLDERS_BACKUP_ROOT ? parts.slice(1) : [];
+  return { name, folder: isSafeBackupFolderPath(rawFolder) ? rawFolder : [] };
 }
 
 /** A design a backup holds, by its path in the ZIP: named and placed, not unpacked yet. */

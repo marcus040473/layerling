@@ -182,7 +182,7 @@
 .my-shape-tile-actions {
   position: absolute;
   top: 3px;
-  right: 3px;
+  inset-inline-end: 3px;
   display: flex;
   gap: 2px;
   padding: 2px;
@@ -221,15 +221,29 @@
   border-radius: 0 0 4px 4px;
 }
 
-.shape-menu-icons-only .my-shape-tile-action {
-  min-width: 20px;
-  height: 20px;
-  padding: 0 3px;
+/* Inline rename, delete confirmation and folder move need more width than a ~58px icon cell; span the full row
+   (each :has() stands in a rule of its own so Firefox 115 does not drop sibling selectors, #1761). */
+.shape-menu-icons-only .my-shape-tile:has(.my-shape-rename) {
+  grid-column: 1 / -1;
 }
 
-.shape-menu-icons-only .my-shape-tile-action svg {
-  width: 12px;
-  height: 12px;
+.shape-menu-icons-only .my-shape-tile:has(.danger) {
+  grid-column: 1 / -1;
+}
+
+.shape-menu-icons-only .my-shape-tile:has(.my-shape-move-select) {
+  grid-column: 1 / -1;
+}
+
+.shape-menu-icons-only .my-shape-rename {
+  min-height: 40px;
+  gap: 4px;
+  padding: 4px;
+}
+
+.shape-menu-icons-only .my-shape-rename img,
+.shape-menu-icons-only .my-shape-rename .my-shape-no-preview {
+  display: none;
 }
 
 /* Without a mouse the buttons are always there, so the name makes room. */
@@ -240,23 +254,23 @@
   }
 
   .my-shape-tile .shape-menu-item {
-    padding-right: 62px;
+    padding-inline-end: 62px;
   }
 
   .my-shape-tile .shape-menu-item:has(+ .my-shape-tile-actions[data-count="3"]) {
-    padding-right: 90px;
+    padding-inline-end: 90px;
   }
 
   .my-shape-tile .shape-menu-item:has(+ .my-shape-tile-actions[data-count="4"]) {
-    padding-right: 118px;
+    padding-inline-end: 118px;
   }
 
   .shape-menu-icons-only .my-shape-tile .shape-menu-item {
-    padding-right: 5px;
+    padding-inline-end: 5px;
   }
 
   .shape-menu-icons-only .my-shape-tile .shape-menu-item:has(+ .my-shape-tile-actions[data-count]) {
-    padding-right: 5px;
+    padding-inline-end: 5px;
   }
 
   .my-shapes-folder-actions {
@@ -264,7 +278,7 @@
   }
 
   .my-shapes-folder-toggle {
-    padding-right: 90px;
+    padding-inline-end: 90px;
   }
 }
 
@@ -301,6 +315,20 @@
     width: 13px;
     height: 13px;
   }
+}
+
+/* Placed after @media (hover: hover) with higher specificity so desktop icons-only tiles stay compact (Audit gp58-35). */
+.shape-menu-icons-only .my-shape-tile-actions .my-shape-tile-action,
+.shape-menu-icons-only .my-shape-tile-action {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 3px;
+}
+
+.shape-menu-icons-only .my-shape-tile-actions .my-shape-tile-action svg,
+.shape-menu-icons-only .my-shape-tile-action svg {
+  width: 12px;
+  height: 12px;
 }
 
 .my-shape-tile-action:hover {
@@ -413,7 +441,7 @@
 .my-shapes-folder-actions {
   position: absolute;
   top: 50%;
-  right: 4px;
+  inset-inline-end: 4px;
   display: flex;
   gap: 2px;
   transform: translateY(-50%);

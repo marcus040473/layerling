@@ -26,7 +26,8 @@ import { tubeHasActiveBell } from "@/lib/tubeBell";
 import { canonicalizeShape, cleanNearZero, hasFixedSize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
-const MIN_SIZE = 0.01;
+export const SCALE_MIN_SIZE_MM = 0.01;
+const MIN_SIZE = SCALE_MIN_SIZE_MM;
 /** As small as 1:10,000 of the size, for model scales such as Z (1:220) and below. */
 export const SCALE_PERCENT_MIN = 0.01;
 export const SCALE_PERCENT_MAX = 1000;
