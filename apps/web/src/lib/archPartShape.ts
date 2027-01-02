@@ -741,10 +741,10 @@ export type FormerArchPartJoin = "plain" | "overlapped";
  * way is joined in other ways (see joinShells), at last upright and turned afterwards. One that does not keeps the mesh
  * it always had, triangle for triangle: saved designs keep the numbers of its edges.
  */
-export function unionArchPartShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pieces: ArrayLike<number>, trim = false, upright: ArchPartBuild["upright"] = null): JoinedArchPart | null {
-  const turned = joinShells(runtime, positions, pieces, trim);
+export function unionArchPartShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pieces: ArrayLike<number>, trim = false, upright: ArchPartBuild["upright"] = null, checkWelded = false): JoinedArchPart | null {
+  const turned = joinShells(runtime, positions, pieces, trim, undefined, undefined, undefined, checkWelded);
   if (!upright || (turned && turned.lost === 0)) return turned;
-  const straight = joinShells(runtime, upright.positions, pieces, trim, upright.placement);
+  const straight = joinShells(runtime, upright.positions, pieces, trim, upright.placement, undefined, undefined, checkWelded);
   return straight && (!turned || straight.lost < turned.lost) ? straight : turned;
 }
 
@@ -765,7 +765,7 @@ function bodyOf(solid: ReturnType<ManifoldToplevel["Manifold"]["union"]>): ArchP
  * loses when it is read in again. With `only` nothing is chosen: the bodies of archPartSteadyBodies, or the one an
  * older version joined, are put into `bodies`.
  */
-function joinShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pieces: ArrayLike<number>, trim: boolean, placement?: THREE.Matrix4, only?: "steady" | FormerArchPartJoin, bodies?: ArchPartBody[]): (JoinedArchPart & { lost: number }) | null {
+function joinShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pieces: ArrayLike<number>, trim: boolean, placement?: THREE.Matrix4, only?: "steady" | FormerArchPartJoin, bodies?: ArchPartBody[], checkWelded = false): (JoinedArchPart & { lost: number }) | null {
   const { closed, open } = shellsOf(positions, pieces);
   const made: { delete(): void }[] = [];
   const collapse = (raw: ReturnType<ManifoldToplevel["Manifold"]["union"]>) => {
@@ -813,27 +813,65 @@ function joinShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pie
     };
     const plain = collapse(trimmed(placed(union)));
     // What is lost when the body is read into the kernel again, as grouping, export and saved designs do: a triangle
-    // too thin for 32 bits is folded over there, and the fold can leave a dent in a face.
+    // too thin for 32 bits is folded over there, and the fold can leave a dent in a face. Unindexed outputs (triangle
+    // soups, STL, 3MF) also weld vertices that share coordinates: Manifold can keep two distinct vertex IDs at the
+    // same position along a pinched seam, which turns into non-manifold edges and volume errors once welded.
     const lostOnReading = (solid: typeof plain.joined) => {
       const own = solid.getMesh();
       // Only points and corners, as archPartIndexedBody hands them out: what else the kernel noted is not kept there.
       const bare = new runtime.Mesh({ numProp: own.numProp, vertProperties: own.vertProperties, triVerts: own.triVerts });
+      let weldedMesh: typeof bare | null = null;
       try {
         const again = runtime.Manifold.ofMesh(bare);
         made.push(again);
         if (again.status() !== "NoError") return Infinity;
-        return Math.max(0, Math.abs(again.volume() - solid.volume()) - solid.surfaceArea() * 2e-6);
+        const baseLoss = Math.max(0, Math.abs(again.volume() - solid.volume()) - solid.surfaceArea() * 2e-6);
+        if (baseLoss > 0 || !checkWelded) return baseLoss;
+        // Detect vertices that collapse together when serialized as an unindexed triangle soup
+        // (as archPartTriangles / STL / 3MF hand out) and re-welded by Manifold's Mesh.merge().
+        const vp = own.vertProperties;
+        const strideProp = own.numProp;
+        const numVert = own.numVert;
+        const seen = new Set<string>();
+        let hasDup = false;
+        for (let v = 0; v < numVert; v += 1) {
+          const at = v * strideProp;
+          const key = `${Math.round(vp[at] * 1e4)},${Math.round(vp[at + 1] * 1e4)},${Math.round(vp[at + 2] * 1e4)}`;
+          if (seen.has(key)) {
+            hasDup = true;
+            break;
+          }
+          seen.add(key);
+        }
+        if (!hasDup) return 0;
+        const tri = own.triVerts;
+        const soupVerts = new Float32Array(tri.length * 3);
+        const soupTris = new Uint32Array(tri.length);
+        for (let i = 0; i < tri.length; i += 1) {
+          const at = tri[i] * strideProp;
+          soupVerts[i * 3] = vp[at];
+          soupVerts[i * 3 + 1] = vp[at + 1];
+          soupVerts[i * 3 + 2] = vp[at + 2];
+          soupTris[i] = i;
+        }
+        weldedMesh = new runtime.Mesh({ numProp: 3, vertProperties: soupVerts, triVerts: soupTris });
+        weldedMesh.merge();
+        const weldedSolid = runtime.Manifold.ofMesh(weldedMesh);
+        made.push(weldedSolid);
+        if (weldedSolid.status() !== "NoError") return Infinity;
+        return Math.max(0, Math.abs(weldedSolid.volume() - solid.volume()) - solid.surfaceArea() * 2e-6);
       } finally {
-        for (const mesh of [own, bare]) (mesh as unknown as { delete?: () => void }).delete?.();
+        for (const mesh of [own, bare, weldedMesh]) (mesh as unknown as { delete?: () => void } | null)?.delete?.();
       }
     };
     /** The same body without the faces of no thickness and the needles its pieces' joints left. */
-    const tidied = (solid: typeof plain.joined) => {
+    const tidied = (solid: typeof plain.joined, needle = ARCH_PART_NEEDLE) => {
       const whole = solid.asOriginal();
       made.push(whole);
-      const tidy = whole.simplify(ARCH_PART_NEEDLE);
+      const tidy = whole.simplify(needle);
       made.push(tidy);
-      return tidy.status() === "NoError" && Math.abs(tidy.volume() - solid.volume()) < 1e-3 ? tidy : null;
+      const maxVolShift = checkWelded ? Math.max(1e-3, Math.abs(solid.volume()) * 1e-4) : 1e-3;
+      return tidy.status() === "NoError" && Math.abs(tidy.volume() - solid.volume()) < maxVolShift ? tidy : null;
     };
     // Pieces that only touch stay apart in the kernel; joined with other parts later they meet along faces of no
     // thickness, where the kernel lays its triangles awry. Grown by a thousandth of a millimetre only on sides strictly
@@ -905,6 +943,7 @@ function joinShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pie
       // Tidied first: the body as it is may keep edges of no length, which the edge tool's kernel refuses in a mesh.
       const attempt = (body: typeof first) => {
         consider(tidied(body));
+        if (checkWelded && lost > 0) consider(tidied(body, ARCH_PART_FACE_MOVE));
         if (placement || body !== first) consider(body);
       };
       // Where the part is one piece already, the moved faces are only built if tidying is not enough.
@@ -960,10 +999,10 @@ function joinedArchPartBytes(entry: JoinedArchPart | null) {
 }
 
 /** What a body is joined from: its triangles in the editor's frame, and in the generator's where there is one (see unionArchPartShells). */
-type JoinSource = { positions: Float32Array; upright: ArchPartBuild["upright"]; pieces: Int32Array; trim: boolean; key?: string };
+type JoinSource = { positions: Float32Array; upright: ArchPartBuild["upright"]; pieces: Int32Array; trim: boolean; checkWelded?: boolean; key?: string };
 
 /** The pieces joined by the kernel (kept for the last few under the source's key); null before it has loaded or when it refuses them. */
-function joinedBody({ positions, upright, pieces, trim, key }: JoinSource): JoinedArchPart | null {
+function joinedBody({ positions, upright, pieces, trim, checkWelded = false, key }: JoinSource): JoinedArchPart | null {
   const runtime = loadedManifoldRuntime();
   if (!runtime) {
     try {
@@ -973,7 +1012,7 @@ function joinedBody({ positions, upright, pieces, trim, key }: JoinSource): Join
     }
     return null;
   }
-  const join = () => unionArchPartShells(runtime, positions, pieces, trim, upright);
+  const join = () => unionArchPartShells(runtime, positions, pieces, trim, upright, checkWelded);
   if (key === undefined) return join();
   let byKey = joinedCache.get(runtime);
   if (!byKey) {
@@ -1013,7 +1052,8 @@ function joinSource(shape: ArchPartFields & Sized): JoinSource & { stretch: Vec3
   const build = archPartBuild(shape);
   // In the mount pose the plane glued on is y = 0: what runs on below it goes.
   const trim = build.toLocal !== null;
-  return { positions: build.positions, upright: build.upright, pieces: build.pieces, trim, key: `part|${buildKey(shape)}|${trim ? 1 : 0}`, stretch: stretchOf(build.natural, shape) };
+  const checkWelded = shape.archPartPotUpright === true;
+  return { positions: build.positions, upright: build.upright, pieces: build.pieces, trim, checkWelded, key: `part|${buildKey(shape)}|${trim ? 1 : 0}`, stretch: stretchOf(build.natural, shape) };
 }
 
 /**
