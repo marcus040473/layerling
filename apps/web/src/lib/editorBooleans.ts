@@ -4293,10 +4293,13 @@ function cutInColors(runtime: ManifoldToplevel, shape: WorkplaneShape, mesh: Mes
   }
 }
 
+/** Un-unioned deformed painted piles from `paintCutGroupMesh` that still need `partsJoinedInColors` before loose-hole subtraction. */
+const paintedPileMeshes = new WeakSet<MeshData>();
+
 function withoutCutters(runtime: ManifoldToplevel, shape: WorkplaneShape, mesh: MeshData, cutters: readonly ManifoldSolid[], partsOf: ExportPartsOf, created: ManifoldSolid[], cutterShapes: readonly WorkplaneShape[] = []): MeshData | "empty" | null {
   const parts = partsOf(shape);
   const solidOf = partSolids(runtime, widenedCutterMesh, created);
-  const drawn = isPileOfSolids(shape) && !knownExportFaceColors(mesh) ? partsOf(shape, true) : null;
+  const drawn = isPileOfSolids(shape) && (!knownExportFaceColors(mesh) || paintedPileMeshes.has(mesh)) ? partsOf(shape, true) : null;
   const group = drawn && partsJoinedInColors(runtime, mesh, drawn, partsSharingGround(drawn), solidOf, created);
   const colors = group?.colors ?? exportMeshFaceColors(mesh, shape, partsOf);
   if (!colors) return null;
@@ -5639,6 +5642,7 @@ function paintCutGroupMesh(shape: WorkplaneShape, base?: MeshData): MeshData | n
     const piled = pileColoredMeshes(name, partMeshes);
     if (!piled.mesh.faces.length) return null;
     rememberExportFaceColors(piled.mesh, piled.faceColors);
+    paintedPileMeshes.add(piled.mesh);
     return piled.mesh;
   }
   let mesh: MeshData | null = null;
