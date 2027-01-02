@@ -44,6 +44,9 @@ export type TuftBall = {
   size: () => number;
   /** How far inside the tufting's ends it lies, mm (Infinity: it has none). */
   within: () => number;
+  /** How far from the middle between its two ends it lies, mm, and how far these lie apart (Infinity: it has one or none). */
+  offMiddle: () => number;
+  apartEnds: number;
   /** How wide the roll along its ends comes out (see TuftBallBody.roll), mm: what is asked for, or half of what there is for two. */
   roll: number;
   /** How far round the axis it lies, mm along the nearer end, and how long that end is. */
@@ -477,6 +480,8 @@ export function tuftBall(body: TuftBallBody, kind: TuftBallKind, asked: number):
     place: (f) => placeOf(way, f),
     beside: (plane) => dot(way, planes[plane]) * here,
     within: () => inEnds(arc),
+    offMiddle: () => arc - (ends[0] + ends[1]) / 2,
+    apartEnds: ends[1] - ends[0],
     roll,
     round: () => {
       const wide = endRadius[arc - ends[0] < ends[1] - arc ? 0 : 1];
