@@ -10,7 +10,7 @@ export type SketchSelection =
 
 export type SketchSelectableEntity = { kind: "point" | "segment"; id: string };
 
-function collapseSketchSelection(pointIds: string[], segmentIds: string[], imageIds: string[]): SketchSelection {
+export function collapseSketchSelection(pointIds: string[], segmentIds: string[], imageIds: string[]): SketchSelection {
   const count = pointIds.length + segmentIds.length + imageIds.length;
   if (count === 0) return null;
   if (count === 1) {

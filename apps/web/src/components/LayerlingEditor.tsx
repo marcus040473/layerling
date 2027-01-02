@@ -371,7 +371,7 @@ import { relateSketchLine, type SketchLineRelation } from "@/lib/sketchLineRelat
 import { copySketchSelection, freeSketchPasteOffset, pasteSketchClipboard, type SketchClipboard } from "@/lib/sketchClipboard";
 import { repeatSketchDuplicate, sketchDuplicateChainSelected, startSketchDuplicateChain, type SketchDuplicateChain } from "@/lib/sketchDuplicateRepeat";
 import { sketchFarthestReach } from "@/lib/sketchBoard";
-import { remapSketchSelection, sketchSelectedPointIds, sketchSelectionCount, toggleSketchSelection, withMovedSketchPartsAndJoinedOpenEnds, type SketchImagePlace } from "@/lib/sketchSelection";
+import { collapseSketchSelection, remapSketchSelection, sketchSelectedPointIds, sketchSelectionCount, toggleSketchSelection, withMovedSketchPartsAndJoinedOpenEnds, type SketchImagePlace } from "@/lib/sketchSelection";
 import { applySketchCorners } from "@/lib/sketchFilletChamfer";
 import { rememberSketchCornerSize } from "@/lib/sketchCornerMemory";
 import { revolveAxisShift, revolveAxisWorld } from "@/lib/revolveAxis";
@@ -8278,7 +8278,7 @@ export function LayerlingEditor({
   const sketchKeyRunRef = useRef<KeyRun | null>(null);
 
   const commitSketchProfile = useCallback(
-    (rawNext: SketchProfile, message?: string, keyRunKey?: string, replaceCurrent = false): boolean => {
+    (rawNext: SketchProfile, message?: string, keyRunKey?: string, replaceCurrent = false, skipIntersections = false): boolean => {
       // No line without both its points gets into the sketch, whatever tool built the change (#2259).
       const next = withoutDanglingSegments(rawNext);
       const current = sketchHistoryRef.current;
@@ -8295,7 +8295,11 @@ export function LayerlingEditor({
       // And for the sketch's notes.
       const carried = "notes" in sized || !latest?.notes ? sized : { ...sized, notes: latest.notes };
       // Moving shapes over each other makes no shared points where their lines cross (#239); drawing does.
-      const snapshot = cloneSketchProfile(latest && onlyMovesPoints(latest, carried) ? carried : addLineIntersectionPoints(carried, createLocalId));
+      const snapshot = cloneSketchProfile(
+        skipIntersections || (latest && onlyMovesPoints(latest, carried))
+          ? carried
+          : addLineIntersectionPoints(carried, createLocalId),
+      );
       // A locked outline (#653) stays as it is, whatever tool tried to change it.
       if (latest && changesLockedOutline(latest, snapshot)) {
         setNotice(t("status.sketchOutlineLocked"));
@@ -9519,7 +9523,7 @@ export function LayerlingEditor({
     }
     if (!commitSketchProfile(mirrored.profile, t("status.sketchMirrored"))) return;
     setSketchActivePointId(null);
-    setSketchSelection({ kind: "multiple", pointIds: mirrored.pointIds, segmentIds: mirrored.segmentIds });
+    setSketchSelection(collapseSketchSelection(mirrored.pointIds, mirrored.segmentIds, []));
   }, [commitSketchProfile, sketchProfile, sketchSelection]);
 
   // Parallel and square (Discussion #1881): one straight line turns to match another, once; nothing stays linked.
@@ -9551,13 +9555,13 @@ export function LayerlingEditor({
       } : point),
     };
     // An open end dropped on another open end becomes one point with it, so a gap closes (#698).
-    commitSketchProfile(joinOpenEnds(next, id) ?? next, t("status.sketchPointMoved"));
+    commitSketchProfile(joinOpenEnds(next, id) ?? next, t("status.sketchPointMoved"), undefined, false, true);
   }, [commitSketchProfile, sketchProfile]);
 
   const transformSketchPoints = useCallback((points: SketchPoint[], message = "Sketch geometry transformed", keyRunKey?: string, images?: SketchImagePlace[]) => {
     if (!points.length && !images?.length) return;
     const { profile: next, merged } = withMovedSketchPartsAndJoinedOpenEnds(sketchProfile, points, images);
-    if (!commitSketchProfile(next, message, merged.size ? undefined : keyRunKey)) return;
+    if (!commitSketchProfile(next, message, merged.size ? undefined : keyRunKey, false, true)) return;
     if (merged.size > 0) {
       setSketchSelection((current) => remapSketchSelection(current, merged, next));
       setSketchActivePointId((current) => (current && merged.has(current) ? merged.get(current)! : current));
