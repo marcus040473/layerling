@@ -501,6 +501,8 @@ Amíg az ablak nyitva van, áttetsző vágósíkok és számozott jelölők muta
 
 Ha a {{ui:flexi.bend}} beállítás {{ui:flexi.bend.fold}}, a tagok ehelyett fel és le hajlanak, mint egy flexi kulcstartó, egy tojás vagy egy karkötő csíkjai. Ilyenkor minden vágásból zsanér lesz, amely laposan, keresztben fekszik a testben, a magasság felénél: három vagy öt csukló egymás mellett, felváltva a két taghoz tartozva, és az egyik tag minden csuklóján egy 45°-os kúp nyúlik a másik következő csuklójába. A csuklók mellett a vágás oldalról nézve V alakú, annyira nyitott, mint a {{ui:flexi.fold}}. A zsanér mérete a test magasságából adódik, csuklóméretet itt nem kell megadni; ahol a zsanérok vannak, a test legyen legalább 3,5 mm magas (5 mm-től jobban tart) és nagyjából 12 mm széles.
 
+Ha a(z) {{ui:flexi.bend}} beállítás {{ui:flexi.bend.any}}, a tagok oldalra, fel és le is hajlanak. Minden vágásnál az egyik tag gömbben végződik, amelyben belső keresztrúd körül kimart csatorna fut, a következő tag pedig erre a rúdra fűzött álló gyűrűt visel, lapított talppal a tálcán. A külső felületek kúp alakban nyílnak a(z) {{ui:flexi.swingAny}} felével (10°–35°, alapértelmezett 25°). Bekapcsolt {{ui:flexi.autoSize}} mellett a magasságba és szélességbe férő legnagyobb gömbátmérő választható a normál méretig; kikapcsolva a(z) {{ui:flexi.sizeAny}} kézzel adható meg. 0,4 mm hézagnál és 25°-nál legalább kb. 5,9 mm magasság és 7,5 mm szélesség kell (kb. 7,5 × 9,5 mm normál méretben).
+
 Az eredmény tagok kötege (hálók), amelyet úgy nyomtatsz ki, ahogy fekszik. Ha nem tetszik a felosztás, vond vissza, és próbálj más értékeket. Egy első próbanyomat két-három csuklóval megmutatja, hogy a hézag illik-e a nyomtatódhoz.
 
 ## Recézés

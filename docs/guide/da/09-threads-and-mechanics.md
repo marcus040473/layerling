@@ -499,6 +499,8 @@ Mens vinduet er åbent, viser gennemsigtige skæreplaner med nummererede mærker
 
 Med {{ui:flexi.bend}} sat til {{ui:flexi.bend.fold}} folder leddene i stedet op og ned, som båndene på en flexi-nøglering, et æg eller et armbånd. Hvert snit bliver så et hængsel, der ligger fladt på tværs af legemet i halv højde: tre eller fem hængselled side om side, der skiftevis hører til de to led, med en kegle på 45° på hvert hængselled på det ene led, der griber ind i det næste hængselled på det andet. Ved siden af hængselleddene er snittet set fra siden et V, åbent så meget som {{ui:flexi.fold}}. Hængslet får sin størrelse fra legemets højde, så der er ingen leddiameter at indstille; hvor hængslerne sidder, skal legemet være mindst 3,5 mm højt (fra 5 mm holder det bedre) og ca. 12 mm bredt.
 
+Med {{ui:flexi.bend}} sat til {{ui:flexi.bend.any}} bøjer leddene til siderne samt op og ned. Ved hvert snit slutter det ene led i en kugle med en udskåret kanal omkring en indre tværstang, mens det næste led bærer en opretstående ring omkring stangen med flad fod mod pladen. Ydersiderne åbner som kegler med halvdelen af {{ui:flexi.swingAny}} (10° til 35°, standard 25°). Med {{ui:flexi.autoSize}} valgt vælges den største kuglediameter op til standardstørrelse, der passer til højde og bredde; uden kan du selv indstille {{ui:flexi.sizeAny}}. Ved 0,4 mm spillerum og 25° bøjning kræves mindst ca. 5,9 mm højde og 7,5 mm bredde (ca. 7,5 × 9,5 mm i standardstørrelse).
+
 Resultatet er et bundt af stykker (meshes), der printes som de ligger. Kan du ikke lide snittet, fortryder du det og prøver andre værdier. Et første testprint med to eller tre led viser, om spillerummet passer til din printer.
 
 ## Rifling
