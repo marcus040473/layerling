@@ -78,6 +78,8 @@ export type LayerlingMcpShapeSummary = {
   /** A blend: over how many mm its parts flow into each other, and how finely (Discussion #2166). */
   blendRadius?: number;
   blendDetail?: BlendDetail;
+  /** The lid of a U channel: whether it takes its settings from the channel, and the gap of its hooks in mm. */
+  uChannelLid?: { follows: boolean; gap: number };
   importedTriangles: number;
   cadDisplayEdgeCount: number | null;
   sketchPointCount: number;
@@ -398,7 +400,7 @@ export function mcpExplicitIds(value: unknown, label = "object ids", name = "ids
   if (list.length === 0 || list.some((entry) => typeof entry !== "string" || entry.length === 0)) {
     throw new Error(`${name} must be a list of ${label}, and not an empty one`);
   }
-  return list as string[];
+  return [...new Set(list as string[])];
 }
 
 /** Validates an explicit MCP object id / ids parameter against the current pool of objects. */
@@ -409,6 +411,12 @@ export function mcpResolveObjectIds<T extends { id: string }>(value: unknown, po
   const unknownId = ids.find((entry) => !known.has(entry));
   if (unknownId !== undefined) throw new Error(`No object with the id ${unknownId}`);
   return ids;
+}
+
+/** The ids a tool was given, checked as above, or the selection when it was given none. An empty or wrong value is refused. */
+export function mcpObjectIdsOrSelection<T extends { id: string }>(value: unknown, pool: readonly T[], selection: readonly string[]): string[] {
+  const ids = mcpResolveObjectIds(value, pool);
+  return ids.length ? ids : [...selection];
 }
 
 /** The fields of create_shape and update_object for which null is an answer of its own: it takes the pivot, the frame, the edge, the curve or a brick's own fits underneath and wall thickness off. */
@@ -480,6 +488,7 @@ const MCP_BLANK_LEFT_OUT: Record<string, readonly string[]> = {
     "autoParting", "keys", "sprue", "vents", "ears", "prySlots", "pins", "screws", "bands", "wick", "seal", "shellSplit", "drain", "ownOpenings",
   ],
   align_objects: ["middleOnSide", "anchorId"],
+  build_plates: ["others"],
 };
 const isBlank = (value: unknown) => typeof value === "string" && !value.trim();
 
