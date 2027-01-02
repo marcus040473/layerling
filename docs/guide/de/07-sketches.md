@@ -225,6 +225,7 @@ Eine Linie oder einen Punkt anklicken.
 => Die Skizze zeigt bei einer Linie ihre Länge, bei einem Punkt die Längen der Linien, die dort zusammentreffen.
 Die Schaltfläche {{ui:sketch.showMeasurements}} in der Ansichtsleiste links blendet diese Maße aus und wieder ein, wenn sie stören, zum Beispiel beim Formen von Kurven. Ruht der Mauszeiger auf einem Punkt, zeigt ein kleines Schild daneben sein X und Y, in der Einheit des Arbeitsbereichs, vom Ursprung der Skizze aus, und läuft mit, während der Punkt gezogen wird; die Schaltfläche blendet auch dieses Schild aus.
 Das {{ui:camera.tapeTools}} in der Ansichtsleiste links misst den Abstand zwischen zwei Punkten; es funktioniert auch bei ausgeblendeten Maßen.
+Der Schalter **mm | in** neben {{ui:inspector.snapGrid}} unten rechts (und im Menü eines Mittelklicks) wechselt die Einheit des Entwurfs direkt in der Skizze und in der 3D-Ansicht.
 :::
 
 ![Ein L-förmiger Umriss. Am gewählten Eckpunkt oben links stehen die Längen der beiden Linien in Millimetern und der Winkel dazwischen in Grad.](shot:sketch-outline)

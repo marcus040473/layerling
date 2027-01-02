@@ -1,5 +1,5 @@
 import { revolveBuildProfile } from "@/lib/editorSketchCad";
-import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
+import { loadedManifoldRuntime, noteManifoldFault } from "@/lib/manifoldHandle";
 import { noteAnchorFromWorld, noteAnchorWorld } from "@/lib/noteAnchoring";
 import { revolveAxisOffset } from "@/lib/revolveAxis";
 import { turnedSketchProfile, type SketchEditTurn } from "@/lib/sketchEditTurn";
@@ -61,7 +61,8 @@ export function sketchNoteFrame(
   let built = profile;
   try {
     if (runtime) built = revolveBuildProfile(runtime, profile);
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error);
     built = profile;
   }
   const bounds = sketchOutlineBounds(built);

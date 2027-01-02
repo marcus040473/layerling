@@ -11789,7 +11789,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.vaseLampNotchHint": "Bredden på hakket i underkanten til strømkablet; 0 for intet.",
   "prop.vaseWaveStyleHint": "Bølgernes profil rundt om tværsnittet: blød, spids, buer eller finner.",
   "prop.vaseTwistAlongHint": "Drejer tværsnittet ensartet med højden eller langs den buede ydervæg.",
-  "prop.vaseInnerShapeHint": "Lader indervæggen følge omridset eller gør den cirkulær.",
+  "prop.vaseInnerShapeHint": "Lader indervæggen følge omridset eller gør den cirkulær. Mønstre bliver kun på ydersiden.",
   "prop.vaseCutoutEdgeHint": "Skærer huller rent ved top- og bundkanten, eller beholder kun hele huller.",
   "prop.vasePatternFitHint": "Gentager billedet over hele vasen eller lægger det én gang som bånd hele vejen rundt.",
   "prop.vasePatternInvertHint": "Bytter om på forhøjede og forsænkede dele af mønstret.",

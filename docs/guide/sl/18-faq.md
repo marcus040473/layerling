@@ -614,7 +614,7 @@ Več: [Izrezovanje enega telesa iz drugega](chapter:solids-and-holes#izrezovanje
 
 ### Ali obstaja seznam vseh oblik in njihovih nastavitev?
 
-Da. [Katalog oblik (PDF)](https://layerling.com/downloads/layerling-shapes-sl.pdf) navaja vsako obliko iz knjižnice z vsemi nastavitvami: začetno vrednost, razpon in učinek. Ob vsaki izdaji nastane na novo.
+Da. [Katalog oblik (PDF)](https://layerling.com/downloads/layerling-shapes-sl.pdf) navaja vsako obliko iz knjižnice z vsemi nastavitvami: začetno vrednost, razpon in učinek. Ob vsaki izdaji nastane na novo. Poleg njega stran [PDF-ji za tisk](https://layerling.com/pdfs.html?lang=sl) (povezava **PDFs** v nogi) združuje še šest PDF-jev v vseh 28 jezikih: vsa orodja, nastavitve in bližnjice, dvostransko kartico bližnjic, 3D-tisk in zračnosti, način skice, hitri začetek za začetnike in šole ter standardne dele z njihovimi merami.
 
 Več: [Vse oblike na en pogled](chapter:shapes#vse-oblike-na-en-pogled)
 

@@ -614,7 +614,7 @@ Pour en savoir plus : [Découper un corps dans un autre](chapter:solids-and-hole
 
 ### Existe-t-il une liste de toutes les formes et de leurs réglages ?
 
-Oui. Le [catalogue des formes (PDF)](https://layerling.com/downloads/layerling-shapes-fr.pdf) présente chaque forme de la bibliothèque avec tous ses réglages : valeur de départ, limites et effet. Il est régénéré à chaque version.
+Oui. Le [catalogue des formes (PDF)](https://layerling.com/downloads/layerling-shapes-fr.pdf) présente chaque forme de la bibliothèque avec tous ses réglages : valeur de départ, limites et effet. Il est régénéré à chaque version. À ses côtés, la page des [PDF imprimables](https://layerling.com/pdfs.html?lang=fr) (lien **PDFs** dans le pied de page) rassemble six autres PDF dans les 28 langues : tous les outils, réglages et raccourcis, une carte de raccourcis sur deux pages, l'impression 3D et les jeux, le mode esquisse, un démarrage rapide pour débutants et écoles, et les pièces normalisées avec leurs dimensions.
 
 Pour en savoir plus : [Toutes les formes d'un coup d'œil](chapter:shapes#toutes-les-formes-d-un-coup-d-il)
 

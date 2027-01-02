@@ -64,7 +64,7 @@ export function CookieCutterPanel({
     ? "cookieCutter.stampPatternFilledHint"
     : "cookieCutter.stampPatternLinesHint";
   return (
-    <MovableToolPanel className="edge-modifier-panel shell-panel offset-panel cookie-cutter-panel" ariaLabel={title}>
+    <MovableToolPanel className="edge-modifier-panel shell-panel offset-panel cookie-cutter-panel" ariaLabel={title} focusOnOpen>
       {(handleProps) => (<>
       <div className="edge-modifier-header movable" title={t("panel.moveHint")} {...handleProps}>
         <div>

@@ -20,7 +20,7 @@ summary: 能相互配合的螺絲、螺帽與螺紋孔，以及齒輪、彈簧�
 
 ![帶圓柱頭的螺絲。右側：類型與頭部形狀，往下是規格、螺距與牙型。](shot:thread-screw)
 
-在 {{ui:prop.threadSize}} 下從清單選擇規格：公制 M2 到 M24，英吋規格 UNC 與 UNF 從 No. 4 到 1 英吋、UNEF 從 No. 12 到 1 11/16 英吋、8-UN 從 1 1/8 到 2 1/4 英吋，管螺紋 G1/16 到 G4，以及 NPT 與瓶口螺紋（見下文）。需要其他規格時，自行修改 {{ui:prop.diameter}} 或 {{ui:prop.pitch}} 即可；清單隨後會顯示 {{ui:thread.customSize}}。英吋、G 或 NPT 規格時，欄位要求的是 {{ui:prop.threadsPerInch}}，而不是以公釐計的螺距。
+在 {{ui:prop.threadSize}} 下從清單選擇規格：公制 M2 到 M24，英吋規格 UNC 與 UNF 從 No. 4 到 1 英吋、UNEF 從 No. 12 到 1 11/16 英吋、8-UN 從 1 1/8 到 2 1/4 英吋，管螺紋 G1/16 到 G4，以及 NPT 與瓶口螺紋（見下文）。需要其他規格時，自行修改 {{ui:prop.diameter}} 或 {{ui:prop.pitch}} 即可；清單隨後會顯示 {{ui:thread.customSize}}。英吋、G 或 NPT 規格時，欄位要求的是 {{ui:prop.threadsPerInch}}，而不是以公釐計的螺距。 對於大蓋子或管件，{{ui:prop.diameter}} 可直接輸入至 500 mm；滑桿仍停在 160 mm，以便輕鬆調整小尺寸。
 
 清單依系列分組，欄位下方會標出所選規格所屬的系列，並附上日常生活中熟悉的例子：
 
@@ -52,7 +52,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 - **{{ui:prop.threadChamferTop}}、{{ui:prop.threadChamferBottom}}、{{ui:prop.headChamfer}} 與 {{ui:prop.rimChamfer}}：** 兩端的倒角，讓螺紋起牙乾淨、頭部沒有銳邊。螺桿、螺帽或螺紋孔的每一端都有自己的倒角，所以頂端可以長、底端可以短或不做。螺絲只在尖端有一個，標示為 {{ui:prop.chamfer}}。在螺帽或螺紋孔上，倒角是孔口超出外徑的擴口量；錐面以 45 度一路延伸到螺紋芯部，因此外徑處不會留下台階。
 
 在 {{ui:thread.rod}} 與 {{ui:thread.bore}} 之間切換螺紋會保留其長度。螺帽與螺絲則從各自的標準尺寸開始。
-- **{{ui:prop.quality}}：** 螺紋計算的精細程度。越高越精確，但越慢。
+- **{{ui:prop.quality}}：** 螺紋計算的精細程度。越高越精確，但越慢。 最高可達 180，大直徑螺紋會自動加密細分以保持圓潤。
 
 列印螺紋是另一個主題。列印大零件之前，先做一對螺絲與螺帽當測試，並依你的印表機調整間隙。
 
@@ -91,7 +91,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 ## 齒輪
 
-{{ui:shape.gear}} 有 {{ui:gear.spur}}、{{ui:gear.helical}}、{{ui:gear.herringbone}} 與 {{ui:gear.bevel}}，以及 {{ui:gear.internal}}、{{ui:gear.rack}}、{{ui:gear.worm}}、{{ui:gear.wormWheel}} 與 {{ui:gear.ratchet}}（見下文）。新齒輪在 {{ui:prop.gearProfile}} 下為 {{ui:gear.profileInvolute}}：齒面為漸開線的齒，與齒輪產生器及工程上的用法一致。這種齒能平順地互相滾動。你設定 {{ui:prop.teeth}} 的齒數（6 到 500）與 {{ui:prop.gearModule}}，尺寸隨之決定：外徑為模數 ×（齒數 + 2），節圓為模數 × 齒數。新齒輪從模數 2 開始。兩個齒輪要嚙合，必須模數相同、{{ui:prop.gearPressureAngle}} 相同（通常為 20°），且中心距為（齒數 + 齒數）× 模數 / 2。同時選取兩個齒輪，屬性面板會給出該中心距以及目前實際的中心距。如果齒輪應該留在原位，它也會給出讓它們在該處嚙合的模數，{{ui:inspector.gearPairFitApply}} 一步就能讓兩個齒輪都採用該模數；各自的齒數、高度與中心孔維持不變。如果有兩個以上的齒輪，這樣做會破壞前一對：中間齒輪的模數又會改變。這時改用 {{ui:inspector.gearPairKeep}}，對兩個齒輪各用一次：該齒輪保持原樣，另一個齒輪採用它的模數，並沿兩個中心的連線移到兩者嚙合的距離。齒輪鏈要一對一對地調整，每次都保留已經就位的那個齒輪。如果此時齒對齒而不是齒對齒槽，就把其中一個齒輪轉半個齒，也就是 180° 除以它的齒數。{{ui:prop.gearBacklash}} 會從齒上削去一點，避免列印出來的成對齒輪卡死。這個值針對整對齒輪，每個齒輪承擔一半；0.2 mm 是不錯的起點，0 則是精確的齒輪。基圓以下，齒面筆直向下延伸到齒根，不像刀具加工那樣有根切。這適合列印，但齒數低於約 17 的極小齒輪可能會在齒根處輕微摩擦。
+{{ui:shape.gear}} 有 {{ui:gear.spur}}、{{ui:gear.helical}}、{{ui:gear.herringbone}} 與 {{ui:gear.bevel}}，以及 {{ui:gear.internal}}、{{ui:gear.rack}}、{{ui:gear.worm}}、{{ui:gear.wormWheel}} 與 {{ui:gear.ratchet}}（見下文）。新齒輪在 {{ui:prop.gearProfile}} 下為 {{ui:gear.profileInvolute}}：齒面為漸開線的齒，與齒輪產生器及工程上的用法一致。這種齒能平順地互相滾動。你設定 {{ui:prop.teeth}} 的齒數（6 到 500）與 {{ui:prop.gearModule}}，尺寸隨之決定：外徑為模數 ×（齒數 + 2），節圓為模數 × 齒數。新齒輪從模數 2 開始。兩個齒輪要嚙合，必須模數相同、{{ui:prop.gearPressureAngle}} 相同（通常為 20°），且中心距為（齒數 + 齒數）× 模數 / 2。同時選取兩個齒輪，屬性面板會給出該中心距以及目前實際的中心距。如果齒輪應該留在原位，它也會給出讓它們在該處嚙合的模數，{{ui:inspector.gearPairFitApply}} 一步就能讓兩個齒輪都採用該模數；各自的齒數、高度與中心孔維持不變。如果有兩個以上的齒輪，這樣做會破壞前一對：中間齒輪的模數又會改變。這時改用 {{ui:inspector.gearPairKeep|…}}，對兩個齒輪各用一次：該齒輪保持原樣，另一個齒輪採用它的模數，並沿兩個中心的連線移到兩者嚙合的距離。齒輪鏈要一對一對地調整，每次都保留已經就位的那個齒輪。如果此時齒對齒而不是齒對齒槽，就把其中一個齒輪轉半個齒，也就是 180° 除以它的齒數。{{ui:prop.gearBacklash}} 會從齒上削去一點，避免列印出來的成對齒輪卡死。這個值針對整對齒輪，每個齒輪承擔一半；0.2 mm 是不錯的起點，0 則是精確的齒輪。基圓以下，齒面筆直向下延伸到齒根，不像刀具加工那樣有根切。這適合列印，但齒數低於約 17 的極小齒輪可能會在齒根處輕微摩擦。
 
 ![齒輪及其設定。](shot:gear)
 
@@ -283,7 +283,7 @@ A 端平放於列印平台底部，B 端為出口（雙彎頭右側）或直管�
 
 ![工具內襯視窗：選擇照片或 SVG 檔、工具下方的紙張以及四周的餘量。](shot:tool-insert)
 
-用照片時，把工具依它們在內襯裡應有的擺法放在一張紙上，紙放在顏色較深的桌面上，然後從正上方拍照，讓整張紙都在畫面裡。這張紙用來決定比例：在 {{ui:toolInsert.paper}} 下選擇它的尺寸——A3 到 A6 與 B5，北美的 Letter、Legal、Tabloid、Half Letter 與 Executive，或選 {{ui:toolInsert.paper.custom}} 並輸入兩邊的長度（mm）。紙張直放或橫放都沒有關係。layerling 會找到這張紙，把圖片擺正並裁切到紙張範圍，所以稍微拍歪的照片也能得到正確的尺寸。有幾點能讓結果更好：
+用照片時，把工具依它們在內襯裡應有的擺法放在一張紙上，紙放在顏色較深的桌面上，然後從正上方拍照，讓整張紙都在畫面裡。這張紙用來決定比例：在 {{ui:toolInsert.paper}} 下選擇它的尺寸——A3 到 A6 與 B5，北美的 Letter、Legal、Tabloid、Half Letter 與 Executive，或選 {{ui:toolInsert.paper.custom}} 並依所選單位輸入兩邊的長度。紙張直放或橫放都沒有關係。layerling 會找到這張紙，把圖片擺正並裁切到紙張範圍，所以稍微拍歪的照片也能得到正確的尺寸。有幾點能讓結果更好：
 
 - 盡量從高處拍照，需要時用變焦拉近。只有平放在紙上的部分才符合比例：從近處看，厚的工具看起來比實際大，還會露出側面。
 - 使用均勻的光線，不要有生硬的陰影；工具會反光時不要開閃光燈。
@@ -297,7 +297,7 @@ A 端平放於列印平台底部，B 端為出口（雙彎頭右側）或直管�
 
 如果圖片沒有得到好的輪廓（帶進了陰影，或缺少反光的部分），就在{{ui:toolInsert.clickMode}}中選擇{{ui:toolInsert.clickMode.outline}}：每個輪廓都會顯示它的點。拖曳點可移動它，點按線條可加入新點，點按某個點可移除它；在放大的圖片中最方便。{{ui:toolInsert.outlineUndo}}會復原上一次改動，{{ui:toolInsert.outlineReset}}會還原所有輪廓。手動修正過的凹槽在更改{{ui:toolInsert.sensitivity}}、{{ui:toolInsert.clearance}}或{{ui:toolInsert.smoothing}}時保持不變，所以請先設定這些。移動紙張的角點或選擇其他照片會丟掉修正。與自身交叉或伸進其他凹槽的輪廓會變紅，改正後才能製作內襯。
 
-用 SVG 檔案時，每個封閉輪廓就是一件工具，小於 12 mm² 的碎點除外。{{ui:toolInsert.drawingWidth}} 設定整個圖形的寬度，單位為 mm；初始值是 SVG 本身的尺寸。
+用 SVG 檔案時，每個封閉輪廓就是一件工具，小於 12 mm² 的碎點除外。{{ui:toolInsert.drawingWidth}} 依所選單位設定整個圖形的寬度；初始值是 SVG 本身的尺寸。
 
 PDF 會依其頁面標明的尺寸讀入，因此掃描一張用筆描出工具輪廓的紙時，不需要選擇紙張尺寸。只讀取第一頁，文字會被略過。{{ui:toolInsert.fromSelection}} 則改用設計中的形狀：選取它們，它們從上方看到的輪廓就會依原尺寸成為凹槽。相互接觸的形狀共用一個凹槽。
 

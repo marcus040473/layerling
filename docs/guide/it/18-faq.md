@@ -614,7 +614,7 @@ Per saperne di più: [Ritagliare un corpo da un altro](chapter:solids-and-holes#
 
 ### C’è un elenco di tutte le forme e delle loro impostazioni?
 
-Sì. Il [catalogo delle forme (PDF)](https://layerling.com/downloads/layerling-shapes-it.pdf) elenca ogni forma della libreria con tutte le impostazioni: valore iniziale, limiti ed effetto. Viene rigenerato a ogni versione.
+Sì. Il [catalogo delle forme (PDF)](https://layerling.com/downloads/layerling-shapes-it.pdf) elenca ogni forma della libreria con tutte le impostazioni: valore iniziale, limiti ed effetto. Viene rigenerato a ogni versione. Accanto ad esso, la pagina dei [PDF stampabili](https://layerling.com/pdfs.html?lang=it) (collegata come **PDFs** nel piè di pagina) raccoglie altri sei PDF in tutte le 28 lingue: tutti gli strumenti, impostazioni e scorciatoie, una scheda scorciatoie di due pagine, stampa 3D e giochi, modalità schizzo, avvio rapido per principianti e scuole e parti normalizzate con le loro misure.
 
 Per saperne di più: [Tutte le forme a colpo d’occhio](chapter:shapes#tutte-le-forme-a-colpo-d-occhio)
 

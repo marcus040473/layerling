@@ -614,7 +614,7 @@ Saiba mais: [Recortando um sólido de outro](chapter:solids-and-holes#cutting-on
 
 ### Existe uma lista de todas as formas e seus ajustes?
 
-Sim. O [catálogo de formas (PDF)](https://layerling.com/downloads/layerling-shapes-pt-br.pdf) lista cada forma da biblioteca com todos os ajustes: o valor inicial, até onde vai e o que faz. Ele é gerado de novo a cada versão.
+Sim. O [catálogo de formas (PDF)](https://layerling.com/downloads/layerling-shapes-pt-br.pdf) lista cada forma da biblioteca com todos os ajustes: o valor inicial, até onde vai e o que faz. Ele é gerado de novo a cada versão. Ao lado dele, a página de [PDFs para impressão](https://layerling.com/pdfs.html?lang=pt-br) (link **PDFs** no rodapé) reúne mais seis PDFs nos 28 idiomas: todas as ferramentas, configurações e atalhos, um cartão de atalhos de duas páginas, impressão 3D e folgas, modo esboço, início rápido para iniciantes e escolas e peças padrão com suas medidas.
 
 Saiba mais: [Todas as formas em resumo](chapter:shapes#todas-as-formas-em-resumo)
 

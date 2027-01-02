@@ -11780,7 +11780,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "prop.vaseLampNotchHint": "Largura da ranhura no bordo inferior para o cabo de alimentação; 0 para nenhuma.",
   "prop.vaseWaveStyleHint": "Perfil das ondas à volta da secção: suave, pontiaguda, arcos ou aletas.",
   "prop.vaseTwistAlongHint": "Roda a secção transversal de modo uniforme com a altura, ou seguindo a parede exterior curva.",
-  "prop.vaseInnerShapeHint": "Faz a parede interior acompanhar o contorno exterior, ou deixa-a simplesmente redonda.",
+  "prop.vaseInnerShapeHint": "Faz a parede interior acompanhar o contorno exterior, ou deixa-a simplesmente redonda. Os padrões ficam apenas do lado de fora.",
   "prop.vaseCutoutEdgeHint": "Recorta os furos de forma limpa nos contornos superior e inferior, ou mantém apenas furos completos.",
   "prop.vasePatternFitHint": "Repete a imagem por todo o vaso, ou envolve-a uma vez como faixa à volta.",
   "prop.vasePatternInvertHint": "Troca as partes salientes e reentrantes do padrão.",

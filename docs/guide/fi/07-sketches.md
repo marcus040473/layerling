@@ -225,6 +225,7 @@ Napsauta viivaa tai pistettä.
 => Luonnos näyttää viivan pituuden – tai pisteen kohdalla siinä kohtaavien viivojen pituudet.
 Vasemman reunan näkymäpalkin painike {{ui:sketch.showMeasurements}} piilottaa ja näyttää nämä mitat silloin, kun ne ovat tiellä, esimerkiksi kaaria muotoiltaessa. Kun osoitin lepää pisteen päällä, pieni lappu sen vieressä näyttää pisteen X- ja Y-koordinaatit työtilan yksikössä luonnoksen origosta mitattuna ja seuraa pistettä sitä vedettäessä; sama painike piilottaa myös tämän lapun.
 Vasemman reunan näkymäpalkin työkalu {{ui:camera.tapeTools}} mittaa kahden pisteen välisen etäisyyden; se toimii edelleen myös mittojen ollessa piilotettuina.
+Alhaalla oikealla {{ui:inspector.snapGrid}}-valikon vieressä (ja keskipainikkeen valikossa) oleva **mm | in**-kytkin vaihtaa mallin yksikön suoraan luonnoksessa ja 3D-näkymässä.
 :::
 
 ![L-muotoinen ääriviiva. Valitussa kulmapisteessä ylhäällä vasemmalla näkyvät kahden viivan pituudet millimetreinä ja niiden välinen kulma asteina.](shot:sketch-outline)

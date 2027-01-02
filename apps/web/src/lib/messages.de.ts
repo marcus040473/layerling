@@ -11814,7 +11814,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.vaseLampNotchHint": "Breite der Kerbe am unteren Rand für das Stromkabel; 0 für keine.",
   "prop.vaseWaveStyleHint": "Form der Wellen im Querschnitt: weich, spitz, Bögen oder Rippen.",
   "prop.vaseTwistAlongHint": "Dreht den Querschnitt gleichmäßig mit der Höhe oder entlang der geschwungenen Außenwand.",
-  "prop.vaseInnerShapeHint": "Lässt die Innenwand der Außenform folgen oder macht sie einfach rund.",
+  "prop.vaseInnerShapeHint": "Lässt die Innenwand der Außenform folgen oder macht sie einfach rund. Muster bleiben nur auf der Außenseite.",
   "prop.vaseCutoutEdgeHint": "Schneidet Löcher an den oberen und unteren Grenzen sauber ab oder lässt nur ganze Löcher stehen.",
   "prop.vasePatternFitHint": "Wiederholt das Bild über die ganze Vase oder legt es einmal als Band rundherum.",
   "prop.vasePatternInvertHint": "Vertauscht erhabene und vertiefte Stellen des Musters.",

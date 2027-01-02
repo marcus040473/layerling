@@ -12629,7 +12629,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.vaseLampNotchHint": "Širina zareze na spodnjem robu za napajalni kabel; 0 za brez.",
   "prop.vaseWaveStyleHint": "Oblika valov v prečnem prerezu: mehak, koničast, loki ali lamele.",
   "prop.vaseTwistAlongHint": "Zavrti prečni prerez enakomerno po višini ali vzdolž ukrivljenega obrisa zunanje stene.",
-  "prop.vaseInnerShapeHint": "Notranja stena sledi zunanji obliki ali pa je preprosto okrogla.",
+  "prop.vaseInnerShapeHint": "Notranja stena sledi zunanji obliki ali pa je preprosto okrogla. Vzorci ostanejo samo na zunanji strani.",
   "prop.vaseCutoutEdgeHint": "Čisto odreže luknje na zgornjem in spodnjem robu ali pa pusti samo cele luknje.",
   "prop.vasePatternFitHint": "Ponovi sliko povsod po vazi ali jo enkrat ovije kot pas naokrog.",
   "prop.vasePatternInvertHint": "Zamenja izbočene in vbočene dele vzorca.",

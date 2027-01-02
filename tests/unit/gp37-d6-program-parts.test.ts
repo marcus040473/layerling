@@ -87,7 +87,7 @@ describe("gp37 D6.3: a part that does not come at the first request", () => {
     const count = comesLate("@/lib/boundedUnzip", 1, (original) => original());
     const { thumbnailOfPackage } = await import("@/lib/fileBackups");
     const { LYL_THUMBNAIL_FILE } = await import("@/lib/lylConstants");
-    expect(await thumbnailOfPackage(zipSync({ [LYL_THUMBNAIL_FILE]: new Uint8Array([1, 2, 3]) }))).toBe("data:image/png;base64,AQID");
+    expect(await thumbnailOfPackage(zipSync({ [LYL_THUMBNAIL_FILE]: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) }))).toBe("data:image/png;base64,iVBORw0KGgo=");
     expect(count.asked).toBe(2);
   });
 

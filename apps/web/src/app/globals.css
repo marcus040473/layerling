@@ -6591,11 +6591,17 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
   transition: background 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
 }
 
-.shape-menu-item:hover {
+.shape-menu-item:hover:not(:disabled):not([aria-disabled="true"]) {
   background: #fff;
   border-color: #dccdbe;
   box-shadow: 0 4px 12px rgba(68, 49, 28, 0.13);
   transform: translateY(-1px);
+}
+
+.shape-menu-item.disabled,
+.shape-menu-item[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .shape-menu-item img {
@@ -18987,7 +18993,7 @@ html[data-theme="dark"] .shape-inspector .bent-tube-warning {
   color: #f3a452;
 }
 
-html[data-theme="dark"] .shape-menu-item:hover,
+html[data-theme="dark"] .shape-menu-item:hover:not(:disabled):not([aria-disabled="true"]),
 html[data-theme="dark"] .top-action-body button:hover,
 html[data-theme="dark"] .top-action-body a.open-lyl-project-button:hover,
 html[data-theme="dark"] .top-action-body .import-drop-zone:hover,
@@ -23620,6 +23626,11 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
 .light-letters-handle.held {
   fill: rgba(47, 140, 255, 0.7);
   outline: none;
+}
+
+.light-letters-handle:focus-visible {
+  stroke: #ffffff;
+  stroke-width: 3px;
 }
 
 .light-letters-handle.held {

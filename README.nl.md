@@ -67,6 +67,8 @@ Je kunt het ook **zelf draaien**: installeer het als app (dan start het ook zond
 
 **[Alle vormen en hun instellingen (PDF)](https://layerling.com/downloads/layerling-shapes-nl.pdf)** – elke vorm uit de bibliotheek met elke instelling, het bereik en wat die doet.
 
+**[Printbare PDF-gidsen & spiekbriefjes (28 talen)](https://layerling.com/pdfs.html?lang=nl)** – Gereedschappen, instellingen & sneltoetsen, Vormencatalogus, Sneltoetsen- & muis-spiekbriefje, 3D-print- & speling-gids, Schetsmodus-snelgids, Snelstart & klaslokaalgids, Normdelen- & matenreferentie.
+
 > **Een AI kan met je meebouwen.** layerling heeft een MCP-server aan boord: Claude, Codex, Antigravity en andere AI-clients zien je open
 > editor en bouwen erin terwijl jij meekijkt – vormen toevoegen, maten aanpassen, randen afronden, de scène uitlezen. Dit draait op een kopie
 > die je zelf draait; op layerling.com staat de AI-koppeling uit. Installatie: [layerling MCP Skill](#layerling-mcp-skill). Het makkelijkst

@@ -1,7 +1,7 @@
 import type { ManifoldToplevel, Mat4 } from "manifold-3d";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { quickVolume } from "@/lib/cadQuickVolume";
-import { disposeManifold, groupOpensAsDrawn, paddedCutterShape, restoreGroupedChildren, shapeToManifoldSolid, targetsToManifoldSolid } from "@/lib/editorBooleans";
+import { disposeManifold, groupOpensAsDrawn, paddedCutterShape, restoreGroupedChildren, shapeToManifoldSolid, subtractWithUnwidenedFallback, targetsToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { groupShowsPartPaint } from "@/lib/groupPaint";
@@ -368,14 +368,27 @@ export function jigsawOpensGroup(shape: WorkplaneShape): boolean {
 /** Solids in their colours with holes taken out, each cut showing the colour of the solid it runs through. Null where a hole makes no body. */
 function cutInColors(runtime: ManifoldToplevel, solids: ColoredSolid[], holes: readonly WorkplaneShape[], created: Made[]): ColoredSolid[] | null {
   if (!holes.length || !solids.length) return solids;
-  const cutters = holes.map((hole) => shapeToManifoldSolid(runtime, paddedCutterShape(hole), created as ManifoldSolid[]));
+  const paddedHoles = holes.map(paddedCutterShape);
+  const cutters = paddedHoles.map((hole) => shapeToManifoldSolid(runtime, hole, created as ManifoldSolid[]));
   if (cutters.some((cutter) => !cutter || cutter.status() !== "NoError")) return null;
   const together = runtime.Manifold.union(cutters as ManifoldSolid[]);
   created.push(together);
   return solids.map(({ solid, color, runs }) => {
     const all = new Map(runs);
-    const cut = solid.subtract(inOneColor(together, color, all, created));
-    created.push(cut);
+    const wideCut = solid.subtract(inOneColor(together, color, all, created));
+    created.push(wideCut);
+    const cut = subtractWithUnwidenedFallback(
+      runtime,
+      solid,
+      paddedHoles,
+      wideCut,
+      (plainCutter) => {
+        const plainCut = solid.subtract(inOneColor(plainCutter, color, all, created));
+        created.push(plainCut);
+        return plainCut;
+      },
+      created as ManifoldSolid[],
+    );
     return { solid: cut, color, runs: all };
   });
 }

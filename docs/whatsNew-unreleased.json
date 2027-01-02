@@ -1,1 +1,32 @@
-[]
+[
+  {
+    "title": {
+      "en": "Favourites: now also magnet pocket, thread insert and drilling jig",
+      "de": "Favoriten: jetzt auch Magnet-Tasche, Gewindeeinsatz und Bohrschablone",
+      "da": "Favoritter: nu også magnetlomme, gevindindsats og boreskabelon"
+    },
+    "body": {
+      "en": "These three in the shape library open a tool and could not be marked as favourites until now. Right-click one of them, or hold it for a moment on a tablet, and add it to the favourites. It then stands in the favourites bar and under Favourites in the library, and a click opens the tool.",
+      "de": "Diese drei in der Formenbibliothek öffnen ein Werkzeug und ließen sich bisher nicht als Favorit merken. Klicke eine davon mit rechts an oder halte sie auf dem Tablet kurz gedrückt und nimm sie in die Favoriten auf. Sie steht dann in der Favoritenleiste und in der Bibliothek unter Favoriten, und ein Klick öffnet das Werkzeug.",
+      "da": "Disse tre i formbiblioteket åbner et værktøj og kunne hidtil ikke markeres som favoritter. Højreklik på en af dem, eller hold den nede et øjeblik på en tablet, og føj den til favoritterne. Den står derefter i favoritlinjen og i biblioteket under Favoritter, og et klik åbner værktøjet."
+    },
+    "guide": {
+      "section": "ribbonButtons"
+    }
+  },
+  {
+    "title": {
+      "en": "Sketch: mirrored halves now close by themselves",
+      "de": "Skizze: gespiegelte Hälften schließen sich jetzt von selbst",
+      "da": "Skitse: spejlede halvdele lukker nu af sig selv"
+    },
+    "body": {
+      "en": "When a mirrored or moved part lands exactly on a free end of the outline, the two ends become one point, so the sketch can be built. And a straight line between two curves can now be curved as well.",
+      "de": "Landet ein gespiegelter oder verschobener Teil genau auf einem freien Ende des Umrisses, werden die beiden Enden zu einem Punkt, und die Skizze lässt sich bauen. Auch eine gerade Linie zwischen zwei Kurven lässt sich jetzt biegen.",
+      "da": "Når en spejlet eller flyttet del lander præcis på en fri ende af omridset, bliver de to ender til ét punkt, så skitsen kan bygges. Og en lige linje mellem to kurver kan nu også gøres buet."
+    },
+    "guide": {
+      "chapter": "sketches"
+    }
+  }
+]

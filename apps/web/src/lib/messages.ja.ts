@@ -11788,7 +11788,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.vaseLampNotchHint": "電源ケーブル用に底のふちへ入れる切り欠きの幅です。0でなしになります。",
   "prop.vaseWaveStyleHint": "断面まわりの波の形です。やわらか、とがった、アーチ、ひれから選べます。",
   "prop.vaseTwistAlongHint": "高さに沿って一定に断面をねじるか、曲がった外周の輪郭に沿ってねじるかを選びます。",
-  "prop.vaseInnerShapeHint": "内壁を外側の輪郭にそわせるか、単純な丸にするかを選びます。",
+  "prop.vaseInnerShapeHint": "内壁を外側の輪郭にそわせるか、単純な丸にするかを選びます。模様は外側だけに付きます。",
   "prop.vaseCutoutEdgeHint": "上下の境界にかかる穴をきれいに切り取るか、丸ごと入る穴だけを残すかを選びます。",
   "prop.vasePatternFitHint": "画像を花瓶全体に繰り返すか、帯状に一周だけ巻くかを選びます。",
   "prop.vasePatternInvertHint": "模様の盛り上がった部分とくぼんだ部分を入れ替えます。",

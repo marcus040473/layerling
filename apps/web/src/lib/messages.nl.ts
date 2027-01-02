@@ -11815,7 +11815,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.vaseLampNotchHint": "Breedte van de uitsparing in de onderrand voor het netsnoer; 0 voor geen.",
   "prop.vaseWaveStyleHint": "Profiel van de golven rond de doorsnede: zacht, spits, bogen of lamellen.",
   "prop.vaseTwistAlongHint": "Draait de doorsnede gelijkmatig met de hoogte, of langs de gebogen buitenwand.",
-  "prop.vaseInnerShapeHint": "Laat de binnenwand de buitenvorm volgen, of maakt haar gewoon rond.",
+  "prop.vaseInnerShapeHint": "Laat de binnenwand de buitenvorm volgen, of maakt haar gewoon rond. Patronen blijven alleen aan de buitenkant.",
   "prop.vaseCutoutEdgeHint": "Snijdt gaten netjes af aan de boven- en onderrand, of behoudt alleen hele gaten.",
   "prop.vasePatternFitHint": "Herhaalt de afbeelding over de hele vaas, of legt haar één keer als band rondom.",
   "prop.vasePatternInvertHint": "Wisselt verhoogde en verzonken delen van het patroon om.",

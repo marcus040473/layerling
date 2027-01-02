@@ -1,4 +1,4 @@
-import { JoinType, type OcctKernel, type ShapeHandle } from "occt-wasm";
+import { BooleanOp, JoinType, type OcctKernel, type ShapeHandle } from "occt-wasm";
 import { tessellateCappingFlatGaps } from "@/lib/cadRuledStrips";
 import { EdgeTable } from "@/lib/edgeTable";
 import { weldFlatOnGrid } from "@/lib/gridWeld";
@@ -179,47 +179,103 @@ function regionPrism(cad: OcctKernel, region: ReturnType<typeof cadSketchRegions
   return solid;
 }
 
+type XzBox = { xmin: number; xmax: number; zmin: number; zmax: number };
+
+function xzOverlaps(a: XzBox, b: XzBox, pad = 0): boolean {
+  return a.xmax + pad > b.xmin && b.xmax + pad > a.xmin && a.zmax + pad > b.zmin && b.zmax + pad > a.zmin;
+}
+
+/** Fuses a list of shapes in spatial pairs (O(N log N) instead of sequential O(N²)), keeping strictly disjoint components in a compound. */
+function fuseSpatially(cad: OcctKernel, shapes: readonly ShapeHandle[], boxes: readonly XzBox[], own: (handle: ShapeHandle) => ShapeHandle): ShapeHandle {
+  if (shapes.length === 1) return shapes[0];
+  const parent = shapes.map((_, index) => index);
+  const find = (node: number): number => (parent[node] === node ? node : (parent[node] = find(parent[node])));
+  const touchPad = 1e-2;
+  for (let i = 0; i < shapes.length; i += 1) {
+    for (let j = i + 1; j < shapes.length; j += 1) {
+      if (xzOverlaps(boxes[i], boxes[j], touchPad)) parent[find(i)] = find(j);
+    }
+  }
+  const groups = new Map<number, number[]>();
+  for (let i = 0; i < shapes.length; i += 1) {
+    const root = find(i);
+    const list = groups.get(root);
+    if (list) list.push(i);
+    else groups.set(root, [i]);
+  }
+  const merged: ShapeHandle[] = [];
+  for (const indices of groups.values()) {
+    indices.sort((a, b) => (boxes[a].xmin - boxes[b].xmin) || (boxes[a].zmin - boxes[b].zmin));
+    let layer = indices.map((index) => shapes[index]);
+    while (layer.length > 1) {
+      const next: ShapeHandle[] = [];
+      for (let i = 0; i < layer.length; i += 2) {
+        next.push(i + 1 < layer.length ? own(cad.fuse(layer[i], layer[i + 1])) : layer[i]);
+      }
+      layer = next;
+    }
+    merged.push(layer[0]);
+  }
+  return merged.length === 1 ? merged[0] : own(cad.makeCompound(merged));
+}
+
+/** Cuts one or more tool solids from `target` in one batch BOP call when multiple tools are present, falling back to sequential cuts. */
+function cutAllTools(cad: OcctKernel, target: ShapeHandle, tools: readonly ShapeHandle[], own: (handle: ShapeHandle) => ShapeHandle): ShapeHandle {
+  if (tools.length === 0) return target;
+  if (tools.length === 1) return own(cad.cut(target, tools[0]));
+  try {
+    return own(cad.booleanOp(BooleanOp.Cut, [target], [...tools]).result);
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    return tools.reduce((whole, tool) => own(cad.cut(whole, tool)), target);
+  }
+}
+
 /**
- * For each region, the insides of other non-overlapping regions that its line reaches into: those openings are cut from
- * this region's line too, so the rim of one island does not stand inside its neighbour's opening. Outlines drawn across
- * each other (as the rings of a chain) keep their whole lines: for that pair, neither's inside cuts the other.
+ * For each region, checks which other regions overlap its outer box and whether any overlapping pair crosses in the drawn
+ * sketch (as the rings of a chain do). Drawn outlines whose boxes do not overlap never cross, avoiding unnecessary 3D `common`
+ * booleans; and when no pair in a connected component crosses, all outer prisms in that component can be fused once and cut
+ * by all its inner prisms in a single batch cut instead of O(N²) pairwise `common` + `cut` calls.
  */
-function otherInsidesReached(
+function analyzeRegionOverlaps(
   cad: OcctKernel,
   parts: ReadonlyArray<{ outer: ShapeHandle; inner: ShapeHandle | null }>,
-  drawn: (index: number) => ShapeHandle | null,
+  boxes: ReadonlyArray<{ outer: XzBox; inner: XzBox | null }>,
+  drawn: (index: number) => { shape: ShapeHandle; box: XzBox; volumeScale: number } | null,
   own: (handle: ShapeHandle) => ShapeHandle,
-): ShapeHandle[][] {
-  const cuts: ShapeHandle[][] = parts.map(() => []);
-  if (parts.length < 2) return cuts;
-  const boxes = parts.map(({ outer, inner }) => ({
-    outer: cad.getBoundingBox(outer, false),
-    // A line wide enough to fill its region leaves no inside, and nothing has no box.
-    inner: inner && cad.getVolume(inner) > 1e-9 ? cad.getBoundingBox(inner, false) : null,
-  }));
-  const common = (a: ShapeHandle, b: ShapeHandle) => cad.getVolume(own(cad.common(a, b))) > 1e-6;
+): { anyCrosses: boolean; crosses: (a: number, b: number) => boolean; reachesOtherInside: boolean } {
   const pairCrosses = new Map<string, boolean>();
+  const common = (a: ShapeHandle, b: ShapeHandle, threshold: number) => cad.getVolume(own(cad.common(a, b))) > threshold;
   const crosses = (a: number, b: number) => {
     const key = a < b ? `${a}:${b}` : `${b}:${a}`;
     let hit = pairCrosses.get(key);
     if (hit === undefined) {
-      const one = drawn(a), two = drawn(b);
-      hit = !one || !two || common(one, two);
+      const one = drawn(a);
+      const two = drawn(b);
+      if (!one || !two) {
+        hit = true;
+      } else if (!xzOverlaps(one.box, two.box)) {
+        hit = false;
+      } else {
+        hit = common(one.shape, two.shape, 1e-6 * Math.min(one.volumeScale, two.volumeScale));
+      }
       pairCrosses.set(key, hit);
     }
     return hit;
   };
+  let anyCrosses = false;
+  let reachesOtherInside = false;
   for (let index = 0; index < parts.length; index += 1) {
+    const a = boxes[index].outer;
     for (let other = 0; other < parts.length; other += 1) {
-      const a = boxes[index].outer;
+      if (other === index) continue;
       const b = boxes[other].inner;
-      const { inner } = parts[other];
-      if (other === index || !inner || !b || a.xmax <= b.xmin || b.xmax <= a.xmin || a.zmax <= b.zmin || b.zmax <= a.zmin) continue;
-      if (!common(parts[index].outer, inner) || crosses(index, other)) continue;
-      cuts[index].push(inner);
+      if (!parts[other].inner || !b || !xzOverlaps(a, b)) continue;
+      if (crosses(index, other)) anyCrosses = true;
+      else reachesOtherInside = true;
     }
   }
-  return cuts;
+  return { anyCrosses, crosses, reachesOtherInside };
 }
 
 /**
@@ -274,25 +330,102 @@ export function buildStrokedSketchSolid(cad: OcctKernel, profile: SketchProfile,
     // Islands closer together than the line is wide: each one's line is cut by the insides of non-overlapping
     // neighbours it reaches into, not only by its own, or it stood in the neighbour's opening. Outlines drawn across
     // each other keep their whole lines; islands further apart are built as before.
-    const drawn = new Map<number, ShapeHandle | null>();
-    const otherInsides = otherInsidesReached(cad, parts, (index) => {
-      if (!drawn.has(index)) drawn.set(index, regionPrism(cad, regions[index], 0, join, height, state, own));
-      return drawn.get(index)!;
-    }, own);
-    const shared = otherInsides.some((list) => list.length > 0);
-    const pieces = parts.map(({ outer, inner }, index) => {
-      let piece = inner ? own(cad.cut(outer, inner)) : outer;
-      for (const neighbour of otherInsides[index]) piece = own(cad.cut(piece, neighbour));
-      return piece;
-    });
-    const pieceBoxes = pieces.map((piece) => cad.getBoundingBox(piece, false));
-    const result = pieces.slice(1).reduce((whole, piece) => own(cad.fuse(whole, piece)), pieces[0]);
-    if (!cad.isValid(result) || !(cad.getVolume(result) > 1e-9)) return null;
-    // Two walls grown into each other can lose one of them in the fuse, and the rest is still a valid solid (#982: the rim of a
-    // mirrored "Rb" kept the R alone). The whole has to reach as far as every piece did.
-    const box = cad.getBoundingBox(result, false);
+    let result: ShapeHandle;
+    let shared = false;
     const reach = 1e-3;
-    if (pieceBoxes.some((piece) => piece.xmin < box.xmin - reach || piece.xmax > box.xmax + reach || piece.zmin < box.zmin - reach || piece.zmax > box.zmax + reach)) return null;
+    const checkReach = (whole: ShapeHandle, expectedBoxes: readonly XzBox[]) => {
+      // Two walls grown into each other can lose one of them in the fuse, and the rest is still a valid solid (#982: the rim of a
+      // mirrored "Rb" kept the R alone). The whole has to reach as far as every piece did.
+      const box = cad.getBoundingBox(whole, false);
+      return !expectedBoxes.some((piece) => piece.xmin < box.xmin - reach || piece.xmax > box.xmax + reach || piece.zmin < box.zmin - reach || piece.zmax > box.zmax + reach);
+    };
+    if (parts.length === 1) {
+      const { outer, inner } = parts[0];
+      result = inner ? own(cad.cut(outer, inner)) : outer;
+    } else {
+      const boxes = parts.map(({ outer, inner }) => ({
+        outer: cad.getBoundingBox(outer, false),
+        // A line wide enough to fill its region leaves no inside, and nothing has no box.
+        inner: inner && cad.getVolume(inner) > 1e-9 ? cad.getBoundingBox(inner, false) : null,
+      }));
+      const drawnCache = new Map<number, { shape: ShapeHandle; box: XzBox; volumeScale: number } | null>();
+      const drawn = (index: number) => {
+        if (drawnCache.has(index)) return drawnCache.get(index)!;
+        let entry: { shape: ShapeHandle; box: XzBox; volumeScale: number } | null = null;
+        if (outerDelta === 0) {
+          entry = { shape: parts[index].outer, box: boxes[index].outer, volumeScale: 1 };
+        } else if (innerDelta === 0 && parts[index].inner && boxes[index].inner) {
+          entry = { shape: parts[index].inner!, box: boxes[index].inner!, volumeScale: (height + 2) / Math.max(height, 1e-6) };
+        } else {
+          const shape = regionPrism(cad, regions[index], 0, join, height, state, own);
+          if (shape) entry = { shape, box: cad.getBoundingBox(shape, false), volumeScale: 1 };
+        }
+        drawnCache.set(index, entry);
+        return entry;
+      };
+      const { anyCrosses, crosses, reachesOtherInside } = analyzeRegionOverlaps(cad, parts, boxes, drawn, own);
+      shared = reachesOtherInside;
+      if (reachesOtherInside && !anyCrosses) {
+        // Non-crossing regions where walls reach into neighbours' openings:
+        // (U outer_i) \ (U inner_j) is identical to U (outer_i \ (U inner_j)), fusing clean un-notched prisms first
+        // and cutting all openings once per connected component.
+        const parent = parts.map((_, index) => index);
+        const find = (node: number): number => (parent[node] === node ? node : (parent[node] = find(parent[node])));
+        const touchPad = 1e-2;
+        for (let i = 0; i < parts.length; i += 1) {
+          for (let j = i + 1; j < parts.length; j += 1) {
+            if (xzOverlaps(boxes[i].outer, boxes[j].outer, touchPad)) parent[find(i)] = find(j);
+          }
+        }
+        const components = new Map<number, number[]>();
+        for (let i = 0; i < parts.length; i += 1) {
+          const root = find(i);
+          const list = components.get(root);
+          if (list) list.push(i);
+          else components.set(root, [i]);
+        }
+        const built: ShapeHandle[] = [];
+        for (const indices of components.values()) {
+          if (indices.length === 1) {
+            const { outer, inner } = parts[indices[0]];
+            built.push(inner ? own(cad.cut(outer, inner)) : outer);
+            continue;
+          }
+          const compOuters = indices.map((index) => parts[index].outer);
+          const compOuterBoxes = indices.map((index) => boxes[index].outer);
+          const fusedOuters = fuseSpatially(cad, compOuters, compOuterBoxes, own);
+          if (!checkReach(fusedOuters, compOuterBoxes)) return null;
+          const compInners = indices.map((index) => parts[index].inner).filter((inner): inner is ShapeHandle => inner !== null);
+          const cut = cutAllTools(cad, fusedOuters, compInners, own);
+          // The openings lie apart and inside the walls, so the cut takes away exactly them (each prism stands 1 mm out at
+          // both ends). A wall or an opening lost in the one big cut still leaves a valid, closed solid.
+          const openings = compInners.reduce((sum, inner) => sum + cad.getVolume(inner), 0) * (height / (height + 2));
+          const full = cad.getVolume(fusedOuters);
+          if (Math.abs(full - openings - cad.getVolume(cut)) > 1e-4 * full) return null;
+          built.push(cut);
+        }
+        result = built.length === 1 ? built[0] : own(cad.makeCompound(built));
+      } else {
+        const pieces = parts.map(({ outer, inner }, index) => {
+          const tools: ShapeHandle[] = inner ? [inner] : [];
+          if (reachesOtherInside) {
+            const a = boxes[index].outer;
+            for (let other = 0; other < parts.length; other += 1) {
+              if (other === index) continue;
+              const b = boxes[other].inner;
+              const neighbour = parts[other].inner;
+              if (!neighbour || !b || !xzOverlaps(a, b) || crosses(index, other)) continue;
+              tools.push(neighbour);
+            }
+          }
+          return cutAllTools(cad, outer, tools, own);
+        });
+        const pieceBoxes = pieces.map((piece) => cad.getBoundingBox(piece, false));
+        result = fuseSpatially(cad, pieces, pieceBoxes, own);
+        if (!checkReach(result, pieceBoxes)) return null;
+      }
+    }
+    if (!cad.isValid(result) || !(cad.getVolume(result) > 1e-9)) return null;
     if ((state.microEdge || shared) && hasCrackedOffsetMesh(cad, result, profile)) return null;
     returned = result;
     return returned;

@@ -225,6 +225,7 @@ Click a line or a point.
 => The sketch shows the length of the line, or for a point the lengths of the lines that meet there.
 {{ui:sketch.showMeasurements}} in the view bar on the left hides and shows these dimensions when they get in the way, for example while shaping curves. With the pointer resting on a point, a small label beside it shows the point's X and Y, in the unit of the workspace, from the sketch's origin, and follows the point while it is dragged; the button hides this label too.
 The {{ui:camera.tapeTools}} in the view bar on the left measures the distance between two points; it keeps working with the dimensions hidden.
+The **mm | in** switch beside {{ui:inspector.snapGrid}} at the bottom right (and in the middle-click menu) changes the design's unit right in the sketch and in the 3D view.
 :::
 
 ![An L-shaped outline. At the selected corner point, top left, the lengths of the two lines are shown in millimetres, and the angle between them in degrees.](shot:sketch-outline)

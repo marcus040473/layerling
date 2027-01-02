@@ -1,7 +1,7 @@
 "use client";
 
 import { Pin, PinOff } from "lucide-react";
-import { useCallback, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
@@ -101,6 +101,14 @@ export function ShapeMenuPanel({
     fitUsualSpot: true,
   });
   const PinIcon = pinned ? PinOff : Pin;
+  useLayoutEffect(() => {
+    const panel = movable.panelRef.current;
+    return () => {
+      if (panel && document.activeElement instanceof Element && panel.contains(document.activeElement)) {
+        panel.ownerDocument.querySelector<HTMLElement>(".shape-menu-trigger")?.focus({ preventScroll: true });
+      }
+    };
+  }, [movable.panelRef]);
 
   // The remembered size, read in the first render, not after it (#505): the panel's remembered position is
   // clamped to the window in the layout effect of the first paint, with the width the panel has then. With the
