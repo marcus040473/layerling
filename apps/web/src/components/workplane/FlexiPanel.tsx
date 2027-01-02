@@ -275,6 +275,7 @@ export function FlexiPanel({
 
   const linesListRef = useRef<HTMLDivElement | null>(null);
   const [errorRowOutOfSight, setErrorRowOutOfSight] = useState(false);
+  const bottomMessage = error || (errorRowOutOfSight && lines.length > 0 ? linesBlockReason : null);
   // The row that names the reason may be scrolled out of the window; then the reason is said again beside the buttons.
   const errorLine = firstLineIssue?.line ?? null;
   useEffect(() => {
@@ -773,10 +774,7 @@ export function FlexiPanel({
         </div>
       ) : null}
 
-      {error ? <div className="edge-modifier-error" role="alert">{error}</div> : null}
-      {!error && linesBlockReason && lines.length > 0 && errorRowOutOfSight ? (
-        <div className="edge-modifier-error" role="alert">{linesBlockReason}</div>
-      ) : null}
+      {bottomMessage ? <div className="edge-modifier-error" role="alert">{bottomMessage}</div> : null}
       <div className="edge-modifier-footer">
         <button type="button" className="secondary" onClick={onCancel}>{t("common.cancel")}</button>
         <button

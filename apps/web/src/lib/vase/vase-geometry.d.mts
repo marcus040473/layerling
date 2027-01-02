@@ -106,6 +106,8 @@ export function profileFunction(points: ReadonlyArray<ReadonlyArray<number | nul
  * knot for the piece before it (`mL`) and after it (`mR`), and the curve itself (`at`).
  */
 export function profileSpline(points: ReadonlyArray<ReadonlyArray<number | null>>): { xs: number[]; ys: number[]; mL: number[]; mR: number[]; at: (x: number) => number };
+/** Whether the inner wall can follow the pattern (innerShape "muster"): a hollow vase with a pattern that has depth. */
+export function patternFitsInside(input: unknown): boolean;
 /** The vase's outer and inner wall as functions of the angle round the axis and the height (mm), z up. */
 export type VaseShapeFunctions = {
   /** The completed settings. */

@@ -27,6 +27,13 @@ export type TuftButton = (typeof TUFT_BUTTONS)[number];
 /** What the cushions are covered with. */
 export const TUFT_SURFACES = ["smooth", "leather", "linen", "grooves", "knurl", "honeycomb", "dots"] as const;
 export type TuftSurface = (typeof TUFT_SURFACES)[number];
+/**
+ * What runs along the ends of the tufting, where the body's edges stay plain: nothing, a roll as on a leather sofa's
+ * cushions (piping), or a roll with a stitched seam between it and the cushions.
+ */
+export const TUFT_RIMS = ["plain", "piping", "stitched"] as const;
+export type TuftRim = (typeof TUFT_RIMS)[number];
+
 /** What a button's face is made of: as the cushions, or rings round its middle, four holes to sew it on, or an image. */
 export const TUFT_BUTTON_SURFACES = [...TUFT_SURFACES, "rings", "holes", "image"] as const;
 export type TuftButtonSurface = (typeof TUFT_BUTTON_SURFACES)[number];
@@ -55,6 +62,9 @@ export type TuftSettings = {
   tuftButtonSurface: TuftButtonSurface;
   tuftButtonSurfaceSize: number;
   tuftButtonSurfaceDepth: number;
+  tuftRim: TuftRim;
+  /** The roll with its seam, across, mm. */
+  tuftRimWidth: number;
   depth: number;
   seed: number;
 };
@@ -344,6 +354,16 @@ function gathers(x: number, H: number, W: number, side: number, seed: number) {
  */
 export type TuftPoint = { mirror: boolean; squeeze: number; edge: ((u: number, v: number) => number) | null };
 
+/** Widths of the roll and, of each, of the seam beside it (0: none), mm; in how many steps across it is made (see rollRound). */
+export type TuftRimSizes = { u: number; v: number; edge: number; seamU: number; seamV: number; seamEdge: number; steps: number };
+
+/**
+ * Where along an outline the place lies that TuftPoint.edge was asked about last, mm, how long the outline is, and on a
+ * face two rolls fill (a cup's rim) the share of their width they come out at (0 on others), and how much nearer it is there
+ * to one of them than to the other, mm.
+ */
+export const TUFT_EDGE_AT = Float64Array.of(0, 0, 0, 0);
+
 /** What tuftedHeight needs of a place besides the settings. */
 export type TuftFrame = {
   W: number;
@@ -358,6 +378,8 @@ export type TuftFrame = {
   rangeV: TuftRange;
   /** How far outside its range the floor at the tufting's end rises to the plain frame, mm. */
   wall: number;
+  /** The roll along the ends (see TUFT_RIMS): how wide it comes out across, up and along an outline, its seam's share of that included; null: none. */
+  rim: TuftRimSizes | null;
   /** What changes from point to point, set before the height is asked for: see TuftPoint. */
   point: TuftPoint;
   /** Round a body that narrows: TuftPoint.squeeze as it is all round at the height `v`; null where it stays as wide. */
@@ -488,7 +510,7 @@ function cushionHeight(u: number, v: number, s: TuftSettings, f: TuftFrame, rest
   const { W, H } = f;
   const inU = inside(u, f.rangeU), inV = inside(v, f.rangeV), inEdge = f.ball ? f.ball.on.within() : f.point.edge ? f.point.edge(u, v) : Infinity;
   const inner = Math.min(inU, inV, inEdge);
-  if (inner <= 0) return rest * clamp01(-inner / f.wall);
+  if (inner <= 0) return f.rim ? rimHeight(u, v, s, f, f.rim, rest) : rest * clamp01(-inner / f.wall);
   const x = u - f.u0, y = v - f.v0;
   find(u, v, s, f);
   const p = PLACE;
@@ -541,6 +563,8 @@ function cushionHeight(u: number, v: number, s: TuftSettings, f: TuftFrame, rest
     }
   }
 
+  // How far above its seams the cushion lies here, before a button or the end of the tufting draws it down.
+  const above = height - floor;
   // The button draws the cushions down to its foot.
   if (hasButton) {
     const pull = buttonPull(R, p.reach);
@@ -550,6 +574,8 @@ function cushionHeight(u: number, v: number, s: TuftSettings, f: TuftFrame, rest
   // So does the end of the tufting, where no seam of its own runs along it.
   const end = Math.min(ENDS_U.includes(s.tuftStyle) ? inU / (W / 4) : 1, ENDS_V.includes(s.tuftStyle) ? inV / (Math.min(W, H) / 4) : 1, inEdge / (Math.min(W, H) / 4));
   if (end < 1) height *= swell(end - (4 * SLACK) / Math.min(W, H), s.tuftPuff);
+  // Beside a roll right down to its foot, also where a seam not as deep runs along it.
+  if (f.rim) height *= swell(inner / (Math.min(W, H) / 10), 0.5);
 
   if (s.tuftSurface !== "smooth") {
     // A whole number to a cushion (an even one for linen, whose threads go over and under in turn).
@@ -562,10 +588,130 @@ function cushionHeight(u: number, v: number, s: TuftSettings, f: TuftFrame, rest
       const from = f.ball.on.from(f.ball.chart, p.mu + f.u0, p.mv + f.v0);
       value = cover(s.tuftSurface, from.du / s.tuftSurfaceSize + 2 * (from.i % 64), from.dv / s.tuftSurfaceSize + 2 * (from.j % 64), 0, s.seed);
     } else value = cover(s.tuftSurface, (x / W) * nx, (y / W) * nx, f.around * nx, s.seed);
-    // It runs out towards a seam, so that stays one clean line, and what is sewn on it has no cover.
-    if (!sewn) height -= sunk * (1 - value) * clamp01((height - floor) / (2 * sunk));
+    // It runs out towards a seam, a button's foot and the tufting's end, so those stay one clean line, and what is sewn on
+    // has no cover. Not wherever it lies lower than the seams: beside shallow ones it was missing all round the buttons
+    // and along a box's corners.
+    if (!sewn) height -= sunk * (1 - value) * clamp01(Math.min(above, height) / (2 * sunk));
   }
   return clamp01(height);
+}
+
+/** How high a roll stands for its width: a little less than half round. */
+const RIM_RISE = 0.45;
+/** The seam beside a roll: half its width as a share of the roll's, between how many mm. */
+const RIM_STITCH = 0.13;
+const RIM_STITCH_LIMITS = [0.3, 1.2];
+
+/**
+ * The roll along ends `span` mm apart (Infinity: one end, or an outline): its width, its seam's, and whether nothing but
+ * the two rolls fits in between (`most`: the least that is left for the cushions).
+ */
+export function tuftRimWidth(s: TuftSettings, span: number, least: number): { width: number; seam: number; full: boolean } {
+  const full = span < 2 * s.tuftRimWidth + least;
+  const width = full ? span / 2 : s.tuftRimWidth;
+  const half = Math.min(0.2 * width, Math.max(RIM_STITCH_LIMITS[0], Math.min(RIM_STITCH_LIMITS[1], RIM_STITCH * width)));
+  return { width, seam: full || s.tuftRim !== "stitched" ? 0 : 2 * half, full };
+}
+
+/** Where beyond the tufting's end the place asked about last lies (see rimAt): the share of the roll's way out, and the width and seam there. */
+const RIM = { share: 0, width: 1, seam: 0 };
+
+/** Find a place on the roll: 0 where the cushions end, 1 at its outer foot, negative among the cushions. Round a corner it bends. */
+function rimAt(u: number, v: number, f: TuftFrame, rim: TuftRimSizes) {
+  const inU = inside(u, f.rangeU), inV = inside(v, f.rangeV), inEdge = f.ball ? f.ball.on.within() : f.point.edge ? f.point.edge(u, v) : Infinity;
+  // Too narrow for two rolls, its whole outline has them, as wide as they have room.
+  const alone = !f.ball && f.point.edge !== null && TUFT_EDGE_AT[2] > 0;
+  const a = alone ? 0 : Math.max(0, -inU) / rim.u, b = alone ? 0 : Math.max(0, -inV) / rim.v, c = Math.max(0, -inEdge) / rim.edge;
+  // Round a corner it bends, the less the further out: its outer foot follows the face right into its corner. In a quarter
+  // circle all over, the corner's tip stood out beside it like a thorn.
+  const most = Math.max(a, b);
+  const flat = most + (Math.hypot(a, b) - most) * Math.max(0, 1 - most);
+  if (c > flat) {
+    RIM.share = c;
+    RIM.width = f.ball ? rim.edge : rim.edge * (TUFT_EDGE_AT[2] || 1);
+    RIM.seam = f.ball || TUFT_EDGE_AT[2] === 0 ? rim.seamEdge : 0;
+  } else if (flat > 0) {
+    const across = a / (a + b);
+    RIM.share = flat;
+    RIM.width = across * rim.u + (1 - across) * rim.v;
+    RIM.seam = across * rim.seamU + (1 - across) * rim.seamV;
+  } else {
+    RIM.share = -Math.min(1e3, inU / rim.u, inV / rim.v, inEdge / rim.edge);
+    RIM.width = Math.min(rim.u, rim.v, rim.edge);
+    RIM.seam = 0;
+  }
+  return c > flat ? 2 : a > 0 && b > 0 ? 3 : a > 0 ? 0 : 1;
+}
+
+/**
+ * A roll's round, 0 to 1, at a share of the way across: straight between the places it is cut at, which lie closer together
+ * at its feet. A true round stood out in pimples where the grid had points of its own between two cuts.
+ */
+function rollRound(share: number, steps: number) {
+  const at = (Math.acos(clamp01(1 - share) * 2 - 1) / Math.PI) * steps;
+  const k = Math.min(steps - 1, Math.floor(at));
+  const place = (n: number) => (1 - Math.cos((Math.PI * n) / steps)) / 2;
+  const t = (share - place(k)) / (place(k + 1) - place(k));
+  return (1 - t) * Math.sin((Math.PI * k) / steps) + t * Math.sin((Math.PI * (k + 1)) / steps);
+}
+
+/** The height of the roll along the tufting's ends, and of the plain frame beyond it. */
+function rimHeight(u: number, v: number, s: TuftSettings, f: TuftFrame, rim: TuftRimSizes, rest: number) {
+  const way = rimAt(u, v, f, rim);
+  const { share, width, seam } = RIM;
+  if (share >= 1) return rest * clamp01(((share - 1) * width) / f.wall);
+  const from = seam / width;
+  if (share > from) {
+    return Math.min(1, (RIM_RISE * (width - seam)) / s.depth) * rollRound((share - from) / (1 - from), rim.steps);
+  }
+  if (seam <= 0 || way === 3) return 0;
+  // The stitches: a whole number along a side, or round the body.
+  const half = seam / 2;
+  let at: number, length: number;
+  if (way === 2) [at, length] = f.ball ? f.ball.on.round() : TUFT_EDGE_AT;
+  else if (way === 0) [at, length] = f.rangeV ? [v - f.rangeV[0], f.rangeV[1] - f.rangeV[0]] : [v, 0];
+  else if (f.rangeU) [at, length] = [u - f.rangeU[0], f.rangeU[1] - f.rangeU[0]];
+  else {
+    const squeeze = f.narrow ? f.narrow(v < (f.rangeV![0] + f.rangeV![1]) / 2 ? f.rangeV![0] : f.rangeV![1]) : 1;
+    [at, length] = [(u - f.u0) * squeeze, f.around * f.W * squeeze];
+  }
+  const pitch = STITCH_PITCH * seam;
+  const place = length > 0 ? (at * Math.max(1, Math.round(length / pitch))) / length : at / pitch;
+  const round = 1 - ((share * width - half) / half) ** 2 - (off(place - 0.5) / (STITCH_SHARE / 2)) ** 2;
+  return round > 0 ? Math.min(0.6, half / s.depth) * Math.sqrt(round) : 0;
+}
+
+/** Where (u, v) lies on the roll along the ends: see rimAt. The mesh is cut along places of it (see tuftRimCuts). */
+export function tuftRimShare(u: number, v: number, f: TuftFrame) {
+  if (!f.rim) return -1;
+  rimAt(u, v, f, f.rim);
+  return RIM.share;
+}
+
+/** The places of a roll to cut the mesh along, its seam's sides and the plain frame's wall included; `outlined`: outlines end it too (see TuftPoint.edge), `framed`: it ends short of the edge, `narrowed`: on some outlined face it has no seam for want of room. */
+export function tuftRimCuts(f: TuftFrame, outlined: boolean, framed: boolean, narrowed = false) {
+  if (!f.rim) return [];
+  const { u, v, edge, seamU, seamV, seamEdge, steps } = f.rim;
+  const places = new Set<number>([0]);
+  const ways = f.ball ? [[edge, seamEdge]] : [...(f.rangeU ? [[u, seamU]] : []), ...(f.rangeV ? [[v, seamV]] : []), ...(outlined ? [[edge, seamEdge], ...(narrowed && seamEdge > 0 ? [[edge, 0]] : [])] : [])];
+  for (const [width, seam] of ways) {
+    const from = seam / width;
+    if (from > 0) places.add(from / 2);
+    // Closer together at the feet, where the roll is steepest.
+    for (let k = 0; k < steps + (framed ? 1 : 0); k += 1) places.add(from + ((1 - from) * (1 - Math.cos((Math.PI * k) / steps))) / 2);
+    if (framed) places.add(1 + f.wall / width);
+  }
+  const sorted = [...places].sort((a, b) => a - b);
+  return sorted.filter((place, k) => k === 0 || place - sorted[k - 1] > 1e-3);
+}
+
+/** How far (u, v) lies from where a roll needs a finer grid than along its sides, mm: its stitches, and where it bends round a corner. */
+export function tuftRimFine(u: number, v: number, f: TuftFrame) {
+  if (!f.rim) return Infinity;
+  const way = rimAt(u, v, f, f.rim);
+  const { share, width, seam } = RIM;
+  if (share > 0 && share < 1 && way === 3) return 0;
+  return seam > 0 ? Math.abs(share * width - seam / 2) : Infinity;
 }
 
 /** How far inside a button's rim a point still counts as on the rim, mm: cut into the triangles the rim is a hair off its curve. */
@@ -703,7 +849,7 @@ export function tuftFrame(s: TuftSettings & { spacing: number; tuftHeight: numbe
     H = s.tuftStyle === "channels" ? rangeV[1] - rangeV[0] : fitted(rangeV[0], rangeV[1], H, s.tuftStyle === "diamond");
     v0 = rangeV[0] + (s.tuftStyle === "hexagon" ? H / 2 : 0);
   } else v0 = middle[1] - mv * H;
-  return { W, H, u0, v0, around, rangeU, rangeV, wall: TUFT_FRAME_WALL, point: { mirror: false, squeeze: 1, edge: null }, narrow: null, image: null, imageRatio: 1, ball: null };
+  return { W, H, u0, v0, around, rangeU, rangeV, wall: TUFT_FRAME_WALL, rim: null, point: { mirror: false, squeeze: 1, edge: null }, narrow: null, image: null, imageRatio: 1, ball: null };
 }
 
 /** The styles that can be laid evenly on a body like a ball: their cushions are as wide as high and look no way. */
@@ -716,5 +862,5 @@ export const tuftBallKind = (style: TuftStyle): TuftBallKind => (style === "hexa
 export function tuftBallFrames(on: TuftBall): TuftFrame[] {
   const half = on.kind === "cube" ? (on.W * on.count) / 2 : 0;
   const H = on.kind === "cube" ? on.W : on.W * TUFT_RATIO.hexagon;
-  return Array.from({ length: on.charts }, (_, chart) => ({ W: on.W, H, u0: -half, v0: -half, around: 0, rangeU: null, rangeV: null, wall: TUFT_FRAME_WALL, point: { mirror: false, squeeze: 1, edge: null }, narrow: null, image: null, imageRatio: 1, ball: { on, chart } }));
+  return Array.from({ length: on.charts }, (_, chart) => ({ W: on.W, H, u0: -half, v0: -half, around: 0, rangeU: null, rangeV: null, wall: TUFT_FRAME_WALL, rim: null, point: { mirror: false, squeeze: 1, edge: null }, narrow: null, image: null, imageRatio: 1, ball: { on, chart } }));
 }
