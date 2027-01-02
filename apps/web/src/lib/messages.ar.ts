@@ -1531,6 +1531,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.clickBumpsHint": "نتوءات صغيرة على الشفة أو الإطار تنطبق في تجاويف في الجسم، فيُغلق الغطاء بطقة. لا تناسب الغطاء المسطح ولا الدبابيس المحورية.",
   "lid.clickBumpHeight": "ارتفاع النتوءات",
   "lid.clickBumpHeightHint": "مدى دخول كل نتوء في جدار الجسم. أقل لصندوق صغير أو شفة صلبة، وأكثر لطقة أثبت.",
+  "lid.clickBumpCount": "النتوءات على أطول جانب (0 = تلقائي)",
+  "lid.clickBumpCountHint": "تحصل الجوانب الأقصر على عدد أقل بالتناسب، واحد على الأقل لكل جانب؛ ويحصل الغطاء المستدير على هذا العدد حول محيطه كله. يحتاج كل نتوء إلى 12 مم. عند 0 يكون للجانب نتوء واحد، أو اثنان إذا زاد على 80 مم.",
   "lid.clickBumpsOn": "نتوءات الطقطقة على",
   "lid.clickBumpsOn.all": "كل الجدران",
   "lid.clickBumpsOn.dividers": "الفواصل فقط",

@@ -1370,6 +1370,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "lid.clickBumpsHint": "끼움 턱이나 테두리에 작은 돌기를 만들어 바디의 홈에 딸깍 걸리게 합니다. 평판형 뚜껑이나 회전 핀 경첩에서는 사용할 수 없습니다.",
   "lid.clickBumpHeight": "돌기 높이",
   "lid.clickBumpHeightHint": "각 돌기가 바디 벽면으로 파고드는 깊이입니다. 작은 상자나 뻣뻣한 끼움 턱에는 작게, 더 단단한 고정을 원하면 크게 설정하세요.",
+  "lid.clickBumpCount": "가장 긴 변의 돌기 수 (0 = 자동)",
+  "lid.clickBumpCountHint": "짧은 변에는 길이에 비례해 더 적게, 변마다 적어도 하나씩 생깁니다. 둥근 뚜껑에는 둘레 전체에 이 수만큼 생깁니다. 돌기 하나에 12 mm가 필요합니다. 0이면 변마다 하나, 80 mm가 넘는 변에는 둘입니다.",
   "lid.clickBumpsOn": "딸깍 돌기 위치",
   "lid.clickBumpsOn.all": "모든 벽",
   "lid.clickBumpsOn.dividers": "칸막이만",

@@ -1381,6 +1381,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "lid.clickBumpsHint": "Kleine Noppen an Lippe oder Rand rasten in Mulden im Körper ein, so schnappt der Deckel fest. Nicht bei flachem Deckel oder Drehzapfen.",
   "lid.clickBumpHeight": "Noppenhöhe",
   "lid.clickBumpHeightHint": "Wie weit jede Noppe in die Wand des Körpers greift. Weniger bei einer kleinen Kiste oder einer steifen Lippe, mehr für ein festeres Einrasten.",
+  "lid.clickBumpCount": "Noppen an der längsten Seite (0 = automatisch)",
+  "lid.clickBumpCountHint": "Kürzere Seiten bekommen entsprechend weniger, mindestens je eine; ein runder Deckel bekommt so viele rundum. Jede Noppe braucht 12 mm. Bei 0 hat eine Seite eine Noppe, über 80 mm zwei.",
   "lid.clickBumpsOn": "Rastnoppen an",
   "lid.clickBumpsOn.all": "Alle Wände",
   "lid.clickBumpsOn.dividers": "Nur Trennwände",

@@ -1471,6 +1471,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "lid.clickBumpsHint": "Piccoli dentini sul bordo di inserimento o di sovrapposizione scattano in incavi nel corpo, così il coperchio si chiude con un clic. Non per un coperchio piatto né con perni girevoli.",
   "lid.clickBumpHeight": "Altezza dei dentini",
   "lid.clickBumpHeightHint": "Quanto ogni dentino entra nella parete del corpo. Meno per una scatola piccola o un bordo rigido, di più per uno scatto più deciso.",
+  "lid.clickBumpCount": "Dentini sul lato più lungo (0 = automatico)",
+  "lid.clickBumpCountHint": "I lati più corti ne ricevono meno, in proporzione, almeno uno ciascuno; un coperchio rotondo ne riceve altrettanti lungo tutto il bordo. Ogni dentino richiede 12 mm. Con 0 un lato ha un dentino, o due oltre 80 mm.",
   "lid.clickBumpsOn": "Dentini a scatto su",
   "lid.clickBumpsOn.all": "Tutte le pareti",
   "lid.clickBumpsOn.dividers": "Solo divisori",

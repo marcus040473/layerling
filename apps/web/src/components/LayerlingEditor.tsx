@@ -31996,6 +31996,7 @@ export function LayerlingEditor({
             clickBumps: params.clickBumps,
             clickBumpHeight: params.clickBumpHeight,
             clickBumpsOn: params.clickBumpsOn,
+            clickBumpCount: params.clickBumpCount,
             slideStops: params.slideStops,
             slideStopBumps: params.slideStopBumps,
             slideStopHeight: params.slideStopHeight,

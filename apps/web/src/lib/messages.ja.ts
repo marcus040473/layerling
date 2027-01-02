@@ -1378,6 +1378,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "lid.clickBumpsHint": "ふちの小さな出っぱりがボディのくぼみにはまって、ふたがカチッと閉まります。平らなふたや軸ピンには使えません。",
   "lid.clickBumpHeight": "出っぱりの高さ",
   "lid.clickBumpHeightHint": "それぞれの出っぱりがボディの壁にどのくらい入るかです。小さな箱やかたい内ぶちなら小さく、しっかり止めたいなら大きくします。",
+  "lid.clickBumpCount": "いちばん長い辺の出っぱりの数（0 = 自動）",
+  "lid.clickBumpCountHint": "短い辺は長さに合わせて少なくなり、どの辺にも少なくとも1つ付きます。丸いふたでは全周にこの数が付きます。1つにつき12 mm必要です。0なら1辺に1つ、80 mmを超える辺には2つです。",
   "lid.clickBumpsOn": "クリック用の出っぱりの位置",
   "lid.clickBumpsOn.all": "すべての壁",
   "lid.clickBumpsOn.dividers": "仕切りのみ",

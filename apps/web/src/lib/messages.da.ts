@@ -568,6 +568,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "lid.clickBumpsHint": "Små knopper på læben eller kanten klikker ind i fordybninger i legemet, så låget klikker på plads. Ikke til et fladt låg eller drejestifter.",
   "lid.clickBumpHeight": "Knoppernes højde",
   "lid.clickBumpHeightHint": "Hvor langt hver knop går ind i legemets væg. Mindre til en lille kasse eller en stiv læbe, mere for et fastere klik.",
+  "lid.clickBumpCount": "Knopper på den længste side (0 = automatisk)",
+  "lid.clickBumpCountHint": "Kortere sider får forholdsmæssigt færre, mindst én hver; et rundt låg får så mange hele vejen rundt. Hver knop kræver 12 mm. Ved 0 har en side én knop, eller to over 80 mm.",
   "lid.clickBumpsOn": "Klikknopper på",
   "lid.clickBumpsOn.all": "Alle vægge",
   "lid.clickBumpsOn.dividers": "Kun skillevægge",

@@ -1390,6 +1390,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.clickBumpsHint": "Mici proeminențe pe guler sau pe margine se prind în adâncituri din corp, astfel încât capacul se fixează cu clic. Nu pentru un capac plat sau pentru pivoți.",
   "lid.clickBumpHeight": "Înălțimea proeminenței",
   "lid.clickBumpHeightHint": "Cât pătrunde fiecare proeminență în peretele corpului. Mai puțin pentru o cutie mică sau un guler rigid, mai mult pentru un clic mai ferm.",
+  "lid.clickBumpCount": "Proeminențe pe latura cea mai lungă (0 = automat)",
+  "lid.clickBumpCountHint": "Laturile mai scurte primesc proporțional mai puține, cel puțin una fiecare; un capac rotund primește atâtea de jur împrejur. Fiecare proeminență are nevoie de 12 mm. La 0, o latură are o proeminență, sau două peste 80 mm.",
   "lid.clickBumpsOn": "Proeminențe de clic pe",
   "lid.clickBumpsOn.all": "Toți pereții",
   "lid.clickBumpsOn.dividers": "Doar despărțitori",

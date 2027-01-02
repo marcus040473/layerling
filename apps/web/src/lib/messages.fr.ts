@@ -1374,6 +1374,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.clickBumpsHint": "De petits picots sur la lèvre ou le rebord s'enclenchent dans des creux du corps : le couvercle se clipse. Pas pour un couvercle plat ni des axes pivots.",
   "lid.clickBumpHeight": "Hauteur des picots",
   "lid.clickBumpHeightHint": "Jusqu'où chaque picot entre dans la paroi du corps. Moins pour une petite boîte ou une lèvre rigide, plus pour un clipsage plus ferme.",
+  "lid.clickBumpCount": "Picots sur le côté le plus long (0 = automatique)",
+  "lid.clickBumpCountHint": "Les côtés plus courts en reçoivent moins, en proportion, au moins un chacun ; un couvercle rond en reçoit autant sur tout le tour. Chaque picot demande 12 mm. À 0, un côté a un picot, ou deux au-delà de 80 mm.",
   "lid.clickBumpsOn": "Picots de clipsage sur",
   "lid.clickBumpsOn.all": "Toutes les parois",
   "lid.clickBumpsOn.dividers": "Cloisons seulement",

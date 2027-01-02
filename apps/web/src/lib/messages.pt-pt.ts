@@ -1370,6 +1370,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "lid.clickBumpsHint": "Pequenos ressaltos no bordo interior ou exterior encaixam em reentrâncias no sólido, fixando a tampa por pressão. Não se aplicam a tampas planas nem a tampas com pinos de rotação.",
   "lid.clickBumpHeight": "Altura dos ressaltos",
   "lid.clickBumpHeightHint": "Quanto cada ressalto penetra na parede do sólido. Menos para uma caixa pequena ou um bordo rígido, mais para um encaixe firme.",
+  "lid.clickBumpCount": "Ressaltos no lado mais comprido (0 = automático)",
+  "lid.clickBumpCountHint": "Os lados mais curtos recebem menos, em proporção, pelo menos um cada; uma tampa redonda recebe essa quantidade a toda a volta. Cada ressalto precisa de 12 mm. Com 0, um lado tem um ressalto, ou dois acima de 80 mm.",
   "lid.clickBumpsOn": "Ressaltos de encaixe em",
   "lid.clickBumpsOn.all": "Todas as paredes",
   "lid.clickBumpsOn.dividers": "Só nas divisórias",

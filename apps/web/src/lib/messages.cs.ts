@@ -1657,6 +1657,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "lid.clickBumpsHint": "Malé výstupky na límci nebo okraji zapadnou do důlků v tělese, takže víko zacvakne. Ne pro ploché víko ani otočné čepy.",
   "lid.clickBumpHeight": "Výška výstupků",
   "lid.clickBumpHeightHint": "Jak hluboko každý výstupek zasahuje do stěny tělesa. Méně pro malou krabičku nebo tuhý límec, více pro pevnější zacvaknutí.",
+  "lid.clickBumpCount": "Výstupky na nejdelší straně (0 = automaticky)",
+  "lid.clickBumpCountHint": "Kratší strany jich dostanou úměrně méně, každá aspoň jeden; kulaté víko jich dostane tolik po celém obvodu. Každý výstupek potřebuje 12 mm. Při 0 má strana jeden výstupek, nad 80 mm dva.",
   "lid.clickBumpsOn": "Zacvakávací výstupky na",
   "lid.clickBumpsOn.all": "Všech stěnách",
   "lid.clickBumpsOn.dividers": "Jen přepážkách",

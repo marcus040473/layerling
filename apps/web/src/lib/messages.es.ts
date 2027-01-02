@@ -1481,6 +1481,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "lid.clickBumpsHint": "Pequeños resaltes en el labio o el borde encajan en hoyuelos del cuerpo, y la tapa cierra con un clic. No para una tapa plana ni pasadores de giro.",
   "lid.clickBumpHeight": "Altura de los resaltes",
   "lid.clickBumpHeightHint": "Cuánto entra cada resalte en la pared del cuerpo. Menos para una caja pequeña o un labio rígido, más para un clic más firme.",
+  "lid.clickBumpCount": "Resaltes en el lado más largo (0 = automático)",
+  "lid.clickBumpCountHint": "Los lados más cortos reciben menos, en proporción, al menos uno cada uno; una tapa redonda recibe esa cantidad en todo el contorno. Cada resalte necesita 12 mm. Con 0, un lado tiene un resalte, o dos si pasa de 80 mm.",
   "lid.clickBumpsOn": "Resaltes de clic en",
   "lid.clickBumpsOn.all": "Todas las paredes",
   "lid.clickBumpsOn.dividers": "Solo separadores",

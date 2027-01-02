@@ -1376,6 +1376,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.clickBumpsHint": "Małe wypustki na kołnierzu lub obrzeżu wskakują w zagłębienia w bryle, więc pokrywka się zatrzaskuje. Nie dla płaskiej pokrywki ani sworzni obrotowych.",
   "lid.clickBumpHeight": "Wysokość wypustek",
   "lid.clickBumpHeightHint": "Jak głęboko każda wypustka wchodzi w ściankę bryły. Mniej dla małego pudełka lub sztywnego kołnierza, więcej dla mocniejszego zatrzasku.",
+  "lid.clickBumpCount": "Wypustki na najdłuższym boku (0 = automatycznie)",
+  "lid.clickBumpCountHint": "Krótsze boki dostają ich odpowiednio mniej, każdy co najmniej jedną; okrągła pokrywka dostaje tyle na całym obwodzie. Każda wypustka potrzebuje 12 mm. Przy 0 bok ma jedną wypustkę, a powyżej 80 mm dwie.",
   "lid.clickBumpsOn": "Wypustki zatrzaskowe na",
   "lid.clickBumpsOn.all": "Wszystkich ściankach",
   "lid.clickBumpsOn.dividers": "Tylko przegrodach",

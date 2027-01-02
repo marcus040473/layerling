@@ -2,7 +2,7 @@ import { bentTubeSettings } from "@/lib/bentTubeGeometry";
 import { brickHasBore, brickHasGrip, brickSettings, brickTubesAndPins } from "@/lib/brick";
 import { gridfinityLabelOutsideSlot, GRIDFINITY_MAGNET_EXTRA_DEPTH, gridfinityMagnetHole, gridfinityPlan, gridfinitySwapLabels, type GridfinityMagnetHole } from "@/lib/gridfinityGeometry";
 import { latticeTowerSettings } from "@/lib/latticeTower";
-import { lidStackNoFootFits, type LidType } from "@/lib/lidTool";
+import { lidClickBumpCountFits, lidStackNoFootFits, normalizeLidOptions, type LidOptions, type LidType } from "@/lib/lidTool";
 import { settingKinds } from "@/lib/mcpShapeSettingTable.mjs";
 import { mcpLimitNote } from "@/lib/mcpLimits";
 import { normalizeScrewHoleBridge } from "@/lib/screwHoleGeometry";
@@ -138,6 +138,9 @@ export function idleSettingNote(action: string, params: Record<string, unknown>,
   if (action === "make_lid" && !slide?.stopBumps) {
     const idle = ["slideStopBumps", "slideStopHeight"].filter((name) => given(params[name]));
     if (idle.length) return `${idle.join(", ")} had no effect: they shape the bumps of slideStops, which this lid does not have.`;
+  }
+  if (action === "make_lid" && asked(params, ["clickBumpCount"]).length && !lidClickBumpCountFits(normalizeLidOptions(params as Partial<LidOptions>))) {
+    return "clickBumpCount had no effect: it needs clickBumps on a lid with a lip or a rim, not one that slides in or over, which has bumps of its own at its end.";
   }
   if (action === "make_lid" && on(params.stackNoFoot) && !lidStackNoFootFits({ type: (params.type ?? "plug") as LidType, stackTop: on(params.stackTop) })) {
     return "stackNoFoot had no effect: it leaves out the foot under a lid with stackTop: true, which a flat lid and the kinds without a stacking top do not have.";

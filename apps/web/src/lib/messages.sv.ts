@@ -1473,6 +1473,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "lid.clickBumpsHint": "Små knölar på läppen eller kanten snäpper in i gropar i kroppen, så att locket klickar fast. Inte för platt lock eller vridtappar.",
   "lid.clickBumpHeight": "Knölhöjd",
   "lid.clickBumpHeightHint": "Hur långt varje knöl går in i kroppens vägg. Mindre för en liten låda eller styv läpp, mer för ett fastare klick.",
+  "lid.clickBumpCount": "Knölar på den längsta sidan (0 = automatiskt)",
+  "lid.clickBumpCountHint": "Kortare sidor får proportionellt färre, minst en var; ett runt lock får så många runt om. Varje knöl behöver 12 mm. Vid 0 har en sida en knöl, eller två över 80 mm.",
   "lid.clickBumpsOn": "Klickknölar på",
   "lid.clickBumpsOn.all": "Alla väggar",
   "lid.clickBumpsOn.dividers": "Bara mellanväggar",

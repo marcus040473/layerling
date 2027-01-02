@@ -1370,6 +1370,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "lid.clickBumpsHint": "Bonjolan kecil pada bibir atau rim mengunci ke dalam lekuk pada badan supaya penutup berbunyi klik apabila dipasang. Tidak sesuai untuk penutup rata atau pin pangsi.",
   "lid.clickBumpHeight": "Tinggi bonjolan",
   "lid.clickBumpHeightHint": "Sejauh mana setiap bonjolan masuk ke dinding badan. Kurangkan untuk kotak kecil atau bibir yang keras; tambah untuk bunyi klik yang lebih kukuh.",
+  "lid.clickBumpCount": "Bonjolan pada sisi terpanjang (0 = automatik)",
+  "lid.clickBumpCountHint": "Sisi yang lebih pendek mendapat kurang mengikut kadar, sekurang-kurangnya satu setiap sisi; penutup bulat mendapat sebanyak ini di sekelilingnya. Setiap bonjolan memerlukan 12 mm. Pada 0, satu sisi ada satu bonjolan, atau dua jika melebihi 80 mm.",
   "lid.clickBumpsOn": "Bonjol klik pada",
   "lid.clickBumpsOn.all": "Semua dinding",
   "lid.clickBumpsOn.dividers": "Pembahagi sahaja",

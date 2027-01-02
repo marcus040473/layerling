@@ -1382,6 +1382,8 @@ export const MESSAGES_EN = {
   "lid.clickBumpsHint": "Small bumps on the lip or rim snap into dimples in the body, so the lid clicks into place. Not for a flat lid or pivot pins.",
   "lid.clickBumpHeight": "Bump height",
   "lid.clickBumpHeightHint": "How far each bump reaches into the body's wall. Less for a small box or a stiff lip, more for a firmer click.",
+  "lid.clickBumpCount": "Bumps on the longest side (0 = automatic)",
+  "lid.clickBumpCountHint": "Shorter sides get fewer to match, at least one each; a round lid gets this many all round. Each bump needs 12 mm. At 0, a side has one bump, or two over 80 mm.",
   "lid.clickBumpsOn": "Click bumps on",
   "lid.clickBumpsOn.all": "All walls",
   "lid.clickBumpsOn.dividers": "Dividers only",
