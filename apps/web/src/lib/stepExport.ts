@@ -761,11 +761,11 @@ function hasCutTurnedCurveSolid(solid: unknown): boolean {
 }
 
 /** The volume alone. brepjs's measureVolume works out the centre of mass as well, which takes as long again. Null where the kernel cannot tell. */
-function volumeAlone(solid: unknown): number | null {
+function volumeAlone(solid: unknown, cutTurned?: boolean): number | null {
   const body = kernelBodyOf(solid);
   if (!body) return null;
   try {
-    if (canCheckCutTurnedCurve(body.kernel) && hasCutTurnedCurve(body.kernel, body.id)) {
+    if (cutTurned ?? (canCheckCutTurnedCurve(body.kernel) && hasCutTurnedCurve(body.kernel, body.id))) {
       const meshed = heldByMesh(body.kernel, body.id, true);
       if (meshed !== null) return meshed.volume;
     }
@@ -898,8 +898,9 @@ function dropSpecksFromPart(brep: Brep, part: { shape: Parameters<Brep["measureV
       }
     }
     const isSpeck = (solid: (typeof solids)[number]) => {
-      if ((volumeTakesLong(solid) || hasCutTurnedCurveSolid(solid)) && clearlyNoSpeck(solid)) return false;
-      const volume = volumeAlone(solid);
+      const cutTurned = hasCutTurnedCurveSolid(solid);
+      if ((volumeTakesLong(solid) || cutTurned) && clearlyNoSpeck(solid)) return false;
+      const volume = volumeAlone(solid, cutTurned);
       return volume !== null && volume < STEP_BODY_MIN_VOLUME;
     };
     const kept = solids.filter((solid) => !isSpeck(solid));
@@ -2703,8 +2704,10 @@ function withoutSpecks(brep: Brep, joined: BrepSolid): BrepSolid {
   const solids = brep.getSolids(joined);
   if (solids.length < 2) return joined;
   const kept = solids.filter((solid) => {
-    if (volumeTakesLong(solid) || (hasCutTurnedCurveSolid(solid) && clearlyNoSpeck(solid))) return true;
-    const volume = volumeAlone(solid);
+    if (volumeTakesLong(solid)) return true;
+    const cutTurned = hasCutTurnedCurveSolid(solid);
+    if (cutTurned && clearlyNoSpeck(solid)) return true;
+    const volume = volumeAlone(solid, cutTurned);
     return volume === null || volume >= STEP_BODY_MIN_VOLUME;
   });
   if (kept.length === 0 || kept.length === solids.length) return joined;
