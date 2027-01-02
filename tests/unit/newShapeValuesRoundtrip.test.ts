@@ -34,7 +34,7 @@ describe("a design with new bearings, pulleys and threads", () => {
   it("opens as it was saved", async () => {
     const before = bodies();
     expect(before.map(values)).toEqual([
-      { bearingV2: true }, { pulleyV2: true }, { threadQuality: 96, threadQualityAuto: true }, { threadQuality: 48, threadQualityAuto: false },
+      { bearingV2: true }, { pulleyV2: true }, { threadQuality: 204, threadQualityAuto: true }, { threadQuality: 48, threadQualityAuto: false },
     ]);
     const after = await reopened(before);
     expect(after.map(values)).toEqual(before.map(values));

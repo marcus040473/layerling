@@ -12,7 +12,7 @@ import { cadModifierProfileForShape } from "@/lib/cadProfileExtrusion";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { clipboardShape, libraryShapeAssets, makeShapeFromAsset, toolbarShapeAssets, type ShapeCustomization } from "@/lib/shapeCatalog";
 import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
-import { createThreadGeometry, threadFootprintPatch, threadSettings } from "@/lib/threadGeometry";
+import { createThreadGeometry, threadFootprintPatch, threadQualityForDiameter, threadSettings } from "@/lib/threadGeometry";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { canonicalizeShape, workplaneShapesEqual } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -78,11 +78,11 @@ describe("a new thread from 60 mm turns freely in its nut", () => {
 });
 
 describe("the quality of a new thread follows its diameter until one is chosen", () => {
-  it("starts with 48 below 60 mm and 96 from there, rod, screw, nut and bore alike", () => {
+  it("starts with 48 while small and follows its roundness from there, rod, screw, nut and bore alike", () => {
     for (const threadRole of ["rod", "screw", "nut", "bore"] as const) {
-      expect(make({ threadRole })).toMatchObject({ threadQuality: 48, threadQualityAuto: true });
-      expect(make({ threadRole, threadDiameter: 59.9 }).threadQuality).toBe(48);
-      expect(make({ threadRole, threadDiameter: 60 }).threadQuality).toBe(96);
+      expect(make({ threadRole, threadDiameter: 4, threadPitch: 0.7 })).toMatchObject({ threadQuality: 48, threadQualityAuto: true });
+      expect(make({ threadRole, threadDiameter: 40 }).threadQuality).toBe(144);
+      expect(make({ threadRole, threadDiameter: 300 }).threadQuality).toBe(threadQualityForDiameter(300));
     }
     expect(make({ threadDiameter: 80, threadQuality: 48 })).toMatchObject({ threadQuality: 48, threadQualityAuto: false });
   });
@@ -93,12 +93,12 @@ describe("the quality of a new thread follows its diameter until one is chosen",
     const { width, depth } = make({ threadDiameter: 80, threadPitch: 3 });
     const large = canonicalizeShape({ ...small, threadDiameter: 80, width, depth });
     expect(large.threadDiameter).toBe(80);
-    expect(large.threadQuality).toBe(96);
-    expect(canonicalizeShape({ ...large, threadDiameter: 40, width: small.width, depth: small.depth }).threadQuality).toBe(48);
+    expect(large.threadQuality).toBe(threadQualityForDiameter(80));
+    expect(canonicalizeShape({ ...large, threadDiameter: 40, width: small.width, depth: small.depth }).threadQuality).toBe(threadQualityForDiameter(40));
     const pulled = canonicalizeShape({ ...small, width: small.width! * 2, depth: small.depth! * 2 });
     expect(pulled.threadDiameter).toBeGreaterThan(60);
-    expect(pulled.threadQuality).toBe(96);
-    expect(threadFootprintPatch(pulled).threadQuality).toBe(96);
+    expect(pulled.threadQuality).toBe(threadQualityForDiameter(pulled.threadDiameter!));
+    expect(threadFootprintPatch(pulled).threadQuality).toBe(pulled.threadQuality);
   });
 
   it("leaves a chosen quality and a saved thread alone, however they are resized or copied", () => {
@@ -117,10 +117,10 @@ describe("the quality of a new thread follows its diameter until one is chosen",
     const large = make({ threadDiameter: 80, threadPitch: 3 });
     const old = saved(large);
     expect(meshForShape(large).vertices.length).toBeGreaterThan(1.8 * meshForShape(old).vertices.length);
-    expect(meshForShape(large).vertices.length).toBe(meshForShape({ ...old, threadQuality: 96 }).vertices.length);
+    expect(meshForShape(large).vertices.length).toBe(meshForShape({ ...old, threadQuality: threadQualityForDiameter(80) }).vertices.length);
     expect(shapeGeometrySignature(large)).not.toBe(shapeGeometrySignature(old));
     expect(workplaneShapesEqual(large, { ...large, threadQualityAuto: false })).toBe(false);
-    expect(JSON.stringify(cadModifierProfileForShape(large))).toBe(JSON.stringify(cadModifierProfileForShape({ ...old, threadQuality: 96 })));
+    expect(JSON.stringify(cadModifierProfileForShape(large))).toBe(JSON.stringify(cadModifierProfileForShape({ ...old, threadQuality: threadQualityForDiameter(80) })));
   });
 
   it("is no default of its own, unless it was chosen", () => {
@@ -130,7 +130,7 @@ describe("the quality of a new thread follows its diameter until one is chosen",
     expect(quality(make({ threadDiameter: 80, threadQuality: 48 }))).toBe(48);
     expect(quality(make({ threadDiameter: 80, threadQuality: 72 }))).toBe(72);
     expect(quality(saved(make({ threadDiameter: 80 }), 72))).toBe(72);
-    expect(quality(make({ threadQuality: 48 }))).toBeUndefined();
+    expect(quality(make({ threadQuality: threadQualityForDiameter(make().threadDiameter!) }))).toBeUndefined();
   });
 });
 
@@ -183,15 +183,15 @@ describe("the panel and the AI tool", () => {
   it("follow a new thread's diameter, keep a chosen quality and follow it again once the diameter's own is set", () => {
     open(make({ threadDiameter: 40, threadPitch: 3 }));
     type("diameter", "80");
-    expect(latest).toMatchObject({ threadDiameter: 80, threadQuality: 96, threadQualityAuto: true });
+    expect(latest).toMatchObject({ threadDiameter: 80, threadQuality: threadQualityForDiameter(80), threadQualityAuto: true });
     type("quality", "72");
     expect(latest).toMatchObject({ threadQuality: 72, threadQualityAuto: false });
     type("diameter", "90");
     expect(latest.threadQuality).toBe(72);
-    type("quality", "96");
-    expect(latest).toMatchObject({ threadQuality: 96, threadQualityAuto: true });
+    type("quality", String(threadQualityForDiameter(90)));
+    expect(latest).toMatchObject({ threadQuality: threadQualityForDiameter(90), threadQualityAuto: true });
     type("diameter", "40");
-    expect(latest.threadQuality).toBe(48);
+    expect(latest.threadQuality).toBe(threadQualityForDiameter(40));
   });
 
   it("leave a saved thread's number and give it no mark", () => {

@@ -133,6 +133,7 @@ export function settingPictureFor(propertyId: string | undefined): SettingPictur
  * their own. Used by ShapePropertyRows so both the small "i" and the hover card show the same text.
  */
 export const DEFAULT_PROPERTY_HINT_KEYS: Partial<Record<string, MessageKey>> = {
+  qualityFollowsSize: "prop.qualityHint",
   // Rounding, fillets, and basic geometry
   cornerFillet: "prop.cornerFilletHint",
   "cornerFillet-backLeft": "prop.cornerFilletOneHint",

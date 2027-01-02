@@ -9764,6 +9764,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "spaceMouseTooFast.body": "Можливо, 3DxWare веде камеру крізь сцену в режимі польоту. Для роботи з деталями відкрийте налаштування 3DxWare для Layerling і виберіть режим навігації Object Mode.",
   "camera.xray": "Рентген",
   "camera.xrayHint": "Рентген: бачити крізь кожне тіло, групи теж, кожна деталь своїм кольором. Змінюється лише вигляд",
+  "prop.qualityFollowsSize": "Якість залежить від розміру",
   "workspace.spaceMouse3dx": "Через 3DxWare",
   "workspace.spaceMouseStopAtTop": "Зупиняти нахил зверху і знизу",
   "workspace.spaceMouseStopAtTopHint": "Нахил триває через найвищу точку; якщо позначено «Зупиняти нахил зверху і знизу», він закінчується рівно зверху і рівно знизу, як із мишею.",

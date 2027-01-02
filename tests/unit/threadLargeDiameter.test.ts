@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
+import { ROUND_DEVIATION_TOLERANCE } from "@/lib/roundness";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { canonicalizeShape, workplaneShapesEqual } from "@/lib/workplaneShapes";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeShapeCustomizations } from "@/lib/workplaneSettings";
 import {
   MAX_THREAD_DIAMETER,
+  MAX_THREAD_QUALITY,
   THREAD_DIAMETER_SLIDER_MAX,
   createThreadGeometry,
   threadCollarDiameterLimits,
@@ -40,14 +42,13 @@ describe("threads wider than 160 mm", () => {
     expect(geometry.getAttribute("position").count).toBeGreaterThan(0);
   });
 
-  it("keeps a wide thread as round as one of 160 mm", () => {
+  it("keeps a wide thread as round as a cylinder of its size", () => {
     const off = (diameter: number) => (diameter / 2) * (1 - Math.cos(Math.PI / threadQualityForDiameter(diameter)));
-    expect(threadQualityForDiameter(160)).toBe(96);
-    for (const diameter of [161, 200, 250, 300, 400, 500]) {
+    for (const diameter of [40, 100, 160, 161, 200, 250, 300, 400, 500]) {
       expect(threadQualityForDiameter(diameter) % 12).toBe(0);
-      expect(off(diameter)).toBeLessThanOrEqual(off(160) * 1.001);
+      expect(off(diameter)).toBeLessThanOrEqual(ROUND_DEVIATION_TOLERANCE + 1e-9);
     }
-    expect(threadQualityForDiameter(500)).toBe(180);
+    expect(threadQualityForDiameter(500)).toBe(504);
   });
 
   it("does not shrink a wide thread when the shape is tidied", () => {
@@ -134,7 +135,10 @@ describe("threads wider than 160 mm", () => {
         threadFlankAngle: 10,
         threadDepth: maxDepth,
       }),
+      makeShapeFromAsset(asset, { x: 0, z: 0 }, { threadRole: "nut", threadDiameter: d, threadPitch: pitch, threadQuality: MAX_THREAD_QUALITY }),
     ].map(canonicalizeShape);
+    expect(shapes.at(-1)!.threadQuality).toBe(510);
+    expect(shapes[0].threadQuality).toBe(504);
 
     const bytes = await exportLylProject({
       projectId: "project-500mm-roundtrip",

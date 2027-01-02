@@ -6,6 +6,7 @@ import { numberLocale, t, translate, type Language } from "@/lib/i18n";
 import { formatFractionalInches, formatLengthWithUnit, lengthDisplayUnit, showsInchFractions } from "@/lib/measurementUnits";
 import { isThreadProfile } from "@/lib/threadProfiles";
 import { KNOB_LOBES, KNOB_SCALLOP_CENTER, KNOB_SCALLOP_RADIUS, MAX_KNOB_LOBES, MIN_KNOB_LOBES, MIN_KNOB_SCALLOP_RADIUS, maxKnobScallopShare, knobOutline, outlineAngles, outlineDepth, outlineRadius, tiersFootprint, type ThreadOutline, type ThreadOutlineTier } from "@/lib/threadOutline";
+import { cornersWithin } from "@/lib/roundness";
 import type { MessageKey } from "@/lib/messages.en";
 import { MAX_THREAD_DIAMETER, MAX_THREAD_QUALITY, MIN_THREAD_DIAMETER, MIN_THREAD_QUALITY, THREAD_DIAMETER_SLIDER_MAX } from "@/lib/threadDiameterLimits";
 
@@ -24,6 +25,10 @@ export const DEFAULT_THREAD_PITCH = 1;
 export const DEFAULT_THREAD_CLEARANCE = 0.4;
 /** Was ein Gewinde ohne gespeichertes Spiel behaelt: so hat es immer geladen, es soll nicht lockerer werden. */
 export const LEGACY_THREAD_CLEARANCE = 0.2;
+/**
+ * The fewest columns a thread takes when its Quality follows the size, and what every thread had before it did: a
+ * small thread stays as it was, a large one gets more (automaticThreadQuality).
+ */
 export const DEFAULT_THREAD_QUALITY = 48;
 
 export { MAX_THREAD_DIAMETER, MAX_THREAD_QUALITY, MIN_THREAD_DIAMETER, MIN_THREAD_QUALITY, THREAD_DIAMETER_SLIDER_MAX } from "@/lib/threadDiameterLimits";
@@ -70,7 +75,6 @@ const MIN_DEPTH_PER_PITCH = 0.1;
 const MAX_DEPTH_PER_DIAMETER = 0.4;
 /** A tapered pipe thread (NPT, also BSPT and R) narrows 1 in 16 on the diameter. */
 export const THREAD_TAPER_PER_DIAMETER = 1 / 16;
-const LARGE_THREAD_QUALITY = 96;
 
 /**
  * Ein Gewinde kann viele Gaenge haben, und jeder Gang kostet so viele Reihen
@@ -942,9 +946,24 @@ export function normalizeThreadChamfer(value: number | undefined, settings: Pick
  * Sechskantkopf, Mutter und Innensechskant auf Stuetzpunkte fallen und die
  * Flaechen dazwischen wirklich eben sind.
  */
-export function normalizeThreadQuality(value?: number) {
+export function normalizeThreadQuality(value?: number, diameter?: number) {
+  // No Quality of its own: it follows the diameter.
+  if (!Number.isFinite(value) && diameter !== undefined) return automaticThreadQuality(diameter);
   const rounded = Math.round(clamp(finite(value, DEFAULT_THREAD_QUALITY), MIN_THREAD_QUALITY, MAX_THREAD_QUALITY) / 6) * 6;
   return clamp(rounded, MIN_THREAD_QUALITY, MAX_THREAD_QUALITY);
+}
+
+/**
+ * The columns a thread of this diameter takes for its roundness: as many as keep it within
+ * ROUND_DEVIATION_TOLERANCE of the true circle, as a round shape's side count does (roundSideCount.ts), in steps of
+ * twelve and never fewer than DEFAULT_THREAD_QUALITY. A fixed 48 columns gave a 156.5 mm thread flats of 10 mm, 0.17 mm
+ * inside the circle, which printed as flat spots; the rod and the bore it screws into, both of one diameter, get the
+ * same count. The diameter is the nominal one, without the play, so a nut and its screw match too.
+ */
+export function automaticThreadQuality(diameter: number) {
+  // A multiple of four too, so a corner stands on each axis and the thread is as wide as its diameter says.
+  const needed = Math.ceil(cornersWithin(normalizeThreadDiameter(diameter) / 2) / 12) * 12;
+  return clamp(needed, DEFAULT_THREAD_QUALITY, Math.floor(MAX_THREAD_QUALITY / 12) * 12);
 }
 
 /**
@@ -955,10 +974,10 @@ export function normalizeThreadQuality(value?: number) {
  * - Trapezoidal (30 deg) drops below 0.01 mm from Tr40x7 (and unchamfered P=6 overlaps from 40-58 mm) -> 40 mm.
  * - Round (shallow cosine) keeps ~0.019 mm up to 70 mm and touches at 94 mm -> 70 mm.
  * - Custom follows its flank angle: 30 mm at <= 20 deg, 40 mm below 45 deg (30 deg bottle/trapezoid), 60 mm from 45 deg.
- * 96 columns leave every profile free up to 160 mm; above that the columns grow with the square root of the diameter, which
- * keeps the flat sides as close to the circle as at 160 mm (0.04 mm).
+ * 96 columns leave every profile free up to 160 mm. The roundness below asks for at least as many from about 17 mm on.
  */
 export const LARGE_THREAD_DIAMETER = 60;
+const LARGE_THREAD_QUALITY = 96;
 
 /** The diameter from which a new thread of this profile (and flank angle for `custom`) steps up to 96 columns. */
 export function largeThreadDiameter(profile: ThreadProfile = DEFAULT_THREAD_PROFILE, flankAngle: number = DEFAULT_THREAD_FLANK_ANGLE) {
@@ -972,15 +991,15 @@ export function largeThreadDiameter(profile: ThreadProfile = DEFAULT_THREAD_PROF
   return LARGE_THREAD_DIAMETER;
 }
 
-/** 96 columns up to 160 mm, more above, in steps of twelve so that a corner stands on each axis. */
-function largeThreadQuality(diameter: number) {
-  const needed = Math.ceil((LARGE_THREAD_QUALITY * Math.sqrt(Math.max(1, diameter / THREAD_DIAMETER_SLIDER_MAX))) / 12 - 1e-9) * 12;
-  return clamp(needed, LARGE_THREAD_QUALITY, MAX_THREAD_QUALITY);
-}
-
 /** The quality a thread takes from its nominal diameter and profile while none is chosen; a rod and its nut have the same one. */
 export function threadQualityForDiameter(diameter: number, profile: ThreadProfile = DEFAULT_THREAD_PROFILE, flankAngle: number = DEFAULT_THREAD_FLANK_ANGLE) {
-  return diameter >= largeThreadDiameter(profile, flankAngle) - 1e-9 ? largeThreadQuality(diameter) : DEFAULT_THREAD_QUALITY;
+  const least = diameter >= largeThreadDiameter(profile, flankAngle) - 1e-9 ? LARGE_THREAD_QUALITY : DEFAULT_THREAD_QUALITY;
+  return Math.max(least, automaticThreadQuality(diameter));
+}
+
+/** Whether a thread's quality follows its size: marked so, or stored without any number. */
+export function threadQualityFollowsSize(shape: Pick<ThreadShapeFields, "threadQuality" | "threadQualityAuto">) {
+  return shape.threadQualityAuto ?? shape.threadQuality === undefined;
 }
 
 /** The columns of a thread: by its diameter and profile while its quality follows them (`threadQualityAuto`), else as stored. */
@@ -990,7 +1009,7 @@ function threadShapeQuality(
   profile: ThreadProfile = DEFAULT_THREAD_PROFILE,
   flankAngle: number = DEFAULT_THREAD_FLANK_ANGLE,
 ) {
-  return shape.threadQualityAuto === true ? threadQualityForDiameter(diameter, profile, flankAngle) : normalizeThreadQuality(shape.threadQuality);
+  return threadQualityFollowsSize(shape) ? threadQualityForDiameter(diameter, profile, flankAngle) : normalizeThreadQuality(shape.threadQuality);
 }
 
 /**
@@ -1005,9 +1024,10 @@ export function threadQualityFields(
   profile: ThreadProfile = DEFAULT_THREAD_PROFILE,
   flankAngle: number = DEFAULT_THREAD_FLANK_ANGLE,
 ): Pick<ThreadShapeFields, "threadQuality" | "threadQualityAuto"> {
-  if (chosen === undefined) return { threadQuality: threadShapeQuality(shape, diameter, profile, flankAngle), ...(shape.threadQualityAuto === undefined ? {} : { threadQualityAuto: shape.threadQualityAuto }) };
+  const marked = shape.threadQualityAuto !== undefined || shape.threadQuality === undefined;
+  if (chosen === undefined) return { threadQuality: threadShapeQuality(shape, diameter, profile, flankAngle), ...(marked ? { threadQualityAuto: threadQualityFollowsSize(shape) } : {}) };
   const quality = normalizeThreadQuality(chosen);
-  return { threadQuality: quality, ...(shape.threadQualityAuto === undefined ? {} : { threadQualityAuto: quality === threadQualityForDiameter(diameter, profile, flankAngle) }) };
+  return { threadQuality: quality, ...(marked ? { threadQualityAuto: quality === threadQualityForDiameter(diameter, profile, flankAngle) } : {}) };
 }
 
 export type ThreadShapeFields = {
@@ -1067,6 +1087,7 @@ export type ThreadSettings = {
   /** Own profile only: the depth in mm and the included flank angle in degrees. */
   depth: number;
   flankAngle: number;
+  /** Columns round the circle: the Quality set, or the one that follows the diameter (automaticThreadQuality). */
   quality: number;
   headHeight: number;
   chamfer: number;
@@ -2681,7 +2702,7 @@ export function threadFootprintPatch(shape: ThreadShapeFields & { width?: number
     threadDepth: scaled.depth,
     threadFlankAngle: scaled.flankAngle,
     threadQuality: scaled.quality,
-    ...(shape.threadQualityAuto === undefined ? {} : { threadQualityAuto: shape.threadQualityAuto }),
+    ...(shape.threadQualityAuto === undefined && shape.threadQuality !== undefined ? {} : { threadQualityAuto: threadQualityFollowsSize(shape) }),
     threadHeadHeight: scaled.headHeight,
     threadChamfer: scaled.chamfer,
     threadChamferBottom: scaled.chamferLow,

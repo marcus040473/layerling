@@ -11,7 +11,7 @@ import { threadRecutParts } from "@/lib/groupThreadRecut";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { clipboardShape, libraryShapeAssets, makeShapeFromAsset, toolbarShapeAssets, type ShapeCustomization } from "@/lib/shapeCatalog";
 import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
-import { createThreadGeometry, threadSettings } from "@/lib/threadGeometry";
+import { createThreadGeometry, largeThreadDiameter, threadQualityForDiameter, threadSettings } from "@/lib/threadGeometry";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { canonicalizeShape, cloneWorkplaneShapesWithFreshIds } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -76,7 +76,7 @@ function rodNutPlay(custom: ShapeCustomization, before = false) {
 }
 
 describe("GP35-RA: per-profile large-thread column thresholds", () => {
-  it("switches to 96 columns at each profile's measured diameter, identical for rod, screw, nut and bore", () => {
+  it("has at least 96 columns from each profile's measured diameter, and its roundness's, identical for rod, screw, nut and bore", () => {
     const thresholds: Array<[string, ShapeCustomization, number]> = [
       ["v", { threadProfile: "v" }, 60],
       ["whitworth", { threadProfile: "whitworth" }, 60],
@@ -90,13 +90,14 @@ describe("GP35-RA: per-profile large-thread column thresholds", () => {
     ];
     for (const [label, custom, start] of thresholds) {
       for (const threadRole of ["rod", "screw", "nut", "bore"] as const) {
-        expect(make({ ...custom, threadRole, threadDiameter: start - 0.1 }).threadQuality, `${label} ${threadRole} below`).toBe(48);
-        expect(make({ ...custom, threadRole, threadDiameter: start }).threadQuality, `${label} ${threadRole} at`).toBe(96);
+        expect(make({ ...custom, threadRole, threadDiameter: start - 0.1 }).threadQuality, `${label} ${threadRole} below`).toBe(threadQualityForDiameter(start - 0.1));
+        expect(make({ ...custom, threadRole, threadDiameter: start }).threadQuality, `${label} ${threadRole} at`).toBeGreaterThanOrEqual(96);
+        expect(largeThreadDiameter(custom.threadProfile, custom.threadFlankAngle)).toBe(start);
       }
     }
-    // Bottle neck presets: PCO 1881 (27.4 mm, custom 30 deg) stays 48; S60x6 IBC (60 mm, custom 30 deg) gets 96.
-    expect(make({ threadDiameter: 27.4, threadPitch: 2.7, threadProfile: "custom", threadDepth: 1.6, threadFlankAngle: 30 }).threadQuality).toBe(48);
-    expect(make({ threadDiameter: 60, threadPitch: 6, threadProfile: "custom", threadDepth: 3, threadFlankAngle: 30 }).threadQuality).toBe(96);
+    // Bottle neck presets: PCO 1881 (27.4 mm, custom 30 deg) and S60x6 IBC (60 mm, custom 30 deg) follow their roundness.
+    expect(make({ threadDiameter: 27.4, threadPitch: 2.7, threadProfile: "custom", threadDepth: 1.6, threadFlankAngle: 30 }).threadQuality).toBe(threadQualityForDiameter(27.4));
+    expect(make({ threadDiameter: 60, threadPitch: 6, threadProfile: "custom", threadDepth: 3, threadFlankAngle: 30 }).threadQuality).toBe(threadQualityForDiameter(60));
   });
 
   it("keeps trapezoidal threads at 40..58 mm free at play 0.2 (including unchamfered P=6)", () => {
@@ -117,17 +118,17 @@ describe("GP35-RA: per-profile large-thread column thresholds", () => {
 
   it("updates quality on profile or flank-angle changes for auto threads only, preserving old and chosen threads across mutations", async () => {
     const autoV50 = make({ threadDiameter: 50, threadPitch: 3, threadProfile: "v" });
-    expect(autoV50).toMatchObject({ threadQuality: 48, threadQualityAuto: true });
+    expect(autoV50).toMatchObject({ threadQuality: threadQualityForDiameter(50), threadQualityAuto: true });
 
-    // Changing profile to trapezoidal at 50 mm raises quality to 96; back to v returns to 48.
+    // Changing profile to trapezoidal at 50 mm keeps following, and back to v too.
     const autoTrap50 = canonicalizeShape({ ...autoV50, threadProfile: "trapezoidal" });
-    expect(autoTrap50).toMatchObject({ threadQuality: 96, threadQualityAuto: true });
-    expect(canonicalizeShape({ ...autoTrap50, threadProfile: "v" })).toMatchObject({ threadQuality: 48, threadQualityAuto: true });
+    expect(autoTrap50).toMatchObject({ threadQuality: threadQualityForDiameter(50), threadQualityAuto: true });
+    expect(canonicalizeShape({ ...autoTrap50, threadProfile: "v" })).toMatchObject({ threadQuality: threadQualityForDiameter(50), threadQualityAuto: true });
 
-    // Custom flank angle below 45 raises 50 mm to 96; <= 20 raises 32 mm to 96.
+    // Custom flank angle below 45 and <= 20 need 96, which the roundness already gives.
     const autoCustom32 = make({ threadDiameter: 32, threadPitch: 3, threadProfile: "custom", threadFlankAngle: 60 });
-    expect(autoCustom32.threadQuality).toBe(48);
-    expect(canonicalizeShape({ ...autoCustom32, threadFlankAngle: 20 }).threadQuality).toBe(96);
+    expect(autoCustom32.threadQuality).toBe(threadQualityForDiameter(32));
+    expect(canonicalizeShape({ ...autoCustom32, threadFlankAngle: 20 }).threadQuality).toBe(threadQualityForDiameter(32, "custom", 20));
 
     // Save as default: chosen 48 on trapezoidal 50 mm is kept; auto 96 is omitted so new threads keep following.
     const chosenTrap50 = make({ threadDiameter: 50, threadPitch: 3, threadProfile: "trapezoidal", threadQuality: 48 });
@@ -142,7 +143,7 @@ describe("GP35-RA: per-profile large-thread column thresholds", () => {
     expect(clipboardShape(oldTrap50)?.threadQualityAuto).toBeUndefined();
     expect(cloneWorkplaneShapesWithFreshIds([oldTrap50], "copy")[0].threadQualityAuto).toBeUndefined();
     expect(groupedThreadAtStretch(oldTrap50, [2, 1, 2]).threadQuality).toBe(48);
-    expect(groupedThreadAtStretch(autoV50, [1.5, 1, 1.5]).threadQuality).toBe(96);
+    expect(groupedThreadAtStretch(autoV50, [1.5, 1, 1.5]).threadQuality).toBe(threadQualityForDiameter(75));
     const group: WorkplaneShape = {
       id: "g-old",
       name: "Group",
@@ -179,7 +180,7 @@ describe("GP35-RA: per-profile large-thread column thresholds", () => {
     const imported = await importLylProject(exported);
     expect(imported.shapes[0]).toMatchObject({ threadQuality: 48 });
     expect(imported.shapes[0].threadQualityAuto).toBeUndefined();
-    expect(imported.shapes[1]).toMatchObject({ threadQuality: 96, threadQualityAuto: true });
+    expect(imported.shapes[1]).toMatchObject({ threadQuality: threadQualityForDiameter(50), threadQualityAuto: true });
     expect(imported.shapes[2]).toMatchObject({ threadQuality: 48, threadQualityAuto: false });
   });
 
@@ -230,11 +231,11 @@ describe("GP35-RA: per-profile large-thread column thresholds", () => {
       };
 
       renderPanel(make({ threadDiameter: 50, threadPitch: 3, threadProfile: "v" }));
-      expect(latest.threadQuality).toBe(48);
+      expect(latest.threadQuality).toBe(threadQualityForDiameter(50));
       pickProfile("trapezoidal");
-      expect(latest).toMatchObject({ threadProfile: "trapezoidal", threadQuality: 96, threadQualityAuto: true });
+      expect(latest).toMatchObject({ threadProfile: "trapezoidal", threadQuality: threadQualityForDiameter(50), threadQualityAuto: true });
       pickProfile("round");
-      expect(latest).toMatchObject({ threadProfile: "round", threadQuality: 48, threadQualityAuto: true });
+      expect(latest).toMatchObject({ threadProfile: "round", threadQuality: threadQualityForDiameter(50), threadQualityAuto: true });
 
       // Saved 1.214.0 thread keeps 48 when switching profile in the inspector.
       act(() => root?.unmount());
