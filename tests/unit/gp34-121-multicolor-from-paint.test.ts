@@ -74,7 +74,7 @@ describe("a group knows whether paint switched its Multicolor on", () => {
     const editor = read("LayerlingEditor.tsx");
     expect(editor).toContain("...shape, ...multicolorByHand(multicolor)");
     expect(editor).toContain("Object.assign(patch, multicolorByHand(params.multicolor))");
-    expect(editor).toContain("multicolorFromPaint: rebuiltMulticolorIsFromPaint(original,");
+    expect(readFileSync("apps/web/src/lib/openGroupSave.ts", "utf8")).toContain("multicolorFromPaint: rebuiltMulticolorIsFromPaint(original,");
     expect(read("workplane/ShapeInspector.tsx")).toContain("onUpdate(multicolorByHand(multicolor))");
     // Neither copies the switch without its mark.
     expect(editor).not.toMatch(/multicolor: (shape|previous|original)\.multicolor/);
