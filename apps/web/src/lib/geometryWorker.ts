@@ -616,7 +616,7 @@ type SplitPlane = Pick<ModelSplitPlane, "axis" | "normal" | "position">;
 function splitShapeOffThread(shape: WorkplaneShape, plane: SplitPlane, connectors: SplitConnectorOptions | undefined, stretch: number | undefined, signal?: AbortSignal, quiet = false, stretchOptions?: StretchOptions) {
   const onPage = () => splitShapeIfCrossed(shape, plane, connectors, stretch, stretchOptions);
   if (containsText([shape])) return runFallback(onPage, signal, shape);
-  return runGeometryTask<Awaited<ReturnType<typeof splitShapeIfCrossed>>>("split", { shape, plane, ...(connectors ? { connectors } : {}), ...(stretch !== undefined ? { stretch } : {}), ...(stretchOptions ? { stretchOptions } : {}) }, onPage, () => ({ parts: null, error: t("status.computeTimedOut") }), signal, quiet);
+  return runGeometryTask<Awaited<ReturnType<typeof splitShapeIfCrossed>>>("split", { shape, plane, ...(connectors ? { connectors } : {}), ...(stretch !== undefined ? { stretch } : {}), ...(stretchOptions ? { stretchOptions } : {}) }, onPage, () => ({ parts: null, error: t("status.computeTimedOut") }), signal, quiet, undefined, false, true);
 }
 
 /**
@@ -671,7 +671,7 @@ export function adapterForShapesOffThread(targets: readonly WorkplaneShape[], op
 export function articulateShapesOffThread(targets: readonly WorkplaneShape[], options: FlexiOptions, signal?: AbortSignal, workspace?: FlexiLengthWorkspace): Promise<FlexiShapesResult> {
   const onPage = () => articulateShapes([...targets], options, workspace);
   if (containsText([...targets])) return runFallback(onPage, signal, targets);
-  return runGeometryTask<FlexiShapesResult>("flexi", { targets: [...targets], options, workspace }, onPage, () => ({ links: null, error: t("status.computeTimedOut") }), signal);
+  return runGeometryTask<FlexiShapesResult>("flexi", { targets: [...targets], options, workspace }, onPage, () => ({ links: null, error: t("status.computeTimedOut") }), signal, false, undefined, false, true);
 }
 
 /** flexiBodyBounds (lib/flexiJoints.ts) off the page, quietly: cut-body bounds for preview/panel when holes are selected. */
@@ -699,7 +699,7 @@ export function jigsawOutlineOffThread(targets: readonly WorkplaneShape[], signa
 export function jigsawShapesOffThread(targets: readonly WorkplaneShape[], options: JigsawOptions, outline?: JigsawOutline | null, signal?: AbortSignal, workspace?: FlexiLengthWorkspace, exactTargets?: readonly WorkplaneShape[]): Promise<JigsawShapesResult> {
   const onPage = () => jigsawShapes([...targets], options, outline, workspace, exactTargets);
   if (containsText([...targets])) return runFallback(onPage, signal, targets);
-  return runGeometryTask<JigsawShapesResult>("jigsaw", { targets: [...targets], options, outline, workspace, exactTargets }, onPage, () => ({ pieces: null, error: t("status.computeTimedOut") }), signal);
+  return runGeometryTask<JigsawShapesResult>("jigsaw", { targets: [...targets], options, outline, workspace, exactTargets }, onPage, () => ({ pieces: null, error: t("status.computeTimedOut") }), signal, false, undefined, false, true);
 }
 
 /**
@@ -867,7 +867,7 @@ export function lidPreviewOffThread(targets: readonly WorkplaneShape[], options:
 export function moldForShapesOffThread(targets: readonly WorkplaneShape[], options: MoldOptions, signal?: AbortSignal, workspace?: WorkplaneWorkspaceSettings): Promise<MoldShapeResult> {
   const onPage = () => moldForShapes([...targets], options, workspace);
   if (containsText([...targets])) return runFallback(onPage, signal, targets);
-  return runGeometryTask<MoldShapeResult>("mold", { targets: [...targets], options, workspace }, onPage, () => ({ parts: null, error: t("status.computeTimedOut") }), signal);
+  return runGeometryTask<MoldShapeResult>("mold", { targets: [...targets], options, workspace }, onPage, () => ({ parts: null, error: t("status.computeTimedOut") }), signal, false, undefined, false, true);
 }
 
 /**
@@ -940,7 +940,7 @@ export async function exportShapesToStepOffThread(shapes: readonly WorkplaneShap
     return { text: await blob.text(), exportedCount, skipped };
   }, () => {
     throw new Error(t("status.computeTimedOut"));
-  }, signal, true);
+  }, signal, true, undefined, false, true);
   if (result.exportedCount === 0) {
     const { StepExportEmptyError } = await loadRepairing(() => import("@/lib/stepExport")).catch((error: unknown) => {
       reportIfProgramLoadError(error);
