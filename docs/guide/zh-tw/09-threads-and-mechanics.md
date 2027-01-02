@@ -513,7 +513,7 @@ PDF 會依其頁面標明的尺寸讀入，因此掃描一張用筆描出工具�
 
 當 {{ui:flexi.bend}} 設為 {{ui:flexi.bend.fold}} 時，{{ui:flexi.placement}} 還提供 {{ui:flexi.placement.lines}}。點擊 {{ui:flexi.drawLine}} 即可在物體上以任意角度拖曳繪製切線（按住 Shift 以 15° 吸附；Escape 先停止繪製，再按才關閉視窗），也可用 {{ui:flexi.addLine}} 新增線條。每條線包含一個或多個局部摺疊鉸鏈，可在清單中調整尺寸（{{ui:flexi.lineSize.thin}}、{{ui:flexi.lineSize.medium}}、{{ui:flexi.lineSize.thick}} 或 {{ui:flexi.lineSize.auto}}）、數量、角度、中心 X/Y、複製與鏡像。端點、整條線和單個鉸鏈都可在 3D 檢視中直接拖曳；無效線條會標紅並說明原因。
 
-將 {{ui:flexi.bend}} 設為 {{ui:flexi.bend.any}} 時，各節可向左右與上下彎曲。每處切口中，一節末端為繞內部橫桿挖出通道的球體，相鄰一節帶有套在橫桿上的豎直圓環，底部貼平平台。外側面依 {{ui:flexi.swingAny}}（10° 至 35°，預設 25°）的一半呈錐形張開。勾選 {{ui:flexi.autoSize}} 會依高度與寬度自動選擇不超過標準尺寸的最大球徑；取消勾選可手動設定 {{ui:flexi.sizeAny}}。在 0.4 mm 間隙與 25° 彎曲下，關節處至少需要約 5.9 mm 高、7.5 mm 寬（標準尺寸約 7.5 × 9.5 mm）。
+將 {{ui:flexi.bend}} 設為 {{ui:flexi.bend.any}} 時，各節可向左右與上下彎曲。每處切口中，一節末端為繞內部橫桿挖出通道的球體，相鄰一節帶有套在橫桿上的豎直圓環，底部貼平平台。不需支撐即可列印。外側面依 {{ui:flexi.swingAny}}（10° 至 35°，預設 25°）的一半呈錐形張開。勾選 {{ui:flexi.autoSize}} 會依高度與寬度自動選擇不超過標準尺寸的最大球徑；取消勾選可手動設定 {{ui:flexi.sizeAny}}。在 0.4 mm 間隙與 25° 彎曲下，關節處至少需要約 5.9 mm 高、7.5 mm 寬（標準尺寸約 7.5 × 9.5 mm）。
 
 結果是一組關節節段（網格）的群組，照擺放的樣子直接列印。如果不滿意切分，復原後換別的數值再試。先用兩三個關節試印一次，就能看出間隙是否適合你的印表機。
 
