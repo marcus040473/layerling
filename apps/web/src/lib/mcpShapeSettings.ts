@@ -35,7 +35,7 @@ import { normalizeHirthTeeth, normalizeHirthToothHeight } from "@/lib/hirthGeome
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
 import { normalizeKeyholeLip, normalizeKeyholeShank } from "@/lib/keyholeShape";
 import { hingePlan } from "@/lib/hingeGeometry";
-import { DEFAULT_SKADIS_SCREW_SIZE, DEFAULT_SKADIS_SPACER, skadisCompartmentWidthsPatch, skadisCompartmentWidthsSetting, normalizeSkadisBoard, normalizeSkadisDividers, normalizeSkadisHookCount, normalizeSkadisPart, normalizeSkadisScrewSize, normalizeSkadisScrewSpacing, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, skadisBoardHookedDepth, skadisHasSnapLock, skadisSnapLockBox, skadisTakesSnapLock, snapPegSize } from "@/lib/skadisGeometry";
+import { DEFAULT_SKADIS_SCREW_SIZE, DEFAULT_SKADIS_SPACER, skadisHasInsert, skadisCompartmentWidthsPatch, skadisCompartmentWidthsSetting, normalizeSkadisBoard, normalizeSkadisDividers, normalizeSkadisHookCount, normalizeSkadisPart, normalizeSkadisScrewSize, normalizeSkadisScrewSpacing, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, skadisBoardHookedDepth, skadisHasSnapLock, skadisSnapLockBox, skadisTakesSnapLock, snapPegSize } from "@/lib/skadisGeometry";
 import { DEFAULT_SKADIS_PATTERN_RIB, normalizeSkadisPatternRib } from "@/lib/skadisBoardPattern";
 
 /**
@@ -1201,26 +1201,24 @@ export function mcpSkadisUpdatePatch(target: WorkplaneShape, patch: Partial<Work
   // spaces them evenly again.
   if (params.skadisCompartmentWidths !== undefined) Object.assign(out, skadisCompartmentWidthsPatch(skadisCompartmentWidthsSetting(params.skadisCompartmentWidths, part)));
   else if (params.skadisDividersX !== undefined) clearIfPresent("skadisCompartmentWidths");
-  if (part === "bin" && (out.skadisDividersX !== undefined || params.skadisDividersX !== undefined || params.skadisDividersZ !== undefined)) {
+  if (part === "bin" && (out.skadisDividersX !== undefined || ["skadisDividersX", "skadisDividersZ", "skadisInsert", "skadisDividerInsert", "skadisNotchBoxOnly"].some((key) => params[key] !== undefined))) {
     const dx = normalizeSkadisDividers(out.skadisDividersX ?? patch.skadisDividersX ?? target.skadisDividersX);
     const dz = normalizeSkadisDividers(patch.skadisDividersZ ?? target.skadisDividersZ);
     if (dx === 0 && ("skadisDividersX" in patch || target.skadisDividersX !== undefined)) out.skadisDividersX = undefined;
     if (dz === 0 && ("skadisDividersZ" in patch || target.skadisDividersZ !== undefined)) out.skadisDividersZ = undefined;
-    if (dx + dz === 0) {
-      // A loose insert asked for without dividers stays, and the thickness and height are its wall's (Discussion #3354).
-      if ((patch.skadisInsert ?? target.skadisInsert) !== true) {
-        clearIfPresent("skadisDividerThickness");
-        clearIfPresent("skadisDividerHeight");
-      }
-      clearIfPresent("skadisDividerInsert");
+    // Either switch takes a loose insert away, whichever of them made it; off is not stored, as in the inspector.
+    const off = params.skadisInsert === false || (params.skadisDividerInsert === false && params.skadisInsert !== true);
+    if (off) clearIfPresent("skadisInsert");
+    if (dx + dz === 0 || (off && params.skadisDividerInsert !== true)) clearIfPresent("skadisDividerInsert");
+    // An insert without dividers keeps the thickness and the height, which are its wall's (Discussion #3354); the notches
+    // in the box only go with the insert.
+    const loose = skadisHasInsert({ ...target, ...patch, ...out, skadisPart: part });
+    if (dx + dz === 0 && !loose) {
+      clearIfPresent("skadisDividerThickness");
+      clearIfPresent("skadisDividerHeight");
     }
+    if (!loose || params.skadisNotchBoxOnly === false) clearIfPresent("skadisNotchBoxOnly");
   }
-  // Either switch takes a loose insert away again, whichever of them made it; off is not stored, as in the inspector.
-  if (part === "bin" && (params.skadisInsert === false || (params.skadisDividerInsert === false && params.skadisInsert !== true))) {
-    clearIfPresent("skadisInsert");
-    if (params.skadisDividerInsert !== true) clearIfPresent("skadisDividerInsert");
-  }
-  if (params.skadisNotchBoxOnly === false) clearIfPresent("skadisNotchBoxOnly");
   return out;
 }
 
