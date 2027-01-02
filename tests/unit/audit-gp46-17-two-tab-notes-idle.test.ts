@@ -100,6 +100,7 @@ function createStage() {
       lastProjectShapesEchoRef,
       lastProjectMetaEchoRef,
       lastProjectMetaSyncRef: lastProjectMetaEchoRef,
+      openGroupSavePendingRef: { current: false },
       sentToPageRef,
       lastSentRevisionRef,
       localStateHeldRef,

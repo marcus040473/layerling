@@ -9,13 +9,11 @@ import {
   type EditorHistoryExportLimit,
   type EditorHistoryState,
 } from "@/lib/editorHistory";
-import { groupShowsPartColors } from "@/lib/groupColors";
 import {
   groupDeformOf,
   groupLinksOf,
   groupMarksOf,
   isTurnedDeformedGroup,
-  partsUntouched,
   returnDeformedGroupToPose,
   unturnPartsForDeformedGroup,
 } from "@/lib/groupMarks";
@@ -57,6 +55,13 @@ export type GroupRebuildAsync = (
 export type ClosedOpenGroupScene = {
   shapes: WorkplaneShape[];
   notes: WorkplaneNote[];
+};
+
+export type ClosedOpenGroupFallbackScene = ClosedOpenGroupScene & {
+  /** True when at least one open level could not be rebuilt synchronously and used its last valid closed group. */
+  usedFallback: boolean;
+  /** Level keys that needed fallback (ordered innermost-to-outermost as encountered). */
+  fallbackLevelKeys: string[];
 };
 
 export type ClosedOpenGroupOutcome =
@@ -168,22 +173,82 @@ function compactPartText(part: WorkplaneShape): string {
   });
 }
 
+const openedPartTextsCache = new WeakMap<WorkplaneShape, string[]>();
+
+function openedPartTextsFor(original: WorkplaneShape): string[] {
+  const cached = openedPartTextsCache.get(original);
+  if (cached) return cached;
+  const opened = ungroupedParts({ ...original, hidden: false }).map(compactPartText);
+  openedPartTextsCache.set(original, opened);
+  return opened;
+}
+
 /**
- * Whether `parts` are identical to what opening `original` produced, so `original` itself can be saved directly
- * without running the geometry kernel (also preserving edge treatments, CAD BREPs and linear rails).
- * Multicolor groups and bundles compare in order so dragged list reordering is honoured.
+ * Whether `parts` are identical (including order) to what opening `original` produced, so `original` itself can be
+ * saved directly without running the geometry kernel (also preserving edge treatments, CAD BREPs and linear rails).
+ * Order is always compared so dragged object-list reordering is honoured for both single-color and multicolor groups.
  */
 export function partsUntouchedForSave(original: WorkplaneShape, parts: readonly WorkplaneShape[]): boolean {
-  const opened = ungroupedParts({ ...original, hidden: false });
-  if (opened.length !== parts.length) return false;
-  const openedTexts = opened.map(compactPartText);
-  const currentTexts = parts.map(compactPartText);
-  if (groupShowsPartColors(original)) {
-    return currentTexts.every((text, index) => text === openedTexts[index]);
+  const openedTexts = openedPartTextsFor(original);
+  if (openedTexts.length !== parts.length) return false;
+  for (let index = 0; index < parts.length; index += 1) {
+    if (compactPartText(parts[index]!) !== openedTexts[index]) return false;
   }
-  openedTexts.sort();
-  currentTexts.sort();
-  return currentTexts.every((text, index) => text === openedTexts[index]);
+  return true;
+}
+
+/** Fast recursive count of stored imported-mesh triangles inside a shape (O(shape nodes), zero allocation). */
+export function shapeTriangleCount(shape: WorkplaneShape): number {
+  let total = shape.importedMesh?.triangleCount ?? 0;
+  if (shape.groupedShapes?.length) {
+    for (const child of shape.groupedShapes) {
+      total += shapeTriangleCount(child);
+    }
+  }
+  return total;
+}
+
+/** Total imported-mesh triangles belonging to currently open group levels (excluding untouched outside shapes). */
+export function openGroupPartsTriangleCount(
+  levels: readonly OpenGroupLevel[],
+  shapes: readonly WorkplaneShape[],
+): number {
+  if (levels.length === 0) return 0;
+  const seenIds = new Set<string>();
+  const byId = new Map(shapes.map((shape) => [shape.id, shape]));
+  let total = 0;
+  for (const level of levels) {
+    for (const id of level.childIds) {
+      if (seenIds.has(id)) continue;
+      seenIds.add(id);
+      const shape = byId.get(id);
+      if (shape) total += shapeTriangleCount(shape);
+    }
+  }
+  return total;
+}
+
+/**
+ * Fingerprint of ONLY the open group levels and their own parts (excluding outside shapes and notes), so edits to
+ * unrelated outside bodies never abort, restart, or starve an in-flight background open-group rebuild.
+ */
+export function openGroupWorkKey(
+  levels: readonly OpenGroupLevel[],
+  shapes: readonly WorkplaneShape[],
+): string {
+  if (levels.length === 0) return "";
+  const byId = new Map(shapes.map((shape) => [shape.id, shape]));
+  const listOrder = shapes.map((shape) => shape.id);
+  return levels
+    .map((level) => {
+      const openedIds = new Set(level.openedIds ?? level.childIds);
+      const parts = openGroupPartOrder(level.childIds, openedIds, listOrder).flatMap((id) => {
+        const shape = byId.get(id);
+        return shape ? [shape] : [];
+      });
+      return `${level.original.id}:${projectShapesFingerprint([level.original, ...parts])}:${JSON.stringify(level.painted ?? [])}`;
+    })
+    .join("|");
 }
 
 /** The live unlocked parts belonging to `level` in the exact order Done rebuilds them in. */
@@ -234,7 +299,7 @@ export function tryRebuildGroupSync(
   if (!paintedInside?.length && partsUntouchedForSave(original, parts)) {
     return original;
   }
-  if ((original.linearRail || original.linearCarriage) && partsUntouched(original, parts)) {
+  if ((original.linearRail || original.linearCarriage) && partsUntouchedForSave(original, parts)) {
     return original;
   }
   const operation: RebuiltGroupOperation =
@@ -249,7 +314,7 @@ export function tryRebuildGroupSync(
     (!original.groupOperation || original.groupOperation === "group" || original.groupOperation === "bundle" || original.groupOperation === "intersection")
     && !paintedInside?.length
     && shapeHasShapeDeform(original)
-    && partsUntouched(original, parts)
+    && partsUntouchedForSave(original, parts)
   ) {
     return original;
   }
@@ -319,7 +384,14 @@ function applyClosedLevel(
     );
   }
   const partIds = new Set(parts.map((shape) => shape.id));
-  const nextShapes = [...workingShapes.filter((shape) => !partIds.has(shape.id)), regrouped];
+  const remaining = workingShapes.filter((shape) => !partIds.has(shape.id));
+  let nextShapes: WorkplaneShape[];
+  if (levelIndex === 0 && regrouped === session.original && typeof session.originalIndex === "number" && session.originalIndex >= 0) {
+    const at = Math.min(session.originalIndex, remaining.length);
+    nextShapes = [...remaining.slice(0, at), regrouped, ...remaining.slice(at)];
+  } else {
+    nextShapes = [...remaining, regrouped];
+  }
   const nextNotes = notesAfterShapeChange(
     workingNotes,
     workingShapes,
@@ -331,8 +403,9 @@ function applyClosedLevel(
 }
 
 /**
- * Folds all open group levels from innermost to outermost synchronously using `tryRebuildGroupSync` and an optional
- * per-level cache. Returns `null` if any level needs an async kernel rebuild that is not cached yet.
+ * Folds all open group levels from innermost to outermost synchronously using `cacheLookup` and `tryRebuildGroupSync`.
+ * Checks the per-level cache BEFORE rebuilding so outside-body edits and repeated fingerprint checks stay O(1).
+ * Returns `null` if any level needs an async kernel rebuild that is not cached yet.
  * Never mutates the caller's live shapes, notes, or open-group stack.
  */
 export function closeOpenGroupsSync(
@@ -340,6 +413,8 @@ export function closeOpenGroupsSync(
   notes: WorkplaneNote[],
   levels: readonly OpenGroupLevel[],
   cacheLookup?: (key: string) => WorkplaneShape | undefined,
+  cacheStore?: (key: string, group: WorkplaneShape) => void,
+  onLevelBuilt?: (groupId: string, group: WorkplaneShape) => void,
 ): ClosedOpenGroupScene | null {
   if (levels.length === 0) {
     return { shapes: canonicalShapeList(shapes.slice()), notes };
@@ -357,14 +432,73 @@ export function closeOpenGroupsSync(
       continue;
     }
     const effectiveOriginal = effectiveOriginalForOpenGroup(session.original, parts);
-    const key = cacheLookup ? openGroupLevelCacheKey(effectiveOriginal, parts, session.painted) : "";
-    const regrouped = tryRebuildGroupSync(effectiveOriginal, parts, session.painted ?? []) ?? (key ? cacheLookup?.(key) : undefined) ?? null;
+    const key = cacheLookup || cacheStore ? openGroupLevelCacheKey(effectiveOriginal, parts, session.painted) : "";
+    let regrouped = (key ? cacheLookup?.(key) : undefined) ?? null;
+    if (!regrouped) {
+      regrouped = tryRebuildGroupSync(effectiveOriginal, parts, session.painted ?? []);
+      if (regrouped && key) cacheStore?.(key, regrouped);
+    }
     if (!regrouped) return null;
+    onLevelBuilt?.(session.original.id, regrouped);
     const applied = applyClosedLevel(workingShapes, workingNotes, workingLevels, index, parts, regrouped);
     workingShapes = applied.shapes;
     workingNotes = applied.notes;
   }
   return { shapes: canonicalShapeList(workingShapes), notes: workingNotes };
+}
+
+/**
+ * Folds all open group levels synchronously, substituting the last valid closed group (or `effectiveOriginal`) for
+ * any level that cannot be rebuilt synchronously right now (e.g. temporarily invalid hole consuming solid, or a slow
+ * async rebuild still running). Guarantees outside bodies, notes, and attachments are ALWAYS saved cleanly as closed
+ * groups and never dropped or unpacked.
+ */
+export function closeOpenGroupsWithFallbackSync(
+  shapes: readonly WorkplaneShape[],
+  notes: WorkplaneNote[],
+  levels: readonly OpenGroupLevel[],
+  cacheLookup?: (key: string) => WorkplaneShape | undefined,
+  lastValidLookup?: (groupId: string) => WorkplaneShape | undefined,
+  cacheStore?: (key: string, group: WorkplaneShape) => void,
+  onLevelBuilt?: (groupId: string, group: WorkplaneShape) => void,
+): ClosedOpenGroupFallbackScene {
+  if (levels.length === 0) {
+    return { shapes: canonicalShapeList(shapes.slice()), notes, usedFallback: false, fallbackLevelKeys: [] };
+  }
+  let workingShapes = shapes.slice();
+  let workingNotes = notes;
+  const workingLevels = levels.slice();
+  let usedFallback = false;
+  const fallbackLevelKeys: string[] = [];
+  for (let index = workingLevels.length - 1; index >= 0; index -= 1) {
+    const session = workingLevels[index]!;
+    const parts = openGroupLevelParts(session, workingShapes);
+    if (parts.length < 2) {
+      const collapsed = collapseSingleOrEmptyLevel(workingShapes, workingNotes, workingLevels, index, parts);
+      workingShapes = collapsed.shapes;
+      workingNotes = collapsed.notes;
+      continue;
+    }
+    const effectiveOriginal = effectiveOriginalForOpenGroup(session.original, parts);
+    const key = openGroupLevelCacheKey(effectiveOriginal, parts, session.painted);
+    let regrouped = cacheLookup?.(key) ?? null;
+    if (!regrouped) {
+      regrouped = tryRebuildGroupSync(effectiveOriginal, parts, session.painted ?? []);
+      if (regrouped) cacheStore?.(key, regrouped);
+    }
+    if (!regrouped) {
+      usedFallback = true;
+      fallbackLevelKeys.push(key);
+      const lastValid = lastValidLookup?.(session.original.id);
+      regrouped = lastValid ? withListFolder(lastValid, effectiveOriginal.listFolder) : effectiveOriginal;
+    } else {
+      onLevelBuilt?.(session.original.id, regrouped);
+    }
+    const applied = applyClosedLevel(workingShapes, workingNotes, workingLevels, index, parts, regrouped);
+    workingShapes = applied.shapes;
+    workingNotes = applied.notes;
+  }
+  return { shapes: canonicalShapeList(workingShapes), notes: workingNotes, usedFallback, fallbackLevelKeys };
 }
 
 /**
@@ -379,6 +513,7 @@ export async function closeOpenGroupsAsync(
   rebuildAsync: GroupRebuildAsync,
   cacheLookup?: (key: string) => WorkplaneShape | undefined,
   cacheStore?: (key: string, group: WorkplaneShape) => void,
+  onLevelBuilt?: (groupId: string, group: WorkplaneShape) => void,
 ): Promise<ClosedOpenGroupOutcome> {
   if (levels.length === 0) {
     return { ok: true, shapes: canonicalShapeList(shapes.slice()), notes };
@@ -397,7 +532,11 @@ export async function closeOpenGroupsAsync(
     }
     const effectiveOriginal = effectiveOriginalForOpenGroup(session.original, parts);
     const key = openGroupLevelCacheKey(effectiveOriginal, parts, session.painted);
-    let regrouped = tryRebuildGroupSync(effectiveOriginal, parts, session.painted ?? []) ?? cacheLookup?.(key) ?? null;
+    let regrouped = cacheLookup?.(key) ?? null;
+    if (!regrouped) {
+      regrouped = tryRebuildGroupSync(effectiveOriginal, parts, session.painted ?? []);
+      if (regrouped) cacheStore?.(key, regrouped);
+    }
     if (!regrouped) {
       const rebuilt = await rebuildAsync(effectiveOriginal, parts, session.painted ?? []);
       if (!rebuilt.group) {
@@ -406,6 +545,7 @@ export async function closeOpenGroupsAsync(
       regrouped = rebuilt.group;
       cacheStore?.(key, regrouped);
     }
+    onLevelBuilt?.(session.original.id, regrouped);
     const applied = applyClosedLevel(workingShapes, workingNotes, workingLevels, index, parts, regrouped);
     workingShapes = applied.shapes;
     workingNotes = applied.notes;

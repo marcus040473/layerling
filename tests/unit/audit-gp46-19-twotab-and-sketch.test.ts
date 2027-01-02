@@ -100,6 +100,7 @@ function createIncomingStage() {
       lastProjectShapesEchoRef,
       lastProjectMetaEchoRef,
       lastProjectMetaSyncRef: lastProjectMetaEchoRef,
+      openGroupSavePendingRef: { current: false },
       openGroupsRef: { current: [] },
       sentToPageRef,
       lastSentRevisionRef,

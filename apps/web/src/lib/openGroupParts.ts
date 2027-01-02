@@ -10,6 +10,8 @@ import type { WorkplaneNote, WorkplaneShape } from "@/types/layerling";
  */
 export type OpenGroupLevel = {
   original: WorkplaneShape;
+  /** Index of `original` in the shape list before it was opened, so untouched saves preserve exact list order and fingerprint. */
+  originalIndex?: number;
   childIds: string[];
   /** The loose part ids created when the group was opened (before any replacements). */
   openedIds?: readonly string[];
