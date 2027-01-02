@@ -1565,6 +1565,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "shell.errorRailsFailed": "このボディにはレールを作れませんでした。レールをオフにしてください。",
   "shell.insertError.frontClosed": "前板には、片側が開いた箱が必要です",
   "status.lidGroupResized": "新しいサイズで箱を作り直しました。壁の厚さはそのままで、ふたとそのパーツも合わせて作り直しました。",
+  "status.texturedLidGroupNotRebuilt": "このテクスチャ付きのふた付き箱は新しいサイズで自動的に作り直せなかったため、そのまま拡大縮小され、ふたとひび割れの金継ぎ部分は変更されませんでした。テクスチャを外して箱のサイズを変え、もう一度テクスチャを付けてください。",
   "status.lidRemadeOne": "合わせてふたも作り直しました。",
   "status.lidRemadeMany": "合わせて {count} 個のふたも作り直しました。",
   "status.lidNotRemade": "ふたを作り直せなかったため、そのまま残しました: {reason}",

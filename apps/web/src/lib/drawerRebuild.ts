@@ -1,8 +1,9 @@
 import { historyStateAt, projectShapesFingerprint, type EditorHistoryEntry } from "@/lib/editorHistory";
 import { t, tPlural } from "@/lib/i18n";
 import { lidGroupBody, lidGroupBodyResized, lidGroupBox, lidGroupStretched, lidsAllOnTop, lidsOf } from "@/lib/lidGroup";
+import { lidIsBayonet, lidSlides, normalizeLidOptions } from "@/lib/lidTool";
 import { shellDrawerMustFit } from "@/lib/shellGridLimits";
-import { shapeUnderSurfaceTexture } from "@/lib/surfaceTextureShape";
+import { canChangeSurfaceTexture, isSurfacePatternBundle, looseBricksChanged, shapeUnderSurfaceTexture } from "@/lib/surfaceTextureShape";
 import { localizedError } from "@/lib/userErrors";
 import { canonicalizeShape, shellNeedingRebuild, shellRebuildEntry } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -91,7 +92,91 @@ export function partsRemadeNote(message: string, parts: { remade: number; failed
   return [first, ...more].join(" ");
 }
 
-const boxDrawerMustFit = (box: WorkplaneShape | null) => Boolean(box && shellDrawerMustFit(shellRebuildEntry(box)?.feature.shellDividers));
+const boxDrawerMustFit = (box: WorkplaneShape | null) =>
+  Boolean(box && shellDrawerMustFit(shellRebuildEntry(box.surfaceTexture ? shapeUnderSurfaceTexture(box) ?? box : box)?.feature.shellDividers));
+
+function lidChangesBody(lid: WorkplaneShape): boolean {
+  if (!lid.lidFor) return false;
+  const options = normalizeLidOptions(lid.lidFor.options);
+  return Boolean(
+    options.magnets || options.cornerScrews || options.hinge || options.latches > 0 || options.clickBumps
+    || options.gasket || options.handle === "notch" || options.type === "screw" || options.type === "screwIn"
+    || lidIsBayonet(options) || lidSlides(options),
+  );
+}
+
+const hasMultipleBodyLids = (lids: readonly WorkplaneShape[]) => lids.filter(lidChangesBody).length > 1;
+
+function hasTexturedDescendant(shape: WorkplaneShape): boolean {
+  for (const child of shape.groupedShapes ?? []) {
+    if (child.surfaceTexture || hasTexturedDescendant(child)) return true;
+  }
+  return false;
+}
+
+export type TexturedResizePlan =
+  | { kind: "hollow"; under: WorkplaneShape; mustFit: boolean }
+  | { kind: "lidGroupUnderTexture"; under: WorkplaneShape; box: WorkplaneShape | null; hollows: boolean; mustFit: boolean }
+  | { kind: "texturedInLidGroup"; box: WorkplaneShape | null; under: WorkplaneShape | null; hollows: boolean; isBox: (child: WorkplaneShape) => boolean; mustFit: boolean }
+  | { kind: "unsafe" };
+
+/**
+ * Classifies a resized textured hollow box or textured lid-group for the editor's textured resize rebuild:
+ * - `hollow`: plain textured hollow box (re-hollow -> remake parts -> re-texture -> update gold).
+ * - `lidGroupUnderTexture`: Hollow -> Lid(changesBody) -> Texture (unwrap texture -> re-hollow inner box -> remake lid/group -> re-texture -> update gold).
+ * - `texturedInLidGroup`: Hollow -> Texture -> Lid(changesBody) (extract textured inner box -> re-hollow -> re-texture -> remake lid/group -> update gold).
+ * - `unsafe`: stretched textured box with a lid that cannot be rebuilt safely (e.g. lid on another end, multiple body-changing lids,
+ *   nested inside an outer group, or unchangeable/edited-bricks texture inside a lid-group) so it stays scaled and notifies once.
+ */
+export function texturedResizePlan(shape: WorkplaneShape, shapes: readonly WorkplaneShape[]): TexturedResizePlan | null {
+  if (shape.surfaceTexture) {
+    if (!canChangeSurfaceTexture(shape) || looseBricksChanged(shape)) return null;
+    const under = shapeUnderSurfaceTexture(shape);
+    if (!under) return null;
+    if (!under.groupedShapes?.length) {
+      if (!shellNeedingRebuild(under)) return null;
+      if (hasMultipleBodyLids(lidsOf(shapes, shape))) return { kind: "unsafe" };
+      return { kind: "hollow", under, mustFit: boxDrawerMustFit(under) };
+    }
+    if (!lidGroupStretched(under)) return null;
+    const owned = lidsOf(shapes, under);
+    if (!owned.length) return null;
+    if (!lidsAllOnTop(shapes, under) || hasMultipleBodyLids(owned)) return { kind: "unsafe" };
+    const found = resizedBox(under, shapes);
+    if (!found) return { kind: "unsafe" };
+    return {
+      kind: "lidGroupUnderTexture",
+      under,
+      box: found.box,
+      hollows: Boolean(found.box && shellNeedingRebuild(found.box)),
+      mustFit: found.mustFit,
+    };
+  }
+  if (!shape.groupedShapes?.length || !lidGroupStretched(shape)) return null;
+  const owned = lidsOf(shapes, shape);
+  if (!owned.length) return null;
+  const isBox = lidGroupBox(shape);
+  const rawChild = shape.groupedShapes.find(isBox);
+  if (rawChild?.surfaceTexture) {
+    if (!canChangeSurfaceTexture(rawChild) || looseBricksChanged(rawChild) || isSurfacePatternBundle(rawChild)) return { kind: "unsafe" };
+    if (!lidsAllOnTop(shapes, shape) || hasMultipleBodyLids(owned)) return { kind: "unsafe" };
+    const found = resizedBox(shape, shapes);
+    if (!found) return { kind: "unsafe" };
+    if (!found.box) return { kind: "texturedInLidGroup", box: null, under: null, hollows: false, isBox, mustFit: found.mustFit };
+    const innerUnder = shapeUnderSurfaceTexture(found.box);
+    if (!innerUnder) return { kind: "unsafe" };
+    return {
+      kind: "texturedInLidGroup",
+      box: found.box,
+      under: innerUnder,
+      hollows: Boolean(shellNeedingRebuild(innerUnder)),
+      isBox,
+      mustFit: found.mustFit,
+    };
+  }
+  if (hasTexturedDescendant(shape)) return { kind: "unsafe" };
+  return null;
+}
 
 /** Why a drawer that must fit its box could not be made, as a sentence; null where there is nothing to refuse. A locked one only stays as it is. */
 export function drawerRefusal(body: WorkplaneShape, parts: { insertFailed: string | null; insertHeld?: boolean }) {
@@ -116,8 +201,9 @@ export function resizedBox(shape: WorkplaneShape, shapes: readonly WorkplaneShap
 
 /** Whether a body is still as a resize stretched it: a hollow one, one in a lid's group, or one under a surface texture. */
 function waitsForRebuild(shape: WorkplaneShape) {
-  if (shape.groupedShapes?.length) return lidGroupStretched(shape);
-  return Boolean(shellNeedingRebuild(shape.surfaceTexture ? shapeUnderSurfaceTexture(shape) ?? shape : shape));
+  const body = shape.surfaceTexture ? shapeUnderSurfaceTexture(shape) ?? shape : shape;
+  if (body.groupedShapes?.length) return lidGroupStretched(body);
+  return Boolean(shellNeedingRebuild(body));
 }
 
 /** What the editor does for a rebuild; the tests put one of their own in its place. */
@@ -278,17 +364,22 @@ export async function withResizedDrawersRebuilt(editor: Pick<DrawerRebuildEditor
   for (const resized of next) {
     const was = were.get(resized.id);
     if (!was || was === resized || projectShapesFingerprint([was]) === projectShapesFingerprint([resized])) continue;
-    // Under a surface texture the box is only looked at: the editor lays the texture on it again a moment later.
+    // Under a surface texture (on the body or on the box inside a lid's group) the box is only looked at: the editor lays the texture on it again a moment later.
     const under = resized.surfaceTexture ? shapeUnderSurfaceTexture(resized) : null;
     const found = resizedBox(under ?? resized, shapes);
     if (!found?.mustFit) continue;
     checked = true;
+    const innerTextured = !under && found.box?.surfaceTexture && canChangeSurfaceTexture(found.box) && !looseBricksChanged(found.box)
+      ? shapeUnderSurfaceTexture(found.box)
+      : null;
+    const textured = Boolean(under || innerTextured);
     // Locked in the same call: hollowed unlocked, the lock goes on with the new size. The texture of a locked box is not
     // laid again later, so that one takes two calls.
     const { locked, shapeLocked } = resized;
     const lock = Boolean(locked || shapeLocked);
-    if (lock && under) throw new Error("A textured box with a fitted drawer is resized first and locked in a call of its own.");
-    const box = found.box && lock ? { ...found.box, locked: false, shapeLocked: undefined } : found.box;
+    if (lock && textured) throw new Error("A textured box with a fitted drawer is resized first and locked in a call of its own.");
+    const rawBox = innerTextured ?? found.box;
+    const box = rawBox && lock ? { ...rawBox, locked: false, shapeLocked: undefined } : rawBox;
     const rebuilt = box && shellNeedingRebuild(box) ? await editor.rehollow(box, was).catch((error: unknown) => {
       throw new Error(messageOf(error));
     }) : null;
@@ -298,7 +389,7 @@ export async function withResizedDrawersRebuilt(editor: Pick<DrawerRebuildEditor
     if (found.group && (!parts.remade || parts.failed !== null)) throw new Error(t("status.lidNotRemade", { reason: parts.failed ?? "" }));
     const refusal = drawerRefusal(body, parts);
     if (refusal) throw new Error(refusal);
-    if (!under) shapes = lock ? parts.shapes.map((shape) => (shape.id === body.id ? { ...shape, locked, shapeLocked } : shape)) : parts.shapes;
+    if (!textured) shapes = lock ? parts.shapes.map((shape) => (shape.id === body.id ? { ...shape, locked, shapeLocked } : shape)) : parts.shapes;
   }
   if (editor.closed()) throw new Error("The design was closed while updating.");
   if (checked && projectShapesFingerprint(editor.shapes()) !== asked) throw new Error("The object changed while updating");

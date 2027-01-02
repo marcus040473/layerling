@@ -132,21 +132,22 @@ describe("audit gp35-64 round 2: B1 open sketch under 3D tab & B2 textured hollo
     const timers: Array<() => void> = [];
 
     const makeRunner = () => new Function(
-      "window", "historyViewState", "projectInteractionActive", "edgeModifier", "shellTool", "deleteFaceTool",
-      "shellRebuildBusyRef", "textureRebuildBusyRef", "shapes", "shapesRef", "bodyLocked", "canChangeSurfaceTexture",
-      "looseBricksChanged", "shapeUnderSurfaceTexture", "shellNeedingRebuild", "bodyIsLeft", "rebuildLeftRef",
-      "projectInfoRef", "historyJumpRef", "projectShapesFingerprint", "shellDrawerMustFit", "shellRebuildEntry",
+      "window", "historyViewState", "projectInteractionActive", "edgeModifier", "shellTool", "deleteFaceTool", "lidTool", "openGroups",
+      "shellRebuildBusyRef", "textureRebuildBusyRef", "textureRebuildAbortRef", "geometryAbortRef", "combineAbortSignals",
+      "shapes", "shapesRef", "bodyLocked", "madeToKeepOrNull", "texturedResizePlan", "bodyIsLeft", "rebuildLeftRef",
+      "projectInfoRef", "historyJumpRef", "projectShapesFingerprint",
       "rehollowedShape", "surfaceTexturedAgain", "updatedSurfaceFillForRebuild", "displayShapeName", "canonicalizeShape", "hollowBoxHasFollowingParts", "partsOverlayKeepingBody", "withPartsRemade", "editorClosedRef",
       "sketchActiveRef", "drawerRefusal", "settleRefusedDrawer", "drawerRebuildEditorRef", "replaceRebuiltShape",
-      "setNotice", "partsRemadeNote", "changedMeanwhile", "workerStopped", "t", "localizedError", "leaveBody",
-      "setTextureRebuildRound", "shellRebuildRound", "textureRebuildRound", "surfaceTextureAbortRef",
+      "setNotice", "partsRemadeNote", "changedMeanwhile", "workerStopped", "t", "tPlural", "localizedError", "leaveBody",
+      "setTextureRebuildRound", "shellRebuildRound", "textureRebuildRound", "surfaceTextureAbortRef", "isProgramLoadError", "localizedThrownError",
       code,
     )(
       { setTimeout: (fn: () => void) => { timers.push(fn); return timers.length; }, clearTimeout: () => undefined },
-      null, false, null, null, null,
-      { current: false }, { current: false }, shapesRef.current, shapesRef, () => false, () => true,
-      () => false, (s: typeof staleShape) => s, (s: typeof staleShape) => s.stale, () => false, { current: new Map() },
-      { current: { projectId: "p1" } }, { current: 0 }, (s: unknown) => JSON.stringify(s), () => false, () => null,
+      null, false, null, null, null, null, [],
+      { current: false }, { current: false }, { current: null }, { current: null }, () => ({ signal: undefined, dispose: () => {} }),
+      shapesRef.current, shapesRef, () => false, (_s: unknown, fn: () => unknown) => fn(),
+      (s: typeof staleShape) => (s.stale ? { kind: "hollow", under: s, mustFit: false } : null), () => false, { current: new Map() },
+      { current: { projectId: "p1" } }, { current: 0 }, (s: unknown) => JSON.stringify(s),
       async (under: typeof staleShape) => { rebuildCalls += 1; return { ...under, stale: false }; },
       async (rebuilt: typeof staleShape) => ({ body: { ...rebuilt, stale: false } }),
       () => ({ mode: "absent" }),
@@ -163,9 +164,9 @@ describe("audit gp35-64 round 2: B1 open sketch under 3D tab & B2 textured hollo
         shapesRef.current = [next];
         return true;
       },
-      () => undefined, (s: string) => s, () => false, () => false, (k: string) => k, (m: string) => m, () => undefined,
+      () => undefined, (s: string) => s, () => false, () => false, (k: string) => k, (_n: number, k: string) => k, (m: string) => m, () => undefined,
       (updater: (r: number) => number) => { round = updater(round); },
-      0, round, { current: null },
+      0, round, { current: null }, () => false, (e: unknown) => String(e),
     ) as () => void;
 
     // Simulate up to 3 effect rounds (if B2 regresses, it keeps finding stale and rebuilding every round!).

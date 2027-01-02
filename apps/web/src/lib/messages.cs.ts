@@ -1846,6 +1846,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "shell.errorRailsFailed": "Kolejnice se na tomto tělese nepodařilo vytvořit. Vypněte je.",
   "shell.insertError.frontClosed": "čelo potřebuje krabičku otevřenou na jedné straně",
   "status.lidGroupResized": "Krabička byla znovu postavena v nové velikosti. Stěny jsou stejně silné jako dřív a víko i jeho díly byly znovu vyrobeny, aby seděly.",
+  "status.texturedLidGroupNotRebuilt": "Tuto krabičku se strukturou a víkem se nepodařilo v nové velikosti automaticky znovu postavit, proto byla jen zvětšena či zmenšena a víko i případné zlaté vyplnění prasklin zůstaly beze změny. Sundejte texturu, změňte velikost krabičky a texturu položte znovu.",
   "status.lidRemadeOne": "Víko k ní bylo znovu vyrobeno, aby sedělo.",
   "status.lidRemadeMany": "Víka k ní ({count}) byla znovu vyrobena, aby seděla.",
   "status.lidRemadeMany.few": "{count} víka k ní byla znovu vyrobena, aby seděla.",

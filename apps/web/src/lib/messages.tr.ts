@@ -1557,6 +1557,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "shell.errorRailsFailed": "Raylar bu gövdede oluşturulamadı. Rayları kapatın.",
   "shell.insertError.frontClosed": "ön panel için bir tarafı açık bir kutu gerekir",
   "status.lidGroupResized": "Kutu yeni boyutunda yeniden oluşturuldu. Duvar kalınlıkları eskisi gibi korundu; kapak ve parçaları da buna uyacak şekilde yeniden yapıldı.",
+  "status.texturedLidGroupNotRebuilt": "Kapaklı ve dokulu bu kutu yeni boyutunda otomatik olarak yeniden oluşturulamadı; bu nedenle olduğu gibi ölçeklendi ve kapağı ile varsa altın dolgusu değiştirilmedi. Dokuyu kaldırın, kutuyu yeniden boyutlandırın ve dokuyu tekrar uygulayın.",
   "status.lidRemadeOne": "Kapağı uyumlu olacak şekilde yeniden oluşturuldu.",
   "status.lidRemadeMany": "{count} kapağı uyumlu olacak şekilde yeniden oluşturuldu.",
   "status.lidNotRemade": "Kapağı yeniden oluşturulamadı ve olduğu gibi kaldı: {reason}",

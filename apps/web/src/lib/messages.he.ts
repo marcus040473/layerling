@@ -1590,6 +1590,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.errorRailsFailed": "לא ניתן היה לבנות את המסילות על הגוף הזה. כבו אותן.",
   "shell.insertError.frontClosed": "חזית דורשת קופסה הפתוחה מצד אחד",
   "status.lidGroupResized": "הקופסה נבנתה מחדש בגודלה החדש. עובי הדפנות נשאר כפי שהיה, והמכסה וחלקיו נוצרו מחדש בהתאם.",
+  "status.texturedLidGroupNotRebuilt": "לא ניתן היה לבנות מחדש באופן אוטומטי את הקופסה המטוקסטרת עם המכסה בגודל החדש, ולכן היא שונתה בקנה מידה כפי שהיא, והמכסה וכל מילוי זהב נותרו ללא שינוי. הסר את הטקסטורה, שנה את גודל הקופסה והנח את הטקסטורה מחדש.",
   "status.lidRemadeOne": "המכסה שלה נוצר מחדש בהתאם.",
   "status.lidRemadeMany": "{count} המכסים שלה נוצרו מחדש בהתאם.",
   "status.lidRemadeMany.two": "שני המכסים שלה ({count}) נוצרו מחדש בהתאם.",

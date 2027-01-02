@@ -1557,6 +1557,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "shell.errorRailsFailed": "Kiskoja ei voitu rakentaa tähän kappaleeseen. Poista ne käytöstä.",
   "shell.insertError.frontClosed": "etulevy vaatii rasian, joka on avoin yhdeltä sivulta",
   "status.lidGroupResized": "Laatikko rakennettiin uudelleen uuteen kokoon. Sen seinämät ovat yhtä paksut kuin ennen, ja kansi osineen tehtiin uudelleen vastaamaan sitä.",
+  "status.texturedLidGroupNotRebuilt": "Tätä kuvioitua kannellista laatikkoa ei voitu rakentaa automaattisesti uudelleen uuteen kokoon, joten se vain skaalattiin ja kansi sekä mahdollinen kultatäyte jäivät ennalleen. Poista tekstuuri, muuta laatikon kokoa ja lisää tekstuuri uudelleen.",
   "status.lidRemadeOne": "Sen kansi tehtiin uudelleen vastaamaan uutta kokoa.",
   "status.lidRemadeMany": "Sen {count} kantta tehtiin uudelleen vastaamaan uutta kokoa.",
   "status.lidNotRemade": "Sen kantta ei voitu tehdä uudelleen, joten se jäi ennalleen: {reason}",

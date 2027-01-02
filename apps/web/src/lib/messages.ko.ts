@@ -1557,6 +1557,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "shell.errorRailsFailed": "이 바디에는 레일을 만들 수 없습니다. 레일을 끄세요.",
   "shell.insertError.frontClosed": "앞판을 달려면 상자의 한 옆면이 열려 있어야 함",
   "status.lidGroupResized": "새 크기에 맞춰 상자를 다시 생성했습니다. 벽 두께는 이전과 동일하게 유지되며, 뚜껑과 부속 부품도 이에 맞춰 다시 만들어졌습니다.",
+  "status.texturedLidGroupNotRebuilt": "이 텍스처가 적용된 뚜껑 상자는 새 크기로 자동 재생성할 수 없어 그대로 크기만 조절되었으며, 뚜껑과 금 채움 부분은 변경되지 않았습니다. 텍스처를 제거한 뒤 상자 크기를 바꾸고 텍스처를 다시 적용하세요.",
   "status.lidRemadeOne": "변경에 맞춰 뚜껑을 다시 만들었습니다.",
   "status.lidRemadeMany": "변경에 맞춰 뚜껑 {count}개를 다시 만들었습니다.",
   "status.lidNotRemade": "뚜껑을 다시 만들 수 없어 기존 상태가 유지됩니다: {reason}",

@@ -1561,6 +1561,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.errorRailsFailed": "Les rails n'ont pas pu être construits sur ce corps. Désactivez-les.",
   "shell.insertError.frontClosed": "une façade demande une boîte ouverte sur un côté",
   "status.lidGroupResized": "La boîte a été reconstruite à sa nouvelle taille. Ses parois ont la même épaisseur qu'avant, et le couvercle et ses pièces ont été refaits en conséquence.",
+  "status.texturedLidGroupNotRebuilt": "Cette boîte texturée avec couvercle n'a pas pu être reconstruite automatiquement à sa nouvelle taille ; elle a donc été mise à l'échelle telle quelle et son couvercle ainsi que tout remplissage doré sont restés inchangés. Retirez la texture, redimensionnez la boîte puis appliquez de nouveau la texture.",
   "status.lidRemadeOne": "Son couvercle a été refait en conséquence.",
   "status.lidRemadeMany": "Ses {count} couvercles ont été refaits en conséquence.",
   "status.lidNotRemade": "Son couvercle n'a pas pu être refait et reste tel quel : {reason}",

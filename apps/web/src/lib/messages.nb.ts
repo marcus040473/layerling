@@ -1557,6 +1557,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "shell.errorRailsFailed": "Skinnene kunne ikke lages på dette legemet. Slå dem av.",
   "shell.insertError.frontClosed": "en front krever en boks som er åpen på én side",
   "status.lidGroupResized": "Boksen ble bygget på nytt i den nye størrelsen. Veggene er like tykke som før, og lokket og delene til det ble laget på nytt for å passe.",
+  "status.texturedLidGroupNotRebuilt": "Denne strukturerte esken med lokk kunne ikke bygges automatisk på nytt i den nye størrelsen, så den ble bare skalert, og lokket samt eventuelt gull i sprekker forble uendret. Fjern teksturen, endre størrelsen på esken og legg på teksturen igjen.",
   "status.lidRemadeOne": "Lokket ble laget på nytt for å passe.",
   "status.lidRemadeMany": "De {count} lokkene ble laget på nytt for å passe.",
   "status.lidNotRemade": "Lokket kunne ikke lages på nytt og forble som det var: {reason}",

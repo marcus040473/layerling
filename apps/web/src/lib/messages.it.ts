@@ -1658,6 +1658,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "shell.errorRailsFailed": "Non è stato possibile costruire le guide su questo corpo. Disattivale.",
   "shell.insertError.frontClosed": "un frontale richiede una scatola aperta su un lato",
   "status.lidGroupResized": "La scatola è stata ricostruita alla nuova misura. Le pareti hanno lo spessore di prima, e il coperchio e le sue parti sono stati rifatti di conseguenza.",
+  "status.texturedLidGroupNotRebuilt": "Questa scatola con texture e coperchio non ha potuto essere ricostruita automaticamente nella nuova dimensione, quindi è stata scalata così com'è e il coperchio ed eventuale oro nelle crepe sono rimasti invariati. Rimuovi la texture, ridimensiona la scatola e riapplica la texture.",
   "status.lidRemadeOne": "Il suo coperchio è stato rifatto di conseguenza.",
   "status.lidRemadeMany": "I suoi {count} coperchi sono stati rifatti di conseguenza.",
   "status.lidNotRemade": "Il suo coperchio non ha potuto essere rifatto e resta com'era: {reason}",

@@ -1724,6 +1724,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.errorRailsFailed": "تعذّر بناء السكك على هذا الجسم. أوقفها.",
   "shell.insertError.frontClosed": "الواجهة تحتاج إلى علبة مفتوحة من أحد الجوانب",
   "status.lidGroupResized": "أُعيد بناء العلبة بحجمها الجديد. جدرانها بالسماكة نفسها كما كانت، وأُعيد صنع الغطاء وأجزائه ليناسبها.",
+  "status.texturedLidGroupNotRebuilt": "تعذر إعادة بناء هذه العلبة المنقوشة ذات الغطاء تلقائيًا بحجمها الجديد، لذلك تم تحجيمها كما هي وبقي الغطاء وأي حشو ذهبي دون تغيير. أزل النقش، وغيّر حجم العلبة، ثم ضع النقش من جديد.",
   "status.lidRemadeOne": "أُعيد صنع غطائه ليناسبه.",
   "status.lidRemadeMany": "أُعيد صنع أغطيته ({count}) لتناسبه.",
   "status.lidRemadeMany.two": "أُعيد صنع غطاءيه ({count}) ليناسباه.",

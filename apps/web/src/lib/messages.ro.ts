@@ -1579,6 +1579,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.errorRailsFailed": "Șinele nu au putut fi construite pe acest corp. Dezactivează-le.",
   "shell.insertError.frontClosed": "o față cere o cutie deschisă pe o latură",
   "status.lidGroupResized": "Cutia a fost reconstruită la noua ei mărime. Pereții au aceeași grosime ca înainte, iar capacul și piesele lui au fost refăcute ca să se potrivească.",
+  "status.texturedLidGroupNotRebuilt": "Această cutie cu textură și capac nu a putut fi reconstruită automat la noua dimensiune, așa că a fost scalată ca atare, iar capacul și eventuala umplere aurie au rămas neschimbate. Îndepărtează textura, redimensionează cutia și aplică textura din nou.",
   "status.lidRemadeOne": "Capacul ei a fost refăcut ca să se potrivească.",
   "status.lidRemadeMany": "Cele {count} de capace ale ei au fost refăcute ca să se potrivească.",
   "status.lidRemadeMany.few": "Cele {count} capace ale ei au fost refăcute ca să se potrivească.",
