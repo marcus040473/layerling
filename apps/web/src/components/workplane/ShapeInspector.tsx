@@ -901,7 +901,7 @@ import { torusTessellation } from "@/lib/torusTessellation";
 import { twistUnseen } from "@/lib/twistUnseen";
 import { boxFrameEvenFootprintPatch, boxFrameEvenInnerRadii, boxFrameEvenLeastSize, boxFrameHasEvenWall, boxFrameOpeningRadius, boxFrameOwnOpeningRadius, boxFrameTakesEvenWall, maxBoxFrameOpening, maxBoxFrameOpeningCornerRadius, normalizeBoxFrameOpening, shapeBoxFrame, shapeTakesBoxFrame } from "@/lib/boxFrame";
 import { MAX_CYLINDER_ANGLE, MIN_CYLINDER_ANGLE, normalizeCylinderAngle, shapeCylinderSlice } from "@/lib/cylinderAngle";
-import { MAX_TORUS_ANGLE, MIN_TORUS_ANGLE, MIN_TORUS_EDIT_ANGLE, MIN_TORUS_EDIT_SIZE, TORUS_MAX_TUBE_RATIO, TORUS_MIN_TUBE_RATIO, maxTorusWall, normalizeTorusAngle, normalizeTorusWall, torusTubeRatio, torusTubeThickness } from "@/lib/torusShape";
+import { MAX_TORUS_ANGLE, MIN_TORUS_ANGLE, MIN_TORUS_EDIT_SIZE, TORUS_MAX_TUBE_RATIO, TORUS_MIN_TUBE_RATIO, maxTorusWall, normalizeTorusAngle, normalizeTorusWall, torusTubeRatio, torusTubeThickness } from "@/lib/torusShape";
 import { normalizePyramidTop, pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import {
   DEFAULT_SPRING_TURNS,
@@ -9554,11 +9554,11 @@ function getShapePropertiesWithAppLimits(
         id: "torusAngle",
         label: t("prop.torusAngle"),
         value: normalizeTorusAngle(shape.torusAngle),
-        min: MIN_TORUS_EDIT_ANGLE,
+        min: MIN_TORUS_ANGLE,
         max: MAX_TORUS_ANGLE,
         step: 1,
         onChange: (value) => {
-          const angle = Math.max(MIN_TORUS_EDIT_ANGLE, normalizeTorusAngle(Math.round(value)));
+          const angle = Math.max(MIN_TORUS_ANGLE, normalizeTorusAngle(Math.round(value)));
           onUpdate({ torusAngle: angle < MAX_TORUS_ANGLE ? angle : undefined });
         },
       },

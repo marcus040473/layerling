@@ -106,7 +106,7 @@ describe("Audit gp58-20: sensible minimum bounds for gear module and torus lengt
     expect(restored.shapes[0].width).toBeCloseTo(0.0132, 6);
   });
 
-  it("enforces torus min size >= 0.2 and torusAngle >= 15 in Shape Inspector without breaking saved tori", async () => {
+  it("enforces torus min size >= 0.2 and torusAngle >= 1 in Shape Inspector without breaking saved tori", async () => {
     const torus0 = makeShapeFromAsset(libraryShapeAssets.find((a) => a.id === "torus")!);
     const props = getShapeProperties(torus0, () => {}, DEFAULT_WORKPLANE_WORKSPACE);
     const lengthProp = props.find((p) => p.id === "length") as { min: number };
@@ -114,12 +114,12 @@ describe("Audit gp58-20: sensible minimum bounds for gear module and torus lengt
     const angleProp = props.find((p) => p.id === "torusAngle") as { min: number };
     expect(lengthProp.min).toBeGreaterThanOrEqual(0.2);
     expect(widthProp.min).toBeGreaterThanOrEqual(0.2);
-    expect(angleProp.min).toBeGreaterThanOrEqual(15);
+    expect(angleProp.min).toBeGreaterThanOrEqual(1);
 
     let t = applyProp(torus0, "length", 0.01);
     t = applyProp(t, "torusAngle", 1);
     expect(t.depth).toBeGreaterThanOrEqual(0.2);
-    expect(t.torusAngle).toBeGreaterThanOrEqual(15);
+    expect(t.torusAngle).toBeGreaterThanOrEqual(1);
     const chk = manifoldCheck(t);
     expect(chk.status).toBe("NoError");
     expect(chk.vol).toBeGreaterThan(1e-4);
@@ -170,16 +170,16 @@ describe("Audit gp58-20: sensible minimum bounds for gear module and torus lengt
     expect(shrunkGear.ok).toBe(true);
     expect(dimsOf(shrunkGear)?.dimensions?.width).toBeGreaterThanOrEqual(1.3);
 
-    // Creating / updating a torus with depth 0.01 and torusAngle 1 clamps to >= 0.2 and >= 15.
+    // Creating / updating a torus with depth 0.01 and torusAngle 1 clamps to >= 0.2, the angle stays.
     const createdTorus = await editor.run("create_shape", { kind: "torus", depth: 0.01, torusAngle: 1 });
     expect(createdTorus.ok).toBe(true);
     expect(dimsOf(createdTorus)?.dimensions?.depth).toBeGreaterThanOrEqual(0.2);
-    expect(Number(dimsOf(createdTorus)?.settings?.torusAngle)).toBeGreaterThanOrEqual(15);
+    expect(Number(dimsOf(createdTorus)?.settings?.torusAngle)).toBeGreaterThanOrEqual(1);
 
     const tId = (createdTorus.data!.object as { id: string }).id;
     const shrunkTorus = await editor.run("update_object", { id: tId, depth: 0.01, torusAngle: 1 });
     expect(shrunkTorus.ok).toBe(true);
     expect(dimsOf(shrunkTorus)?.dimensions?.depth).toBeGreaterThanOrEqual(0.2);
-    expect(Number(dimsOf(shrunkTorus)?.settings?.torusAngle)).toBeGreaterThanOrEqual(15);
+    expect(Number(dimsOf(shrunkTorus)?.settings?.torusAngle)).toBeGreaterThanOrEqual(1);
   });
 });

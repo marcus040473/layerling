@@ -43,6 +43,10 @@ code still carries it - so a lower number further down is older, not newer.
 - **Colored bundles that are tapered or bent:** Parts lying flush in another one keep their color in 3MF and OBJ files when a loose hole cuts the bundle.
 - **Textured hollow boxes with a lid:** Resized, the box is hollowed again, and its lid, hinge, magnets, loose insert and gold filling follow, in one undo step. Where that cannot be done safely, a message says so. A first lid on such a box also gives its loose insert the room it needs.
 - **Saving while a group is open:** The design is stored with the group closed, with what was changed in it, instead of with its loose parts. This goes for autosave, the file, the server, backups and a second tab. While a change leaves the group impossible to build, autosave keeps its last good state and everything outside it; saving to a file says what is wrong.
+- **STEP export:** Timing pulleys, knurled bodies, caged ladders and panel scales are written two to five times faster. Lattice towers with wide, shallow braces come out as exact bodies instead of being refused.
+- **Clamping bricks:** Large bricks from 16 x 16 studs up are built several times faster.
+- **Hinges, gears and tori:** Making a hinge's knuckle thicker than the open hinge is wide takes the width along. Gears with a module below 0.1 mm and tori below 0.2 mm, which came out empty, can no longer be set; saved designs stay as they are.
+- **Tavern sign:** The guild sign of the architecture parts is a closed mesh again.
 - **Keyboard focus:** With folded toolbar groups, or the library opened from the favourites, closing a window puts the focus back on the button you can see.
 
 - **Favourites: magnet pocket, thread insert and drilling jig too (Discussion #2963, reported by uggyuggy):** These three cards of the shape library open a tool instead of adding a shape and could not be favourites. Right click or a long press now adds them like any shape, also while the selection does not fit; they stand in the favourites bar and in the library's Favourites section, greyed out with the reason when the tool needs another selection.
