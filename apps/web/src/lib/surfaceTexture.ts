@@ -5199,7 +5199,7 @@ function patternExtras(s: SurfaceTextureSettings, layout: SurfaceTextureLayout) 
     // The mesh is cut along its seams and buttons, whose own shape it does not follow: what moves points alone is left out.
     return [s.tuftStyle, s.tuftHeight, s.tuftCurve, s.tuftPuff > 0, s.tuftSeam, s.tuftSeamWidth, s.tuftFolds > 0, s.tuftSurface, s.tuftSurfaceSize, s.tuftButton, s.tuftButtonSize, s.tuftButtonSurface, s.tuftButtonSurfaceSize, s.direction === "outward",
       s.tuftRim, s.tuftRim === "plain" ? 0 : s.tuftRimWidth,
-      layout.tufts?.map((f) => [f.W, f.H, f.u0, f.v0, f.rangeU, f.rangeV, f.wall]) ?? null, layout.tuftUp ? Array.from(layout.tuftUp.up) : null, s.fade, s.margin, s.keepEdges, layout.tuftSides?.length ?? 0, layout.tuftBall ? [layout.tuftBall.W, layout.tuftBall.count, layout.tuftBall.least, layout.tuftBall.uneven] : null];
+      layout.tufts?.map((f) => [f.W, f.H, f.u0, f.v0, f.rangeU, f.rangeV, f.wall]) ?? null, layout.tuftUp ? Array.from(layout.tuftUp.up) : null, s.fade, s.margin, s.keepEdges, layout.tuftSides?.length ?? 0, layout.tuftBall ? [layout.tuftBall.W, layout.tuftBall.count, layout.tuftBall.least, layout.tuftBall.uneven, layout.tuftBall.roll, layout.tuftBall.apartEnds, s.zoneFrom, s.zoneTo] : null];
   }
   if (s.pattern === "timber") return [s.timberHeight, s.timberBeam, s.timberRails, s.timberBracing, s.timberGrain, s.patternPart, layout.timber ?? null];
   if (s.pattern === "stones") return [s.seed, s.stoneVary, s.stoneRound, s.stoneJoint, layout.stones?.ranges ?? null];
@@ -9753,6 +9753,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           for (let c = 0; c < 3; c += 1) spot[c] = m.vertices[p * 3 + c] + share * (m.vertices[q * 3 + c] - m.vertices[p * 3 + c]);
           const chart = charts[face[p]];
           aim(chart, spot[0], spot[1], spot[2], face[p]);
+          // A roof's ridge: the face taken at its one end may lie on the other slope, which the place is not on.
+          if (layout.tuftSides && !frames[chart].point.edge && charts[face[q]] === chart) aim(chart, spot[0], spot[1], spot[2], face[q]);
           return at(...placeOf(chart, spot, 0), frames[chart]);
         };
         for (let f = 0; f < sliced.length; f += 1) {
