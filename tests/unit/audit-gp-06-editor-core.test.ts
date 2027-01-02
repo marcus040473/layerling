@@ -55,10 +55,12 @@ describe("audit gp-06: editor core history and guards", () => {
   });
 
   it("flushes autosave unconditionally on pagehide (not gated on visibilityState)", () => {
-    const body = section("const saveOnHidden = () => {", 900);
+    const body = section("const saveOnHidden = () => {", 1200);
     expect(body).toContain('document.addEventListener("visibilitychange", saveOnHidden);');
-    expect(body).toContain('window.addEventListener("pagehide", saveNow);');
-    expect(body).toContain('window.removeEventListener("pagehide", saveNow);');
+    // Leaving for good has its own handler: an open group not built yet cannot wait for the worker there.
+    expect(body).toMatch(/const saveOnPageHide = \(\) => \{\s*pagehideProjectSaveRef\.current = true;\s*try \{\s*saveProjectShapesNow\(\);/);
+    expect(body).toContain('window.addEventListener("pagehide", saveOnPageHide);');
+    expect(body).toContain('window.removeEventListener("pagehide", saveOnPageHide);');
   });
 
   it("uses historyKeyTarget in History View keyboard handling so End jumps to liveIndex", () => {

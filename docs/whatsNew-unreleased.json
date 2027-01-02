@@ -21,6 +21,26 @@
   },
   {
     "title": {
+      "en": "Flexi joints: hinges on lines you draw yourself",
+      "de": "Flexi-Gelenke: Scharniere auf selbst gezeichneten Linien",
+      "da": "Flexi-led: hængsler på linjer, du selv tegner"
+    },
+    "body": {
+      "en": "Make the wings of a flat butterfly fold: with “Links move” set to “Up and down”, choose “Own lines” and draw lines across the body at any angle. Each line becomes a cut with one or more folding hinges.\n\nDrag the ends, the whole line or a single hinge, or type angle and position. You choose how many hinges a line has and whether they are thin, medium or thick, and one click mirrors a line to the other side. A line that does not work turns red and says why.",
+      "de": "Lass die Flügel eines flachen Schmetterlings klappen: Stelle die Bewegung der Glieder auf „Auf und ab“, wähle „Eigene Linien“ und zeichne Linien in beliebigem Winkel über den Körper. Aus jeder Linie wird ein Schnitt mit einem oder mehreren Klappscharnieren.\n\nZiehe die Enden, die ganze Linie oder ein einzelnes Scharnier, oder gib Winkel und Position ein. Du bestimmst, wie viele Scharniere eine Linie hat und ob sie schmal, mittel oder breit sind, und ein Klick spiegelt eine Linie auf die andere Seite. Eine Linie, die nicht geht, wird rot und nennt den Grund.",
+      "da": "Få vingerne på en flad sommerfugl til at folde: Sæt leddenes bevægelse til “Op og ned”, vælg “Egne linjer”, og tegn linjer hen over emnet i en vilkårlig vinkel. Hver linje bliver til et snit med et eller flere foldehængsler.\n\nTræk i enderne, hele linjen eller et enkelt hængsel, eller skriv vinkel og position. Du bestemmer, hvor mange hængsler en linje har, og om de er smalle, mellem eller brede, og ét klik spejler en linje til den anden side. En linje, der ikke virker, bliver rød og fortæller hvorfor."
+    },
+    "guide": {
+      "section": "flexi"
+    },
+    "image": {
+      "file": "flexi-lines.jpg",
+      "width": 1200,
+      "height": 750
+    }
+  },
+  {
+    "title": {
       "en": "Flexi joints: links that bend in all directions",
       "de": "Flexi-Gelenke: Glieder, die sich in alle Richtungen biegen",
       "da": "Flexi-led: led, der bøjer i alle retninger"
@@ -147,6 +167,81 @@
       "file": "lid-bump-count.jpg",
       "width": 1200,
       "height": 750
+    }
+  },
+  {
+    "title": {
+      "en": "Channel Y and X pieces: fork or cross cable and LED channels",
+      "de": "Kanal-Y- und Kanal-X-Stück: Kabel- und LED-Kanäle gabeln oder kreuzen",
+      "da": "Y- og X-stykke til kanal: del eller kryds kabel- og LED-kanaler"
+    },
+    "body": {
+      "en": "When a cable or LED channel needs to fork into two ways or cross another, two new pieces sit beside the T piece under Vessels, tubes & transitions: the Channel Y piece and the Channel X piece. Both come with dovetail ends that click into straight U channels, and the snap-on lid follows round every corner.\n\nOn the Y piece, “Branch angle” sets how far each of the two branches turns aside (20° to 80°, 45° to start with). On the X piece, “Second branch” gives the opposite side an end of its own: plain, socket or tail. With “Piece shape” in the settings, any T, Y or X piece turns into another.",
+      "de": "Wenn sich ein Kabel- oder LED-Kanal gabeln oder einen anderen kreuzen soll, stehen neben dem T-Stück unter „Gefäße, Rohre & Übergänge“ jetzt zwei neue Formen: das Kanal-Y-Stück und das Kanal-X-Stück. Beide haben Schwalbenschwanz-Enden, die in gerade U-Kanäle klicken, und der Aufschnappdeckel folgt jeder Ecke.\n\nBeim Y-Stück stellt „Winkel der Abzweige“ ein, wie weit jeder der beiden Arme zur Seite abbiegt (20° bis 80°, zu Beginn 45°). Beim X-Stück gibt „Zweiter Abzweig“ der gegenüberliegenden Seite ein eigenes Ende: glatt, mit Aufnahme oder mit Schwalbenschwanz. Mit „Form des Teils“ in den Einstellungen wird jedes T-, Y- oder X-Stück zu einem der anderen.",
+      "da": "Når en kabel- eller LED-kanal skal dele sig i to retninger eller krydse en anden, står der nu to nye former ved siden af T-stykket under Beholdere, rør og overgange: Y-stykke til kanal og X-stykke til kanal. Begge har svalehaleender, der klikker ind i lige U-kanaler, og klik-låget følger rundt om hvert hjørne.\n\nPå Y-stykket indstiller “Afgreningernes vinkel”, hvor langt hver af de to grene drejer til siden (20° til 80°, 45° fra start). På X-stykket giver “Anden afgrening” den modsatte side sin egen ende: glat, med leje eller med hale. Med “Stykkets form” i indstillingerne kan ethvert T-, Y- eller X-stykke ændres til et af de andre."
+    },
+    "guide": {
+      "section": "bentTubes"
+    },
+    "image": {
+      "file": "channel-y-x-pieces.jpg",
+      "width": 1200,
+      "height": 750
+    }
+  },
+  {
+    "title": {
+      "en": "Lampshade and vase: the inner wall follows the pattern",
+      "de": "Lampenschirm und Vase: Innenwand folgt dem Muster",
+      "da": "Lampeskærm og vase: indervæggen følger mønsteret"
+    },
+    "body": {
+      "en": "A pattern such as grooves used to make the wall thicker in places, and that held back light. With “Follows the pattern” under “Inner wall”, the wall is about equally thin everywhere. The shade lets light through evenly and takes less filament.",
+      "de": "Ein Muster wie Rillen machte die Wand bisher stellenweise dicker, und das hielt Licht zurück. Mit „Folgt dem Muster“ bei der Innenwand ist die Wand überall etwa gleich dünn. Der Schirm lässt das Licht gleichmäßig durch und braucht weniger Filament.",
+      "da": "Et mønster som riller gjorde før væggen tykkere nogle steder, og det holdt lys tilbage. Med “Følger mønsteret” ved indervæggen er væggen omtrent lige tynd overalt. Skærmen slipper lyset jævnt igennem og bruger mindre filament."
+    },
+    "guide": {
+      "section": "vase"
+    },
+    "image": {
+      "file": "vase-inner-pattern.jpg",
+      "width": 1200,
+      "height": 750
+    }
+  },
+  {
+    "title": {
+      "en": "Surface texture: a roll along the edges of upholstery",
+      "de": "Oberflächentextur: Wulst an den Kanten der Polsterung",
+      "da": "Overfladetekstur: vulst langs polstringens kanter"
+    },
+    "body": {
+      "en": "The “Tufted” pattern can now have a roll along the edges, like the piping on a leather couch. Under “Edge”, choose a plain edge, a roll or a roll with a seam, and set its width.",
+      "de": "Das Muster „Polsterung“ kann jetzt eine Wulst entlang der Kanten bekommen, wie der Keder an einem Ledersofa. Wähle bei „Rand“ eine glatte Kante, eine Wulst oder eine Wulst mit Naht und stelle die Breite ein.",
+      "da": "Mønsteret “Polstring” kan nu få en vulst langs kanterne, som kantbåndet på en lædersofa. Vælg ved “Kant” en glat kant, en vulst eller en vulst med søm, og indstil bredden."
+    },
+    "guide": {
+      "section": "surfaceTexture"
+    },
+    "image": {
+      "file": "tufted-roll.jpg",
+      "width": 1200,
+      "height": 750
+    }
+  },
+  {
+    "title": {
+      "en": "Build plates: copies stay on the plate you work on",
+      "de": "Druckplatten: Kopien bleiben auf der Platte, auf der du arbeitest",
+      "da": "Byggeplader: kopier bliver på den plade, du arbejder på"
+    },
+    "body": {
+      "en": "Select a part, and its plate becomes the active one. What you paste with Ctrl+V, new shapes and imported files then land there, and the view stays where it is.\n\nTo paste onto another plate, copy the part, click that plate in the plate bar and paste.",
+      "de": "Wählst du ein Teil aus, wird seine Platte zur aktiven. Was du mit Strg+V einfügst, neue Formen und importierte Dateien landen dann dort, und die Ansicht bleibt, wo sie ist.\n\nSoll die Kopie auf eine andere Platte, kopiere das Teil, klicke diese Platte in der Plattenleiste an und füge es ein.",
+      "da": "Når du vælger en del, bliver dens plade den aktive. Det, du indsætter med Ctrl+V, nye former og importerede filer lander så dér, og visningen bliver, hvor den er.\n\nSkal kopien over på en anden plade, så kopiér delen, klik på den plade i pladelinjen, og indsæt den."
+    },
+    "guide": {
+      "section": "buildPlates"
     }
   }
 ]

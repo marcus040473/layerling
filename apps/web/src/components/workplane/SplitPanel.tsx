@@ -11,7 +11,7 @@ import { displayStepFromMillimeters, displayToMillimeters, formatGapWithUnit, fo
 import { MAX_SPLIT_PIECES, SPLIT_AXIS_DISPLAY_ORDER, clampSplitPieces, splitAxisLabel, splitPositionFromShown, splitRotationAxes, splitShownPosition, type SplitRotation } from "@/lib/modelSplit";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
-import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
+import { focusPanelAfterFieldBlur, MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { numberLocale, shownNumber, t, tPlural } from "@/lib/i18n";
 import { settingHintProps } from "@/lib/settingHelpCard";
 import { fromPrinterPlay } from "@/lib/printerPlay";
@@ -281,9 +281,11 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
               setDraft(formatted);
               setEditing(false);
               // Out of the field, so the arrow keys move the plane again and the next Escape closes the panel.
+              const field = event.currentTarget;
               cancelledRef.current = true;
-              event.currentTarget.blur();
+              field.blur();
               cancelledRef.current = false;
+              focusPanelAfterFieldBlur(field);
             }
           }}
         />
@@ -696,9 +698,11 @@ export function SplitPanel({
                       positionEditedRef.current = false;
                       setPositionDraft(formattedPosition);
                       setPositionEditing(false);
+                      const field = event.currentTarget;
                       positionCancelledRef.current = true;
-                      event.currentTarget.blur();
+                      field.blur();
                       positionCancelledRef.current = false;
+                      focusPanelAfterFieldBlur(field);
                     }
                   }}
                 />
@@ -1503,9 +1507,11 @@ function SplitRotationControl({
             markEscapeHandled(event.nativeEvent);
             setDraft(formatted);
             setEditing(false);
+            const field = event.currentTarget;
             cancelledRef.current = true;
-            event.currentTarget.blur();
+            field.blur();
             cancelledRef.current = false;
+            focusPanelAfterFieldBlur(field);
           }
         }}
       />

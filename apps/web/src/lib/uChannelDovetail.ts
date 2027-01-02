@@ -78,6 +78,9 @@ export type ChannelDovetailSettings = {
   channelDovetailGap?: number;
   channelBranch?: ChannelBranchEnd;
   channelBranchLength?: number;
+  channelBranchForm?: ChannelBranchForm;
+  channelBranchAngle?: number;
+  channelBranchOpposite?: ChannelBranchEnd;
 };
 
 /** A straight U channel's side branch, which makes a T piece of it, by what the branch's own end is. */
@@ -88,13 +91,60 @@ export const DEFAULT_CHANNEL_BRANCH_LENGTH = 30;
 export const MAX_CHANNEL_BRANCH_LENGTH = 1000;
 /** The rounding of the two inside corners, at the channel's outer wall; more where the lid's skirt needs it. */
 const BRANCH_RADIUS = 8;
-/** The straight run each of the three ends keeps before the rounding begins. */
+/** The straight run each end keeps before the rounding begins. */
 const BRANCH_ARM = 2;
+/** How far into an opening the widest socket reaches, with a millimetre of floor behind it. */
+const SOCKET_REACH = CHANNEL_DOVETAIL_LENGTH + 1.25 * MAX_CHANNEL_DOVETAIL_GAP + 1;
+
+/**
+ * What the branch makes of the channel: a T piece, a Y piece whose two branches part at the channel's end, each
+ * turned aside by the same angle, or an X piece with a second branch opposite the first.
+ */
+export type ChannelBranchForm = "tee" | "wye" | "cross";
+export const CHANNEL_BRANCH_FORMS: readonly ChannelBranchForm[] = ["tee", "wye", "cross"];
+/** How far each branch of a Y piece turns aside from straight on, in degrees. */
+export const DEFAULT_CHANNEL_BRANCH_ANGLE = 45;
+export const MIN_CHANNEL_BRANCH_ANGLE = 20;
+export const MAX_CHANNEL_BRANCH_ANGLE = 80;
 
 /** A name this version does not know is no branch. */
 export function normalizeChannelBranch(value: unknown): ChannelBranchEnd | undefined {
   return CHANNEL_BRANCH_ENDS.includes(value as ChannelBranchEnd) ? (value as ChannelBranchEnd) : undefined;
 }
+
+/** A name this version does not know is a T piece. */
+export function normalizeChannelBranchForm(value: unknown): ChannelBranchForm {
+  return CHANNEL_BRANCH_FORMS.includes(value as ChannelBranchForm) ? (value as ChannelBranchForm) : "tee";
+}
+
+export function normalizeChannelBranchAngle(value: unknown) {
+  const angle = typeof value === "number" && Number.isFinite(value) ? value : DEFAULT_CHANNEL_BRANCH_ANGLE;
+  return Math.min(MAX_CHANNEL_BRANCH_ANGLE, Math.max(MIN_CHANNEL_BRANCH_ANGLE, angle));
+}
+
+export const CHANNEL_BRANCH_FIELDS = ["channelBranch", "channelBranchLength", "channelBranchForm", "channelBranchAngle", "channelBranchOpposite"] as const;
+
+/** The branch fields as they are stored and built: only those its form has. Nothing without a branch. */
+export function channelBranchFields(
+  given: Pick<ChannelDovetailSettings, "channelBranch" | "channelBranchLength" | "channelBranchForm" | "channelBranchAngle" | "channelBranchOpposite">,
+  maxLength = MAX_CHANNEL_BRANCH_LENGTH,
+) {
+  const channelBranch = normalizeChannelBranch(given.channelBranch);
+  if (!channelBranch) return {};
+  const length = given.channelBranchLength;
+  const form = normalizeChannelBranchForm(given.channelBranchForm);
+  return {
+    channelBranch,
+    channelBranchLength: Math.min(maxLength, Math.max(0, typeof length === "number" && Number.isFinite(length) ? length : DEFAULT_CHANNEL_BRANCH_LENGTH)),
+    ...(form !== "tee" ? { channelBranchForm: form } : {}),
+    ...(form === "wye" ? { channelBranchAngle: normalizeChannelBranchAngle(given.channelBranchAngle) } : {}),
+    ...(form === "cross" ? { channelBranchOpposite: normalizeChannelBranch(given.channelBranchOpposite) ?? "plain" } : {}),
+  };
+}
+
+/** Whether a socket sits on one of the branches. */
+export const channelBranchSocket = (given: Pick<ChannelDovetailSettings, "channelBranch" | "channelBranchForm" | "channelBranchOpposite">) =>
+  given.channelBranch === "socket" || (normalizeChannelBranch(given.channelBranch) !== undefined && given.channelBranchForm === "cross" && given.channelBranchOpposite === "socket");
 
 export type ChannelBranchPlan = {
   /** Whether this tube can have a branch at all: a U channel, or the lid of one. */
@@ -104,11 +154,19 @@ export type ChannelBranchPlan = {
   longEnough: boolean;
   /** The branch as built, null without one. A socket or a tail the channel is too small for is a plain end. */
   end: ChannelBranchEnd | null;
+  form: ChannelBranchForm;
+  /** How far the branches turn aside from straight on: 90 degrees but for a Y piece. */
+  angle: number;
+  /** The end of an X piece's second branch, null without one. */
+  opposite: ChannelBranchEnd | null;
+  /** Where on the channel, from its start, the branches leave. */
+  middle: number;
   /** The channel's length and the least it takes; the branch's, from the channel's middle to its opening. */
   length: number;
   minLength: number;
   branchLength: number;
   minBranchLength: number;
+  maxBranchLength: number;
   radius: number;
 };
 
@@ -120,16 +178,31 @@ export function channelBranchPlan(settings: ChannelDovetailSettings): ChannelBra
   // The lid runs round the same corners, outside the channel: its skirt has to stay clear of their middle.
   const ridge = channelRidge(settings.size, settings.wall);
   const radius = Math.max(BRANCH_RADIUS, 1.5 * ridge + settings.wall + 2);
-  const minBranchLength = ceil2(settings.width / 2 + radius + BRANCH_ARM);
-  const minLength = 2 * minBranchLength;
+  const form = normalizeChannelBranchForm(settings.channelBranchForm);
+  const angle = form === "wye" ? normalizeChannelBranchAngle(settings.channelBranchAngle) : 90;
+  // What an opening needs next to one that stands this many degrees from it: the rounding between the two, and, at
+  // other angles than a T piece's, sockets that do not run into each other.
+  const inner = settings.width / 2 - settings.wall;
+  const beside = (degrees: number) => {
+    const half = Math.tan((degrees * Math.PI) / 360);
+    return Math.max((settings.width / 2 + radius) / half + BRANCH_ARM, SOCKET_REACH + Math.max(0, inner - SIDE_INSET) / half);
+  };
+  const minBranchLength = ceil2(form === "wye" ? Math.max(beside(2 * angle), beside(180 - angle)) : settings.width / 2 + radius + BRANCH_ARM);
+  const maxBranchLength = Math.max(MAX_CHANNEL_BRANCH_LENGTH, minBranchLength);
+  const minLength = form === "wye" ? ceil2(beside(180 - angle)) : 2 * minBranchLength;
   const longEnough = length >= minLength - EPS;
   const given = settings.channelBranchLength;
-  const branchLength = Math.min(MAX_CHANNEL_BRANCH_LENGTH, Math.max(minBranchLength, typeof given === "number" && Number.isFinite(given) ? given : DEFAULT_CHANNEL_BRANCH_LENGTH));
+  // What the corners take goes before the most one can set: a very wide Y piece at a small angle needs more than that.
+  const branchLength = Math.max(minBranchLength, Math.min(maxBranchLength, typeof given === "number" && Number.isFinite(given) ? given : DEFAULT_CHANNEL_BRANCH_LENGTH));
   const room = channelJointRoom(settings);
-  const end = !eligible || !asked || !straight || !longEnough ? null
-    : settings.lidPlay !== null || !room.wideEnough || !room.highEnough ? "plain" : asked;
-  return { eligible, straight, longEnough, end, length, minLength, branchLength, minBranchLength, radius };
+  const built = (wanted: ChannelBranchEnd): ChannelBranchEnd => (settings.lidPlay !== null || !room.wideEnough || !room.highEnough ? "plain" : wanted);
+  const end = !eligible || !asked || !straight || !longEnough ? null : built(asked);
+  const opposite = end && form === "cross" ? built(normalizeChannelBranch(settings.channelBranchOpposite) ?? "plain") : null;
+  return { eligible, straight, longEnough, end, form, angle, opposite, middle: form === "wye" ? length : length / 2, length, minLength, branchLength, minBranchLength, maxBranchLength, radius };
 }
+
+/** Whether a socket is built on one of the branches: it carries the gap. */
+export const channelBranchHasSocket = ({ end, opposite }: ChannelBranchPlan) => end === "socket" || opposite === "socket";
 
 /** Whether the channel is wide and high enough for a dovetail in its floor. */
 function channelJointRoom(settings: ChannelDovetailSettings) {
@@ -418,7 +491,7 @@ export function assertMcpChannelDovetailResult(prev: ChannelDovetailPlan | null,
     throw new Error(`channelDovetail "${asked}" needs a straight run of ${ceil2(next.needStart)} mm at the start for a socket and ${ceil2(next.needEnd)} mm at the end for a tail${both}; lengthen the straight segment or set channelDovetail to "none"`);
   }
   if (params.channelDovetailGap !== undefined && next.mode !== "start" && next.mode !== "both" && !branchSocket) {
-    throw new Error("channelDovetailGap needs a socket: channelDovetail start or both, or channelBranch socket");
+    throw new Error("channelDovetailGap needs a socket: channelDovetail start or both, or channelBranch or channelBranchOpposite socket");
   }
 }
 
@@ -428,8 +501,18 @@ export function validateChannelBranchMcpParams(params: Record<string, unknown>):
     throw new Error(`channelBranch must be one of none, ${CHANNEL_BRANCH_ENDS.join(", ")}`);
   }
   const length = params.channelBranchLength;
-  if (length !== undefined && (typeof length !== "number" || !Number.isFinite(length) || length <= 0 || length > MAX_CHANNEL_BRANCH_LENGTH)) {
-    throw new Error(`channelBranchLength must be above 0 and at most ${MAX_CHANNEL_BRANCH_LENGTH} mm`);
+  if (length !== undefined && (typeof length !== "number" || !Number.isFinite(length) || length <= 0)) {
+    throw new Error("channelBranchLength must be above 0");
+  }
+  if (params.channelBranchForm !== undefined && !CHANNEL_BRANCH_FORMS.includes(params.channelBranchForm as ChannelBranchForm)) {
+    throw new Error(`channelBranchForm must be one of ${CHANNEL_BRANCH_FORMS.join(", ")}`);
+  }
+  const angle = params.channelBranchAngle;
+  if (angle !== undefined && (typeof angle !== "number" || !Number.isFinite(angle) || angle < MIN_CHANNEL_BRANCH_ANGLE || angle > MAX_CHANNEL_BRANCH_ANGLE)) {
+    throw new Error(`channelBranchAngle must be between ${MIN_CHANNEL_BRANCH_ANGLE} and ${MAX_CHANNEL_BRANCH_ANGLE} degrees`);
+  }
+  if (params.channelBranchOpposite !== undefined && !normalizeChannelBranch(params.channelBranchOpposite)) {
+    throw new Error(`channelBranchOpposite must be one of ${CHANNEL_BRANCH_ENDS.join(", ")}`);
   }
 }
 
@@ -440,18 +523,31 @@ export function assertMcpChannelBranchResult(prev: ChannelBranchPlan | null, set
   const kept = Boolean(prev?.end) && params.channelBranch !== "none" && next.eligible;
   if ((asked || kept) && !next.end) {
     if (!next.eligible) throw new Error("channelBranch needs a bentTube with bentTubeProfile uChannel");
-    throw new Error(`channelBranch needs a straight channel (every bendAngle 0) at least ${next.minLength} mm long at this width; change bentTubeSegments or set channelBranch to "none"`);
+    throw new Error(`channelBranch needs a straight channel (every bendAngle 0) at least ${next.minLength} mm long at this width${next.form === "tee" ? "" : ` and channelBranchForm ${next.form}`}; change bentTubeSegments or set channelBranch to "none"`);
   }
-  if (asked && asked !== "plain" && settings.lidPlay !== null) {
-    throw new Error(`channelBranch "${asked}" is for the channel: its lid has plain ends`);
+  if (!next.end) {
+    const without = (["channelBranchForm", "channelBranchAngle", "channelBranchOpposite"] as const).find((key) => params[key] !== undefined);
+    if (without) throw new Error(`${without} needs a channelBranch`);
+  } else {
+    if (params.channelBranchAngle !== undefined && next.form !== "wye") throw new Error("channelBranchAngle is for a Y piece: set channelBranchForm to wye");
+    if (params.channelBranchOpposite !== undefined && next.form !== "cross") throw new Error("channelBranchOpposite is for an X piece: set channelBranchForm to cross");
   }
-  const joint = asked ?? (kept ? prev?.end : null);
-  if (joint && joint !== "plain" && next.end === "plain" && settings.lidPlay === null) {
+  const askedOpposite = normalizeChannelBranch(params.channelBranchOpposite);
+  for (const [key, askedEnd, before, now] of [
+    ["channelBranch", asked, prev?.end, next.end], ["channelBranchOpposite", askedOpposite, prev?.opposite, next.opposite],
+  ] as const) {
+    if (askedEnd && askedEnd !== "plain" && settings.lidPlay !== null) {
+      throw new Error(`${key} "${askedEnd}" is for the channel: its lid has plain ends`);
+    }
+    const joint = askedEnd ?? (kept ? before : null);
+    if (!joint || joint === "plain" || now !== "plain" || settings.lidPlay !== null) continue;
     const { minWidth, minHeight } = channelJointRoom(settings);
-    throw new Error(`channelBranch "${joint}" needs a channel at least ${ceil2(minWidth)} mm wide (bentTubeProfileWidth) and ${ceil2(minHeight)} mm high (bentTubeSize) at this wall; make it larger or use "plain"`);
+    throw new Error(`${key} "${joint}" needs a channel at least ${ceil2(minWidth)} mm wide (bentTubeProfileWidth) and ${ceil2(minHeight)} mm high (bentTubeSize) at this wall; make it larger or use "plain"`);
   }
   if (params.channelBranchLength !== undefined) {
     if (!next.end) throw new Error("channelBranchLength needs a channelBranch");
-    if ((params.channelBranchLength as number) < next.minBranchLength) throw new Error(`channelBranchLength must be at least ${next.minBranchLength} mm at this width: it is measured from the middle of the channel`);
+    const length = params.channelBranchLength as number;
+    if (length < next.minBranchLength) throw new Error(`channelBranchLength must be at least ${next.minBranchLength} mm at this width: it is measured from where the channels meet`);
+    if (length > next.maxBranchLength) throw new Error(`channelBranchLength must be at most ${next.maxBranchLength} mm`);
   }
 }

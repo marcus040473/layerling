@@ -137,6 +137,8 @@ export type EditorRescueHold = {
   sketchOpen: boolean;
   /** Editor has uncommitted/pending shapes still waiting to flush to the page. */
   pendingSync: boolean;
+  /** Quiet background rebuild of an open group for autosave is still running. */
+  openGroupSavePending?: boolean;
   /** Whether the editor view is currently visible (not hidden behind the start page). */
   editorVisible: boolean;
 };

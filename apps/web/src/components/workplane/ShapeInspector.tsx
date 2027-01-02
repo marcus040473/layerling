@@ -344,6 +344,8 @@ import {
   bentTubeNaturalDimensions,
   bentTubeParameterPatch,
   bentTubeSectionPatch,
+  channelBranchFormPatch,
+  channelBranchRemovedPatch,
   bentTubeSegmentLeastLength,
   bentTubeProfileRadii,
   bentTubeSelfIntersects,
@@ -366,7 +368,7 @@ import { comboLabel } from "@/lib/keyNames";
 import { lazyPanel, loadProgramPart } from "@/lib/lazyPanel";
 import { localizedError, pictureFailure } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
-import { channelTeeAsset, displayShapeName, lampshadeAsset, makeShapeFromAsset, planterAsset, renamedShapeName, ropePulleyAsset, shapeAssetDefaultDimensions, shapeKindLabel, toolbarShapeAssets, typedNamePatch, washerAsset } from "@/lib/shapeCatalog";
+import { channelPieceAssets, displayShapeName, lampshadeAsset, makeShapeFromAsset, planterAsset, renamedShapeName, ropePulleyAsset, shapeAssetDefaultDimensions, shapeKindLabel, toolbarShapeAssets, typedNamePatch, washerAsset } from "@/lib/shapeCatalog";
 import { foldTyped } from "@/lib/commandSearch";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { copiedSurfaceTexture, onSurfaceTextureDefaultChanged, onSurfaceTextureRemembered, pastedSurfaceTexture, portableSurfaceTexture, rememberSurfaceTexture, resetSurfaceTextureDefault, saveSurfaceTextureDefault, savedSurfaceTextureDefault, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
@@ -379,7 +381,7 @@ import { SURFACE_TEXTURE_SCALE_LIMITS, surfaceTextureSizesOpen, surfaceTextureTa
 import { BARK_STARTS, WOOD_RINGS } from "@/lib/surfaceTextureWood";
 import { hasZoneDeform, offersKeepShapeZone } from "@/lib/keepShapeZone";
 import { laysLooseBricks, looseBrickColors, offersSurfaceTextureMask, SURFACE_TEXTURE_LABELS, surfacePatternColor, surfacePatternLabel, surfacePatternPartWay, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureLayerPlaced } from "@/lib/surfaceTextureShape";
-import { LIMITS as VASE_LIMITS, MATERIALS as VASE_MATERIALS, floorLayout, isPicturePattern as isVasePicturePattern, isReliefPattern as isVaseReliefPattern, lidSafeZoneTo, threadSize as vaseThreadSize, type VaseChoiceKey, type VaseNumberKey } from "@/lib/vase/vase-geometry.mjs";
+import { LIMITS as VASE_LIMITS, MATERIALS as VASE_MATERIALS, floorLayout, isPicturePattern as isVasePicturePattern, isReliefPattern as isVaseReliefPattern, lidSafeZoneTo, patternFitsInside as vasePatternFitsInside, threadSize as vaseThreadSize, type VaseChoiceKey, type VaseNumberKey } from "@/lib/vase/vase-geometry.mjs";
 import { isComputedPattern } from "@/lib/vase/vase-computed-patterns.mjs";
 import { OWN_TEXT_LENGTH, normalizeOwnPicture } from "@/lib/vase/vase-own-picture.mjs";
 import { VASE_PURPOSE_PROFILES, normalizeVaseSettings, vaseFeetCountPatch, vasePurposeChoice, vaseSettingsInFrame, type VaseSettings } from "@/lib/vaseSettings";
@@ -407,7 +409,7 @@ import {
   tubeBellValuePatch,
   type BellEndMode,
 } from "@/lib/tubeBell";
-import { channelBranchPlan, channelDovetailPlan, MAX_CHANNEL_BRANCH_LENGTH, MAX_CHANNEL_DOVETAIL_GAP, MIN_CHANNEL_DOVETAIL_GAP, type ChannelBranchEnd, type ChannelDovetailMode } from "@/lib/uChannelDovetail";
+import { CHANNEL_BRANCH_ENDS, CHANNEL_BRANCH_FORMS, channelBranchHasSocket, channelBranchPlan, channelDovetailPlan, MAX_CHANNEL_BRANCH_ANGLE, MAX_CHANNEL_DOVETAIL_GAP, MIN_CHANNEL_BRANCH_ANGLE, MIN_CHANNEL_DOVETAIL_GAP, type ChannelBranchEnd, type ChannelBranchForm, type ChannelDovetailMode } from "@/lib/uChannelDovetail";
 import { halfToothBoreRotation, MAX_BORE_CLEARANCE, MAX_BORE_TEETH, MIN_BORE_TEETH, normalizeBoreClearance, normalizeBoreFlat, normalizeBoreKeyWidth, normalizeBoreRotation, normalizeBoreTeeth, normalizeShaftBoreForm, SHAFT_BORE_FORMS, SHAFT_PRESETS, shaftDiameterLimit, shaftPresetOf, type ShaftBoreForm } from "@/lib/shaftBore";
 import { usePrinterPlay } from "@/lib/usePrinterPlay";
 import { MAX_SCREW_HOLE_ANGLE, MIN_SCREW_HOLE_ANGLE, DEFAULT_SCREW_HOLE_BRIDGE, MIN_SCREW_HOLE_BRIDGE, maxScrewHoleBridge, normalizeScrewHoleBridge, maxScrewHoleChamfer, maxScrewHoleRecess, normalizeScrewHoleAngle, normalizeScrewHoleChamfer, normalizeScrewHoleHeadDepth, normalizeScrewHoleRecess, normalizeScrewHoleShaft, screwHoleHeightForLengthBelowHead, screwHoleLengthBelowHead, screwHoleSlotMeasures } from "@/lib/screwHoleGeometry";
@@ -606,7 +608,7 @@ import {
 import { MAX_DOVETAIL_CLEARANCE, maxDovetailNeckWidth, minDovetailNeckWidth, normalizeDovetailClearance, normalizeDovetailNeckWidth } from "@/lib/dovetailGeometry";
 import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_EDGE, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, SKETCH_STROKE_JOINS, sketchLineKinds } from "@/lib/sketchStroke";
 import { isTextEdgeSide, MAX_EDGED_TEXT_LENGTH, MAX_TEXT_EDGE, maxTextEdgeSize, MIN_TEXT_EDGE, normalizeTextEdge, SLOW_BOTH_EDGES_LENGTH, TEXT_EDGE_SIDES, textAllowsEdge, textEdgeBuildsSlowly, textEdgeSide, textHasEdge } from "@/lib/textEdge";
-import { isShortInchRange, lengthFieldWheelStep, stepButtonBaseStep, wheelBaseStep, wheelNextValue, wheelTurn } from "@/lib/wheelValueStep";
+import { isShortLengthRange, lengthFieldWheelStep, stepButtonBaseStep, wheelBaseStep, wheelNextValue, wheelTurn } from "@/lib/wheelValueStep";
 import { useSimpleMode } from "@/lib/useSimpleMode";
 import { proportionsKeptOnce, withCenterKeptOnce, withProportionsKeptOnce } from "@/lib/keepProportions";
 import { textEdgeFootFloats, textFillIsEmpty, textHasFill } from "@/lib/textFill";
@@ -1155,7 +1157,7 @@ const VASE_CHOICES: Partial<Record<VaseChoiceKey, Record<string, MessageKey>>> =
   section: { kreis: "vase.sectionCircle", vieleck: "vase.sectionPolygon", welle: "vase.sectionWave", gezeichnet: "vase.sectionDrawn" },
   sectionWaveStyle: { weich: "vase.waveSoft", spitz: "vase.wavePointed", bogen: "vase.waveArches", lamellen: "vase.waveFins" },
   body: { voll: "vase.bodySolid", hohl: "vase.bodyHollow" },
-  innerShape: { folgt: "vase.innerFollows", rund: "vase.innerRound" },
+  innerShape: { folgt: "vase.innerFollows", muster: "vase.innerPattern", rund: "vase.innerRound" },
   rimEdge: { gerade: "lid.topEdge.square", rund: "lid.topEdge.round", fase: "lid.topEdge.chamfer" },
   baseEdge: { gerade: "lid.topEdge.square", rund: "lid.topEdge.round", fase: "lid.topEdge.chamfer" },
   effect: {
@@ -1535,7 +1537,7 @@ function formatPropertyNumber(value: number, accuracy: MeasurementAccuracy, step
 }
 
 const RELATIVE_SIZE_PROPERTY_IDS = new Set(["width", "height", "length", "diameter", "starOuterSize", "eggWidth", "eggHeight"]);
-const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "arrowAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "pulleyGrooveAngle", "boreRotation", "frenchCleatAngle", "pipeFittingAngle", "panelScaleAngle", "panelScaleRotation", "lithophane.angle", "lithophaneStand.lean", "vaseShade.around", "tyreTreadAngle", "rimSpokeTwist", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle", "vaseFloor.rubberFootStartAngle", "taperAngleWidth", "taperAngleDepth", "threadStartAngle"]);
+const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "arrowAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "pulleyGrooveAngle", "boreRotation", "frenchCleatAngle", "pipeFittingAngle", "channelBranchAngle", "panelScaleAngle", "panelScaleRotation", "lithophane.angle", "lithophaneStand.lean", "vaseShade.around", "tyreTreadAngle", "rimSpokeTwist", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle", "vaseFloor.rubberFootStartAngle", "taperAngleWidth", "taperAngleDepth", "threadStartAngle"]);
 /** How long after the last turn of the wheel a field is kept under the pointer. */
 const WHEEL_ANCHOR_MS = 600;
 
@@ -3776,6 +3778,32 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
   return rows;
 }
 
+/**
+ * What the branches make of the channel, and what only that form has: a Y piece's angle, the end of an X piece's second
+ * branch. A lid has plain ends only, so nothing to choose there.
+ */
+function channelBranchFormProperties(shape: WorkplaneShape, branch: ReturnType<typeof channelBranchPlan>, tooSmall: string | null, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
+  if (!branch.end) return [];
+  return [
+    {
+      type: "select", id: "channelBranchForm", label: t("prop.channelBranchForm"), value: branch.form, hint: shape.bentTubeLid ? "" : t("prop.channelBranchFormHint"),
+      options: CHANNEL_BRANCH_FORMS.map((value) => ({ value, label: t(`channelBranch.${value}`) })),
+      onChange: (value) => onUpdate(channelBranchFormPatch(shape, { channelBranchForm: value as ChannelBranchForm })),
+    },
+    ...(branch.form === "wye" ? [{
+      id: "channelBranchAngle", label: t("prop.channelBranchAngle"), value: branch.angle, min: MIN_CHANNEL_BRANCH_ANGLE, max: MAX_CHANNEL_BRANCH_ANGLE,
+      typedMax: MAX_CHANNEL_BRANCH_ANGLE, step: 1, hint: t("prop.channelBranchAngleHint"),
+      onChange: (value: number) => onUpdate(channelBranchFormPatch(shape, { channelBranchAngle: value })),
+    }] : []),
+    ...(branch.opposite && !shape.bentTubeLid ? [{
+      type: "select" as const, id: "channelBranchOpposite", label: t("prop.channelBranchOpposite"), value: branch.opposite,
+      hint: tooSmall ?? t("prop.channelBranchOppositeHint"), ...(tooSmall ? { disabled: true, showHint: true } : {}),
+      options: CHANNEL_BRANCH_ENDS.filter((value) => !tooSmall || value === "plain").map((value) => ({ value, label: t(`channelBranch.${value}`) })),
+      onChange: (value: string) => onUpdate(bentTubeParameterPatch(shape, { channelBranchOpposite: value as ChannelBranchEnd })),
+    }] : []),
+  ];
+}
+
 /** The settings of a U channel's lid on its own: what it fits, its path, and its gap to the ridges. The height stays its
  * channel's: the lid is the same for every height that leaves room for the ridge. */
 function uChannelOwnLidProperties(
@@ -3802,12 +3830,13 @@ function uChannelOwnLidProperties(
       options: [{ value: "none", label: t("bellEnd.none") }, ...(branchFits ? [{ value: "plain", label: t("channelBranch.plain") }] : [])],
       disabled: !branchFits,
       ...(branchFits ? {} : { hint: t("channelBranch.needsStraight", { length: lenText(branch.minLength, 2) }), showHint: true }),
-      onChange: (value) => update(value === "none" ? { channelBranch: undefined, channelBranchLength: undefined } : { channelBranch: "plain", channelBranchLength: branch.branchLength }),
+      onChange: (value) => (value === "none" ? onUpdate(channelBranchRemovedPatch(shape)) : update({ channelBranch: "plain", channelBranchLength: branch.branchLength })),
     },
+    ...channelBranchFormProperties(shape, branch, null, onUpdate),
     ...(branch.end ? [{
-      id: "channelBranchLength", label: t("prop.channelBranchLength"), value: branch.branchLength, min: branch.minBranchLength, max: Math.max(200, branch.minBranchLength + 50),
-      typedMax: MAX_CHANNEL_BRANCH_LENGTH, step: 0.5, hint: t("prop.channelBranchLengthHint"),
-      onChange: (value: number) => update({ channelBranchLength: clamp(value, branch.minBranchLength, MAX_CHANNEL_BRANCH_LENGTH) }),
+      id: "channelBranchLength", label: t("prop.channelBranchLength"), value: branch.branchLength, min: branch.minBranchLength, max: Math.min(Math.max(200, branch.minBranchLength + 50), branch.maxBranchLength),
+      typedMax: branch.maxBranchLength, step: 0.5, hint: t("prop.channelBranchLengthHint"),
+      onChange: (value: number) => update({ channelBranchLength: clamp(value, branch.minBranchLength, branch.maxBranchLength) }),
     }] : []),
     // Switched off the lid goes, as on the channel.
     { type: "toggle" as const, id: "uChannelLid", label: t("prop.uChannelLid"), value: true, disabled: !takeAway, onChange: (value: boolean) => { if (!value) takeAway?.(false); } },
@@ -3894,7 +3923,7 @@ function getShapePropertiesWithAppLimits(
     const patch = widthPatch(value);
     // A cone on its tip (base radius 0, from MCP or a script) stays on its tip, and its top, the only circle it has,
     // follows the width as it does at the handles.
-    patch.baseRadius = shape.baseRadius === 0 ? 0 : Math.max(MIN_SHAPE_SIZE, (patch.width ?? baseWidth) / 2);
+    patch.baseRadius = shape.baseRadius === 0 ? 0 : Math.max(MIN_SHAPE_SIZE / 2, (patch.width ?? baseWidth) / 2);
     if (shape.baseRadius === 0 && shape.topRadius !== undefined) patch.topRadius = shape.topRadius * ((patch.width ?? baseWidth) / Math.max(MIN_SHAPE_SIZE, baseWidth));
     onUpdate(patch, { resizeAxis: "width" });
   };
@@ -6953,7 +6982,7 @@ function getShapePropertiesWithAppLimits(
       const dovetail = channelDovetailPlan(bentTubeSettings(shape));
       const { canStart, canEnd, canBoth } = dovetail;
       const branch = channelBranchPlan(bentTubeSettings(shape));
-      const jointed = dovetail.mode !== "none" || branch.end === "socket" || branch.end === "tail";
+      const jointed = dovetail.mode !== "none" || (branch.end ?? "plain") !== "plain" || (branch.opposite ?? "plain") !== "plain";
       const dovetailReason = !dovetail.wideEnough || !dovetail.highEnough
         ? t("channelDovetail.tooSmall", { width: lenText(dovetail.minWidth, 2), height: lenText(dovetail.minHeight, 2) })
         : canStart && canEnd && !canBoth
@@ -6977,10 +7006,10 @@ function getShapePropertiesWithAppLimits(
         ...(dovetailReason ? { showHint: true } : {}),
         ...(jointed && bentTubeStretched(shape) ? { note: t("channelDovetail.stretched", { segments: t("inspector.bentTubeSegments") }) } : {}),
         onChange: (value) => update(value === "none"
-          ? { channelDovetail: undefined, ...(branch.end === "socket" ? {} : { channelDovetailGap: undefined }) }
+          ? { channelDovetail: undefined, ...(channelBranchHasSocket(branch) ? {} : { channelDovetailGap: undefined }) }
           : { channelDovetail: value as ChannelDovetailMode, channelDovetailGap: dovetail.gap }),
       });
-      // A side branch makes a T piece of a straight channel; its end is one of its own.
+      // A side branch makes a T, Y or X piece of a straight channel; its end is one of its own.
       const jointFits = dovetail.wideEnough && dovetail.highEnough;
       const branchFits = branch.straight && branch.longEnough;
       properties.push({
@@ -6996,25 +7025,26 @@ function getShapePropertiesWithAppLimits(
         disabled: !branchFits,
         hint: branchFits ? t("prop.channelBranchHint") : t("channelBranch.needsStraight", { length: lenText(branch.minLength, 2) }),
         ...(branchFits ? {} : { showHint: true }),
-        onChange: (value) => update(value === "none"
-          ? { channelBranch: undefined, channelBranchLength: undefined }
-          : { channelBranch: value as ChannelBranchEnd, channelBranchLength: branch.branchLength }),
+        onChange: (value) => (value === "none"
+          ? onUpdate(channelBranchRemovedPatch(shape))
+          : update({ channelBranch: value as ChannelBranchEnd, channelBranchLength: branch.branchLength })),
       });
+      properties.push(...channelBranchFormProperties(shape, branch, jointFits ? null : dovetailReason ?? null, onUpdate));
       if (branch.end) {
         properties.push({
           id: "channelBranchLength",
           label: t("prop.channelBranchLength"),
           value: branch.branchLength,
           min: branch.minBranchLength,
-          max: Math.max(200, branch.minBranchLength + 50),
-          typedMax: MAX_CHANNEL_BRANCH_LENGTH,
+          max: Math.min(Math.max(200, branch.minBranchLength + 50), branch.maxBranchLength),
+          typedMax: branch.maxBranchLength,
           step: 0.5,
           hint: t("prop.channelBranchLengthHint"),
-          onChange: (value) => update({ channelBranchLength: clamp(value, branch.minBranchLength, MAX_CHANNEL_BRANCH_LENGTH) }),
+          onChange: (value) => update({ channelBranchLength: clamp(value, branch.minBranchLength, branch.maxBranchLength) }),
         });
       }
       // Only a socket carries the gap, so a tail alone has nothing to set.
-      if (dovetail.mode === "start" || dovetail.mode === "both" || branch.end === "socket") {
+      if (dovetail.mode === "start" || dovetail.mode === "both" || channelBranchHasSocket(branch)) {
         properties.push({
           id: "channelDovetailGap",
           label: t("prop.channelDovetailGap"),
@@ -7786,7 +7816,14 @@ function getShapePropertiesWithAppLimits(
       onChange: (value) => setVase(value ? { body: "voll", ...(vase.lamp === "haengend" || vase.lamp === "stehend" ? { lamp: "sockel" } : {}) } : { body: "hohl" }),
     });
     if (vase.body === "voll") properties.push({ type: "toggle", id: "vase.printView", sub: true, label: t("prop.vasePrintView"), value: vase.printView === "ja", onChange: (value) => setVase({ printView: value ? "ja" : "nein" }) });
-    if (vase.body === "hohl") properties.push(range("wall", "prop.vaseWall", 0.1), range("bottom", "prop.vaseBottom", 0.1, "vase.bottomHint"), choice("innerShape", "prop.vaseInner"));
+    if (vase.body === "hohl") properties.push(range("wall", "prop.vaseWall", 0.1), range("bottom", "prop.vaseBottom", 0.1, "vase.bottomHint"));
+    if (vase.body === "hohl") {
+      // The inner wall can follow the pattern only where there is one (Discussion #3246); chosen before and with the
+      // pattern gone, the row shows what is built, a wall that follows the outline.
+      const inner = choice("innerShape", "prop.vaseInner");
+      if (inner.type === "select" && !vasePatternFitsInside(vase)) properties.push({ ...inner, value: vase.innerShape === "muster" ? "folgt" : vase.innerShape, options: inner.options.filter((option) => option.value !== "muster") });
+      else properties.push(inner);
+    }
     // The vase's own edges (Discussion #1965): the rim at the top and the outer edge of the bottom. Facets and the
     // slitted body for the slicer's vase mode keep straight edges, and so does a rim that carries a lid.
     if (vase.effect !== "lowpoly" && (vase.body === "hohl" || vase.reinforce === "keine")) {
@@ -9849,7 +9886,7 @@ function getShapePropertiesWithAppLimits(
             ? { hint: t("prop.coneTopRadiusHint") }
             : {}),
       },
-      { id: "baseRadius", label: t("prop.baseRadius"), value: shape.baseRadius ?? baseWidth / 2, min: MIN_SHAPE_SIZE, max: 80, onChange: setBaseRadius },
+      { id: "baseRadius", label: t("prop.baseRadius"), value: shape.baseRadius ?? baseWidth / 2, min: MIN_SHAPE_SIZE / 2, max: 80, onChange: setBaseRadius },
       { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setDepth },
       { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setConeWidth },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
@@ -13146,7 +13183,7 @@ export function ShapeInspector({
   /** The body as it is, without the source of a parametric shape laid over it: the wrap goes by its mesh. */
   wrapBodyShape?: WorkplaneShape;
   /** Lays a surface texture onto this body; resolves when it is on (or could not be made). */
-  onSurfaceTexture?: (settings: SurfaceTextureSettings) => Promise<void> | void;
+  onSurfaceTexture?: (settings: SurfaceTextureSettings, layers?: SurfaceTextureSettings[]) => Promise<boolean | void> | boolean | void;
   onRemoveSurfaceTexture?: () => void;
   /** Whether a separate crack-gold filler (`surfaceFillOf`) still exists in the scene for this body. */
   hasSurfaceFill?: boolean;
@@ -13494,11 +13531,11 @@ export function ShapeInspector({
   const springForm = shape.kind === "spring" ? (shape.springForm === "flat" ? shape.springPattern === "spiral" ? "spiral" as const : "flat" as const : "coil" as const) : undefined;
   const pulleyGroove = shape.kind === "pulley" ? normalizePulleyGroove(shape.pulleyGroove) : undefined;
   const vasePurpose = shape.kind === "vase" && (shape.vase?.purpose === "topf" || shape.vase?.purpose === "lampe") ? shape.vase.purpose : undefined;
-  // A T piece is held to a new one of its own, not to the plain bent tube.
-  const channelTee = shape.kind === "bentTube" && shape.channelBranch !== undefined;
+  // A T, Y or X piece is held to a new one of its own, not to the plain bent tube.
+  const channelPiece = shape.kind === "bentTube" && shape.channelBranch !== undefined ? shape.channelBranchForm ?? "tee" : undefined;
   const wheelStartKey = isWheelKind(shape.kind) ? JSON.stringify(wheelPresetStart(shape)) : "";
   const wheelStart = useMemo((): WheelFields | undefined => (wheelStartKey ? JSON.parse(wheelStartKey) as WheelFields : undefined), [wheelStartKey]);
-  const propertyDefaults = useMemo(() => shapePropertyDefaults(shape.kind, workspace, shape.kind === "gridfinity" ? normalizeGridfinityType(shape.gridfinityType) : undefined, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose, sheet, wheelStart, channelTee), [shape.kind, workspace, shape.gridfinityType, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose, sheet, wheelStart, channelTee]);
+  const propertyDefaults = useMemo(() => shapePropertyDefaults(shape.kind, workspace, shape.kind === "gridfinity" ? normalizeGridfinityType(shape.gridfinityType) : undefined, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose, sheet, wheelStart, channelPiece), [shape.kind, workspace, shape.gridfinityType, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose, sheet, wheelStart, channelPiece]);
   const savedDefaults = workspace.shapeCustomizations[shape.kind];
   const defaultsToSave = shapeDefaultsFromShape(shape, workspace.shapeCustomizations, printerPlay);
   const sameDefaults = JSON.stringify(defaultsToSave ?? null) === JSON.stringify(savedDefaults && Object.keys(savedDefaults).length > 0 ? savedDefaults : null);
@@ -14717,7 +14754,7 @@ export function ShapeInspector({
                 {(() => {
                   // What the tilted body measures in space, read only: its own measures cannot say how high it stands (#1730).
                   const box = measuredForView(() => alignBounds(shape));
-                  const size = (value: number) => shownNumber(formatPropertyNumber(millimetersToDisplay(value, workspace), workspace.accuracy, 0.1));
+                  const size = (value: number) => shownNumber(formatLengthMm(value, workspace.accuracy, workspace));
                   return (
                     <p className="cylinder-wrap-hint">
                       {t("prop.tiltedOverall", { length: size(box.maxZ - box.minZ), width: size(box.maxX - box.minX), height: size(box.maxY - box.minY), unit: lengthDisplayUnit(workspace).label })}
@@ -15437,12 +15474,20 @@ export function CompactMeasureField({ label, value, min, max, narrow = false, wo
   const holdInteraction = useInteractionHold(onInteractionActiveChange, disabled);
   const safeMin = Number.isFinite(min) ? min : 0;
   const safeMax = Math.max(safeMin, Number.isFinite(max) ? max : safeMin);
+  const unit = lengthDisplayUnit(workspace);
+  const displayMin = millimetersToDisplay(safeMin, workspace);
+  const displayMax = millimetersToDisplay(safeMax, workspace);
+  const displaySpan = Math.abs(displayMax - displayMin);
+  const wheelStepAttr = displaySpan < 2
+    ? String(displaySpan >= 0.2 ? 0.01 : displaySpan >= 0.02 ? 0.001 : 0.0001)
+    : "length";
   const step = displayStepFromMillimeters(0.1, workspace);
   const format = (shownValue: number) => (narrow ? formatGapNumber(shownValue, workspace, false) : null) ?? formatPropertyNumber(shownValue, workspace.accuracy, step);
   const shown = format(millimetersToDisplay(value, workspace));
   const [draft, setDraftState] = useState<string | null>(null);
   // Kept in step with `draft` synchronously so rapid arrow steps and batched blur commits never read a stale render value.
   const draftRef = useRef<string | null>(null);
+  const steppedMmRef = useRef<number | null>(null);
   const setDraft = (next: string | null) => {
     draftRef.current = next;
     setDraftState(next);
@@ -15459,7 +15504,13 @@ export function CompactMeasureField({ label, value, min, max, narrow = false, wo
     const unitChanged = prevUnit.key !== unitKey;
     prevValueRef.current = value;
     prevUnitRef.current = { key: unitKey, workspace };
-    if ((!changed && !unitChanged) || draftRef.current === null) return;
+    if ((!changed && !unitChanged) || draftRef.current === null) {
+      if (draftRef.current === null) steppedMmRef.current = null;
+      return;
+    }
+    if (unitChanged || (steppedMmRef.current !== null && Math.abs(value - steppedMmRef.current) > 1e-5)) {
+      steppedMmRef.current = null;
+    }
     if (draftRef.current === openedWithRef.current) {
       openedWithRef.current = shown;
       setDraft(shown);
@@ -15476,6 +15527,7 @@ export function CompactMeasureField({ label, value, min, max, narrow = false, wo
     if (editingTargetRef.current === null || editingTargetRef.current === targetId) return;
     editingTargetRef.current = null;
     cancelledRef.current = true;
+    steppedMmRef.current = null;
     openedWithRef.current = null;
     setDraft(null);
     holdInteraction(false);
@@ -15527,22 +15579,31 @@ export function CompactMeasureField({ label, value, min, max, narrow = false, wo
       ref={inputRef}
       className="name-tag-measure"
       type="text"
-      inputMode="decimal"
-      data-wheel-step="length"
+      inputMode={safeMin < 0 || unit.label === "in" ? "text" : "decimal"}
+      data-wheel-step={wheelStepAttr}
+      data-wheel-min={displayMin}
+      data-wheel-max={displayMax}
       aria-label={label}
       title={label}
       value={draft ?? shown}
       disabled={disabled}
       onFocus={(event) => {
         cancelledRef.current = false;
+        steppedMmRef.current = null;
         editingTargetRef.current = targetId;
         holdInteraction(true);
         openedWithRef.current = shown;
         setDraft(shown);
         selectWholeValue(event.currentTarget);
       }}
-      onChange={(event) => setDraft(event.currentTarget.value)}
-      onBlur={commit}
+      onChange={(event) => {
+        steppedMmRef.current = null;
+        setDraft(event.currentTarget.value);
+      }}
+      onBlur={() => {
+        steppedMmRef.current = null;
+        commit();
+      }}
       onKeyDown={(event) => {
         if (event.nativeEvent.isComposing || event.keyCode === 229) return;
         if (event.key === "Enter") {
@@ -15553,16 +15614,19 @@ export function CompactMeasureField({ label, value, min, max, narrow = false, wo
           markEscapeHandled(event.nativeEvent);
           editingTargetRef.current = null;
           cancelledRef.current = true;
+          steppedMmRef.current = null;
           openedWithRef.current = null;
           setDraft(null);
           event.currentTarget.blur();
         } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
           event.preventDefault();
-          const parsed = draftRef.current !== null ? parseLengthInput(draftRef.current, workspace) : Number.NaN;
-          const current = Number.isFinite(parsed) ? parsed : millimetersToDisplay(value, workspace);
-          const next = Math.round((current + (event.key === "ArrowUp" ? step : -step)) * 1e6) / 1e6;
-          set(next);
-          const nextShown = format(millimetersToDisplay(clamp(displayToMillimeters(next, workspace), safeMin, safeMax), workspace));
+          const unchanged = draftRef.current === openedWithRef.current;
+          const parsed = !unchanged && draftRef.current !== null ? parseLengthInput(draftRef.current, workspace) : Number.NaN;
+          const currentMm = Number.isFinite(parsed) ? displayToMillimeters(parsed, workspace) : (steppedMmRef.current ?? value);
+          const nextMm = clamp(Math.round((currentMm + (event.key === "ArrowUp" ? 0.1 : -0.1)) * 1e6) / 1e6, safeMin, safeMax);
+          steppedMmRef.current = nextMm;
+          onChange(nextMm);
+          const nextShown = format(millimetersToDisplay(nextMm, workspace));
           openedWithRef.current = nextShown;
           setDraft(nextShown);
         }
@@ -16371,7 +16435,7 @@ function NameTagCard({
   // A long text takes no letter edge (MAX_EDGED_TEXT_LENGTH): the buttons are greyed out and a line says why.
   const edgeAllowed = textAllowsEdge(source);
   const writeLayers = (next: TextLayer[]) => onLayerText({ layers: next });
-  const shown = (value: number) => formatPropertyNumber(millimetersToDisplay(value, workspace), workspace.accuracy, 0.1);
+  const shown = (value: number) => shownNumber(formatLengthMm(value, workspace.accuracy, workspace));
   // The finished width, as for an icon tag (Discussion #2059): the letter size that gives it follows from the letters' width now.
   const finishedNow = nameTagFinishedWidth(source, layers);
   const finishedAt = (letters: number) => nameTagFinishedWidth({ ...source, ...textLetterSizePatch(source, letters) }, layers);
@@ -17873,7 +17937,9 @@ function ReferenceImageCard({ shapeId, controls, workspace, locked, onInteractio
                 <span>{t("referenceImage.distance", { unit: lengthDisplayUnit(workspace).label })}</span>
                 <input
                   type="text"
-                  inputMode="decimal"
+                  inputMode={lengthDisplayUnit(workspace).label === "in" ? "text" : "decimal"}
+                  data-wheel-step="length"
+                  data-wheel-min={millimetersToDisplay(0.01, workspace)}
                   value={distance}
                   autoFocus
                   aria-invalid={!ready}
@@ -18046,7 +18112,7 @@ function IconTagCard({ shapeId, controls, layerSteps, workspace, disabled, onInt
     { id: "iconWidth", label: t("iconTag.iconWidth"), value: iconTagFinishedWidth(stack), min: MIN_ICON_TAG_WIDTH + 2 * iconLayersReach(stack.layers), max: MAX_ICON_TAG_WIDTH + 2 * iconLayersReach(stack.layers), step: 0.5, hint: t("iconTag.iconWidthHint"), onChange: (finishedWidth) => onLayer({ finishedWidth }) },
     { id: "iconTagCount", label: t("iconTag.count"), value: count, min: 1, max: MAX_ICON_TAGS, step: 1, hint: t("iconTag.countHint"), onChange: (value) => { setFitNote(false); setCount(normalizeIconTagCount(value)); } },
   ];
-  const shown = (value: number) => formatPropertyNumber(millimetersToDisplay(value, workspace), workspace.accuracy, 0.1);
+  const shown = (value: number) => shownNumber(formatLengthMm(value, workspace.accuracy, workspace));
   const fill = () => {
     const fits = iconTagFitCount(controls.footprint, plate);
     setFitNote(fits === 0);
@@ -18595,8 +18661,8 @@ export function SurfaceTextureCard({
   shape: WorkplaneShape;
   workspace: WorkplaneWorkspaceSettings;
   disabled: boolean;
-  /** Makes the texture: the first layer and the further ones (see WorkplaneShape.surfaceTextureLayers). */
-  onApply: (settings: SurfaceTextureSettings, layers?: SurfaceTextureSettings[]) => Promise<void> | void;
+  /** Makes the texture: the first layer and the further ones (see WorkplaneShape.surfaceTextureLayers). Returns false when cancelled/refused. */
+  onApply: (settings: SurfaceTextureSettings, layers?: SurfaceTextureSettings[]) => Promise<boolean | void> | boolean | void;
   /** Takes the texture off; given while the body keeps what was under it. */
   onRemove?: () => void;
   /** Whether a separate crack-gold filler (`surfaceFillOf`) still exists in the scene for this body. */
@@ -18660,7 +18726,7 @@ export function SurfaceTextureCard({
   // A texture made or changed elsewhere (by an assistant, by redo, in a project opened again) shows its own settings;
   // one taken off leaves the card as it was, to apply again.
   const keyOf = (layer: SurfaceTextureSettings) => ({ ...layer, masks: layer.masks.length, textOutline: layer.textOutline.length, imageOwn: layer.imageOwn ? layer.imageOwn.data.length : 0 });
-  const appliedKey = applied ? JSON.stringify([keyOf(applied), ...(shape.surfaceTextureLayers ?? []).map(keyOf)]) : "";
+  const appliedKey = applied ? JSON.stringify([hasSurfaceFill !== false, keyOf(applied), ...(shape.surfaceTextureLayers ?? []).map(keyOf)]) : "";
   const [shownKey, setShownKey] = useState(appliedKey);
   if (appliedKey !== shownKey) {
     setShownKey(appliedKey);
@@ -18856,7 +18922,8 @@ export function SurfaceTextureCard({
     if (regionDrawing) onRegionDraw?.(false);
     setBusy(true);
     try {
-      await onApply(layers[0], layers.slice(1));
+      const appliedNow = await onApply(layers[0], layers.slice(1));
+      if (appliedNow === false) return;
       // The next body's card starts with these settings, until the editor is closed.
       rememberSurfaceTexture(layers[0]);
       setCopied(copiedSurfaceTexture());
@@ -19573,8 +19640,13 @@ export function SurfaceTextureCard({
                   )}
                   {range("surfaceMargin", t("inspector.surfaceMargin"), settings.margin, SURFACE_TEXTURE_LIMITS.margin, 0.5, (margin) => set({ margin }))}
                   <p className="cylinder-wrap-hint">{t("inspector.surfaceMarginHint")}</p>
-                  {range("surfaceFade", t("inspector.surfaceFade"), settings.fade, SURFACE_TEXTURE_LIMITS.fade, 0.1, (fade) => set({ fade }))}
-                  <p className="cylinder-wrap-hint">{t("inspector.surfaceFadeHint")}</p>
+                  {/* A roll ends the tufting by itself, right at the edge: fade does not apply there. */}
+                  {settings.pattern === "tufted" && settings.tuftRim !== "plain" ? null : (
+                    <>
+                      {range("surfaceFade", t("inspector.surfaceFade"), settings.fade, SURFACE_TEXTURE_LIMITS.fade, 0.1, (fade) => set({ fade }))}
+                      <p className="cylinder-wrap-hint">{t("inspector.surfaceFadeHint")}</p>
+                    </>
+                  )}
                 </>
               )}
               {/* Or a region drawn on a face (Discussion #1579): the pattern only inside it, the rest of the face smooth or
@@ -19889,7 +19961,7 @@ function BentTubeSegments({
   const minSegLen = bentTubeSegmentLeastLength(shape, index);
   const tailBendLocked = (dovetail.mode === "end" || dovetail.mode === "both") && index === segments.length - 1;
   const endBendLocked = bellPlan.active && (bellPlan.effectiveBellEnd === "end" || bellPlan.effectiveBellEnd === "both") && index === segments.length - 1;
-  // A T piece has no bend, so a radius or a roll would change nothing.
+  // A T, Y or X piece has no bend, so a radius or a roll would change nothing.
   const unbent = branch.end ? { disabled: true, hint: t("channelBranch.bendLockedHint") } : {};
   const lenTextSeg = (mm: number) => formatLengthWithUnit(mm, { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy });
   const properties: ShapePropertyConfig[] = [
@@ -20264,8 +20336,8 @@ function withFitTestNotes(properties: ShapePropertyConfig[], kind: WorkplaneShap
  * different things in them. Null for a shape that is not made from the toolbar: a sketch,
  * a mesh, a group.
  */
-function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: WorkplaneWorkspaceSettings, gridfinityType?: GridfinityType, printerPlay: number | null = null, washer = false, vesaSpacing?: number, eggParts?: EggParts, bar?: WorkplaneShape, skadisPart?: SkadisPart, spring?: "coil" | "flat" | "spiral", pulleyGroove?: ReturnType<typeof normalizePulleyGroove>, vasePurpose?: "topf" | "lampe", sheet?: WorkplaneShape, wheel?: WheelFields, channelTee = false) {
-  const asset = washer && (kind === "tube" || kind === "ring") ? washerAsset : kind === "pulley" && pulleyGroove === "round" ? ropePulleyAsset : kind === "bentTube" && channelTee ? channelTeeAsset : kind === "vase" && vasePurpose === "topf" ? planterAsset : kind === "vase" && vasePurpose === "lampe" ? lampshadeAsset : wheel ? toolbarShapeAssets.find((entry) => entry.kind === kind) ?? null : shapeDefaultsAsset(kind, vesaSpacing);
+function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: WorkplaneWorkspaceSettings, gridfinityType?: GridfinityType, printerPlay: number | null = null, washer = false, vesaSpacing?: number, eggParts?: EggParts, bar?: WorkplaneShape, skadisPart?: SkadisPart, spring?: "coil" | "flat" | "spiral", pulleyGroove?: ReturnType<typeof normalizePulleyGroove>, vasePurpose?: "topf" | "lampe", sheet?: WorkplaneShape, wheel?: WheelFields, channelPiece?: ChannelBranchForm) {
+  const asset = washer && (kind === "tube" || kind === "ring") ? washerAsset : kind === "pulley" && pulleyGroove === "round" ? ropePulleyAsset : kind === "bentTube" && channelPiece ? channelPieceAssets[channelPiece] : kind === "vase" && vasePurpose === "topf" ? planterAsset : kind === "vase" && vasePurpose === "lampe" ? lampshadeAsset : wheel ? toolbarShapeAssets.find((entry) => entry.kind === kind) ?? null : shapeDefaultsAsset(kind, vesaSpacing);
   if (!asset) return null;
   try {
     // A tray (#837) is held to a tray made new, its floor starting at 1.2 mm, and a bin or baseplate to its own type
@@ -20427,11 +20499,14 @@ function PropertySection({ title, alert = false, children }: { title: string; al
   );
 }
 
+/** Lists that leave out what the part has no room for. */
+const FITTING_SELECT_IDS = new Set(["gridfinityMagnetSize", "channelBranch", "channelBranchOpposite"]);
+
 /** What a row's reset arrow sets: its default within the row's range as typing reaches it, or for a row with `startsWith` one within its slider's, none below it. */
 function propertyFallback(property: ShapePropertyConfig, defaults?: PropertyDefaultValues | null) {
   const saved = defaults?.get(property.id);
-  // A magnet size that does not fit this part is not in the list, so there is none to go back to.
-  if (property.type === "select" && property.id === "gridfinityMagnetSize" && !property.options.some((option) => option.value === saved)) return undefined;
+  // A magnet size that does not fit this part is not in the list, so there is none to go back to. Nor is there a dovetail for a branch too small for one.
+  if (property.type === "select" && FITTING_SELECT_IDS.has(property.id) && !property.options.some((option) => option.value === saved)) return undefined;
   if (property.type === "text" || property.type === "select" || property.type === "toggle" || property.type === "color" || !defaults) return saved;
   // A default the part has no room for changed nothing when the arrow was pressed, and the arrow stayed.
   if (property.startsWith === undefined) {
@@ -20938,7 +21013,7 @@ export function GroupHolesCard({
         />
         {circles.map((circle, index) => {
           const key = circle.paths.map((path) => path.join(".")).join("|");
-          const holeSize = formatPropertyNumber(millimetersToDisplay(circle.holeDiameter, workspace), workspace.accuracy, 0.1);
+          const holeSize = shownNumber(formatLengthMm(circle.holeDiameter, workspace.accuracy, workspace));
           return (
             <RangeProperty
               key={key}
@@ -21156,6 +21231,7 @@ export function RangeProperty({
   const numberInputId = useId();
   const numberInputRef = useRef<HTMLInputElement>(null);
   const keepSelectedRef = useRef(false);
+  const steppedDisplayRef = useRef<number | null>(null);
   const wheelHandlerRef = useRef<((event: WheelEvent) => void) | null>(null);
   // The wheel stops at the field's lower limit, also for the figure shown: it went on below it, into negative sizes, which the body
   // then kept at the limit and the field showed again as 0.01 only when it was left (#576, prmod3d). Returns the figure to show.
@@ -21167,6 +21243,7 @@ export function RangeProperty({
     const clampedModel = freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : clamp(nextModelValue, minTyped, maxTyped);
     onChange(clampedModel);
     const clampedControl = isLength ? millimetersToDisplay(clampedModel, workspace) : clampedModel;
+    steppedDisplayRef.current = editing ? clampedControl : null;
     return formatShown(clampedControl);
   };
   // Step buttons (− and +, Discussion #3209): shared hold hook with repeat, acceleration, and single undo step.
@@ -21177,8 +21254,8 @@ export function RangeProperty({
   const stepUpperLimit = fullTurn || wrapFullCircle ? Infinity : freePosition ? controlPosLimit : controlTypedMax;
   const readStepStart = () => {
     if (disabled) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
-    let current = controlValue;
-    if (editing) {
+    let current = editing ? (steppedDisplayRef.current ?? controlValue) : controlValue;
+    if (editing && draftRef.current !== openedWithRef.current) {
       const parsed = RELATIVE_SIZE_PROPERTY_IDS.has(id)
         ? resolveMeasurementInput(readable(draftRef.current), controlValue)
         : parseMeasurementInput(readable(draftRef.current));
@@ -21208,7 +21285,10 @@ export function RangeProperty({
     accuracy: narrow ?? accuracy,
   });
   /** One notch of the wheel, one arrow key, or one step of a drag on the name. */
-  const notchBaseStep = () => unit === "in" && isShortInchRange(controlMin, controlMax) ? buttonBaseStep() : wheelBaseStep(controlMin, controlMax, controlStep, unit === "in");
+  const lengthUnit = isLength ? lengthDisplayUnit(workspace) : null;
+  const notchBaseStep = () => lengthUnit && isShortLengthRange(controlMin, controlMax, lengthUnit.millimetersPerUnit)
+    ? buttonBaseStep()
+    : wheelBaseStep(controlMin, controlMax, controlStep, unit === "in");
   const handleStepHoldChange = useCallback((active: boolean) => {
     holdInteraction(active, "stepButton");
   }, [holdInteraction]);
@@ -21270,10 +21350,11 @@ export function RangeProperty({
   const stepFieldValue = (direction: 1 | -1, modifiers: { shift: boolean; ctrl: boolean; alt: boolean }) => {
     const autoBase = notchBaseStep();
     const base = isLength ? lengthFieldWheelStep(autoBase) : autoBase;
-    const parsed = parseMeasurementInput(readable(draftRef.current));
+    const unchanged = draftRef.current === openedWithRef.current;
+    const parsed = unchanged ? Number.NaN : parseMeasurementInput(readable(draftRef.current));
     // A step needs a number to start from; an empty field of different values has none.
     if (mixed && !Number.isFinite(parsed)) return;
-    const current = Number.isFinite(parsed) ? parsed : controlValue;
+    const current = Number.isFinite(parsed) ? parsed : (steppedDisplayRef.current ?? controlValue);
     const shiftStep = isLength && snapStepMm > 0 ? millimetersToDisplay(snapStepMm, workspace) : undefined;
     const shown = setSteppedValue(wheelNextValue(current, direction, base, modifiers, shiftStep), current);
     // What is shown is the new starting point, so leaving the field keeps the exact value and does not read it again.
@@ -21349,6 +21430,7 @@ export function RangeProperty({
     editingTargetRef.current = null;
     cancelledRef.current = true;
     keepSelectedRef.current = false;
+    steppedDisplayRef.current = null;
     setEditing(false);
     holdInteraction(false);
     numberInputRef.current?.blur();
@@ -21372,7 +21454,14 @@ export function RangeProperty({
     const unitChanged = prevUnit.key !== unitKey;
     prevValueRef.current = value;
     prevUnitRef.current = { key: unitKey, workspace };
-    if (!editing || (!changed && !unitChanged)) return;
+    if (!editing) {
+      steppedDisplayRef.current = null;
+      return;
+    }
+    if (!changed && !unitChanged) return;
+    if (unitChanged || (steppedDisplayRef.current !== null && Math.abs(controlValue - steppedDisplayRef.current) > 1e-5)) {
+      steppedDisplayRef.current = null;
+    }
     if (draftRef.current === openedWithRef.current) {
       const nextOpening = openingDraft();
       openedWithRef.current = nextOpening;
@@ -21426,6 +21515,7 @@ export function RangeProperty({
         data-formula={shownFormula ? "" : undefined}
         onFocus={(event) => {
           cancelledRef.current = false;
+          steppedDisplayRef.current = null;
           editingTargetRef.current = targetId;
           holdInteraction(true);
           const opening = openingDraft();
@@ -21436,11 +21526,13 @@ export function RangeProperty({
         }}
         onChange={(event) => {
           keepSelectedRef.current = false;
+          steppedDisplayRef.current = null;
           setDraft(event.currentTarget.value);
         }}
         onBlur={() => {
           editingTargetRef.current = null;
           keepSelectedRef.current = false;
+          steppedDisplayRef.current = null;
           if (cancelledRef.current) {
             cancelledRef.current = false;
             return;

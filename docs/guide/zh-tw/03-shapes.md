@@ -102,6 +102,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 | {{ui:shape.tube}} | 圓形、方形、六角或八角截面的筆直空心管或套筒。在{{ui:prop.outerDiameter}}、{{ui:prop.innerDiameter}}與{{ui:prop.bentTubeWall}}中任填兩項，第三項會自動算好。 |
 | {{ui:shape.bentTube}} | 最多由12段直管與彎管組成的管路或U型線槽，適合走管與整線。U型線槽也能搭配{{ui:prop.uChannelLid}}一起使用。 |
 | {{ui:shape.channelTee}} | 帶側分支和燕尾端的 U 形槽，可扣到其他槽上。在直的 U 形槽上開啟{{ui:prop.channelBranch}}可得到同樣的零件。 |
+| {{ui:shape.channelWye}} | 一分為二的 U 形槽，兩個分支按{{ui:prop.channelBranchAngle}}偏轉，端部為燕尾。 |
+| {{ui:shape.channelCross}} | 兩條直角交叉的 U 形槽，四個端部都是燕尾。 |
 | {{ui:shape.pipeFitting}} | 用於排煙、集塵與軟管轉接的彎頭（15° 至 180°）、直通接頭、三通、Y 形三通（30° 至 60°）、四通、雙 Y 形四通或雙彎頭，各端可自由選擇承口（{{ui:pipeFitting.connection.socket}}）或插口（{{ui:pipeFitting.connection.spigot}}）與尺寸。 |
 | {{ui:shape.vase}} | 可自訂輪廓、直肋、扭轉與表面花紋的花瓶或籃子。開啟{{ui:prop.vaseVaseMode}}就能以單層螺旋花瓶模式列印。 |
 | {{ui:vase.purposePot}} | 底部配有{{ui:prop.vaseDrainHoles}}的花盆，並可依需求搭配合身的{{ui:prop.vaseSaucer}}、內盆或壁掛架。 |
@@ -613,6 +615,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 {{ui:vase.purpose}}下的第三個選項是{{ui:prop.vaseLamp}}（形狀庫裡也有它自己的圖塊）。它有無需支撐即可列印的燈罩造型（{{ui:vase.profileShadeCone}}、{{ui:vase.profileShadeBell}}、{{ui:vase.profileShadeDome}}、{{ui:vase.profileShadeLantern}}、{{ui:vase.profileShadeDrum}}）、薄壁和燈座支架：設定{{ui:prop.vaseLampSpokes}}後，燈座周圍的板變成由輻條撐起的圓環，讓光線和熱空氣通過。{{ui:vase.lampOnBase}}把無底的燈罩放在一個單獨的底座上，底座裡裝 LED 圓片或螺口燈座（{{ui:prop.vaseLampBaseShape}}、{{ui:prop.vaseLampBaseHeight}}、{{ui:prop.vaseLampBaseRibs}}）；電線從底腳後面引出。{{ui:vase.lampWall}}做成壁燈：燈罩的前半部分帶平背，另有一塊帶螺絲孔的背板作為單獨零件。{{ui:prop.vaseLampBulb}}把常見燈泡（或你自己的尺寸）放進燈罩比對：列印檢查會說明它能否放下以及離罩壁有多近。在切片軟體的花瓶模式下，燈罩立在底座上或 LED 燈餅上方，列印時不帶底層。
 
 {{ui:vase.profileShadeEnds}}讓燈罩中間保持筆直，只收窄兩端。{{ui:prop.vaseEndTop}}和{{ui:prop.vaseEndBottom}}設定離各端多遠開始收窄，{{ui:prop.vaseEndTopWidth}}和{{ui:prop.vaseEndBottomWidth}}設定端部有多窄，{{ui:prop.vaseEndForm}}決定壁是向內彎曲還是傾斜。頂部和底部以燈罩在檢視中的擺放為準。端部在很短的高度內收得越多，懸垂就越大；列印檢查會提示何時需要支撐。
+
+圖樣凸起的地方會讓燈罩的壁變厚，擋住光線。在{{ui:prop.vaseInner}}下選擇{{ui:vase.innerPattern}}，圖樣也會出現在內側：壁厚處處大致等於{{ui:prop.vaseWall}}的值，透光均勻，也更省線材。燈罩有圖樣後才會出現這個選項，{{ui:vase.effectFacets}}除外。空心花瓶也同樣適用；頸部裝有蓋子或內膽的地方，內側保持光滑。
 
 {{ui:shade.card}} 卡片把照片做進燈罩的壁裡：壁隨照片變薄變厚，開燈後照片就會浮現。圓錐、鐘形、穹頂和鼓形的燈罩都可以，有稜角的燈罩也可以。只需點擊 {{ui:shade.start}}。{{ui:shade.addPhoto}} 最多可放入八張不同的照片；{{ui:shade.count}} 多於照片時，照片會輪流出現。選擇 {{ui:shade.layout.frames}} 時，圖片大小相同，四周是平整的壁面，{{ui:shade.fit}} 會把圖片放大到燈罩允許的最大尺寸。選擇 {{ui:shade.layout.around}} 時，照片共同占滿整個燈罩，彼此之間隔著平整的條帶。圖片沿壁面量測，所以無論燈罩多麼傾斜，人臉都不會被壓扁。浮雕在內側，因此燈罩在開燈之前看起來是光滑的；在 {{ui:lithophane.relief}} 中可以把它改到外側。燈罩的圖樣到照片處為止。懸掛式燈罩是倒過來列印的，所以照片在檢視中是倒著的。帶照片的燈罩不要用花瓶模式列印，因為它的壁並非處處一樣厚。
 

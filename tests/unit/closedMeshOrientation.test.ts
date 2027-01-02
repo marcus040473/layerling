@@ -24,6 +24,8 @@ function reference(vertices: ReadonlyArray<readonly [number, number, number]>, f
   const edgeFaces = new Map<string, number[]>();
   const edgeKey = (a: number, b: number) => (a < b ? `${a}:${b}` : `${b}:${a}`);
   faces.forEach((face, index) => {
+    const v0 = ids[face[0]], v1 = ids[face[1]], v2 = ids[face[2]];
+    if (v0 === v1 || v1 === v2 || v2 === v0) return;
     for (let corner = 0; corner < 3; corner += 1) {
       const key = edgeKey(ids[face[corner]], ids[face[(corner + 1) % 3]]);
       const list = edgeFaces.get(key);
@@ -63,6 +65,8 @@ function reference(vertices: ReadonlyArray<readonly [number, number, number]>, f
       const current = queue.pop() as number;
       piece += orientation[current] * signedVolume(current);
       const face = faces[current];
+      const f0 = ids[face[0]], f1 = ids[face[1]], f2 = ids[face[2]];
+      if (f0 === f1 || f1 === f2 || f2 === f0) continue;
       for (let corner = 0; corner < 3; corner += 1) {
         const a = ids[face[corner]];
         const b = ids[face[(corner + 1) % 3]];

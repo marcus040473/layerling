@@ -27,7 +27,6 @@ const DOT_FIELDS: Readonly<Record<string, readonly DotFieldId[]>> = {
   "end-radius": ["topBottomFillet", "topFillet"],
   "bulge-top": ["shapedTop"],
   "bulge-bottom": ["shapedBottom"],
-  "tube-branch": ["channelBranchLength"],
 };
 
 /** The user's axis in a handle's class (axis-x, axis-y, axis-z), if it has one. */
@@ -36,8 +35,9 @@ function userAxisOf(className: string): "x" | "y" | "z" | null {
   return match ? (match[1] as "x" | "y" | "z") : null;
 }
 
-/** The length a bent tube's open end pulls: that of its own segment, which the panel shows only while that one is chosen. */
-function tubeSegmentField(className: string): LinkedFieldId[] | null {
+/** The length a bent tube's open end pulls: a side branch's, or that of its own segment, which the panel shows only while that one is chosen. */
+function tubeEndField(className: string): LinkedFieldId[] | null {
+  if (/(?:^|\s)tube-side-branch(?:\s|$)/.test(className)) return ["channelBranchLength"];
   const match = /(?:^|\s)tube-segment-(\d+)(?:\s|$)/.exec(className);
   return match ? [`bentTubeSegmentLength:${Number(match[1])}`] : null;
 }
@@ -54,7 +54,7 @@ export function linkedFieldsForHandle(kind: string, key: string, className: stri
     if (className.split(/\s+/).includes("corner")) return [sizes.depth, sizes.width];
     return key === "left-mid" || key === "right-mid" ? [sizes.width] : key === "near-mid" || key === "far-mid" ? [sizes.depth] : [];
   }
-  if (kind === "height") return tubeSegmentField(className) ?? (DOT_FIELDS[key] ? [...DOT_FIELDS[key]] : axis === "z" ? [sizes.height] : []);
+  if (kind === "height") return tubeEndField(className) ?? (DOT_FIELDS[key] ? [...DOT_FIELDS[key]] : axis === "z" ? [sizes.height] : []);
   if (kind === "lift") return ["positionZ"];
   if (kind === "rotate") return linkedFieldsForRotateHandle(key, className);
   if (kind === "slide") return axis === "x" ? ["positionX"] : axis === "y" ? ["positionY"] : [];

@@ -3356,6 +3356,7 @@ export default function Home() {
       || Object.values(sharedSavesRef.current).some((step) => !readingSharedRef.current.has(step))
       || Boolean(activeProjectIdRef.current && serverPartsOf(activeProjectIdRef.current).sending())
       || hasPendingSketchDraftWrites()
+      || Boolean(unsavedSyncGuardRef.current?.().openGroupSavePending)
     );
     const warnWhileSaving = (event: BeforeUnloadEvent) => {
       // A change of the last moment has not reached the save queue yet (the editor gathers changes for a moment
@@ -8192,6 +8193,8 @@ export default function Home() {
               contentRevision={() => (activeProjectId ? Math.max(newestRequestedRevision.get(activeProjectId) ?? 0, activeProject?.revision ?? 0) : 0)}
               backupState={() => backupNoteState(localDesigns, readLastFullBackup(), readDesignBackups())}
               onBackUpAllDesigns={() => {
+                // Flush any waiting editor state (including open-group save) before packing the backup.
+                window.dispatchEvent(new Event(SAVE_NOW_EVENT));
                 // The save dialog comes first, while the click still counts; the start page then shows how it goes.
                 void backupAllProjects();
                 openDashboard();

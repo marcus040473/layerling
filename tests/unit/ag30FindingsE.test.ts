@@ -85,8 +85,10 @@ describe("#3, #10, #18 editor halves", () => {
 
   it("Done keeps formulas, the shape lock and the texture mask", () => {
     const rebuild = slice(editor, "const rebuildGroupFromParts = useCallback(", "\n  }, []);");
-    expect(rebuild).toContain("formulas: original.formulas");
-    expect(rebuild).toContain("shapeLocked: original.shapeLocked");
-    expect(rebuild).toContain("surfaceTextureMask: original.surfaceTextureMask");
+    expect(rebuild).toContain("finalizeRebuiltGroup(");
+    const finalize = slice(source("lib/openGroupSave.ts"), "export function finalizeRebuiltGroup(", "\n/** Compact part text");
+    expect(finalize).toContain("formulas: original.formulas");
+    expect(finalize).toContain("shapeLocked: original.shapeLocked");
+    expect(finalize).toContain("surfaceTextureMask: original.surfaceTextureMask");
   });
 });

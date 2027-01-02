@@ -92,7 +92,8 @@ describe("Up and Down in a number field of a tool window", () => {
     expect(values[0]).toBeCloseTo(25.4 * 1.0625, 6);
     setWheelSettings({ fieldStep: 2.54, dragStep: 0.01, turnStep: 0.1, millimetersPerUnit: 25.4 });
     press("ArrowUp");
-    expect(values[1]).toBeCloseTo(25.4 * 1.16, 1);
+    // On from the exact value, not from the rounded 1.06 the field shows.
+    expect(values[1]).toBeCloseTo(25.4 * 1.1625, 6);
   });
 
   it("leaves the keys alone with Cmd, while letters are composed, and in text and lists of numbers", () => {

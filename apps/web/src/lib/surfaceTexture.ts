@@ -7808,6 +7808,8 @@ export type SurfaceTextureOptions = {
   /** A quicker, coarser result for showing while the settings change. */
   preview?: boolean;
   maxTriangles?: number;
+  /** Optional counter hook for tests: called once per cut pass attempted in `tuftCuts`. */
+  onTuftPass?: () => void;
 };
 
 /* ------------------------------------------------------------------ */
@@ -9682,7 +9684,18 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
    * line, over the grid it came out in a zigzag - and beside them where a cushion rises steeply, along the plain frame,
    * and in rings round the buttons, whose rims are steep. Per input face in the plane it is seen in, or round the axis.
    */
-  function tuftCuts(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: SurfaceTextureLayout, edge: number, scale: number, maxTriangles: number, smoothFace: Uint8Array, again = false): SurfaceMesh & { uncut?: boolean } {
+  function tuftCuts(
+    mesh: SurfaceMesh,
+    s: SurfaceTextureSettings,
+    layout: SurfaceTextureLayout,
+    edge: number,
+    scale: number,
+    maxTriangles: number,
+    smoothFace: Uint8Array,
+    again = false,
+    minGrowth = TUFT_CUT_GROWTH,
+    onPass?: () => void,
+  ): SurfaceMesh & { uncut?: boolean; need?: number; growth?: number } {
     const frames = layout.tufts;
     if (!frames) return mesh;
     const ax = AXIS_INDEX[s.axis];
@@ -9769,7 +9782,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       return cur;
     };
     // A finer grid along stitches may leave the cuts no room, and all came out jagged without them: coarser there then.
-    let first: SurfaceMesh | null = null, failed = Infinity;
+    let first: SurfaceMesh | null = null, failed = Infinity, need = Infinity, growth = 0;
     for (const leaner of again ? [2.5, 4, Infinity] : [1, 1.6, 2.5]) {
       let fine = mesh;
       if (s.tuftSeam === "stitched" || s.tuftSeam === "cord") {
@@ -9790,16 +9803,20 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         break;
       }
       // Once the cuts did not fit in, they are not begun before what was made finer leaves them room.
-      if (again && Number.isFinite(leaner) && (fine.limited || (fine.indices.length / 3) * TUFT_CUT_GROWTH > maxTriangles)) continue;
+      if (again && Number.isFinite(leaner) && (fine.limited || (fine.indices.length / 3) * Math.max(TUFT_CUT_GROWTH, minGrowth) > maxTriangles)) continue;
       // No more room than where they did not fit in before.
       if (fine.indices.length > 0.95 * failed) continue;
       failed = fine.indices.length;
       // Cuts only add triangles: once they go beyond the budget the rest of a pass is not begun, as its result is not taken.
-      let over = false;
+      let over = false, peak = 0;
       /** Cut along the places `levels` of a distance (mm), only in triangles that reach them and lie within `within`. */
       const cutAt = (m: SurfaceMesh, group: TuftGroup, levels: number[], within: number, at: (u: number, v: number, frame: TuftFrame) => number, only: ((u: number, v: number, frame: TuftFrame) => boolean) | null = null) => {
-        over ||= m.indices.length / 3 > maxTriangles;
         if (over) return m;
+        if (m.indices.length / 3 > maxTriangles) {
+          over = true;
+          peak = Math.max(peak, m.indices.length / 3);
+          return m;
+        }
         const field = fieldOf(m, group, at);
         const lo = Math.min(...levels), hi = Math.max(...levels);
         const I = m.indices;
@@ -9830,7 +9847,10 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           for (const level of levels) if (level > least + SURFACE_MIN_EDGE && level < most - SURFACE_MIN_EDGE) count += 1;
         }
         over = count > maxTriangles;
-        if (over) return m;
+        if (over) {
+          peak = Math.max(peak, count);
+          return m;
+        }
         // A period beyond any distance: every level is cut once.
         return any ? sliceByField(m, field, (i, j) => field[j] - field[i], 1e7, levels, sliced, null, false, null, between) : m;
       };
@@ -9839,13 +9859,17 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       for (const [pass, beside] of besides.entries()) {
         // The cuts take a good half as many triangles again as there are, or more: not begun where they cannot fit in.
         // Once they did not, only where they surely do: each pass takes its time.
-        const grown = again ? (pass === 0 ? 2.7 : 2.4) : pass === 0 ? 1.5 : 1.25;
+        const grown = again ? Math.max(pass === 0 ? 2.7 : 2.4, minGrowth * (pass === 0 ? 1.25 : 1.15)) : pass === 0 ? 1.5 : 1.25;
         if (pass < besides.length - 1 && (fine.indices.length / 3) * grown > maxTriangles) continue;
+        onPass?.();
         let out = fine;
         over = false;
+        peak = 0;
+        let done = 0;
         for (const group of groups) {
           const { chart } = group;
           if (over) break;
+          done += 1;
           const frame = frames[chart], { button, seam } = sizes[chart];
           // Along its ends the cushions are drawn down, steeply at first, as at a seam; beyond them is the plain frame's wall.
           const ends = tuftEnds(s, frame);
@@ -9898,12 +9922,20 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           }
         }
         if (!over && out.indices.length / 3 <= maxTriangles && soundOr(fine, out) === out) return asInput(out);
+        const fineTris = Math.max(1, fine.indices.length / 3);
+        const got = Math.max(peak, out.indices.length / 3);
+        // Extrapolate from the groups reached before the budget stopped cutting.
+        const est = fineTris + Math.max(0, got - fineTris) * (groups.length / Math.max(1, done));
+        if (pass === besides.length - 1 && est < need) {
+          need = est;
+          growth = est / fineTris;
+        }
       }
       first ??= fine;
       // Nothing was made finer that could be left coarser.
       if (fine.indices.length < 1.02 * mesh.indices.length) break;
     }
-    return { ...asInput(first ?? mesh), uncut: true };
+    return { ...asInput(first ?? mesh), uncut: true, need: Number.isFinite(need) ? need : undefined, growth: growth || undefined };
   }
 
   /** Cut where a ball's charts meet; every triangle's parent then tells its chart too: that times the number of input faces, and the face. */
@@ -10253,7 +10285,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
   }
 
   /** Refine for the pattern (see the top of this file). `scale` > 1 makes a preview coarser. */
-  function refined(s: SurfaceTextureSettings, layout: SurfaceTextureLayout, maxTriangles: number, scale: number): RefinedState {
+  function refined(s: SurfaceTextureSettings, layout: SurfaceTextureLayout, maxTriangles: number, scale: number, onTuftPass?: () => void): RefinedState {
     const slice = stripesAreCut(s);
     const smooth = smoothBaseVertices(s, layout);
     // All round on straight faces (a box's sides): cut per axis as flat, the rest refined as before.
@@ -10765,15 +10797,27 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const cornered = (m: SurfaceMesh) => (s.projection === "cylinder" && layout.outline?.corners.length && standsOut(s) && !m.limited ? cornerCuts(m, s, layout, maxTriangles, smooth.faces) : m);
     mesh = cornered(mesh);
     if (s.pattern === "tufted" && !mesh.limited) {
-      const first = tuftCuts(mesh, s, layout, edge, scale, maxTriangles, smooth.faces), firstEdge = edge;
-      let cut = first;
-      // No room for the cuts: seams went without their stitches and buttons came out jagged. Rather a coarser grid.
+      const first = tuftCuts(mesh, s, layout, edge, scale, maxTriangles, smooth.faces, false, TUFT_CUT_GROWTH, onTuftPass), firstEdge = edge;
+      let cut = first, curTris = mesh.indices.length / 3;
+      // No room for the cuts: seams went without their stitches and buttons came out jagged. Rather a coarser grid,
+      // sized from the measured growth instead of creeping up pass by pass.
       for (let tries = 0; cut.uncut && regrid && tries < 6; tries += 1) {
-        edge *= Math.max(1.12, tries > 0 ? 0 : Math.sqrt(mesh.indices.length / 3 / (TUFT_CUT_SHARE * maxTriangles)));
+        const need = cut.need && Number.isFinite(cut.need) ? cut.need : curTris * TUFT_CUT_GROWTH;
+        const added = Math.max(0, need - curTris);
+        // The cuts shrink far less than the grid does. Only where they fill the budget by themselves is another pass in vain.
+        if (tries > 0 && added >= maxTriangles) break;
+        const target = 0.88 * maxTriangles;
+        // Grid triangles scale as 1/k², cut triangles roughly as 1/k: solve curTris/k² + added/k = target.
+        const inv = (-added + Math.sqrt(added * added + 4 * curTris * target)) / (2 * Math.max(1, curTris));
+        const factor = inv > 0 ? 1 / inv : Math.sqrt(need / target);
+        const step = Math.max(1.12, tries === 0 ? Math.max(factor, Math.sqrt(curTris / (TUFT_CUT_SHARE * maxTriangles))) : factor);
+        edge *= step;
         raised = true;
         // Not along a border round a rim again: those cuts left the seams' less room, and the border itself came out coarser.
         const next = cornered(regrid(edge));
-        if (!next.limited && (next.indices.length / 3) * TUFT_CUT_GROWTH <= maxTriangles) cut = tuftCuts(next, s, layout, edge, scale, maxTriangles, smooth.faces, true);
+        curTris = next.indices.length / 3;
+        const minGrowth = Math.max(TUFT_CUT_GROWTH, (curTris + added / step) / Math.max(1, curTris));
+        if (!next.limited && curTris * TUFT_CUT_GROWTH <= maxTriangles) cut = tuftCuts(next, s, layout, edge, scale, maxTriangles, smooth.faces, true, minGrowth, onTuftPass);
       }
       if (cut.uncut) edge = firstEdge;
       mesh = cut.uncut ? first : cut;
@@ -11391,7 +11435,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     if (s.pattern === "cracks") layout.crack = crackLines(s, layout, maskFree);
     if (stuckOn(s)) layout.text = textPlacement(s, layout);
     // A region's outline is cut into the mesh, so the pattern ends right at it (see regionCut).
-    const r = bandCut(regionCut(refined(s, layout, maxTriangles, preview ? 1.5 : 1), s, maxTriangles), s, maxTriangles);
+    const r = bandCut(regionCut(refined(s, layout, maxTriangles, preview ? 1.5 : 1, options.onTuftPass), s, maxTriangles), s, maxTriangles);
 
     // A text goes where it was put, and so does an image once: what stays smooth for a pattern all over (bottom, top, a
     // wall, the height band, sharp edges) does not hold it back - masks do.

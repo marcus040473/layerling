@@ -67,7 +67,9 @@ import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
 import { automaticJigsawCounts, JIGSAW_DEFAULTS, jigsawLayoutMessage, jigsawOpensGroup, normalizeJigsawOptions, previewJigsaw, validateJigsawMcpParams, type JigsawOptions, type JigsawOutline } from "@/lib/jigsawPuzzle";
 import { automaticAnyJoints, automaticFlexiJoints, automaticFoldJoints, buildFlexiPreview, DEFAULT_FLEXI_ANY_SWING, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, flexiAnySizeRange, flexiDragJointPosition, flexiFitCustomPositions, flexiSpreadPositions, normalizeFlexiOptions, type FlexiExtent, type FlexiOptions } from "@/lib/flexiJoints";
-import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, hollowBoxHasFollowingParts, leaveBody, partsLaidOver, partsOverlayKeepingBody, partsRemadeNote, rebuildResizedBox, resizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, workerStopped, type DrawerRebuildEditor } from "@/lib/drawerRebuild";
+import { dragFlexiLineHinge, evaluateFlexiLines, MAX_FLEXI_LINES, moveFlexiLineEndpoint, snapFlexiLineAngle15, type FlexiLineDraft, type FlexiOutline, type FlexiPoint2, type ResolvedFlexiLine } from "@/lib/flexiLines";
+import type { FlexiLinesOverlayData } from "@/components/workplane/FlexiLinesOverlay";
+import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, hollowBoxHasFollowingParts, leaveBody, partsLaidOver, partsOverlayKeepingBody, partsRemadeNote, rebuildResizedBox, resizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, workerStopped, type DrawerRebuildEditor, texturedResizePlan, type TexturedResizePlan } from "@/lib/drawerRebuild";
 import { drawerLidFacts, isLidBox, lidBodyUp, lidChangePlan, lidClosedOnBox, lidGroupBoxChanged, lidGroupColours, lidGroupFlattened, lidGroupForHollow, lidGroupOwnParts, lidGroupWithBoxMetadata, lidLatchOnBox, lidOnOtherEndOnly, lidOnTop, lidOwner, lidPartsOnBox, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetOnBox, lidSetToPlateMiddle, lidsAllOnTop, lidsOf, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid, shellInsertRule } from "@/lib/shellInsertShapes";
 import { SHELL_INSERT_FRONT_KINDS, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_LID_ROOM, SHELL_INSERT_ROOF_ROOM } from "@/lib/shellInsert";
@@ -92,6 +94,7 @@ import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
 import { STAMP_LAYOUT_GAP, cookieCutterFillets, cookieCutterProfiles, cookieCutterStampPlan, normalizeCookieCutterOptions, outlineFromCurves, outlineFromLoops, sampledCurveLoop, stampFlatTransform, stampHandleNotes, stampHandleProfiles, stampRowOffsets, unitedFootprint, type CookieCutterOptions, type CurveLoop } from "@/lib/cookieCutter";
 import type { GridfinityLabelTextControls, IconLayerPatch, IconTagControls, ReferenceImageControls, TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, newImageSides, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
+import { edgeHistoryLabel } from "@/lib/edgeHistoryLabel";
 import { alignCoordinate, alignReferenceBounds, alignedShapesForSelection, middleOnSideAlignmentState } from "@/lib/alignMiddleOnSide";
 import { effectiveMirrorAnchorId, mirroredShapesForSelection } from "@/lib/mirrorPivot";
 import { LIGHT_LETTERS_DEFAULTS, lightHeightInForm, lightOutlineHeight, lightOutlineMeasure, mcpLightLettersSettings, type LightLetterForm, type LightLettersSettings, type LightOutline } from "@/lib/lightLetters";
@@ -347,6 +350,21 @@ import { composedShapeRotation, geometryRotationDegreesForShortcut, geometryRota
 import { carryShapePivot, heightPatchKeepingBase, pivotAfterJoin, shapeIsTurned, shapePivotFromWorld, shapePivotWorld, type PivotPoint } from "@/lib/rotationPivot";
 import { createLocalId } from "@/lib/localIds";
 import { canEditGroupAtLevel, mcpOpenGroupSummary, openGroupLevelsStillOpen, openGroupPartOrder, shapesAfterOpenGroupReturn, trackOpenGroupLevels, type OpenGroupLevel } from "@/lib/openGroupParts";
+import {
+  closeOpenGroupsAsync,
+  closeOpenGroupsSync,
+  closeOpenGroupsWithFallbackSync,
+  closedSelectionIds,
+  closedShapeCount,
+  finalizeRebuiltGroup,
+  historyForClosedOpenGroups,
+  openGroupPartsTriangleCount,
+  openGroupWorkKey,
+  shapeTriangleCount,
+  withGroupLinksOnPart,
+  type ClosedOpenGroupOutcome,
+  type ClosedOpenGroupScene,
+} from "@/lib/openGroupSave";
 import type { TapeMeasurementsAnswer, TapeMeasurementsRequest } from "@/lib/tapeLengthEdit";
 import { distinctServerPlateBaseName, exportNameAsksForNewFile, exportNameWithAddition, exportNameWithoutEnding, plateExportName, plateNameEndings, projectExportFileName, projectNameWithSuffix, shortenPickerFileName, sliceStartSafe } from "@/lib/exportNames";
 import { useEditorNotice } from "@/components/workplane/useEditorNotice";
@@ -437,7 +455,7 @@ import {
   tubePipeOuterDiameter,
   validateBellEndMcpParams,
 } from "@/lib/tubeBell";
-import { assertMcpChannelBranchResult, assertMcpChannelDovetailResult, channelBranchPlan, channelDovetailPlan, validateChannelBranchMcpParams, validateChannelDovetailMcpParams, type ChannelBranchEnd } from "@/lib/uChannelDovetail";
+import { assertMcpChannelBranchResult, assertMcpChannelDovetailResult, CHANNEL_BRANCH_FIELDS, channelBranchFields, channelBranchHasSocket, channelBranchPlan, channelBranchSocket, channelDovetailPlan, normalizeChannelBranch, validateChannelBranchMcpParams, validateChannelDovetailMcpParams } from "@/lib/uChannelDovetail";
 import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpGemstonePatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpLatchSizePatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisCupRowSize, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, notesWithTyped, referencePoints } from "@/lib/workplaneNotes";
@@ -582,12 +600,12 @@ import { HOLLOW_GRID_PLAIN_ONLY, HollowGridRefusal, notOnGrid } from "@/lib/holl
 import { calledOffRefusalLasts, exactBehindMesh, hollowAskOf, hollowedAsMesh, KernelRefusals, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
 import { raisedTriangleLimit, withLooseHoleHint } from "@/lib/triangleLimitNotice";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
-import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, buildLoosePieceHoleShapesOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, punchPlanWithFilledLooseOffThread, sectionMeshesOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, flexiBodyBoundsOffThread, jigsawOutlineOffThread, jigsawShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, fitPieceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, verifyCutLooseCandidateOffThread, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
+import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, buildLoosePieceHoleShapesOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, punchPlanWithFilledLooseOffThread, sectionMeshesOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, flexiBodyBoundsOffThread, flexiBodyOutlineOffThread, jigsawOutlineOffThread, jigsawShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, fitPieceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, verifyCutLooseCandidateOffThread, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
 import { buildSketchLoftFromSelection, rebuildSketchLoft, canSketchLoft, MAX_LOFT_SKETCHES, offersSmoothLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { BLEND_DETAILS, BLEND_RADIUS, blendStretch, drawnBlendRadius } from "@/lib/blendLimits";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
-import { type EdgeToolPart, clearMergedPlainGroupContentCache, cutterReachesBody, expandBundles, cloneAsGroupChild, closedMeshSolid, shapeToManifoldSolid, targetsHaveCutters, splitShapesIntoPieces, splitShapesIntoGrid, withLooseDowelsClear, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canBlendShapes, type BlendBuildOptions, canHullShapes, buildHullShapeFromSelection, groupedShape, rebuiltGroupFinish, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, separateBundleParts, groupOpensAsDrawn, openEdgesAddedByEdgeTreatment, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
+import { type EdgeToolPart, clearMergedPlainGroupContentCache, cutterReachesBody, expandBundles, cloneAsGroupChild, closedMeshSolid, shapeToManifoldSolid, targetsHaveCutters, splitShapesIntoPieces, splitShapesIntoGrid, withLooseDowelsClear, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canBlendShapes, type BlendBuildOptions, canHullShapes, buildHullShapeFromSelection, groupedShape, rebuiltGroupFinish, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, separateBundleParts, groupOpensAsDrawn, openEdgesAddedByEdgeTreatment, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
 import { handleViewArrowKey } from "@/lib/viewArrowKeys";
 import { useViewBars } from "@/lib/viewBars";
 import { stepAxisVector, type SelectionStep, type StepAxis } from "@/lib/stepCommands";
@@ -2197,20 +2215,6 @@ async function topViewLoops(shapes: readonly WorkplaneShape[]) {
  * When all selected solids stand on one build plate past the first, the lot moves onto the first plate's spot, as
  * the export of a whole plate does, so the slicer finds the parts on its bed instead of hundreds of mm beside it.
  */
-/**
- * The one part a group or bundle comes down to takes over the group's links to another body (a bin's swap label, key or
- * clip, a vase part, a texture fill, a support rib), where it has none of its own: otherwise "Add labels" no longer
- * finds the blank label left after its text was deleted and lays a second one on it (Antigravity round 32).
- */
-const SINGLE_PART_LINK_KEYS = ["gridfinityLabelOf", "gridfinityLabelShelf", "gridfinityLabelOwnText", "gridfinityKeyOf", "gridfinityClipOf", "vasePartOf", "surfaceFillOf", "supportRibFor"] as const;
-function withGroupLinksOnPart(part: WorkplaneShape, group: WorkplaneShape): WorkplaneShape {
-  const carried: Partial<Pick<WorkplaneShape, (typeof SINGLE_PART_LINK_KEYS)[number]>> = {};
-  for (const key of SINGLE_PART_LINK_KEYS) {
-    if (group[key] && !part[key]) carried[key] = group[key];
-  }
-  return Object.keys(carried).length ? { ...part, ...carried } : part;
-}
-
 /** One plate of "One file per plate" (#456), or the plate bar's one click: its bodies, where the file goes, and whether it failed or warned. */
 type PlateExportRun = {
   shapes: WorkplaneShape[];
@@ -3453,9 +3457,9 @@ function mcpLoftChange(params: Record<string, unknown>): Partial<LoftMeasures> {
 const MCP_GRIDFINITY_KEYS_NEEDS = "gridfinityKeys needs a Gridfinity baseplate with gridfinitySwallowtail and pockets at its back or right, sides without padding or with exactly 21 mm of padding and gridfinityHalfCells";
 const MCP_GRIDFINITY_CLIPS_NEEDS = "gridfinityClips needs a Gridfinity baseplate with gridfinityClipNotches, not fitted to an outline";
 const MCP_GRIDFINITY_LABELS_NEEDS = "gridfinityLabels needs a Gridfinity bin or tray with gridfinityLabelSwap and a label shelf or compartment label with a slot, or a bin or tray with a wall label whose pocket or wedge is built (gridfinityLabelOutsideBack, gridfinityLabelOutsideFront, gridfinityLabelOutsideLeft or gridfinityLabelOutsideRight)";
-const MCP_BENT_TUBE_KEYS = ["bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeProfileWidth", "bentTubeWall", "bentTubeQuality", "bentTubeSegments", "bellEnd", "bellDepth", "bellClearance", "channelDovetail", "channelDovetailGap", "channelBranch", "channelBranchLength"] as const;
+const MCP_BENT_TUBE_KEYS = ["bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeProfileWidth", "bentTubeWall", "bentTubeQuality", "bentTubeSegments", "bellEnd", "bellDepth", "bellClearance", "channelDovetail", "channelDovetailGap", ...CHANNEL_BRANCH_FIELDS] as const;
 /** The settings of the U channel's ends and branch: they leave the rest of the tube as it is. */
-const MCP_CHANNEL_JOINT_KEYS: readonly string[] = ["channelDovetail", "channelDovetailGap", "channelBranch", "channelBranchLength"];
+const MCP_CHANNEL_JOINT_KEYS: readonly string[] = ["channelDovetail", "channelDovetailGap", ...CHANNEL_BRANCH_FIELDS];
 
 /**
  * Ein gebogenes Rohr bekommt seinen Rahmen aus Profil und Segmenten. Nur wer
@@ -4391,8 +4395,20 @@ export function LayerlingEditor({
     (index: number) => describeHistoryStep(history[index - 1], history[index], openGroupCount),
     [history, openGroupCount],
   );
+  /** Last successfully closed version of each currently open group (by `original.id`), for fallback saves when a level is invalid or rebuilding. */
+  const lastValidOpenGroupRef = useRef(new Map<string, WorkplaneShape>());
   const setOpenGroupLevels = useCallback((levels: OpenGroupLevel[]) => {
     openGroupsRef.current = levels;
+    if (lastValidOpenGroupRef.current.size > 0) {
+      if (levels.length === 0) {
+        lastValidOpenGroupRef.current.clear();
+      } else {
+        const activeIds = new Set(levels.map((level) => level.original.id));
+        lastValidOpenGroupRef.current.forEach((_group, id) => {
+          if (!activeIds.has(id)) lastValidOpenGroupRef.current.delete(id);
+        });
+      }
+    }
     setOpenGroups(levels);
   }, []);
   const [stepExporting, setStepExporting] = useState(false);
@@ -4507,6 +4523,7 @@ export function LayerlingEditor({
   const lidApplyRunRef = useRef(0);
   // Stops what the tool window at work has in the workers when it is told to cancel (callOffToolWork).
   const toolWorkAbortRef = useRef<AbortController | null>(null);
+  const callOffToolWorkForHistoryRef = useRef<(() => boolean) | null>(null);
   const flexiApplyRunRef = useRef(0);
   const jigsawApplyRunRef = useRef(0);
   const faceToolApplyRunRef = useRef(0);
@@ -4805,6 +4822,25 @@ export function LayerlingEditor({
   const lastProjectShapesSyncRef = useRef("");
   const lastProjectShapesEchoRef = useRef<string | null>(null);
   const lastProjectMetaEchoRef = useRef<string | null>(null);
+  const lastProjectMetaSyncRef = useRef<string | null>(null);
+  /** Per-level rebuilt closed groups cached for save-while-open (bounded by both entry count and triangle budget). */
+  const rebuiltOpenGroupCacheRef = useRef(new Map<string, { group: WorkplaneShape; triangles: number }>());
+  const rebuiltOpenGroupTrianglesRef = useRef(0);
+  /** Open-group work keys whose async kernel rebuild failed (e.g. hole consumes solid), avoiding repeated rebuilds on outside edits. */
+  const failedOpenGroupKeysRef = useRef(new Set<string>());
+  const openGroupSaveAbortRef = useRef<AbortController | null>(null);
+  const openGroupSavePendingRef = useRef(false);
+  const openGroupSaveDirtyRef = useRef(false);
+  const openGroupHeavyTimerRef = useRef<number | null>(null);
+  const openGroupSaveInFlightRef = useRef<{ key: string; promise: Promise<ClosedOpenGroupOutcome> } | null>(null);
+  const pagehideProjectSaveRef = useRef(false);
+  const [openGroupSaveRound, setOpenGroupSaveRound] = useState(0);
+  const rebuildGroupForSaveRef = useRef<((
+    original: WorkplaneShape,
+    parts: WorkplaneShape[],
+    paintedInside?: readonly NewPartPaint[],
+    options?: { quiet?: boolean; signal?: AbortSignal },
+  ) => Promise<{ group: WorkplaneShape; mergeWarning: string } | { group: null; failure: string }>) | null>(null);
   /** The states handed to the page, oldest first, from the last one that came back from it on. */
   const sentToPageRef = useRef<{ shapes: string; meta: string }[]>([]);
   /** The newest revision the page assigned to a save from this editor, until that revision (or a newer one) comes back. */
@@ -6840,7 +6876,7 @@ export function LayerlingEditor({
         const controller = new AbortController();
         uploadController = controller;
         try {
-          await onProjectSnapshot({ image, projectId, shapes: shapes.length }, controller.signal);
+          await onProjectSnapshot({ image, projectId, shapes: closedShapeCount(shapesRef.current, openGroupsRef.current) }, controller.signal);
           if (!stopped && projectSnapshotRunRef.current === runId && !controller.signal.aborted) {
             lastProjectSnapshotRef.current = sceneKey;
           }
@@ -7104,33 +7140,428 @@ export function LayerlingEditor({
     setNotice(t("status.pivotSet"));
   }, [ownPivotShape, selectionKey]);
 
+  const OPEN_GROUP_CACHE_MAX_ENTRIES = 32;
+  const OPEN_GROUP_CACHE_MAX_TRIANGLES = 200_000;
+  const HEAVY_OPEN_GROUP_TRIANGLES = 50_000;
+  const HEAVY_OPEN_GROUP_REBUILD_IDLE_MS = 2_500;
+
+  const lookupRebuiltOpenGroup = useCallback((key: string) => rebuiltOpenGroupCacheRef.current.get(key)?.group, []);
+  const storeRebuiltOpenGroup = useCallback((key: string, group: WorkplaneShape) => {
+    const cache = rebuiltOpenGroupCacheRef.current;
+    const prev = cache.get(key);
+    if (prev) {
+      rebuiltOpenGroupTrianglesRef.current = Math.max(0, rebuiltOpenGroupTrianglesRef.current - prev.triangles);
+      cache.delete(key);
+    }
+    const triangles = shapeTriangleCount(group);
+    cache.set(key, { group, triangles });
+    rebuiltOpenGroupTrianglesRef.current += triangles;
+    while (
+      cache.size > OPEN_GROUP_CACHE_MAX_ENTRIES
+      || (cache.size > 1 && rebuiltOpenGroupTrianglesRef.current > OPEN_GROUP_CACHE_MAX_TRIANGLES)
+    ) {
+      const oldest = cache.keys().next().value;
+      if (oldest === undefined) break;
+      const dropped = cache.get(oldest);
+      if (dropped) rebuiltOpenGroupTrianglesRef.current = Math.max(0, rebuiltOpenGroupTrianglesRef.current - dropped.triangles);
+      cache.delete(oldest);
+    }
+  }, []);
+  const lookupValidOpenGroup = useCallback((groupId: string) => lastValidOpenGroupRef.current.get(groupId), []);
+  const recordValidOpenGroup = useCallback((groupId: string, group: WorkplaneShape) => {
+    lastValidOpenGroupRef.current.set(groupId, group);
+  }, []);
+  const markFailedOpenGroupKey = useCallback((workKey: string) => {
+    const failed = failedOpenGroupKeysRef.current;
+    failed.delete(workKey);
+    failed.add(workKey);
+    while (failed.size > 64) {
+      const oldest = failed.values().next().value;
+      if (oldest === undefined) break;
+      failed.delete(oldest);
+    }
+  }, []);
+  const clearHeavyOpenGroupTimer = useCallback(() => {
+    if (openGroupHeavyTimerRef.current !== null) {
+      window.clearTimeout(openGroupHeavyTimerRef.current);
+      openGroupHeavyTimerRef.current = null;
+    }
+  }, []);
+  const cancelBackgroundOpenGroupSave = useCallback(() => {
+    clearHeavyOpenGroupTimer();
+    openGroupSaveAbortRef.current?.abort();
+    openGroupSaveAbortRef.current = null;
+    openGroupSaveInFlightRef.current = null;
+    openGroupSaveDirtyRef.current = false;
+    openGroupSavePendingRef.current = false;
+  }, [clearHeavyOpenGroupTimer]);
+  useEffect(() => {
+    rebuiltOpenGroupCacheRef.current.clear();
+    rebuiltOpenGroupTrianglesRef.current = 0;
+    lastValidOpenGroupRef.current.clear();
+    failedOpenGroupKeysRef.current.clear();
+    cancelBackgroundOpenGroupSave();
+    return () => {
+      cancelBackgroundOpenGroupSave();
+    };
+  }, [cancelBackgroundOpenGroupSave, projectId]);
+
   /**
-   * The history as it goes into a stored design: while a value set in a focused field or a drag has not left its step
-   * yet, with the state it has reached as the newest step, or the design would be stored without any history
-   * (Discussion #1909, historyWithUnfinishedState). The editor's own history stays as it is.
+   * Folds open group levels into closed groups for saving, reusing sync fast-paths and cached async rebuilds without
+   * mutating or closing the live open-group session on screen.
    */
-  const historyToStore = useCallback(
-    (storedShapes: WorkplaneShape[] = shapesRef.current, shapesFingerprint = projectShapesFingerprint(storedShapes)): EditorHistoryState =>
-      historyWithUnfinishedState(
-        historyRef.current,
-        historyIndexRef.current,
-        shapesFingerprint,
-        () => editorHistoryEntry(storedShapes, selectedIdsRef.current, notesRef.current, placementWorkplaneRef.current),
-        workspaceSettingsRef.current.historyLimit,
-        Date.now(),
-        projectSceneFingerprint(storedShapes, notesRef.current, placementWorkplaneRef.current),
-      ),
+  const resolveOpenGroupsForSave = useCallback(async (
+    rawShapes: readonly WorkplaneShape[],
+    rawNotes: WorkplaneNote[],
+    levels: readonly OpenGroupLevel[],
+    options?: { quiet?: boolean; signal?: AbortSignal },
+  ): Promise<ClosedOpenGroupOutcome> => {
+    if (levels.length === 0) {
+      return { ok: true, shapes: canonicalShapeList(rawShapes.slice()), notes: rawNotes };
+    }
+    const syncClosed = closeOpenGroupsSync(rawShapes, rawNotes, levels, lookupRebuiltOpenGroup, storeRebuiltOpenGroup, recordValidOpenGroup);
+    if (syncClosed) {
+      return { ok: true, ...syncClosed };
+    }
+    const workKey = openGroupWorkKey(levels, rawShapes);
+    if (!options?.signal && openGroupSaveInFlightRef.current?.key === workKey) {
+      const settled = await openGroupSaveInFlightRef.current.promise;
+      if (settled.ok) {
+        const fromCache = closeOpenGroupsSync(rawShapes, rawNotes, levels, lookupRebuiltOpenGroup, storeRebuiltOpenGroup, recordValidOpenGroup);
+        return fromCache ? { ok: true, ...fromCache } : settled;
+      }
+      if (settled.failure) return settled;
+    }
+    const rebuild = rebuildGroupForSaveRef.current;
+    if (!rebuild) {
+      return { ok: false, failure: t("status.groupChanged") };
+    }
+    const outcome = await closeOpenGroupsAsync(
+      rawShapes,
+      rawNotes,
+      levels,
+      (original, parts, painted) => rebuild(original, parts, painted, { quiet: options?.quiet ?? true, signal: options?.signal }),
+      lookupRebuiltOpenGroup,
+      storeRebuiltOpenGroup,
+      recordValidOpenGroup,
+    );
+    if (outcome.ok) failedOpenGroupKeysRef.current.delete(workKey);
+    else if (outcome.failure && !options?.signal?.aborted) markFailedOpenGroupKey(workKey);
+    return outcome;
+  }, [lookupRebuiltOpenGroup, markFailedOpenGroupKey, recordValidOpenGroup, storeRebuiltOpenGroup]);
+
+  const openGroupLevelsForView = useCallback(
+    (activeView: { entry?: EditorHistoryEntry } | null): readonly OpenGroupLevel[] =>
+      activeView ? ((activeView.entry ? openGroupHistoryRef.current.get(activeView.entry.fingerprint) : undefined) ?? []) : openGroupsRef.current,
     [],
   );
 
+  /**
+   * Resolves any uncached async open-group levels BEFORE taking an atomic save snapshot (`shapesNow` .. `packing`),
+   * retrying once if the live scene changed while the async rebuild ran.
+   */
+  const warmOpenGroupsForSave = useCallback(async (
+    sourceProjectId: string | null,
+    getTarget: () => { shapes: readonly WorkplaneShape[]; notes: WorkplaneNote[]; levels: readonly OpenGroupLevel[] },
+  ): Promise<{ ok: true } | { ok: false; changed?: boolean; failure: string }> => {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const { shapes: rawShapes, notes: rawNotes, levels } = getTarget();
+      if (levels.length === 0) return { ok: true };
+      const outcome = await resolveOpenGroupsForSave(rawShapes, rawNotes, levels, { quiet: true });
+      if (projectInfoRef.current.projectId !== sourceProjectId) return { ok: false, changed: true, failure: "" };
+      if (!outcome.ok) return { ok: false, failure: outcome.failure };
+      const after = getTarget();
+      if (after.levels.length === 0 || closeOpenGroupsSync(after.shapes, after.notes, after.levels, lookupRebuiltOpenGroup, storeRebuiltOpenGroup, recordValidOpenGroup)) {
+        return { ok: true };
+      }
+    }
+    return { ok: false, failure: t("status.groupChanged") };
+  }, [lookupRebuiltOpenGroup, recordValidOpenGroup, resolveOpenGroupsForSave, storeRebuiltOpenGroup]);
+
+  /**
+   * Synchronously reads the closed-group shapes/notes matching an atomic snapshot after `warmOpenGroupsForSave`.
+   * With `allowFallback`, substitutes the last valid closed group for any invalid/uncached level so outside edits
+   * are still preserved across automatic backups and server saves.
+   */
+  const readClosedSaveSnapshot = useCallback((
+    shapesNow: WorkplaneShape[],
+    notesNow: WorkplaneNote[],
+    activeView: { shapes: WorkplaneShape[]; notes: WorkplaneNote[]; entry?: EditorHistoryEntry } | null,
+    skipOpenGroupClose = false,
+    allowFallback = false,
+  ): { shapes: WorkplaneShape[]; notes: WorkplaneNote[]; levels: readonly OpenGroupLevel[] } | null => {
+    const rawShapes = activeView ? activeView.shapes : shapesNow;
+    const rawNotes = activeView ? activeView.notes : notesNow;
+    const levels = skipOpenGroupClose ? [] : openGroupLevelsForView(activeView);
+    if (levels.length === 0) return { shapes: rawShapes, notes: rawNotes, levels };
+    const closed = closeOpenGroupsSync(rawShapes, rawNotes, levels, lookupRebuiltOpenGroup, storeRebuiltOpenGroup, recordValidOpenGroup);
+    if (closed) return { shapes: closed.shapes, notes: closed.notes, levels };
+    if (!allowFallback) return null;
+    const fallback = closeOpenGroupsWithFallbackSync(
+      rawShapes,
+      rawNotes,
+      levels,
+      lookupRebuiltOpenGroup,
+      lookupValidOpenGroup,
+      storeRebuiltOpenGroup,
+      recordValidOpenGroup,
+    );
+    return { shapes: fallback.shapes, notes: fallback.notes, levels };
+  }, [lookupRebuiltOpenGroup, lookupValidOpenGroup, openGroupLevelsForView, recordValidOpenGroup, storeRebuiltOpenGroup]);
+
+  /**
+   * The history as it goes into a stored design: while a value set in a focused field or a drag has not left its step
+   * yet, with the state it has reached as the newest step, or the design would be stored without any history
+   * (Discussion #1909, historyWithUnfinishedState). When groups are open for editing, trailing in-group steps are
+   * folded into the closed-group snapshot while keeping the editor's live history untouched.
+   */
+  const historyToStore = useCallback(
+    (
+      storedShapes: WorkplaneShape[] = shapesRef.current,
+      shapesFingerprint = projectShapesFingerprint(storedShapes),
+      storedNotes: WorkplaneNote[] = notesRef.current,
+      openLevels: readonly OpenGroupLevel[] = [],
+      storedWorkplane: PlacementWorkplane = placementWorkplaneRef.current,
+      baseEntries: EditorHistoryEntry[] = historyRef.current,
+      baseIndex: number = historyIndexRef.current,
+      limit: LylHistoryLimit = workspaceSettingsRef.current.historyLimit,
+    ): EditorHistoryState => {
+      if (openLevels.length > 0) {
+        return historyForClosedOpenGroups(
+          baseEntries,
+          baseIndex,
+          openGroupCount,
+          storedShapes,
+          storedNotes,
+          closedSelectionIds(selectedIdsRef.current, storedShapes, openLevels),
+          storedWorkplane,
+          limit,
+          Date.now(),
+        );
+      }
+      return historyWithUnfinishedState(
+        baseEntries,
+        baseIndex,
+        shapesFingerprint,
+        () => editorHistoryEntry(storedShapes, selectedIdsRef.current, storedNotes, storedWorkplane),
+        limit,
+        Date.now(),
+        projectSceneFingerprint(storedShapes, storedNotes, storedWorkplane),
+      );
+    },
+    [openGroupCount],
+  );
+
   /** The design as the page above keeps it: the bodies with their history, sources and files. */
-  const stateToHandOn = (canonicalNext: WorkplaneShape[], serialized: string) => {
-    const stored = historyToStore(canonicalNext, serialized);
-    return { shapes: canonicalNext, history: stored.entries, historyIndex: stored.index, assets: projectAssetsRef.current, attachments: projectAttachmentsRef.current };
+  const stateToHandOn = (canonicalNext: WorkplaneShape[], serialized: string, closedScene?: ClosedOpenGroupScene | null) => {
+    const levels = openGroupsRef.current;
+    const closed = closedScene !== undefined
+      ? closedScene
+      : levels.length > 0
+        ? closeOpenGroupsWithFallbackSync(
+          canonicalNext,
+          notesRef.current,
+          levels,
+          lookupRebuiltOpenGroup,
+          lookupValidOpenGroup,
+          storeRebuiltOpenGroup,
+          recordValidOpenGroup,
+        )
+        : null;
+    const savedShapes = closed ? closed.shapes : canonicalNext;
+    const savedNotes = closed ? closed.notes : notesRef.current;
+    const savedSerialized = closed ? projectShapesFingerprint(savedShapes) : serialized;
+    const stored = historyToStore(savedShapes, savedSerialized, savedNotes, closed ? levels : []);
+    return { shapes: savedShapes, history: stored.entries, historyIndex: stored.index, assets: projectAssetsRef.current, attachments: projectAttachmentsRef.current };
   };
 
   /** Set while `saveProjectShapesNow` flushes on exit/hide so the page writes right away without waiting for an input pause. */
   const immediateProjectSaveRef = useRef(false);
+  const emitProjectShapesRef = useRef<(canonicalNext: WorkplaneShape[], serialized: string) => void>(() => undefined);
+
+  const emitClosedOrFallbackSnapshot = useCallback((
+    canonicalNext: WorkplaneShape[],
+    serialized: string,
+    closed: ClosedOpenGroupScene | null,
+    isFallback: boolean,
+    isEmergencyLoosePagehide = false,
+  ) => {
+    if (!projectId || !onProjectShapesChange) return;
+    const emittedShapes = closed ? closed.shapes : canonicalNext;
+    const emittedSerialized = closed ? projectShapesFingerprint(emittedShapes) : serialized;
+    const emittedNotes = closed ? closed.notes : notesRef.current;
+    const emittedMeta = projectMetaFingerprint(emittedNotes, projectAttachmentsRef.current);
+    const liveMeta = projectMetaFingerprint(notesRef.current, projectAttachmentsRef.current);
+    // Avoid spamming duplicate fallback writes when neither the fallback closed group nor outside bodies/notes changed.
+    if (
+      isFallback
+      && emittedSerialized === lastProjectShapesEchoRef.current
+      && emittedMeta === lastProjectMetaEchoRef.current
+      && !immediateProjectSaveRef.current
+    ) {
+      return;
+    }
+    if (!isFallback && !isEmergencyLoosePagehide) {
+      lastProjectShapesSyncRef.current = serialized;
+      lastProjectMetaSyncRef.current = liveMeta;
+      owedToPageRef.current = false;
+    } else {
+      // Keep owedToPageRef armed so once the open-group rebuild completes or becomes valid, the true closed group writes.
+      owedToPageRef.current = true;
+    }
+    lastProjectShapesEchoRef.current = emittedSerialized;
+    lastProjectMetaEchoRef.current = emittedMeta;
+    sentToPageRef.current = [...sentToPageRef.current.slice(-255), { shapes: emittedSerialized, meta: emittedMeta }];
+    // A file no body and no history step names any more leaves memory too; a save has left it out all along.
+    // An opened group's original (Cancel puts it back, also from an undone step) and what Ctrl+X took count too (Antigravity round 29).
+    const openOriginals = [openGroupsRef.current, ...openGroupHistoryRef.current.values()].map((entryLevels) => entryLevels.map((level) => level.original));
+    const neededAssets = keepReferencedProjectAssets(projectAssetsRef.current, [canonicalNext, emittedShapes, ...historyRef.current.map((entry) => entry.shapes), ...openOriginals, clipboardRef.current], namedProjectAssetsRef.current);
+    if (neededAssets !== projectAssetsRef.current) {
+      projectAssetsRef.current = neededAssets;
+      setProjectAssets(neededAssets);
+    }
+    const clearSketchDraftUpTo = !isFallback && !isEmergencyLoosePagehide ? pendingSketchDraftClearRef.current : null;
+    if (clearSketchDraftUpTo !== null) pendingSketchDraftClearRef.current = null;
+    const sentRevision = onProjectShapesChange({
+      projectId,
+      ...stateToHandOn(canonicalNext, serialized, isEmergencyLoosePagehide ? null : closed),
+      projectName: projectInfoRef.current.projectName,
+      projectCreatedAt: projectInfoRef.current.projectCreatedAt,
+      workspace: workspaceSettingsRef.current,
+      snapGrid: snapGridRef.current,
+      placementElevation: placementElevationRef.current,
+      placementWorkplane: placementWorkplaneRef.current,
+      sketchPlacementWorkplane: placementWorkplaneRef.current,
+      ...(immediateProjectSaveRef.current ? { immediate: true } : {}),
+      ...(clearSketchDraftUpTo !== null ? { clearSketchDraftUpTo } : {}),
+    });
+    if (typeof sentRevision === "number" && sentRevision > 0) {
+      lastSentRevisionRef.current = Math.max(lastSentRevisionRef.current, sentRevision);
+    }
+    notifyUnsavedSyncReadyRef.current();
+  }, [historyToStore, onProjectShapesChange, projectId]);
+
+  const startBackgroundOpenGroupClose = useCallback((
+    canonicalNext: WorkplaneShape[],
+    levels: readonly OpenGroupLevel[],
+    urgent: boolean,
+  ) => {
+    const rebuild = rebuildGroupForSaveRef.current;
+    if (!rebuild || editorClosedRef.current || !projectId) return;
+    const workKey = openGroupWorkKey(levels, canonicalNext);
+    if (failedOpenGroupKeysRef.current.has(workKey)) return;
+    // Anti-starvation: never abort & respawn the worker when another background rebuild is already running.
+    // Let the in-flight pass complete and save its progress, then coalesce into one trailing pass for the latest state.
+    if (openGroupSaveInFlightRef.current) {
+      if (openGroupSaveInFlightRef.current.key !== workKey) {
+        openGroupSaveDirtyRef.current = true;
+      }
+      return;
+    }
+    clearHeavyOpenGroupTimer();
+    const controller = new AbortController();
+    openGroupSaveAbortRef.current = controller;
+    openGroupSavePendingRef.current = true;
+    openGroupSaveDirtyRef.current = false;
+    const sourceProjectId = projectId;
+    const promise: Promise<ClosedOpenGroupOutcome> = new Promise((resolve, reject) => {
+      const onAbort = () => resolve({ ok: false, failure: "" });
+      controller.signal.addEventListener("abort", onAbort, { once: true });
+      closeOpenGroupsAsync(
+        canonicalNext,
+        notesRef.current,
+        levels,
+        (original, parts, painted) => rebuild(original, parts, painted, { quiet: true, signal: controller.signal }),
+        lookupRebuiltOpenGroup,
+        storeRebuiltOpenGroup,
+        recordValidOpenGroup,
+      ).then(
+        (outcome) => {
+          controller.signal.removeEventListener("abort", onAbort);
+          resolve(outcome);
+        },
+        (error) => {
+          controller.signal.removeEventListener("abort", onAbort);
+          reject(error);
+        },
+      );
+    });
+    openGroupSaveInFlightRef.current = { key: workKey, promise };
+    void promise.then((outcome) => {
+      if (controller.signal.aborted || editorClosedRef.current || projectInfoRef.current.projectId !== sourceProjectId) return;
+      if (openGroupSaveAbortRef.current === controller) {
+        openGroupSaveAbortRef.current = null;
+      }
+      if (openGroupSaveInFlightRef.current?.promise === promise) {
+        openGroupSaveInFlightRef.current = null;
+      }
+      const wasDirty = openGroupSaveDirtyRef.current;
+      openGroupSaveDirtyRef.current = false;
+      openGroupSavePendingRef.current = false;
+      if (!outcome.ok) {
+        if (outcome.failure) markFailedOpenGroupKey(workKey);
+        owedToPageRef.current = true;
+        setOpenGroupSaveRound((round) => round + 1);
+        const currentLevels = openGroupsRef.current;
+        if (currentLevels.length > 0) {
+          const nowCanonical = canonicalShapeList(shapesRef.current);
+          const nowSerialized = projectShapesFingerprint(nowCanonical);
+          // Persist the last valid closed group + all current outside bodies/notes so nothing outside is ever lost.
+          emitProjectShapesRef.current(nowCanonical, nowSerialized);
+        }
+        notifyUnsavedSyncReadyRef.current();
+        return;
+      }
+      failedOpenGroupKeysRef.current.delete(workKey);
+      setOpenGroupSaveRound((round) => round + 1);
+      const currentLevels = openGroupsRef.current;
+      if (currentLevels.length > 0) {
+        const nowCanonical = canonicalShapeList(shapesRef.current);
+        const nowSerialized = projectShapesFingerprint(nowCanonical);
+        const prevImmediate = immediateProjectSaveRef.current;
+        const shouldFlush = urgent || (typeof document !== "undefined" && document.visibilityState === "hidden");
+        if (shouldFlush) {
+          immediateProjectSaveRef.current = true;
+        }
+        try {
+          if (closeOpenGroupsSync(nowCanonical, notesRef.current, currentLevels, lookupRebuiltOpenGroup, storeRebuiltOpenGroup, recordValidOpenGroup)) {
+            emitProjectShapesRef.current(nowCanonical, nowSerialized);
+          } else {
+            // Live parts changed while this pass ran: emit the newly-updated lastValid + outside state right away,
+            // and if dirty, coalesce into one trailing pass without starving.
+            const fallback = closeOpenGroupsWithFallbackSync(
+              nowCanonical,
+              notesRef.current,
+              currentLevels,
+              lookupRebuiltOpenGroup,
+              lookupValidOpenGroup,
+              storeRebuiltOpenGroup,
+              recordValidOpenGroup,
+            );
+            emitClosedOrFallbackSnapshot(nowCanonical, nowSerialized, fallback, true);
+            if (wasDirty && !projectInteractionActiveRef.current) {
+              emitProjectShapesRef.current(nowCanonical, nowSerialized);
+            }
+          }
+        } finally {
+          immediateProjectSaveRef.current = prevImmediate;
+        }
+        if (shouldFlush) {
+          flushServerSaveNowRef.current();
+        }
+      }
+      notifyUnsavedSyncReadyRef.current();
+    }).catch(() => {
+      if (openGroupSaveAbortRef.current === controller) {
+        openGroupSaveAbortRef.current = null;
+        openGroupSavePendingRef.current = false;
+      }
+      if (openGroupSaveInFlightRef.current?.promise === promise) {
+        openGroupSaveInFlightRef.current = null;
+      }
+      openGroupSaveDirtyRef.current = false;
+    });
+  }, [clearHeavyOpenGroupTimer, emitClosedOrFallbackSnapshot, lookupRebuiltOpenGroup, lookupValidOpenGroup, markFailedOpenGroupKey, projectId, recordValidOpenGroup, storeRebuiltOpenGroup]);
 
   /** Hands the shapes to the page above, which writes them to the browser's storage. */
   const emitProjectShapes = useCallback(
@@ -7138,41 +7569,81 @@ export function LayerlingEditor({
       if (!projectId || !onProjectShapesChange) {
         return;
       }
-      lastProjectShapesSyncRef.current = serialized;
-      lastProjectShapesEchoRef.current = serialized;
-      lastProjectMetaEchoRef.current = projectMetaFingerprint(notesRef.current, projectAttachmentsRef.current);
-      sentToPageRef.current = [...sentToPageRef.current.slice(-255), { shapes: serialized, meta: lastProjectMetaEchoRef.current }];
-      owedToPageRef.current = false;
-      // A file no body and no history step names any more leaves memory too; a save has left it out all along.
-      // An opened group's original (Cancel puts it back, also from an undone step) and what Ctrl+X took count too (Antigravity round 29).
-      const openOriginals = [openGroupsRef.current, ...openGroupHistoryRef.current.values()].map((levels) => levels.map((level) => level.original));
-      const neededAssets = keepReferencedProjectAssets(projectAssetsRef.current, [canonicalNext, ...historyRef.current.map((entry) => entry.shapes), ...openOriginals, clipboardRef.current], namedProjectAssetsRef.current);
-      if (neededAssets !== projectAssetsRef.current) {
-        projectAssetsRef.current = neededAssets;
-        setProjectAssets(neededAssets);
+      const levels = openGroupsRef.current;
+      if (levels.length === 0) {
+        cancelBackgroundOpenGroupSave();
+        emitClosedOrFallbackSnapshot(canonicalNext, serialized, null, false);
+        return;
       }
-      const clearSketchDraftUpTo = pendingSketchDraftClearRef.current;
-      pendingSketchDraftClearRef.current = null;
-      const sentRevision = onProjectShapesChange({
-        projectId,
-        ...stateToHandOn(canonicalNext, serialized),
-        projectName: projectInfoRef.current.projectName,
-        projectCreatedAt: projectInfoRef.current.projectCreatedAt,
-        workspace: workspaceSettingsRef.current,
-        snapGrid: snapGridRef.current,
-        placementElevation: placementElevationRef.current,
-        placementWorkplane: placementWorkplaneRef.current,
-        sketchPlacementWorkplane: placementWorkplaneRef.current,
-        ...(immediateProjectSaveRef.current ? { immediate: true } : {}),
-        ...(clearSketchDraftUpTo !== null ? { clearSketchDraftUpTo } : {}),
-      });
-      if (typeof sentRevision === "number" && sentRevision > 0) {
-        lastSentRevisionRef.current = Math.max(lastSentRevisionRef.current, sentRevision);
+      const closed = closeOpenGroupsSync(canonicalNext, notesRef.current, levels, lookupRebuiltOpenGroup, storeRebuiltOpenGroup, recordValidOpenGroup);
+      if (closed) {
+        cancelBackgroundOpenGroupSave();
+        emitClosedOrFallbackSnapshot(canonicalNext, serialized, closed, false);
+        return;
       }
-      notifyUnsavedSyncReadyRef.current();
+      const workKey = openGroupWorkKey(levels, canonicalNext);
+      const knownInvalid = failedOpenGroupKeysRef.current.has(workKey);
+      // On actual tab teardown (`pagehide`), async worker rebuilds will never finish: if a valid inside-group edit
+      // is unbuilt, synchronously flush the live shapes (as main did) so zero inside or outside work is ever lost.
+      if (pagehideProjectSaveRef.current && !knownInvalid) {
+        emitClosedOrFallbackSnapshot(canonicalNext, serialized, null, false, true);
+        return;
+      }
+      const isHeavyDeferred = !knownInvalid
+        && !immediateProjectSaveRef.current
+        && !projectInteractionActiveRef.current
+        && !openGroupSaveInFlightRef.current
+        && openGroupPartsTriangleCount(levels, canonicalNext) >= HEAVY_OPEN_GROUP_TRIANGLES;
+      // Emit the last valid closed group + all current outside bodies/notes/attachments immediately whenever
+      // the open group is invalid, deferred (heavy/mid-drag), already rebuilding in flight, or flushing urgently.
+      // For a fast small valid rebuild (< 50k triangles, idle autosave), skip the redundant pre-write so only the
+      // rebuilt closed group hits storage once it completes (or falls back immediately if it fails).
+      if (
+        knownInvalid
+        || immediateProjectSaveRef.current
+        || projectInteractionActiveRef.current
+        || openGroupSaveInFlightRef.current !== null
+        || isHeavyDeferred
+      ) {
+        const fallback = closeOpenGroupsWithFallbackSync(
+          canonicalNext,
+          notesRef.current,
+          levels,
+          lookupRebuiltOpenGroup,
+          lookupValidOpenGroup,
+          storeRebuiltOpenGroup,
+          recordValidOpenGroup,
+        );
+        emitClosedOrFallbackSnapshot(canonicalNext, serialized, fallback, true);
+      }
+      if (knownInvalid) {
+        clearHeavyOpenGroupTimer();
+        if (!openGroupSaveInFlightRef.current) openGroupSavePendingRef.current = false;
+        return;
+      }
+      // Never start heavy off-thread rebuilds mid-drag (2s held flush): wait until the drag ends.
+      if (projectInteractionActiveRef.current) {
+        openGroupSavePendingRef.current = true;
+        return;
+      }
+      // For very heavy open groups (>= 50k triangles), defer the async rebuild until editing pauses so repeated
+      // drags/nudges never stutter; immediate flushes (visibilitychange / save-now) start immediately.
+      if (isHeavyDeferred) {
+        clearHeavyOpenGroupTimer();
+        openGroupSavePendingRef.current = true;
+        openGroupHeavyTimerRef.current = window.setTimeout(() => {
+          openGroupHeavyTimerRef.current = null;
+          if (editorClosedRef.current || projectInteractionActiveRef.current || openGroupsRef.current.length === 0) return;
+          const latestCanonical = canonicalShapeList(shapesRef.current);
+          startBackgroundOpenGroupClose(latestCanonical, openGroupsRef.current, false);
+        }, HEAVY_OPEN_GROUP_REBUILD_IDLE_MS);
+        return;
+      }
+      startBackgroundOpenGroupClose(canonicalNext, levels, immediateProjectSaveRef.current);
     },
-    [historyToStore, onProjectShapesChange, projectId],
+    [cancelBackgroundOpenGroupSave, clearHeavyOpenGroupTimer, emitClosedOrFallbackSnapshot, lookupRebuiltOpenGroup, lookupValidOpenGroup, onProjectShapesChange, projectId, recordValidOpenGroup, startBackgroundOpenGroupClose, storeRebuiltOpenGroup],
   );
+  emitProjectShapesRef.current = emitProjectShapes;
 
   const scheduleHeldServerSaveRef = useRef<() => void>(() => undefined);
   const flushServerSaveNowRef = useRef<() => void>(() => undefined);
@@ -7327,12 +7798,21 @@ export function LayerlingEditor({
       saveProjectShapesNow();
       flushServerSaveNowRef.current();
     };
+    const saveOnPageHide = () => {
+      pagehideProjectSaveRef.current = true;
+      try {
+        saveProjectShapesNow();
+      } finally {
+        pagehideProjectSaveRef.current = false;
+      }
+      flushServerSaveNowRef.current();
+    };
     window.addEventListener("layerling:save-now", saveNow);
     document.addEventListener("visibilitychange", saveOnHidden);
-    window.addEventListener("pagehide", saveNow);
+    window.addEventListener("pagehide", saveOnPageHide);
     return () => {
       document.removeEventListener("visibilitychange", saveOnHidden);
-      window.removeEventListener("pagehide", saveNow);
+      window.removeEventListener("pagehide", saveOnPageHide);
       window.removeEventListener("layerling:save-now", saveNow);
     };
   }, [onProjectShapesChange, projectId, saveProjectShapesNow]);
@@ -7855,12 +8335,14 @@ export function LayerlingEditor({
    */
   // Undo and Redo that put other plates back: a plate the view looked at that went away takes the view along (#2849).
   const historyPlatesRef = useRef(false);
+  const plateChangeRef = useRef(false);
   const restoreHistoryPlates = useCallback((entries: readonly EditorHistoryEntry[], from: number, to: number) => {
     const across = workspaceAcrossHistoryFollow(entries, from, to, workspaceSettingsRef.current);
     if (!across) return;
     const restored = across.workspace;
     // Only when plates go away: then the plate count changes and the hook takes the flag back (Antigravity round 2).
     historyPlatesRef.current = across.viewFollows;
+    plateChangeRef.current = true;
     // The names, and how the plates lay (size, rows) where a step changed that: the bodies of that state already lie on
     // those plates, so they are not moved again (Antigravity round 37).
     updateProjectWorkspaceSettings(
@@ -7887,14 +8369,17 @@ export function LayerlingEditor({
   // Several build plates side by side (Discussion #456): the bar, the active plate and what its buttons do.
   const buildPlates = useBuildPlates({
     historyPlatesRef,
+    plateChangeRef,
     platesWrittenOutsideHistory,
     workspace: workspaceSettings,
     workspaceRef: workspaceSettingsRef,
     snapGridRef,
     shapes,
     shapesRef,
+    selectedIds,
     selectedIdsRef,
     selectedCount: selectedIds.length,
+    selectionFollowPaused: Boolean(historyViewState) || projectInteractionActive,
     overhangs,
     roundPlate: bedPrinter?.round === true,
     commitShapes: commitPlateShapes,
@@ -8175,7 +8660,7 @@ export function LayerlingEditor({
       };
       setEdgeEditRound((round) => round + 1);
     }
-    setNotice(t("status.removedFeature", { label: restored.label }));
+    setNotice(t("status.removedFeature", { label: edgeHistoryLabel(option, workspaceSettingsRef.current) }));
   }, [commitShapes, invalidateCadModifierSession, selectedEdgeFeatureCount, selectedEdgeHistoryOptions, selectedShape]);
 
   // "Edit" on a stored treatment (#227): it is taken back as in the list, and the tool opens again with
@@ -10166,8 +10651,10 @@ export function LayerlingEditor({
   };
   const heldDesignState = (): HeldDesignState => {
     const canonical = canonicalShapeList(shapesRef.current);
-    const bodies = projectShapesFingerprint(canonical);
-    return { ...stateToHandOn(canonical, bodies), bodies };
+    const serialized = projectShapesFingerprint(canonical);
+    const handed = stateToHandOn(canonical, serialized);
+    const bodies = handed.shapes === canonical ? serialized : projectShapesFingerprint(handed.shapes);
+    return { ...handed, bodies };
   };
   /**
    * The files and notes of here merged with those of a state from the server file, null when none waits
@@ -10182,10 +10669,11 @@ export function LayerlingEditor({
     interactionHistoryFlushRef.current();
     flushPendingNoteCommitRef.current();
     const wasStopped = serverSaveStoppedRef.current || serverParts.full;
-    const owed = serverSavePendingRef.current || serverSaveRunningRef.current
-      || projectSceneFingerprint(shapesRef.current, notesRef.current) + attachmentsFingerprint(projectAttachmentsRef.current) !== serverSavedFingerprintRef.current?.fingerprint;
     const own = heldDesignState();
-    const merged = serverParts.take({ attachments: projectAttachmentsRef.current, notes: notesRef.current }, { mine: own.bodies, theirs: projectShapesFingerprint(canonicalShapeList(theirs.shapes)) });
+    const ownNotes = notesForHistoryIndex(own.history, own.historyIndex);
+    const owed = serverSavePendingRef.current || serverSaveRunningRef.current
+      || projectSceneFingerprint(own.shapes, ownNotes) + attachmentsFingerprint(projectAttachmentsRef.current) !== serverSavedFingerprintRef.current?.fingerprint;
+    const merged = serverParts.take({ attachments: projectAttachmentsRef.current, notes: ownNotes }, { mine: own.bodies, theirs: projectShapesFingerprint(canonicalShapeList(theirs.shapes)) });
     if (merged && !merged.limit) {
       serverOpeningRef.current = merged.opening;
       // Changed there and here: those of the file are taken, and nothing of here goes without being kept.
@@ -10233,7 +10721,9 @@ export function LayerlingEditor({
       }
     }
     // The browser's copy is the server's now, as it was opened.
-    const unsent = serverBodies !== projectShapesFingerprint(shapesRef.current) || merged.filesDiffer || merged.notesDiffer;
+    const afterOwn = heldDesignState();
+    const afterNotes = notesForHistoryIndex(afterOwn.history, afterOwn.historyIndex);
+    const unsent = serverBodies !== afterOwn.bodies || merged.filesDiffer || merged.notesDiffer;
     if (unsent || superseded) {
       // Also when a drag begins before the page has it: with the same bodies the end of that drag would hand over nothing.
       lastProjectShapesSyncRef.current = "";
@@ -10243,7 +10733,7 @@ export function LayerlingEditor({
     serverSaveFailuresRef.current = 0;
     // Taken into the browser there is no file to save to.
     serverSavePendingRef.current = Boolean(serverFileName) && unsent && (merged.known || merged.owed);
-    serverSavedFingerprintRef.current = { projectId: projectId ?? null, fingerprint: projectSceneFingerprint(shapesRef.current, notesRef.current) + attachmentsFingerprint(projectAttachmentsRef.current) };
+    serverSavedFingerprintRef.current = { projectId: projectId ?? null, fingerprint: projectSceneFingerprint(afterOwn.shapes, afterNotes) + attachmentsFingerprint(projectAttachmentsRef.current) };
     if (!serverSavePendingRef.current) return;
     serverSaveProjectRef.current = projectId ?? null;
     scheduleServerSaveRetry(SERVER_SAVE_IDLE_MS);
@@ -10277,6 +10767,7 @@ export function LayerlingEditor({
       lastProjectShapesSyncRef.current = "";
       lastProjectShapesEchoRef.current = null;
       lastProjectMetaEchoRef.current = null;
+      lastProjectMetaSyncRef.current = null;
       localStateHeldRef.current = false;
       return;
     }
@@ -10293,9 +10784,9 @@ export function LayerlingEditor({
     // A change made here a moment ago that has not reached the page stays, and is saved over the other tab's state: it
     // would go before one's eyes. Only a real change counts, or a state that comes while a timer runs would be passed over.
     if (!waiting && lastProjectIdRef.current === projectId
-      && (owedToPageRef.current || projectSyncTimerRef.current !== null || pendingProjectShapesRef.current !== null)
+      && (owedToPageRef.current || projectSyncTimerRef.current !== null || pendingProjectShapesRef.current !== null || openGroupSavePendingRef.current)
       && (projectShapesFingerprint(canonicalShapeList(shapesRef.current)) !== lastProjectShapesSyncRef.current
-        || (lastProjectMetaEchoRef.current !== null && projectMetaFingerprint(notesRef.current, projectAttachmentsRef.current) !== lastProjectMetaEchoRef.current))) return;
+        || ((lastProjectMetaSyncRef.current ?? lastProjectMetaEchoRef.current) !== null && projectMetaFingerprint(notesRef.current, projectAttachmentsRef.current) !== (lastProjectMetaSyncRef.current ?? lastProjectMetaEchoRef.current)))) return;
     localStateHeldRef.current = false;
     const projectChanged = lastProjectIdRef.current !== projectId;
     if (projectChanged) {
@@ -10325,6 +10816,7 @@ export function LayerlingEditor({
       lastSentRevisionRef.current = 0;
       owedToPageRef.current = false;
       openGroupHistoryRef.current.clear();
+      setOpenGroupLevels([]);
       sketchRebuildFailedRef.current.clear();
       honeycombConvertedRef.current.clear();
       surfaceTextureRunsRef.current.forEach((entry) => entry.abort.abort());
@@ -10332,6 +10824,7 @@ export function LayerlingEditor({
       lastProjectShapesSyncRef.current = "";
       lastProjectShapesEchoRef.current = null;
       lastProjectMetaEchoRef.current = null;
+      lastProjectMetaSyncRef.current = null;
       const nextAssets = dedupeProjectAssets(fromAssets);
       projectAssetsRef.current = nextAssets;
       namedProjectAssetsRef.current = new Set();
@@ -10367,7 +10860,7 @@ export function LayerlingEditor({
     // Those of here also stay where the file has the ones they were changed from (whoseBodies). Where something is known of
     // the file that alone decides, not whether the page gave the same ones before.
     if (!projectChanged && (merged?.bodies === "mine" || (!merged?.known && lastProjectShapesEchoRef.current !== null && incomingSerialized === lastProjectShapesEchoRef.current))) {
-      lastProjectShapesSyncRef.current = incomingSerialized;
+      if (!openGroupsRef.current.length) lastProjectShapesSyncRef.current = incomingSerialized;
       if (merged) takeMergedParts(merged, incomingSerialized, superseded);
       if (merged || lastProjectMetaEchoRef.current === null || incomingMetaSerialized === lastProjectMetaEchoRef.current) return;
     }
@@ -10378,6 +10871,7 @@ export function LayerlingEditor({
     // any new render of it (a build plate added, a setting changed) brought the state from opening back and wiped that change.
     lastProjectShapesEchoRef.current = incomingSerialized;
     lastProjectMetaEchoRef.current = incomingMetaSerialized;
+    lastProjectMetaSyncRef.current = incomingMetaSerialized;
     if (projectSyncTimerRef.current !== null) {
       window.clearTimeout(projectSyncTimerRef.current);
       projectSyncTimerRef.current = null;
@@ -10479,11 +10973,12 @@ export function LayerlingEditor({
   useEffect(() => {
     if (projectInteractionActive || !localStateHeldRef.current) return;
     localStateHeldRef.current = false;
-    if (owedToPageRef.current || projectSyncTimerRef.current !== null || pendingProjectShapesRef.current !== null) return;
+    if (owedToPageRef.current || projectSyncTimerRef.current !== null || pendingProjectShapesRef.current !== null || openGroupSavePendingRef.current) return;
     // A value typed and taken as the field was left is not on its way to the page yet: it stays, the other tab's state does not go over it.
     if (projectShapesFingerprint(canonicalShapeList(shapesRef.current)) !== lastProjectShapesSyncRef.current) return;
     // A note still being typed is laid over that state (takeIncomingState).
-    if (!pendingNoteValueRef.current?.current && lastProjectMetaEchoRef.current !== null && projectMetaFingerprint(notesRef.current, projectAttachmentsRef.current) !== lastProjectMetaEchoRef.current) return;
+    const syncedMeta = lastProjectMetaSyncRef.current ?? lastProjectMetaEchoRef.current;
+    if (!pendingNoteValueRef.current?.current && syncedMeta !== null && projectMetaFingerprint(notesRef.current, projectAttachmentsRef.current) !== syncedMeta) return;
     setServerTakeRound((round) => round + 1);
   }, [projectInteractionActive]);
 
@@ -11437,9 +11932,10 @@ export function LayerlingEditor({
 
   /** The selection scaled by a percentage (#179), not laid in yet: the MCP action first makes sure that the drawers of its boxes can follow. */
   const planScaleByPercent = useCallback((ids: readonly string[], percent: number, mode: ScalePercentSettings["mode"]) => {
-    const targets = shapesRef.current.filter((shape) => ids.includes(shape.id) && !bodyLocked(shape));
+    const idSet = new Set(ids);
+    const targets = shapesRef.current.filter((shape) => idSet.has(shape.id) && !bodyLocked(shape));
     if (targets.length === 0) {
-      const picked = shapesRef.current.filter((shape) => ids.includes(shape.id));
+      const picked = shapesRef.current.filter((shape) => idSet.has(shape.id));
       return { ok: false as const, message: picked.some(bodyLocked) ? bodyLockRefusalMessage(picked) : t("status.selectShapeFirst") };
     }
     let result: ReturnType<typeof scaleShapesByPercentKeepingZones>;
@@ -11626,9 +12122,10 @@ export function LayerlingEditor({
       return pose ? shapeWithInspectorPatch(shape, pose, false) : shape;
     });
     const nameCopy = createCopyNamer(shapeNamesIn(current));
+    const currentById = new Map(current.map((entry) => [entry.id, entry]));
     const picked = starts.flatMap((start) => {
       const patch = rotated[start.id];
-      const base = current.find((entry) => entry.id === start.id);
+      const base = currentById.get(start.id);
       return patch && base ? [{ base, patch }] : [];
     });
     // Copied as one set: a lid or rib copied with its body is the copy's (Antigravity round 29).
@@ -11660,7 +12157,8 @@ export function LayerlingEditor({
       ? shapesRef.current.map((shape) => (origins[shape.id] ? shapeWithInspectorPatch(shape, origins[shape.id], false) : shape))
       : shapesRef.current;
     const nameCopy = createCopyNamer(shapeNamesIn(current));
-    const found = ids.flatMap((id) => current.find((entry) => entry.id === id) ?? []);
+    const currentById = new Map(current.map((entry) => [entry.id, entry]));
+    const found = ids.flatMap((id) => currentById.get(id) ?? []);
     // Copied as one set: a lid or rib copied with its body is the copy's (Antigravity round 29).
     const duplicates = cloneWorkplaneShapesWithFreshIds(found, "copy")
       .map((clone) => applyShapeMoveDelta(nameCopy(clone, copyNamePatterns()), { ...ZERO_MOVE_DELTA, ...delta }));
@@ -11801,6 +12299,14 @@ export function LayerlingEditor({
     }
     // A workplane that comes back or goes away is a step of its own - say so (#246).
     const workplaneChanged = placementWorkplaneFingerprint(resolved.placementWorkplane) !== placementWorkplaneFingerprint(placementWorkplaneRef.current);
+    // Cancel any in-flight tool window apply (Flexi, Lid, Mold, Hole Pattern, etc.) so Undo/Redo never leaves a
+    // panel stuck busy on an obsolete worker run or leaves a stale Flexi/Lid/Mold error standing after body changes.
+    callOffToolWorkForHistoryRef.current?.();
+    textureRebuildAbortRef.current?.abort();
+    textureRebuildAbortRef.current = null;
+    setFlexiTool((current) => (current && (current.error || current.errorJoint !== null) ? { ...current, error: null, errorJoint: null } : current));
+    setLidTool((current) => (current && current.error ? { ...current, error: null } : current));
+    setMoldTool((current) => (current && current.error ? { ...current, error: null } : current));
     historyIndexRef.current = resolved.index;
     historyJumpRef.current += 1;
     keyRunRef.current = null;
@@ -12213,12 +12719,30 @@ export function LayerlingEditor({
       // Die Arbeitsflaeche zeigt gerade diesen Stand - also ist ihr Bild das
       // Bild fuer die Karte des neuen Projekts.
       const picture = await capturedDesignPicture();
-      const branch = editorHistoryBranch(historySnapshot, view.index, workspaceSnapshot.historyLimit);
+      const rawBranch = editorHistoryBranch(historySnapshot, view.index, workspaceSnapshot.historyLimit);
+      const viewLevels = (view.entry ? openGroupHistoryRef.current.get(view.entry.fingerprint) : undefined) ?? [];
+      let copyShapes = view.shapes;
+      let branch = rawBranch;
+      if (viewLevels.length > 0) {
+        const closed = await resolveOpenGroupsForSave(view.shapes, view.notes, viewLevels, { quiet: true });
+        if (!closed.ok) throw new Error(closed.failure);
+        copyShapes = closed.shapes;
+        branch = historyForClosedOpenGroups(
+          rawBranch.entries,
+          rawBranch.index,
+          openGroupCount,
+          closed.shapes,
+          closed.notes,
+          closedSelectionIds(view.entry.selectedIds, closed.shapes, viewLevels),
+          view.placementWorkplane,
+          workspaceSnapshot.historyLimit,
+        );
+      }
       const time = historyStateNameSuffix(view.entry.at);
       const message = await createProjectFromState({
         sourceProjectId,
         name: time ? t("historyView.copyName", { name: sourceProjectName, time }) : null,
-        shapes: view.shapes,
+        shapes: copyShapes,
         history: branch.entries,
         historyIndex: branch.index,
         assets: assetsSnapshot,
@@ -12237,7 +12761,7 @@ export function LayerlingEditor({
       historyProjectCreatingRef.current = false;
       setHistoryProjectCreating(false);
     }
-  }, [historyProjectCreating]);
+  }, [historyProjectCreating, openGroupCount, resolveOpenGroupsForSave]);
 
   const openNewDesignFromSelection = useCallback((options?: { openRightAway?: boolean }) => {
     if (sketchOnScreenRef.current) {
@@ -13100,8 +13624,10 @@ export function LayerlingEditor({
             if (before) notesRef.current = notesAfterStretch(notesRef.current, before, parts[0], usedPlane, stretch, stretchOptions?.fill);
           }
         }
-        const stretched = withClosedHolesNote(stretchNotice(stretch, splitCount, stretchLengthLabel(stretch), stretchOptions?.fill, outcome.pattern), closedHoles);
-        commitShapes(nextShapes, nextSelection, stretchPlane?.moved ? `${stretched}; ${t("status.stretchBesideZones")}` : stretched);
+        const stretchedBase = withClosedHolesNote(stretchNotice(stretch, splitCount, stretchLengthLabel(stretch), stretchOptions?.fill, outcome.pattern), closedHoles);
+        const stretchedWithZones = stretchPlane?.moved ? `${stretchedBase}; ${t("status.stretchBesideZones")}` : stretchedBase;
+        const stretchedNotice = outcome.colorsLost ? `${stretchedWithZones.replace(/\.$/, "")}. ${t("status.paintCleared")}` : stretchedWithZones;
+        commitShapes(nextShapes, nextSelection, stretchedNotice);
         return;
       }
       commitShapes(
@@ -15317,6 +15843,8 @@ export function LayerlingEditor({
       start: Math.round(length / 5),
       end: Math.round(length / 5),
       positions: flexiSpreadPositions(length, initialJoints),
+      lines: [],
+      drawingLine: false,
       busy: false,
       error: null,
       errorJoint: null,
@@ -15384,6 +15912,109 @@ export function LayerlingEditor({
     });
   }, [flexiCutBounds, flexiNeedsCutBounds, flexiTargetShapes]);
 
+  const flexiNeedsOutline = Boolean(flexiTool && flexiTool.bend === "fold" && flexiTool.placement === "lines" && flexiTargetShapes.length);
+  const [flexiOutlineState, setFlexiOutlineState] = useState<{ targets: WorkplaneShape[]; outline: FlexiOutline | null } | null>(null);
+  useEffect(() => {
+    if (!flexiNeedsOutline) {
+      setFlexiOutlineState(null);
+      return undefined;
+    }
+    const controller = new AbortController();
+    void flexiBodyOutlineOffThread(flexiTargetShapes, controller.signal).then((outline) => {
+      if (!controller.signal.aborted) setFlexiOutlineState({ targets: flexiTargetShapes, outline });
+    }).catch(() => {
+      if (!controller.signal.aborted) setFlexiOutlineState({ targets: flexiTargetShapes, outline: null });
+    });
+    return () => {
+      controller.abort();
+    };
+  }, [flexiNeedsOutline, flexiTargetShapes, splitKernel]);
+  const flexiActiveOutline = flexiOutlineState && flexiOutlineState.targets === flexiTargetShapes ? flexiOutlineState.outline : null;
+  const flexiResolvedLines = useMemo<ResolvedFlexiLine[]>(() => {
+    if (!flexiTool || flexiTool.bend !== "fold" || flexiTool.placement !== "lines" || !flexiActiveOutline) return [];
+    return evaluateFlexiLines(flexiActiveOutline, flexiTool.lines ?? [], flexiTool.clearance, flexiTool.swing).resolved;
+  }, [flexiActiveOutline, flexiTool]);
+  const flexiLinesOverlay = useMemo<FlexiLinesOverlayData | null>(() => {
+    if (!flexiTool || historyViewState !== null || flexiTool.bend !== "fold" || flexiTool.placement !== "lines" || !flexiActiveOutline) return null;
+    return {
+      outline: flexiActiveOutline,
+      resolved: flexiResolvedLines,
+      clearance: flexiTool.clearance,
+      drawing: Boolean(flexiTool.drawingLine) && !flexiTool.busy,
+    };
+  }, [flexiActiveOutline, flexiResolvedLines, flexiTool, historyViewState]);
+
+  const flexiLineDragSnapshotRef = useRef<FlexiLineDraft[] | null>(null);
+  const startFlexiLineDrag = useCallback(() => {
+    if (!flexiTool) return;
+    flexiLineDragSnapshotRef.current = (flexiTool.lines ?? []).map((line) => ({
+      ...line,
+      from: [...line.from] as FlexiPoint2,
+      to: [...line.to] as FlexiPoint2,
+      hinges: Array.isArray(line.hinges) ? [...line.hinges] : line.hinges,
+    }));
+  }, [flexiTool]);
+  const commitFlexiLineDraw = useCallback((from: FlexiPoint2, to: FlexiPoint2) => {
+    setFlexiTool((current) => {
+      if (!current || current.busy) return current;
+      const existing = current.lines ?? [];
+      if (existing.length >= MAX_FLEXI_LINES) return { ...current, drawingLine: false };
+      return {
+        ...current,
+        ownSettings: true,
+        lines: [...existing, { id: createLocalId("flexi-line"), from, to }],
+        error: null,
+        errorJoint: null,
+      };
+    });
+  }, []);
+  const dragFlexiLine = useCallback((update: {
+    lineIndex: number;
+    kind: "from" | "to" | "line" | "hinge";
+    point?: FlexiPoint2;
+    delta?: FlexiPoint2;
+    hingeIndex?: number;
+    targetV?: number;
+    shiftKey?: boolean;
+  }) => {
+    setFlexiTool((current) => {
+      if (!current || current.busy) return current;
+      const existing = current.lines ?? [];
+      const line = existing[update.lineIndex];
+      if (!line) return current;
+      let updated: FlexiLineDraft = line;
+      if (update.kind === "from" && update.point) {
+        const base = flexiLineDragSnapshotRef.current?.[update.lineIndex] ?? line;
+        const nextFrom = update.shiftKey ? snapFlexiLineAngle15(base.to, update.point) : update.point;
+        updated = moveFlexiLineEndpoint(base, "from", nextFrom, flexiActiveOutline);
+      } else if (update.kind === "to" && update.point) {
+        const base = flexiLineDragSnapshotRef.current?.[update.lineIndex] ?? line;
+        const nextTo = update.shiftKey ? snapFlexiLineAngle15(base.from, update.point) : update.point;
+        updated = moveFlexiLineEndpoint(base, "to", nextTo, flexiActiveOutline);
+      } else if (update.kind === "line" && update.delta) {
+        const base = flexiLineDragSnapshotRef.current?.[update.lineIndex] ?? line;
+        updated = {
+          ...line,
+          from: [Math.round((base.from[0] + update.delta[0]) * 100) / 100, Math.round((base.from[1] + update.delta[1]) * 100) / 100],
+          to: [Math.round((base.to[0] + update.delta[0]) * 100) / 100, Math.round((base.to[1] + update.delta[1]) * 100) / 100],
+        };
+      } else if (update.kind === "hinge" && update.hingeIndex !== undefined && update.targetV !== undefined) {
+        const resolved = flexiResolvedLines[update.lineIndex];
+        if (resolved) {
+          updated = { ...line, hinges: dragFlexiLineHinge(resolved, update.hingeIndex, update.targetV, current.clearance) };
+        }
+      }
+      const nextLines = existing.map((item, idx) => (idx === update.lineIndex ? updated : item));
+      return { ...current, ownSettings: true, lines: nextLines, error: null, errorJoint: null };
+    });
+  }, [flexiActiveOutline, flexiResolvedLines]);
+  const cancelFlexiLineDrag = useCallback(() => {
+    const snap = flexiLineDragSnapshotRef.current;
+    flexiLineDragSnapshotRef.current = null;
+    if (!snap) return;
+    setFlexiTool((current) => (current ? { ...current, lines: snap } : current));
+  }, []);
+
   const applyFlexiTool = useCallback(() => {
     if (!flexiTool || flexiTool.busy) return;
     const targets = shapesRef.current.filter((shape) => flexiTool.targetIds.includes(shape.id));
@@ -15391,13 +16022,16 @@ export function LayerlingEditor({
       setFlexiTool(null);
       return;
     }
-    const { axis, bend, joints, clearance, swing, autoSize, size, placement, start, end, positions } = flexiTool;
+    const { axis, bend, joints, clearance, swing, autoSize, size, placement, start, end, positions, lines } = flexiTool;
     const extent = flexiActiveExtent ?? madeToKeep(() => flexiExtent(targets));
     const length = axis === "x" ? extent.x : axis === "z" ? extent.z : Math.max(extent.x, extent.z);
     const endMax = Math.max(1, Math.floor(length / 2));
     const customPositions = placement === "custom" ? (flexiCutReady ? flexiFitCustomPositions(positions, length) : [...positions]) : undefined;
+    const customLines = bend === "fold" && placement === "lines" && lines && lines.length > 0
+      ? lines.map(({ id: _id, ...rest }) => rest)
+      : undefined;
     const sourceProjectId = projectInfoRef.current.projectId;
-    setFlexiTool((current) => current ? { ...current, busy: true, error: null, errorJoint: null } : current);
+    setFlexiTool((current) => current ? { ...current, busy: true, drawingLine: false, error: null, errorJoint: null } : current);
     const run = flexiApplyRunRef.current;
     const stillWanted = () => flexiApplyRunRef.current === run;
     const abort = new AbortController();
@@ -15405,13 +16039,14 @@ export function LayerlingEditor({
     void makeFlexi({
       axis: axis === "auto" ? undefined : axis,
       bend,
-      joints: placement === "custom" ? undefined : joints,
+      joints: placement === "custom" || placement === "lines" ? undefined : joints,
       clearance,
       swing,
       size: autoSize ? undefined : size,
       start: placement === "ends" ? Math.min(start, endMax) : undefined,
       end: placement === "ends" ? Math.min(end, endMax) : undefined,
       positions: customPositions,
+      lines: customLines,
     }, targets, stillWanted, abort.signal).then((result) => {
       if (droppedUnderHistory(sourceProjectId, flexiApplyRunRef, run)) return;
       if (!stillWanted()) return;
@@ -15445,8 +16080,8 @@ export function LayerlingEditor({
   // Live preview of Flexi joint cuts in the viewport (Discussion #3358), reusing Split's plane and marks layer.
   // All planes are parallel, so buildFlexiPreview shifts only the centre per joint in O(joints) without touching vertices.
   const flexiPreview = useMemo<{ plane: ModelSplitPlane; marks: SplitConnectorMarks; startCoord: number; length: number } | null>(() => {
-    if (!flexiTool || historyViewState !== null || !flexiActiveExtent || !flexiCutReady) return null;
-    const built = buildFlexiPreview(flexiActiveExtent, flexiTool);
+    if (!flexiTool || historyViewState !== null || !flexiActiveExtent || !flexiCutReady || flexiTool.placement === "lines") return null;
+    const built = buildFlexiPreview(flexiActiveExtent, { ...flexiTool, placement: flexiTool.placement });
     if (!built) return null;
     const [first, ...others] = built.planes;
     return {
@@ -15787,7 +16422,8 @@ export function LayerlingEditor({
   /** What a lid is worked out from: the bodies themselves, or `dividedTwin` of a box whose dividers are a loose insert. */
   const lidGeometryTargets = useCallback(async (targets: readonly WorkplaneShape[], signal?: AbortSignal): Promise<WorkplaneShape[]> => {
     if (targets.length !== 1 || targets[0].hole) return [...targets];
-    const twin = await dividedTwin(targets[0], signal);
+    const shellBody = targets[0].surfaceTexture ? shapeUnderSurfaceTexture(targets[0]) ?? targets[0] : targets[0];
+    const twin = await dividedTwin(shellBody, signal);
     return twin ? [twin] : [...targets];
   }, [dividedTwin]);
 
@@ -15800,7 +16436,8 @@ export function LayerlingEditor({
   const withInsertRemade = useCallback(async (list: WorkplaneShape[], body: WorkplaneShape, how: { clear?: boolean; stillWanted?: () => boolean; signal?: AbortSignal } = {}) => {
     let shapes = list;
     const olds = shapes.filter((shape) => shape.insertFor?.body === body.id && shape.id !== body.id);
-    const dividers = shellRebuildEntry(body)?.feature.shellDividers;
+    const shellBody = body.surfaceTexture ? shapeUnderSurfaceTexture(body) ?? body : body;
+    const dividers = shellRebuildEntry(shellBody)?.feature.shellDividers;
     let insert: "made" | "remade" | "removed" | null = null;
     let insertFailed: string | null = null;
     // No dividers: a tray, and none to go back into the box when it is taken away.
@@ -15815,11 +16452,11 @@ export function LayerlingEditor({
     }
     if (dividers?.insert) {
       const standing = shapes.find((shape) => shape.id === body.id) ?? body;
-      const feature = shellRebuildEntry(body)?.feature;
-      const twin = plain ? body : await dividedTwin(body, how.signal);
+      const feature = shellRebuildEntry(shellBody)?.feature;
+      const twin = plain ? shellBody : await dividedTwin(shellBody, how.signal);
       if (!wanted()) return { shapes, insert, insertFailed, insertPlain: plain, insertHeld: false };
       const made = twin
-        ? await shellInsertForShapes(twin, body, {
+        ? await shellInsertForShapes(twin, shellBody, {
           rule: shellInsertRule(olds[0]), play: dividers.insertPlay, name: t(plain ? "shell.trayName" : "shell.insertName", { name: displayShapeName(body) }), ...(standing.groupedShapes?.length ? { also: standing } : {}),
           // A tray stands as high as the dividers would, and rests on the lowest shelf ledge, whose top is that high over the floor.
           ...(plain ? { plain: true, height: dividers.height, seat: feature?.shellShelf ? feature.shellShelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT : 0 } : {}),
@@ -15907,7 +16544,15 @@ export function LayerlingEditor({
       centred = lidSetToPlateMiddle(workspaceSettingsRef.current, list.filter((shape) => boxIds.has(shape.id)), list.filter((shape) => ids.has(shape.id)));
       return lidSetMoved(list, ids, centred);
     };
-    if (!stillWanted() || signal?.aborted) return { ok: false as const, message: "" };
+    if (!stillWanted() || signal?.aborted || geometryAbortRef.current?.signal.aborted) return { ok: false as const, message: "" };
+    const withLidSignal = async <T,>(run: (active?: AbortSignal) => Promise<T>): Promise<T> => {
+      const combined = combineAbortSignals(geometryAbortRef.current?.signal, signal);
+      try {
+        return await run(combined.signal);
+      } finally {
+        combined.dispose();
+      }
+    };
     setNotice(t("lid.working"), true);
     // A body that has magnets' pockets or screws' holes from an earlier lid (Discussion #1985): the new lid's magnets or
     // screws take their place, posts and all. A lid that brings none leaves the body as it is, and is worked out as if
@@ -15920,14 +16565,18 @@ export function LayerlingEditor({
     const lidTargets = withoutCorners.targets;
     const bodyTargets = replacesCorners ? lidTargets : targets;
     // A box whose dividers are a loose insert is taken with them fixed in it: a lip and a label for every compartment.
-    const geometry = await lidGeometryTargets(lidTargets, signal);
+    const geometry = await withLidSignal((active) => lidGeometryTargets(lidTargets, active));
     if (changed()) return fail(t("lid.error.changed"));
     const twinned = geometry[0] !== lidTargets[0];
     // Called off, the worker's task never comes back: whoever waits for this lid is told so at once.
-    const result = await new Promise<Awaited<ReturnType<typeof lidForShapesOffThread>> | null>((resolve, reject) => {
-      signal?.addEventListener("abort", () => resolve(null), { once: true });
-      lidForShapesOffThread(geometry, options, signal, workspaceSettingsRef.current).then(resolve, reject);
-    });
+    const result = await withLidSignal((active) => new Promise<Awaited<ReturnType<typeof lidForShapesOffThread>> | null>((resolve, reject) => {
+      if (active?.aborted) {
+        resolve(null);
+        return;
+      }
+      active?.addEventListener("abort", () => resolve(null), { once: true });
+      lidForShapesOffThread(geometry, options, active, workspaceSettingsRef.current).then(resolve, reject);
+    }));
     if (!result) return { ok: false as const, message: "" };
     if (!result.lid) return fail(result.error);
     if (changed()) return fail(t("lid.error.changed"));
@@ -15954,7 +16603,7 @@ export function LayerlingEditor({
     // A lip or a rim that follows a leaning wall (issue #1868) stays the mesh lid: the exact one is upright. So does a lid
     // that leaves an opening through the body open (Discussion #1988): the exact one would close it.
     // Labelled, it stays the mesh lid too: the labels' places are worked out on it as it lies.
-    let lid = (result.leaning || result.openings || result.labels?.length || twinned ? null : await exactLid(lidTargets, options, result.lid, result.magnets, signal)) ?? result.lid;
+    let lid = (result.leaning || result.openings || result.labels?.length || twinned ? null : await withLidSignal((active) => exactLid(lidTargets, options, result.lid, result.magnets, active))) ?? result.lid;
     if (changed()) return fail(t("lid.error.changed"));
     // The compartments' labels: texts cut into the plate, so they can be changed later as any text can; in the face that
     // lies on the plate, mirrored front to back so they read right once the lid is turned over.
@@ -15963,7 +16612,7 @@ export function LayerlingEditor({
       const textAsset = toolbarShapeAssets.find((entry) => entry.kind === "text");
       if (textAsset) {
         const holes = lidLabelHoles(lid.id, result.labels, textAsset);
-        const engraved = await buildGroupedShapeOffThread([lid, ...holes], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+        const engraved = await withLidSignal((active) => buildGroupedShapeOffThread([lid, ...holes], workspaceSettingsRef.current.booleanTriangleLimit, active));
         if (changed()) return fail(t("lid.error.changed"));
         if (engraved.group) {
           lid = canonicalizeShape({ ...engraved.group, groupOperation: "group", name: lid.name });
@@ -15993,7 +16642,8 @@ export function LayerlingEditor({
           const text = makeShapeFromAsset(textAsset, { x: spot.point[0], z: spot.point[2], elevation: spot.point[1] - 0.1 });
           return canonicalizeShape({ ...text, id: createLocalId(`${sliders.id}-label-${index}`), text: label, width, depth: height, height: 0.7, hole: true, mirrorZ: true, ...(spot.turn ? { rotation: spot.turn } : {}), name: label });
         });
-        const engraved = await buildGroupedShapeOffThread([sliders, ...holes], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+        const engraved = await withLidSignal((active) => buildGroupedShapeOffThread([sliders, ...holes], workspaceSettingsRef.current.booleanTriangleLimit, active));
+        if (changed()) return fail(t("lid.error.changed"));
         if (engraved.group) latch = { ...latch, clips: canonicalizeShape({ ...engraved.group, groupOperation: "group", name: sliders.name }) };
       }
     }
@@ -16086,7 +16736,7 @@ export function LayerlingEditor({
         let said = message;
         // A lip deeper than an ordinary one: the box's loose insert gives it room.
         if (options.depth > LID_DEFAULTS.depth && targets.length === 1 && list.some((shape) => shape.insertFor?.body === targets[0].id)) {
-          const again = await withInsertRemade(list, targets[0]);
+          const again = await withLidSignal((active) => withInsertRemade(list, lidBodyUnderTexture(targets[0]), { stillWanted: () => !changed(), signal: active }));
           if (changed()) return fail(t("lid.error.changed"));
           if (again.insert === "remade") list = again.shapes;
           insertNotMade = again.insertFailed;
@@ -16130,7 +16780,7 @@ export function LayerlingEditor({
     // A lone box's pins go on the group made of it and the lid's parts, not on the box inside it (Discussion #2464); a box taken out of an old lid group keeps its own;
     // of several bodies each keeps its own inside the group, and one lid group whose magnets are remade keeps its own. Pins shared by a selection named the old ids: they go.
     const singleBox = targets.length === 1 && !targets[0].hole && bodyTargets.length === 1 && !bodyTargets[0].hole && bodyTargets[0].id === targets[0].id;
-    const grouped = await groupedWithMagnets(bodyTargets.map((shape) => (shape.pinnedSelections || (singleBox && shape.pinnedSizes) ? { ...shape, pinnedSizes: singleBox ? undefined : shape.pinnedSizes, pinnedSelections: undefined } : shape)), { posts: [...posts, ...(hinge ? [hinge.knuckles] : []), ...(latch ? [latch.body] : []), ...boltLabels, ...(screwThread ? [screwThread] : []), ...(bayonet ? [bayonet.lugs] : []), ...(tether ? [tether.bead] : []), ...(gasket?.rim ? [gasket.rim] : [])], pockets }, (shapes) => buildGroupedShapeOffThread(shapes, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal));
+    const grouped = await groupedWithMagnets(bodyTargets.map((shape) => (shape.pinnedSelections || (singleBox && shape.pinnedSizes) ? { ...shape, pinnedSizes: singleBox ? undefined : shape.pinnedSizes, pinnedSelections: undefined } : shape)), { posts: [...posts, ...(hinge ? [hinge.knuckles] : []), ...(latch ? [latch.body] : []), ...boltLabels, ...(screwThread ? [screwThread] : []), ...(bayonet ? [bayonet.lugs] : []), ...(tether ? [tether.bead] : []), ...(gasket?.rim ? [gasket.rim] : [])], pockets }, (shapes) => withLidSignal((active) => buildGroupedShapeOffThread(shapes, workspaceSettingsRef.current.booleanTriangleLimit, active)));
     if (changed()) return fail(t("lid.error.changed"));
     if (!grouped.group) return fail(grouped.failureNotice ? localizedError(grouped.failureNotice) : t(screw ? "lid.error.screwKernel" : bayonet ? "lid.error.bayonetKernel" : slide ? "lid.error.slideKernel" : hinge ? "lid.error.hingeKernel" : result.magnets ? "lid.error.magnetsKernel" : "lid.error.cutsKernel"));
     const boxSource = targets.find((shape) => !shape.hole);
@@ -16234,9 +16884,10 @@ export function LayerlingEditor({
       let said = withClosedHolesNote(withExtras(message), grouped.closedHoles);
       // Posts for the magnets now stand in the box's corners, or the lid's lip goes deeper than an ordinary one: the box's
       // loose insert is cut again, clear of them. A drawer on rails or with a front is cut clear of a latch before it as well.
-      const beforeDrawer = Boolean(hinge || latch) && shellDrawerMustFit(shellRebuildEntry(targets[0])?.feature.shellDividers);
+      const insertBody = targets.length === 1 && !targets[0].hole ? lidBodyUnderTexture(targets[0]) : targets[0];
+      const beforeDrawer = Boolean(hinge || latch) && shellDrawerMustFit(shellRebuildEntry(insertBody)?.feature.shellDividers);
       if ((posts.length || gasket?.rim || options.depth > LID_DEFAULTS.depth || options.type === "bayonetIn" || beforeDrawer) && targets.length === 1 && moved.some((shape) => shape.insertFor?.body === body.id)) {
-        const again = await withInsertRemade(list, { ...targets[0], id: body.id });
+        const again = await withLidSignal((active) => withInsertRemade(list, { ...insertBody, id: body.id }, { stillWanted: () => !changed(), signal: active }));
         if (changed()) return fail(t("lid.error.changed"));
         if (again.insert === "remade") list = again.shapes;
         insertNotMade = again.insertFailed;
@@ -16297,8 +16948,16 @@ export function LayerlingEditor({
     const source = how.from ?? standing;
     const own = lids.length ? lidGroupOwnParts(source, how.isBox) : { parts: [], lidParts: false };
     // The box, or the group of it and the lid's parts, with the person's own parts in it again, under its id and look.
+    const withRemadeSignal = async <T,>(run: (active?: AbortSignal) => Promise<T>): Promise<T> => {
+      const combined = combineAbortSignals(geometryAbortRef.current?.signal, how.signal);
+      try {
+        return await run(combined.signal);
+      } finally {
+        combined.dispose();
+      }
+    };
     const withOwn = async (of: WorkplaneShape, parts: WorkplaneShape[]) => {
-      const built = await buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+      const built = await withRemadeSignal((active) => buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, active));
       if (!built.group) throw new Error(built.failureNotice || t("status.groupChanged"));
       return canonicalizeShape({ ...lidGroupWithBoxMetadata(source.hidden ? { ...of, hidden: true } : of, { ...built.group, groupOperation: "group", id: of.id, name: of.name }), pinnedSelections: of.pinnedSelections, ...lidGroupColours(source) });
     };
@@ -16354,7 +17013,9 @@ export function LayerlingEditor({
       const inner: WorkplaneShape = { ...body, id: createLocalId(`${body.id}-body`), hidden: false, pinnedSizes: undefined, pinnedSelections: undefined };
       // Labels stay with their compartments where the box has other ones now; set anew in the panel, they are as set.
       const labels = Array.isArray(link.options.labels) ? link.options.labels.map((label) => (typeof label === "string" ? label : "")) : [];
-      const rooms = !how.change && link.rooms?.length && labels.some(Boolean) ? await lidRoomsOffThread(await lidGeometryTargets([inner], how.signal)) : null;
+      const rooms = !how.change && link.rooms?.length && labels.some(Boolean)
+        ? await withRemadeSignal(async (active) => lidRoomsOffThread(await lidGeometryTargets([inner], active), active))
+        : null;
       if (!wanted()) {
         workDone();
         return { shapes: given, remade: 0, failed: null, last: null };
@@ -17945,6 +18606,7 @@ export function LayerlingEditor({
   };
   const [shellRebuildRound, setShellRebuildRound] = useState(0);
   const textureRebuildBusyRef = useRef(false);
+  const textureRebuildAbortRef = useRef<AbortController | null>(null);
   const [textureRebuildRound, setTextureRebuildRound] = useState(0);
   const rebuildResized = useCallback((stale: WorkplaneShape) => {
     // One rebuild at a time, or the second would stop the first one's kernel; its end starts the next round.
@@ -17992,74 +18654,188 @@ export function LayerlingEditor({
 
   /**
    * A textured hollow body that has been resized: its hollowing is made again at the new size (a Gridfinity floor takes
-   * more or fewer sockets, as the body grew or shrank) and the texture is laid on it again with the same settings. Only for a
-   * body whose hollowing is the step under the texture; any other textured body keeps stretching, as it did.
+   * more or fewer sockets, as the body grew or shrank) and the texture is laid on it again with the same settings. Also
+   * handles textured lid-groups (either texture over lid-group, or lid-group around a textured box) and notifies once
+   * when an unsafe textured lid-group combination stays scaled.
    */
   useEffect(() => {
     if (historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || shellRebuildBusyRef.current || textureRebuildBusyRef.current) return;
-    const stale = shapes.find((shape) => {
-      // Loose bricks someone worked on are not laid anew unasked: the bundle stretches instead.
-      if (bodyLocked(shape) || !shape.surfaceTexture || !canChangeSurfaceTexture(shape) || looseBricksChanged(shape)) return false;
-      const under = shapeUnderSurfaceTexture(shape);
-      return Boolean(under && shellNeedingRebuild(under)) && !bodyIsLeft(rebuildLeftRef.current, shape, shapes);
-    });
-    if (!stale) return;
+    let match: { stale: WorkplaneShape; plan: TexturedResizePlan } | null = null;
+    for (const shape of shapes) {
+      if (bodyLocked(shape) || bodyIsLeft(rebuildLeftRef.current, shape, shapes)) continue;
+      const plan = madeToKeepOrNull(shape, () => texturedResizePlan(shape, shapes));
+      if (!plan) continue;
+      if (plan.kind !== "hollow" && (lidTool || openGroups.length)) continue;
+      match = { stale: shape, plan };
+      break;
+    }
+    if (!match) return;
+    const { stale, plan } = match;
     const timer = window.setTimeout(() => {
       if (shellRebuildBusyRef.current || textureRebuildBusyRef.current) return;
+      if (plan.kind === "unsafe") {
+        leaveBody(rebuildLeftRef.current, stale, shapesRef.current, null);
+        setNotice(t("status.texturedLidGroupNotRebuilt"), true);
+        return;
+      }
       const sourceProjectId = projectInfoRef.current.projectId;
       const sourceHistoryJump = historyJumpRef.current;
       const fingerprint = projectShapesFingerprint([stale]);
-      const under = shapeUnderSurfaceTexture(stale);
-      const settings = stale.surfaceTexture;
-      if (!under || !settings) return;
-      const mustFit = shellDrawerMustFit(shellRebuildEntry(under)?.feature.shellDividers);
+      const mustFit = plan.mustFit;
+      const isLidGroup = plan.kind !== "hollow";
+      const runAbort = new AbortController();
+      textureRebuildAbortRef.current = runAbort;
+      const outerAbort = combineAbortSignals(surfaceTextureAbortRef.current?.signal, geometryAbortRef.current?.signal);
+      const runSignals = combineAbortSignals(outerAbort.signal, runAbort.signal);
+      const aborted = () => Boolean(runSignals.signal?.aborted || surfaceTextureAbortRef.current?.signal.aborted || runAbort.signal.aborted);
+      const gone = () => editorClosedRef.current || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || aborted();
+      const leaveStale = (said: string, reason = said, keep = false) => {
+        if (gone()) return;
+        if (mustFit) {
+          settleRefusedDrawer(drawerRebuildEditorRef.current, stale.id, fingerprint, reason, keep);
+          return;
+        }
+        const live = shapesRef.current.find((shape) => shape.id === stale.id);
+        if (!live || projectShapesFingerprint([live]) !== fingerprint) return;
+        leaveBody(rebuildLeftRef.current, stale, shapesRef.current, null);
+        setNotice(said, true);
+      };
+      const fillChange = (rebuiltBody: WorkplaneShape, fill: Float64Array | undefined) => {
+        const fillUpdate = updatedSurfaceFillForRebuild(shapesRef.current, stale.id, rebuiltBody, fill, `${displayShapeName(rebuiltBody)} – ${t("surfaceTexture.goldPart")}`);
+        return fillUpdate.mode === "update"
+          ? { existing: fillUpdate.existing, next: fillUpdate.gold }
+          : fillUpdate.mode === "remove"
+            ? { existing: fillUpdate.existing, next: null }
+            : null;
+      };
+      const lidGroupSaid = (hollows: boolean, parts: NonNullable<Awaited<ReturnType<typeof withPartsRemade>>>) => {
+        const base = hollows ? t("status.lidGroupResized") : tPlural(parts.remade, "status.lidRemadeOne", "status.lidRemadeMany");
+        return parts.insert || parts.insertFailed
+          ? partsRemadeNote(base, { remade: 0, failed: null, insert: parts.insert, insertFailed: parts.insertFailed, insertPlain: parts.insertPlain })
+          : base;
+      };
       textureRebuildBusyRef.current = true;
       void (async () => {
-        const rebuilt = await rehollowedShape(under, stale);
-        if (!rebuilt) throw new Error("not rebuilt");
-        // Its lids and loose insert go by the box under the texture, before the texture is laid on it again (as changeLid does).
-        const box = canonicalizeShape(rebuilt);
-        const before = shapesRef.current.map((shape) => shape.id === stale.id ? box : shape);
-        const follows = hollowBoxHasFollowingParts(shapesRef.current, box, stale);
-        const parts = follows ? await withPartsRemade(before, box, { clear: true }) : null;
-        if (editorClosedRef.current || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump) return;
+        let box: WorkplaneShape;
+        let before: WorkplaneShape[];
+        let parts: Awaited<ReturnType<typeof withPartsRemade>> | null;
+        let finalBody: WorkplaneShape;
+        let fill: Float64Array | undefined;
+        let beforeBody: WorkplaneShape;
+        let said: string;
+        let lasting: boolean;
+        if (plan.kind === "hollow") {
+          const rebuilt = await rehollowedShape(plan.under, stale);
+          if (gone()) return;
+          if (!rebuilt) throw new Error("not rebuilt");
+          // Its lids and loose insert go by the box under the texture, before the texture is laid on it again (as changeLid does).
+          box = canonicalizeShape(rebuilt);
+          beforeBody = box;
+          before = shapesRef.current.map((shape) => shape.id === stale.id ? box : shape);
+          const follows = hollowBoxHasFollowingParts(shapesRef.current, box, stale);
+          parts = follows ? await withPartsRemade(before, box, { clear: true, signal: runSignals.signal }) : null;
+          if (gone()) return;
+          const remadeBox = parts?.shapes.find((shape) => shape.id === stale.id) ?? box;
+          const textured = parts && drawerRefusal(box, parts) ? null : await surfaceTexturedAgain(remadeBox, stale, parts?.shapes ?? shapesRef.current, runSignals.signal);
+          if (gone()) return;
+          if (!textured && !(parts && drawerRefusal(box, parts))) throw new Error("no texture");
+          finalBody = textured?.body ?? remadeBox;
+          fill = textured?.fill;
+          const note = drawerRebuildEditorRef.current.rebuiltNote(rebuilt);
+          said = parts ? partsRemadeNote(note, parts) : note;
+          lasting = Boolean(parts?.insertFailed || parts?.failed !== null);
+        } else if (plan.kind === "lidGroupUnderTexture") {
+          if (!plan.box) {
+            leaveStale(t("status.texturedLidGroupNotRebuilt"), t("status.shellRebuildFailed"));
+            return;
+          }
+          const rebuilt = plan.hollows ? await rehollowedShape(plan.box, stale) : plan.box;
+          if (gone()) return;
+          if (!rebuilt) {
+            leaveStale(t("status.lidNotRemade", { reason: t("status.shellRebuildFailed") }), t("status.shellRebuildFailed"));
+            return;
+          }
+          box = canonicalizeShape(rebuilt);
+          beforeBody = box;
+          before = shapesRef.current.map((shape) => shape.id === stale.id ? box : shape);
+          parts = await withPartsRemade(before, box, { clear: true, from: plan.under, signal: runSignals.signal });
+          if (gone()) return;
+          // Without its lid made again the box would stand there without its knuckles/dimples/magnets: leave it as it is.
+          if (!parts.remade || parts.failed !== null) {
+            leaveStale(t("status.lidNotRemade", { reason: parts.failed ?? "" }));
+            return;
+          }
+          const remadeBox = parts.shapes.find((shape) => shape.id === stale.id) ?? box;
+          const textured = drawerRefusal(box, parts) ? null : await surfaceTexturedAgain(remadeBox, stale, parts.shapes, runSignals.signal);
+          if (gone()) return;
+          if (!textured && !drawerRefusal(box, parts)) throw new Error("no texture");
+          finalBody = textured?.body ?? remadeBox;
+          fill = textured?.fill;
+          said = lidGroupSaid(plan.hollows, parts);
+          lasting = Boolean(parts.insertFailed);
+        } else {
+          // plan.kind === "texturedInLidGroup": lid-group wrapping a textured box (Hollow -> Texture -> Lid(changesBody)).
+          if (!plan.box || !plan.under) {
+            leaveStale(t("status.texturedLidGroupNotRebuilt"), t("status.shellRebuildFailed"));
+            return;
+          }
+          const rebuilt = plan.hollows ? await rehollowedShape(plan.under, stale) : plan.under;
+          if (gone()) return;
+          if (!rebuilt) {
+            leaveStale(t("status.lidNotRemade", { reason: t("status.shellRebuildFailed") }), t("status.shellRebuildFailed"));
+            return;
+          }
+          box = canonicalizeShape(rebuilt);
+          const textured = await surfaceTexturedAgain(box, plan.box, shapesRef.current, runSignals.signal);
+          if (gone()) return;
+          if (!textured) throw new Error("no texture");
+          beforeBody = textured.body;
+          before = shapesRef.current.map((shape) => shape.id === stale.id ? textured.body : shape);
+          parts = await withPartsRemade(before, textured.body, { clear: true, from: stale, isBox: plan.isBox, signal: runSignals.signal });
+          if (gone()) return;
+          if (!parts.remade || parts.failed !== null) {
+            leaveStale(t("status.lidNotRemade", { reason: parts.failed ?? "" }));
+            return;
+          }
+          finalBody = parts.shapes.find((shape) => shape.id === stale.id) ?? textured.body;
+          fill = textured.fill;
+          said = lidGroupSaid(plan.hollows, parts);
+          lasting = Boolean(parts.insertFailed);
+        }
         const refusal = parts ? drawerRefusal(box, parts) : null;
         if (refusal) {
           settleRefusedDrawer(drawerRebuildEditorRef.current, stale.id, fingerprint, refusal);
           return;
         }
-        const remadeBox = parts?.shapes.find((shape) => shape.id === stale.id) ?? box;
-        const textured = await surfaceTexturedAgain(remadeBox, stale, parts?.shapes ?? shapesRef.current, surfaceTextureAbortRef.current?.signal);
-        if (!textured) throw new Error("no texture");
-        if (editorClosedRef.current || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump) return;
-        const fillUpdate = updatedSurfaceFillForRebuild(shapesRef.current, stale.id, textured.body, textured.fill, `${displayShapeName(textured.body)} – ${t("surfaceTexture.goldPart")}`);
-        const surfaceFill = fillUpdate.mode === "update"
-          ? { existing: fillUpdate.existing, next: fillUpdate.gold }
-          : fillUpdate.mode === "remove"
-            ? { existing: fillUpdate.existing, next: null }
-            : null;
-        if (replaceRebuiltShape(stale.id, fingerprint, textured.body, partsOverlayKeepingBody(stale.id, box, before, parts, surfaceFill))) {
-          const said = drawerRebuildEditorRef.current.rebuiltNote(rebuilt);
-          setNotice(parts ? partsRemadeNote(said, parts) : said, Boolean(parts?.insertFailed || parts?.failed !== null));
+        const surfaceFill = fillChange(finalBody, fill);
+        if (replaceRebuiltShape(stale.id, fingerprint, finalBody, partsOverlayKeepingBody(stale.id, beforeBody, before, parts, surfaceFill))) {
+          setNotice(said, lasting);
         }
       })()
         .catch((error: unknown) => {
           const message = error instanceof Error ? error.message : String(error);
-          if (editorClosedRef.current || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || changedMeanwhile(error)) return;
+          if (gone() || changedMeanwhile(error) || (error instanceof Error && error.name === "AbortError")) return;
           if (mustFit) {
             settleRefusedDrawer(drawerRebuildEditorRef.current, stale.id, fingerprint, message === "not rebuilt" || message === "no texture" ? t("status.shellRebuildFailed") : localizedError(message), workerStopped(error));
             return;
           }
           leaveBody(rebuildLeftRef.current, stale, shapesRef.current, null);
-          setNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("status.shellRebuildFailed"), true);
+          if (isLidGroup) {
+            setNotice(isProgramLoadError(error) ? localizedThrownError(error) : message === "no texture" ? t("status.texturedLidGroupNotRebuilt") : t("status.lidNotRemade", { reason: message === "not rebuilt" ? t("status.shellRebuildFailed") : localizedError(message) }), true);
+          } else {
+            setNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("status.shellRebuildFailed"), true);
+          }
         })
         .finally(() => {
+          runSignals.dispose();
+          outerAbort.dispose();
+          if (textureRebuildAbortRef.current === runAbort) textureRebuildAbortRef.current = null;
           textureRebuildBusyRef.current = false;
           setTextureRebuildRound((round) => round + 1);
         });
     }, 400);
     return () => window.clearTimeout(timer);
-  }, [deleteFaceTool, edgeModifier, historyViewState, projectInteractionActive, rehollowedShape, replaceRebuiltShape, shapes, shellRebuildRound, shellTool, textureRebuildRound, withPartsRemade]);
+  }, [deleteFaceTool, edgeModifier, historyViewState, lidTool, openGroups.length, projectInteractionActive, rehollowedShape, replaceRebuiltShape, shapes, shellRebuildRound, shellTool, textureRebuildRound, withPartsRemade]);
 
   /**
    * "Fit the body to the neck" (issue #1482): the body's top made as wide as a standard's neck under the thread
@@ -18110,7 +18886,7 @@ export function LayerlingEditor({
   useEffect(() => {
     if (historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || lidTool || openGroups.length || shellRebuildBusyRef.current || textureRebuildBusyRef.current) return;
     const stale = shapes.find((shape) => !bodyLocked(shape) && Boolean(shape.groupedShapes?.length) && lidsAllOnTop(shapes, shape)
-      && madeToKeepOrNull(shape, () => resizedBox(shape, shapes) !== null) && !bodyIsLeft(rebuildLeftRef.current, shape, shapes));
+      && madeToKeepOrNull(shape, () => texturedResizePlan(shape, shapes) === null && resizedBox(shape, shapes) !== null) && !bodyIsLeft(rebuildLeftRef.current, shape, shapes));
     if (!stale) return;
     const timer = window.setTimeout(() => rebuildResized(stale), 450);
     return () => window.clearTimeout(timer);
@@ -20044,8 +20820,8 @@ export function LayerlingEditor({
   }, [threadInsertCurrentFingerprint, threadInsertTool?.sourceId, threadInsertTool?.busy]);
 
   // Another build plate or project: the tool is put down, so one still waiting for its part does not take the first
-  // part clicked there.
-  useEffect(() => closeThreadInsert, [projectId, buildPlates.active, closeThreadInsert]);
+  // part clicked there. Selection-driven plate switches keep it open so clicking a body on another plate still picks it (#3372).
+  useEffect(() => closeThreadInsert, [projectId, buildPlates.plateSwitch, closeThreadInsert]);
 
   // The tool belongs to the body it was started for. Opened with nothing selected, the first part clicked becomes it.
   useEffect(() => {
@@ -22441,7 +23217,8 @@ export function LayerlingEditor({
    */
   const runPrintCheck = useCallback(async (settings: PrintCheckSettings, scopeIds: readonly string[] | null) => {
     const design = shapesRef.current;
-    const source = scopeIds ? design.filter((shape) => scopeIds.includes(shape.id)) : design;
+    const scopeSet = scopeIds ? new Set(scopeIds) : null;
+    const source = scopeSet ? design.filter((shape) => scopeSet.has(shape.id)) : design;
     if (!clearanceSourceShapes(source).length) {
       printCheckAbortRef.current?.abort();
       printCheckAbortRef.current = null;
@@ -22873,7 +23650,7 @@ export function LayerlingEditor({
     setNotice(t("status.hulling"));
     let result: Awaited<ReturnType<typeof buildHullShapeFromSelection>>;
     try {
-      result = await wholeOnThePage(() => buildHullShapeFromSelection(groupable, workspaceSettingsRef.current.booleanTriangleLimit), geometryAbortRef.current?.signal);
+      result = await rejectOnAbort(wholeOnThePage(() => buildHullShapeFromSelection(groupable, workspaceSettingsRef.current.booleanTriangleLimit), geometryAbortRef.current?.signal), geometryAbortRef.current?.signal);
     } catch (error) {
       if (droppedUnderHistory(sourceProjectId)) return;
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return;
@@ -23474,14 +24251,14 @@ export function LayerlingEditor({
    * Cancel, the x or Escape while a tool window calculates: its result is dropped and the window stays with its settings,
    * as Offset, Hollow, Delete face and Split do it. False where none is at work: the window closes then.
    */
-  const callOffToolWork = useCallback(() => {
+  const cancelBusyToolWork = useCallback((notify: boolean) => {
     const atWork: [boolean | undefined, { current: number }, () => void][] = [
       [lidTool?.busy, lidApplyRunRef, () => setLidTool((current) => current && { ...current, busy: false, error: null })],
       [moldTool?.busy, moldApplyRunRef, () => setMoldTool((current) => current && { ...current, busy: false, error: null })],
       [cableTool?.busy, cableApplyRunRef, () => setCableTool((current) => current && { ...current, busy: false, error: null })],
       [cutOutTool?.busy, cutOutRunRef, () => setCutOutTool((current) => current && { ...current, busy: false, error: null })],
       [punchTool?.busy, punchRunRef, () => setPunchTool((current) => current && { ...current, busy: false, error: null })],
-      [flexiTool?.busy, flexiApplyRunRef, () => setFlexiTool((current) => current && { ...current, busy: false, error: null })],
+      [flexiTool?.busy, flexiApplyRunRef, () => setFlexiTool((current) => current && { ...current, busy: false, error: null, errorJoint: null })],
       [jigsawTool?.busy, jigsawApplyRunRef, () => setJigsawTool((current) => current && { ...current, busy: false, error: null })],
       [cookieCutterTool?.busy, cookieCutterRunRef, () => setCookieCutterTool((current) => current && { ...current, busy: false, error: null })],
       [adapterTool?.busy, adapterRunRef, () => setAdapterTool((current) => current && { ...current, busy: false, error: null })],
@@ -23494,11 +24271,16 @@ export function LayerlingEditor({
     run.current += 1;
     toolWorkAbortRef.current?.abort();
     toolWorkAbortRef.current = null;
-    if (moldTool?.busy) moldApplyAbortRef.current?.abort();
+    if (moldTool?.busy) {
+      moldApplyAbortRef.current?.abort();
+      moldApplyAbortRef.current = null;
+    }
     free();
-    setNotice(t("status.dragCancelled"));
+    if (notify) setNotice(t("status.dragCancelled"));
     return true;
   }, [adapterTool?.busy, cableTool?.busy, cookieCutterTool?.busy, cutOutTool?.busy, flexiTool?.busy, jigsawTool?.busy, holePatternTool?.busy, lidTool?.busy, moldTool?.busy, punchTool?.busy]);
+  const callOffToolWork = useCallback(() => cancelBusyToolWork(true), [cancelBusyToolWork]);
+  callOffToolWorkForHistoryRef.current = () => cancelBusyToolWork(false);
   // Closed at work by its toolbar button: nothing goes on for it either. Under the History view the run goes on to its end,
   // which says there why it was not laid in (droppedUnderHistory).
   const toolWindowOpen = Boolean(lidTool || cableTool || cutOutTool || punchTool || flexiTool || jigsawTool || cookieCutterTool || adapterTool || holePatternTool);
@@ -23599,8 +24381,9 @@ export function LayerlingEditor({
     const parts = restoreGroupedChildren(withoutWaitingPart(group.hidden ? { ...group, hidden: false } : group)).map(withReadableAngles);
     const childIds = parts.map((shape) => shape.id);
     const message = t("status.groupOpened", { name: displayShapeName(group) });
+    const originalIndex = shapesRef.current.findIndex((shape) => shape.id === group.id);
     commitOpenGroupTransition(
-      [...levels, { original: group, childIds, openedIds: childIds, notes: notesPinnedTo(notesRef.current, group) }],
+      [...levels, { original: group, originalIndex, childIds, openedIds: childIds, notes: notesPinnedTo(notesRef.current, group) }],
       relinkCrossBodyLinks([...shapesRef.current.filter((shape) => shape.id !== group.id), ...parts]),
       selectPart !== undefined && childIds[selectPart] ? [childIds[selectPart]] : childIds,
       message,
@@ -23623,6 +24406,7 @@ export function LayerlingEditor({
     // Cancel and Done end the level in the design, not in the state the history view shows (Antigravity round 38).
     if (historyViewStateRef.current) return refuseOpenGroupStep(t("status.historyViewBlocksEdits"));
     if (openGroupBusyRef.current) return refuseOpenGroupStep(t("group.busy"));
+    cancelBackgroundOpenGroupSave();
     const parts = new Set(session.childIds);
     const message = t("status.groupOpenCancelled", { name: displayShapeName(session.original) });
     // The group comes back under its own id, which the level around it still lists - and its notes as they were.
@@ -23634,7 +24418,7 @@ export function LayerlingEditor({
       message,
     );
     return { ok: true, message, groupId: session.original.id };
-  }, [commitOpenGroupTransition, refuseOpenGroupStep]);
+  }, [cancelBackgroundOpenGroupSave, commitOpenGroupTransition, refuseOpenGroupStep]);
 
   /**
    * A group built again from these parts, as Done builds an opened one: the same group, not a new one - its id stays,
@@ -23642,7 +24426,12 @@ export function LayerlingEditor({
    * hidden, solid or hole, its own colour and its pivot (#807). Adding to or taking from it in the list does the same (#1338).
    * It also keeps what it does with its parts when it is resized (Discussion #526).
    */
-  const rebuildGroupFromParts = useCallback(async (original: WorkplaneShape, parts: WorkplaneShape[], paintedInside?: readonly NewPartPaint[]): Promise<{ group: WorkplaneShape; mergeWarning: string } | { group: null; failure: string }> => {
+  const rebuildGroupFromParts = useCallback(async (
+    original: WorkplaneShape,
+    parts: WorkplaneShape[],
+    paintedInside?: readonly NewPartPaint[],
+    options?: { quiet?: boolean; signal?: AbortSignal },
+  ): Promise<{ group: WorkplaneShape; mergeWarning: string } | { group: null; failure: string }> => {
     // Opened and closed with nothing changed, a rail or its carriage stays what it is, turned or a hole as it was.
     if ((original.linearRail || original.linearCarriage) && partsUntouched(original, parts)) return { group: original, mergeWarning: "" };
     // Nor does a tapered, twisted or leaning one lose its form, which a turned group built again cannot take over.
@@ -23650,67 +24439,33 @@ export function LayerlingEditor({
     const operation = original.groupOperation === "intersection" || original.groupOperation === "hull" || original.groupOperation === "blend" || original.groupOperation === "bundle" || original.groupOperation === "loft" ? original.groupOperation : "group";
     const turnedDeform = isTurnedDeformedGroup(original);
     const buildParts = turnedDeform ? unturnPartsForDeformedGroup(original, parts) : parts;
+    const quiet = Boolean(options?.quiet);
+    const signal = options && "signal" in options ? options.signal : geometryAbortRef.current?.signal;
     let result: { group: WorkplaneShape | null; failureNotice?: string; mergeWarning?: string };
     try {
       result = operation === "intersection"
-        ? await wholeOnThePage(() => buildIntersectionShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit), geometryAbortRef.current?.signal)
+        ? await rejectOnAbort(wholeOnThePage(() => buildIntersectionShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit), signal, quiet), signal)
         : operation === "hull"
-          ? await wholeOnThePage(() => buildHullShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, { keepHoles: Boolean(original.hullKeepHoles) }), geometryAbortRef.current?.signal)
+          ? await rejectOnAbort(wholeOnThePage(() => buildHullShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, { keepHoles: Boolean(original.hullKeepHoles) }), signal, quiet), signal)
           : operation === "blend"
-          ? await buildBlendShapeOffThread(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, { radius: drawnBlendRadius(original), detail: original.blendDetail }, geometryAbortRef.current?.signal)
+          ? await buildBlendShapeOffThread(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, { radius: drawnBlendRadius(original), detail: original.blendDetail }, signal, { quiet, stopAtWork: quiet })
           : operation === "loft"
           // A loft that is a hole gives its sketches back as holes, which make no loft: its Done was refused (GP34).
           ? await rebuildSketchLoft(original, original.hole ? buildParts.map((part) => withHoleMode(part, false)) : buildParts, geometryAbortRef.current?.signal)
           : operation === "bundle"
           ? { group: madeToKeep(() => groupedShape(buildParts)) }
-          : await buildGroupedShapeOffThread(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+          : await buildGroupedShapeOffThread(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, signal, { quiet, stopAtWork: quiet });
     } catch (error) {
       return { group: null, failure: localizedThrownError(error, t("status.groupChanged")) };
     }
     if (!result.group) {
       return { group: null, failure: "failureNotice" in result && result.failureNotice ? localizedError(result.failureNotice) : t("status.groupChanged") };
     }
-    // Its colour stays if it had been given one apart from its first part.
-    const firstSolid = original.groupedShapes?.find((child) => !child.hole) ?? original.groupedShapes?.[0];
-    const ownColour = Boolean(firstSolid && firstSolid.color !== original.color);
-    const rebuilt = canonicalizeShape({ ...result.group, groupOperation: operation });
-    const deformOriginal = turnedDeform ? { ...original, rotation: 0, rotationX: 0, rotationZ: 0 } : original;
-    const builtGroup = {
-      ...withNameOf(original, rebuilt),
-      id: original.id,
-      color: ownColour ? original.color : rebuilt.color,
-      transparent: rebuiltGroupTransparency(original, rebuilt),
-      hidden: original.hidden,
-      groupResize: original.groupResize,
-      // Its pinned sizes, and the overall sizes it shares with other bodies, stay too (Discussions #2458, #2464).
-      pinnedSizes: original.pinnedSizes,
-      pinnedSelections: original.pinnedSelections,
-      // The calculations in its fields, its shape lock and its part in another body's texture stay too (Antigravity round 30).
-      ...(original.formulas ? { formulas: original.formulas } : {}),
-      ...(original.shapeLocked ? { shapeLocked: original.shapeLocked } : {}),
-      ...(original.surfaceTextureMask ? { surfaceTextureMask: original.surfaceTextureMask } : {}),
-      ...(original.keepShapeZone ? { keepShapeZone: original.keepShapeZone } : {}),
-      // Multicolor switched on or off stays so after Done; a group cut into one body lost it and turned one colour (#1323).
-      // One that never had the choice stays so: the cut now sets it on its own for a body of several colours (Discussion #2604).
-      // A part painted since switches it on, or its colours were gone after Done.
-      multicolor: multicolorOfRebuiltGroup(original, parts, paintedInside),
-      multicolorFromPaint: rebuiltMulticolorIsFromPaint(original, multicolorOfRebuiltGroup(original, parts, paintedInside)) || undefined,
-      // A name tag, icon tag, QR code, SBC board or fan stays one, with its card (Discussion #1692).
-      ...groupMarksOf(original),
-      // A lid with its labels, an insert, a mold part, a rib keep their link, the finish its look (Antigravity round 29).
-      ...groupLinksOf(original, parts.length),
-      ...groupDeformOf(deformOriginal, rebuilt),
-      ...reopenedLooseBricks(original),
-      finish: rebuiltGroupFinish(original, rebuilt, operation),
-    };
-    const group = canonicalizeShape(carryShapePivot(original, withHoleMode(turnedDeform ? returnDeformedGroupToPose(original, builtGroup) : builtGroup, Boolean(original.hole))));
-    // The group stays in its folder of the object list, and parts that joined it come out of it into that folder.
-    const filed = withListFolder(group, original.listFolder);
-    // The group's own paint (paint.ts) goes over to the group built again, where it lay in the world.
-    const painted = original.paint?.length && canPaintShape(filed) ? withRebasedPaint(original, filed) : filed;
+    const painted = finalizeRebuiltGroup(original, result.group, operation, parts, turnedDeform, paintedInside);
     const mergeWarning = "mergeWarning" in result && typeof result.mergeWarning === "string" ? result.mergeWarning : "";
     return { group: painted, mergeWarning };
   }, []);
+  rebuildGroupForSaveRef.current = rebuildGroupFromParts;
   rebuildStretchedGroupRef.current = async (group, parts) => {
     const rebuilt = await rebuildGroupFromParts(group, parts, []);
     return rebuilt.group ?? { error: rebuilt.failure };
@@ -23804,6 +24559,7 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
+    cancelBackgroundOpenGroupSave();
     openGroupBusyRef.current = true;
     setOpenGroupBusy(true);
     try {
@@ -23847,7 +24603,7 @@ export function LayerlingEditor({
       openGroupBusyRef.current = false;
       setOpenGroupBusy(false);
     }
-  }, [commitNotes, commitOpenGroupTransition, endOpenGroupLevelsWithoutStep, lidRemadeAfterClosing, refuseOpenGroupStep, rebuildGroupFromParts]);
+  }, [cancelBackgroundOpenGroupSave, commitNotes, commitOpenGroupTransition, endOpenGroupLevelsWithoutStep, lidRemadeAfterClosing, refuseOpenGroupStep, rebuildGroupFromParts]);
 
   /** Why a part cannot go into or out of a group from the object list right now, or null (Discussion #1338). */
   const groupPartsStepRefused = useCallback((): string | null => {
@@ -23889,6 +24645,7 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
+    cancelBackgroundOpenGroupSave();
     openGroupBusyRef.current = true;
     setOpenGroupBusy(true);
     try {
@@ -23917,7 +24674,7 @@ export function LayerlingEditor({
       openGroupBusyRef.current = false;
       setOpenGroupBusy(false);
     }
-  }, [commitGroupPartsStep, groupPartsStepRefused, rebuildGroupFromParts, refuseOpenGroupStep, settleVases]);
+  }, [cancelBackgroundOpenGroupSave, commitGroupPartsStep, groupPartsStepRefused, rebuildGroupFromParts, refuseOpenGroupStep, settleVases]);
 
   /**
    * One part dragged out of an expanded group in the object list (Discussion #1338) lies loose again where it was,
@@ -23950,6 +24707,7 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
+    cancelBackgroundOpenGroupSave();
     openGroupBusyRef.current = true;
     setOpenGroupBusy(true);
     try {
@@ -23969,7 +24727,7 @@ export function LayerlingEditor({
       openGroupBusyRef.current = false;
       setOpenGroupBusy(false);
     }
-  }, [commitGroupPartsStep, groupPartsStepRefused, rebuildGroupFromParts, refuseOpenGroupStep, settleVases]);
+  }, [cancelBackgroundOpenGroupSave, commitGroupPartsStep, groupPartsStepRefused, rebuildGroupFromParts, refuseOpenGroupStep, settleVases]);
 
   /**
    * A group set to keep its holes and small parts (Discussion #526) is built again from its parts once it has been
@@ -24829,7 +25587,7 @@ export function LayerlingEditor({
   useEffect(() => {
     setAlignFramePickMode(false);
     setLayFlatPickMode(false);
-  }, [projectId, buildPlates.active]);
+  }, [projectId, buildPlates.plateSwitch]);
 
   useEffect(() => {
     if (!alignFramePickMode) return;
@@ -24933,9 +25691,9 @@ export function LayerlingEditor({
       used = first;
       usedLayers = more as SurfaceTextureSettings[];
       // Several layers are made one after the other on the same body, each on the faces it takes (see surfaceTextureLayersToMake).
-      let positions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(source));
       const combined = combineAbortSignals(surfaceTextureAbortRef.current?.signal, runAbort.signal);
       try {
+        let positions: Float64Array = await rejectOnAbort(wholeOnThePage(() => surfaceTextureInputAsync(source), combined.signal), combined.signal);
         for (const layer of surfaceTextureLayersToMake(used, usedLayers)) {
           if (gone()) return dropped();
           // The architectural parts glued onto the body keep the pattern away from under them (archPartWall.ts).
@@ -25010,21 +25768,21 @@ export function LayerlingEditor({
   }, [dismissNotice, setNotice]);
 
   /** Lays a surface texture onto the selected body, as the texture card's Apply does. */
-  const textureSelectedSurface = useCallback(async (settings: SurfaceTextureSettings, layers: readonly SurfaceTextureSettings[] = []) => {
+  const textureSelectedSurface = useCallback(async (settings: SurfaceTextureSettings, layers: readonly SurfaceTextureSettings[] = []): Promise<boolean> => {
     if (selectedShapes.length !== 1 || !selectedShape) {
       setNotice(t("status.selectOneToTexture"));
-      return;
+      return false;
     }
     const current = selectedShape;
-    if (!mayLayBricksAnew([current])) return;
+    if (!mayLayBricksAnew([current])) return false;
     const made = await makeSurfaceTexture(current, settings, layers);
-    if (!made) return;
+    if (!made) return false;
     if (typeof made === "string") {
       setNotice(made);
-      return;
+      return false;
     }
     // The gold of cracks made before gives way; new gold comes in as a part of its own.
-    commitShapes(sceneWithSurfaceBody(shapesRef.current, current.id, made.textured, made.gold), [made.textured.id], made.message);
+    return commitShapes(sceneWithSurfaceBody(shapesRef.current, current.id, made.textured, made.gold), [made.textured.id], made.message);
   }, [commitShapes, makeSurfaceTexture, selectedShape, selectedShapes.length]);
 
   /**
@@ -27438,7 +28196,8 @@ export function LayerlingEditor({
   const buildSectionSvg = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => {
     const { bodies, hiddenNote, hiddenCount, unionFailed } = await sectionBodiesAt(axis, offset, frame);
     if (bodies.length === 0) throw new Error(t("status.sectionSvgNothing"));
-    const result = sectionSvgDocument(bodies, axis, offset, `${projectInfoRef.current.projectName} - ${sectionAxisLetter(axis)} ${formatSectionOffset(offset)} mm`);
+    const shownOffset = formatLengthWithUnit((axis === "z" ? -1 : 1) * offset, workspaceSettingsRef.current);
+    const result = sectionSvgDocument(bodies, axis, offset, `${projectInfoRef.current.projectName} - ${sectionAxisLetter(axis)} ${shownOffset}`);
     if (!result) throw new Error(t("status.sectionSvgMissed"));
     return { result, hiddenNote, hiddenCount, unionFailed };
   }, [sectionBodiesAt]);
@@ -27460,7 +28219,8 @@ export function LayerlingEditor({
     try {
       const { result, hiddenNote, unionFailed } = await buildSectionSvg(axis, offset, frame);
       // The axis and the measure stay in a long name too, or two sections would go into files of one name.
-      const name = exportNameWithAddition(projectInfoRef.current.projectName, ` ${t("camera.sectionFileSuffix")} ${sectionAxisLetter(axis)} ${formatSectionOffset(offset)} mm`);
+      const shownOffset = formatLengthWithUnit((axis === "z" ? -1 : 1) * offset, workspaceSettingsRef.current);
+      const name = exportNameWithAddition(projectInfoRef.current.projectName, ` ${t("camera.sectionFileSuffix")} ${sectionAxisLetter(axis)} ${shownOffset}`);
       await downloadTextFile(projectExportFileName(name, "svg"), result.svg, "image/svg+xml;charset=utf-8");
       const parts = [tPlural(result.loopCount, "status.sectionSvgExportedOne", "status.sectionSvgExported", { face: t(SECTION_SEEN_FROM_KEYS[SECTION_VIEW_FACE[axis]]) })];
       if (result.openCount > 0) parts.push(tPlural(result.openCount, "status.sectionSvgOpenOne", "status.sectionSvgOpen"));
@@ -28286,7 +29046,7 @@ export function LayerlingEditor({
               : params;
             shape = { ...shape, ...(bentParams.bellClearance !== undefined ? { bellClearance: bentParams.bellClearance as number } : {}) };
             if (params.channelBranch !== undefined && params.channelBranch !== "none") {
-              shape = { ...shape, channelBranch: params.channelBranch as ChannelBranchEnd, channelBranchLength: params.channelBranchLength as number | undefined };
+              shape = { ...shape, ...channelBranchFields(params, Number.POSITIVE_INFINITY) };
               // The new shape came without the branch, and so without the gap of a branch's socket.
               if (params.channelDovetailGap !== undefined) shape = { ...shape, channelDovetailGap: params.channelDovetailGap as number };
             }
@@ -28305,7 +29065,7 @@ export function LayerlingEditor({
             }), params);
             const settings = bentTubeSettings(shape);
             assertMcpChannelBranchResult(null, settings, params);
-            assertMcpChannelDovetailResult(null, channelDovetailPlan(settings), params, channelBranchPlan(settings).end === "socket");
+            assertMcpChannelDovetailResult(null, channelDovetailPlan(settings), params, channelBranchHasSocket(channelBranchPlan(settings)));
           }
           if (shape.kind === "vase") {
             const requested = parseVaseSettingsInput(params.vase);
@@ -29114,13 +29874,14 @@ export function LayerlingEditor({
           }
           if (params.channelDovetail === "none") {
             patch.channelDovetail = undefined;
-            // The branch's socket keeps the gap.
-            if ((params.channelBranch ?? target.channelBranch) !== "socket" && params.channelDovetailGap === undefined) patch.channelDovetailGap = undefined;
+            // A branch's socket keeps the gap.
+            if (!channelBranchSocket({ ...target, ...patch }) && params.channelDovetailGap === undefined) patch.channelDovetailGap = undefined;
           }
-          if (params.channelBranch === "none") {
-            patch.channelBranch = undefined;
-            patch.channelBranchLength = undefined;
-          }
+          if (params.channelBranch === "none") for (const key of CHANNEL_BRANCH_FIELDS) patch[key] = undefined;
+          // Nor does a form or a second end come back that another version left on a channel without a branch.
+          else if (!normalizeChannelBranch(target.channelBranch)) for (const key of CHANNEL_BRANCH_FIELDS) if (params[key] === undefined && target[key] !== undefined) patch[key] = undefined;
+          // A T piece is the setting left out, so it is set here.
+          if (params.channelBranchForm === "tee") patch.channelBranchForm = undefined;
           const prevBranch = channelBranchPlan(bentTubeSettings(target));
           const prevDovetail = channelDovetailPlan(bentTubeSettings(target));
           const withSettings = { ...target, ...patch };
@@ -29142,11 +29903,11 @@ export function LayerlingEditor({
             const after = { ...target, ...patch };
             const before = {
               ...after, channelDovetail: target.channelDovetail, channelDovetailGap: target.channelDovetailGap,
-              channelBranch: target.channelBranch, channelBranchLength: target.channelBranchLength,
+              ...Object.fromEntries(CHANNEL_BRANCH_FIELDS.map((key) => [key, target[key]])),
             };
             const moved = bentTubeParameterPatch(dovetailOnly ? before : { ...before, ...bentTubeNaturalDimensions(before) }, {
               channelDovetail: after.channelDovetail, channelDovetailGap: after.channelDovetailGap,
-              channelBranch: after.channelBranch, channelBranchLength: after.channelBranchLength,
+              ...Object.fromEntries(CHANNEL_BRANCH_FIELDS.map((key) => [key, after[key]])),
             });
             for (const key of ["x", "z", "elevation"] as const) if (params[key] !== undefined) delete moved[key];
             Object.assign(patch, moved);
@@ -29154,6 +29915,8 @@ export function LayerlingEditor({
           const nextBentFields = normalizedBentTubeFields({ ...target, ...patch });
           // A gap no socket uses any more goes, also where the size came in the same call.
           if (target.channelDovetailGap !== undefined && nextBentFields.channelDovetailGap === undefined) patch.channelDovetailGap = undefined;
+          // So does what another form of the branch had.
+          for (const key of CHANNEL_BRANCH_FIELDS) if (nextBentFields[key] === undefined && ({ ...target, ...patch })[key] !== undefined) patch[key] = undefined;
           const nextBentPlan = bentTubeBellPlanFromSettings({
             profile: nextBentFields.bentTubeProfile,
             innerProfile: nextBentFields.bentTubeInnerProfile,
@@ -29168,7 +29931,7 @@ export function LayerlingEditor({
           assertMcpBentTubeBellResult(prevBentPlan, nextBentPlan, params);
           const nextSettings = bentTubeSettings({ ...target, ...patch });
           assertMcpChannelBranchResult(prevBranch, nextSettings, params);
-          assertMcpChannelDovetailResult(prevDovetail, channelDovetailPlan(nextSettings), params, channelBranchPlan(nextSettings).end === "socket");
+          assertMcpChannelDovetailResult(prevDovetail, channelDovetailPlan(nextSettings), params, channelBranchHasSocket(channelBranchPlan(nextSettings)));
         }
         if (target.kind === "latch" && (patch.latchSpacing ?? target.latchSpacing) !== undefined) {
           // The pins are never nearer than the latch's own width and grip allow: the spacing kept is the one built,
@@ -32082,15 +32845,48 @@ export function LayerlingEditor({
             seen.push(entry);
           }
         }
-        const asked = { axis: params.axis, bend: params.bend, joints: params.joints, clearance: params.clearance, swing: params.swing, size: params.size, start: params.start, end: params.end, positions: params.positions };
+        if (params.lines !== undefined && params.lines !== null) {
+          if (!Array.isArray(params.lines)) throw new Error("lines must be an array of line objects");
+          if (params.lines.length > 30) throw new Error("lines can have at most 30 lines");
+          const bendVal = typeof params.bend === "string" ? params.bend.trim().toLowerCase() : "";
+          if (params.lines.length > 0 && bendVal !== "fold") {
+            throw new Error("lines is only supported with bend: \"fold\"");
+          }
+          for (let i = 0; i < params.lines.length; i += 1) {
+            const entry = params.lines[i] as Record<string, unknown> | null;
+            if (!entry || typeof entry !== "object") throw new Error(`lines[${i}] must be an object with from and to`);
+            for (const key of ["from", "to"] as const) {
+              const pt = entry[key];
+              if (!Array.isArray(pt) || pt.length !== 2 || typeof pt[0] !== "number" || typeof pt[1] !== "number" || !Number.isFinite(pt[0]) || !Number.isFinite(pt[1])) {
+                throw new Error(`lines[${i}].${key} must be [x, y] of two finite numbers`);
+              }
+            }
+            if (entry.size !== undefined && entry.size !== null) {
+              mcpCheckEnum(entry.size, ["thin", "medium", "thick"], `lines[${i}].size`, { caseInsensitive: true });
+            }
+            if (entry.hinges !== undefined && entry.hinges !== null) {
+              if (Array.isArray(entry.hinges)) {
+                if (entry.hinges.length > 12) throw new Error(`lines[${i}].hinges can have at most 12 hinges`);
+                for (const h of entry.hinges) {
+                  if (typeof h !== "number" || !Number.isFinite(h) || h <= 0) {
+                    throw new Error(`lines[${i}].hinges must be an array of positive numbers`);
+                  }
+                }
+              } else if (typeof entry.hinges !== "number" || !Number.isFinite(entry.hinges) || entry.hinges < 1 || entry.hinges > 12) {
+                throw new Error(`lines[${i}].hinges must be a count (1-12) or array of positive distances`);
+              }
+            }
+          }
+        }
+        const asked = { axis: params.axis, bend: params.bend, joints: params.joints, clearance: params.clearance, swing: params.swing, size: params.size, start: params.start, end: params.end, positions: params.positions, lines: params.lines };
         const result = await makeFlexi(asked, targets);
         if (!result.ok) throw new Error(result.message);
         const made = currentShapes().find((shape) => shape.id === result.id);
-        const { clearance, size, positions } = normalizeFlexiOptions(asked);
+        const { clearance, size, positions, lines } = normalizeFlexiOptions(asked);
         return withMcpLimitNote(
           { object: made ? mcpShapeSummary(made) : { id: result.id }, joints: result.joints, links: result.links, swing: result.swing, axis: result.axis === "x" ? "X" : "Y", bend: result.bend, ...(result.paintRemoved ? { paintRemoved: true } : {}) },
           asked,
-          { joints: positions ? undefined : result.joints, swing: result.swing, clearance, size: result.bend === "fold" ? undefined : size },
+          { joints: positions || lines ? undefined : result.joints, swing: result.swing, clearance, size: result.bend === "fold" ? undefined : size },
         );
       }
 
@@ -32755,7 +33551,7 @@ export function LayerlingEditor({
         // The pattern as a part of its own: raised or cut in, the same on every layer - else there would be no body under it.
         if (settings.patternPart && !surfacePatternPartWay(settings, layerSettings)) throw new Error("patternPart needs the pattern raised (direction outward) or cut in (inward), the same on every layer");
         const outcomes: Awaited<ReturnType<typeof textureSurfaceOffThread>>[] = [];
-        let layerPositions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(source), surfaceTextureAbortRef.current?.signal);
+        let layerPositions: Float64Array = await rejectOnAbort(wholeOnThePage(() => surfaceTextureInputAsync(source), surfaceTextureAbortRef.current?.signal), surfaceTextureAbortRef.current?.signal);
         for (const layer of surfaceTextureLayersToMake(settings, layerSettings)) {
           const made = await textureSurfaceOffThread(layerPositions, withArchPartRegions(layer, target, shapesRef.current, layerPositions), undefined, surfaceTextureAbortRef.current?.signal);
           outcomes.push(made);
@@ -33294,10 +34090,11 @@ export function LayerlingEditor({
               if (before) notesRef.current = notesAfterStretch(notesRef.current, before, replaced[0], mcpStretchPlane, stretch, stretchFill);
             }
           }
+          const mcpStretchNotice = withClosedHolesNote(stretchNotice(stretch, outcome.splitCount, stretchLengthLabel(stretch), stretchFill, outcome.pattern), outcome.closedHoles);
           commitShapes(
             replaceInFolders(currentShapes(), outcome.replacements),
             parts.map((shape) => shape.id),
-            withClosedHolesNote(stretchNotice(stretch, outcome.splitCount, stretchLengthLabel(stretch), stretchFill, outcome.pattern), outcome.closedHoles),
+            outcome.colorsLost ? `${mcpStretchNotice.replace(/\.$/, "")}. ${t("status.paintCleared")}` : mcpStretchNotice,
           );
           // Where the plane went through a keep-shape zone, the stretch was made beside it: the position it was made at.
           const besideZones = zoneClear?.moved ? { stretchedBesideZonesAt: (stretchMinus || swapSides) ? -mcpStretchPlane.position : mcpStretchPlane.position } : {};
@@ -33315,6 +34112,7 @@ export function LayerlingEditor({
             ...(outcome.pattern ? { patternSpacing: outcome.pattern.period, patternCopies: outcome.pattern.copies } : {}),
             stretchedIds: [...outcome.replacements.keys()],
             ...(outcome.closedHoles ? { closedHoles: outcome.closedHoles } : {}),
+            ...(outcome.colorsLost ? { paintRemoved: true } : {}),
             objects: parts.map(committedSummary),
           }, params, rotationFields);
         }
@@ -35156,10 +35954,39 @@ export function LayerlingEditor({
           settleVases();
           flushPendingNoteCommitRef.current();
         }
-        const projectShapes = view ? view.shapes : shapesRef.current;
+        const rawProjectShapes = view ? view.shapes : shapesRef.current;
+        const rawProjectNotes = view ? view.notes : notesRef.current;
+        const saveLevels = view ? ((view.entry ? openGroupHistoryRef.current.get(view.entry.fingerprint) : undefined) ?? []) : openGroupsRef.current;
+        const historySnapshot = historyRef.current;
+        const historyIndexSnapshot = historyIndexRef.current;
+        let projectShapes = rawProjectShapes;
+        let projectNotes = rawProjectNotes;
+        if (saveLevels.length > 0) {
+          const closed = await resolveOpenGroupsForSave(rawProjectShapes, rawProjectNotes, saveLevels, { quiet: true });
+          if (projectInfoRef.current.projectId !== sourceProjectId || projectInteractionActiveRef.current || vaseBeingDragged()) {
+            throw new Error("The project changed while saving; run the command again");
+          }
+          if (!closed.ok) throw new Error(closed.failure);
+          projectShapes = closed.shapes;
+          projectNotes = closed.notes;
+        }
+        const rawViewBranch = view ? editorHistoryBranch(historySnapshot, view.index, historyLimit) : null;
         const exportedHistory = view
-          ? editorHistoryBranch(historyRef.current, view.index, historyLimit)
-          : (({ entries, index }) => editorHistoryForExport(entries, index, historyLimit))(historyToStore(projectShapes));
+          ? (saveLevels.length > 0
+            ? historyForClosedOpenGroups(
+              rawViewBranch!.entries,
+              rawViewBranch!.index,
+              openGroupCount,
+              projectShapes,
+              projectNotes,
+              closedSelectionIds(view.entry.selectedIds, projectShapes, saveLevels),
+              view.placementWorkplane,
+              historyLimit,
+            )
+            : rawViewBranch!)
+          : (({ entries, index }) => editorHistoryForExport(entries, index, historyLimit))(
+            historyToStore(projectShapes, projectShapesFingerprint(projectShapes), projectNotes, saveLevels, placementWorkplaneRef.current, historySnapshot, historyIndexSnapshot),
+          );
         const saveFields = mcpLiveProjectSaveFields(
           {
             projectInfo: projectInfoRef.current,
@@ -35177,13 +36004,13 @@ export function LayerlingEditor({
           presentationText: readPresentationText(sourceProjectId),
           extraFiles,
           shapes: projectShapes,
-          notes: view ? view.notes : notesRef.current,
+          notes: projectNotes,
           history: exportedHistory.entries,
           historyIndex: exportedHistory.index,
           assets: projectAssetsRef.current,
           attachments: projectAttachmentsRef.current,
           // The build plates as the viewed state had them (Antigravity round 25).
-          workspace: view ? workspaceAcrossHistory(historyRef.current, historyIndexRef.current, view.index, workspaceSettingsRef.current) : workspaceSettingsRef.current,
+          workspace: view ? workspaceAcrossHistory(historySnapshot, historyIndexSnapshot, view.index, workspaceSettingsRef.current) : workspaceSettingsRef.current,
         });
         if (projectInfoRef.current.projectId !== sourceProjectId) {
           throw new Error("The project changed while saving; run the command again");
@@ -35292,6 +36119,9 @@ export function LayerlingEditor({
     followGridfinityLabels,
     finishOpenGroup,
     openGroupForEditing,
+    openGroupCount,
+    resolveOpenGroupsForSave,
+    historyToStore,
     invalidateCadModifierSession,
     mcpSceneSnapshot,
     prepareCadModifierForMcp,
@@ -36355,6 +37185,25 @@ export function LayerlingEditor({
       const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(resolvedThumbnail));
       // Im Verlaufsblick geht der gezeigte Stand in die Datei, mit dem Verlauf
       // bis zu ihm - was danach kam, gehoert nicht zu diesem Stand.
+      // Pre-warm any uncached async open-group rebuild BEFORE capturing the atomic snapshot below.
+      if (!partShapes && openGroupLevelsForView(historyViewStateRef.current).length > 0) {
+        if (!historyViewStateRef.current) {
+          settleVases();
+          flushPendingNoteCommitRef.current();
+        }
+        const warmed = await warmOpenGroupsForSave(sourcePreviewProjectId, () => {
+          const activeView = historyViewStateRef.current;
+          return {
+            shapes: activeView ? activeView.shapes : shapesRef.current,
+            notes: activeView ? activeView.notes : notesRef.current,
+            levels: openGroupLevelsForView(activeView),
+          };
+        });
+        if (!warmed.ok) {
+          if (warmed.changed) return;
+          throw new Error(warmed.failure);
+        }
+      }
       // Captured atomically after the async thumbnail encode so shapes, notes, and history[historyIndex] match.
       const view = historyViewStateRef.current;
       // What this file holds counts as backed up (#3148): a change still on its way to the page would get a later time
@@ -36362,11 +37211,13 @@ export function LayerlingEditor({
       if (!view) {
         settleVases();
         flushPendingNoteCommitRef.current();
-        if (liveWholeDesign && target !== "shared") handOnWaitingShapesRef.current();
       }
-      const packedAt = Math.max(Date.now(), contentRevisionRef.current?.() ?? 0);
       const shapesNow = shapesRef.current;
       const notesNow = notesRef.current;
+      const save = readClosedSaveSnapshot(shapesNow, notesNow, view, Boolean(partShapes));
+      if (!save) throw new Error(t("status.groupChanged"));
+      if (!view && liveWholeDesign && target !== "shared") handOnWaitingShapesRef.current();
+      const packedAt = Math.max(Date.now(), contentRevisionRef.current?.() ?? 0);
       const assetsNow = projectAssetsRef.current;
       const attachmentsNow = projectAttachmentsRef.current;
       const workspaceNow = workspaceSettingsRef.current;
@@ -36375,10 +37226,27 @@ export function LayerlingEditor({
       const workplaneNow = placementWorkplaneRef.current;
       const infoNow = projectInfoRef.current;
       const besideNow = designSidesNow();
-      const packedParts = serverParts?.packing({ attachments: attachmentsNow, notes: view ? view.notes : notesNow }, serverOpeningRef.current, projectShapesFingerprint(canonicalShapeList(view ? view.shapes : shapesNow)), besideNow);
+      const packedParts = serverParts?.packing({ attachments: attachmentsNow, notes: save.notes }, serverOpeningRef.current, projectShapesFingerprint(canonicalShapeList(save.shapes)), besideNow);
+      const { shapes: packedShapes, notes: packedNotes, levels: saveLevels } = save;
+      const historySnapshot = historyRef.current;
+      const historyIndexSnapshot = historyIndexRef.current;
+      const rawViewBranch = view ? editorHistoryBranch(historySnapshot, view.index, historyLimit) : null;
       const exportedHistory = view
-        ? editorHistoryBranch(historyRef.current, view.index, historyLimit)
-        : (({ entries, index }) => editorHistoryForExport(entries, index, historyLimit))(historyToStore(shapesNow));
+        ? (saveLevels.length > 0
+          ? historyForClosedOpenGroups(
+            rawViewBranch!.entries,
+            rawViewBranch!.index,
+            openGroupCount,
+            packedShapes,
+            packedNotes,
+            closedSelectionIds(view.entry.selectedIds, packedShapes, saveLevels),
+            view.placementWorkplane,
+            historyLimit,
+          )
+          : rawViewBranch!)
+        : (({ entries, index }) => editorHistoryForExport(entries, index, historyLimit))(
+          historyToStore(packedShapes, projectShapesFingerprint(packedShapes), packedNotes, saveLevels, workplaneNow, historySnapshot, historyIndexSnapshot),
+        );
       // A design written to the server under another name carries that name inside too, or it
       // would open under the old one while the overview shows the file name (#265).
       const packageName = target === "shared" || partShapes ? exportName.trim().replace(/\.(lyl|skf)$/i, "") || infoNow.projectName : infoNow.projectName;
@@ -36417,14 +37285,14 @@ export function LayerlingEditor({
         createdAt: infoNow.projectCreatedAt,
         modifiedAt: projectModifiedAtRef.current,
         extraFiles,
-        shapes: view ? view.shapes : shapesNow,
-        notes: view ? view.notes : notesNow,
+        shapes: packedShapes,
+        notes: packedNotes,
         history,
         historyIndex,
         assets: assetsNow,
         attachments: attachmentsNow,
         // The build plates as the viewed state had them (Antigravity round 25).
-        workspace: view ? workspaceAcrossHistory(historyRef.current, historyIndexRef.current, view.index, workspaceNow) : workspaceNow,
+        workspace: view ? workspaceAcrossHistory(historySnapshot, historyIndexSnapshot, view.index, workspaceNow) : workspaceNow,
         snapGrid: snapNow,
         placementElevation: view ? view.placementElevation : elevationNow,
         placementWorkplane: view ? view.placementWorkplane : workplaneNow,
@@ -36452,7 +37320,7 @@ export function LayerlingEditor({
       if (target === "shared" && saveSharedProject) {
         // Only the selected objects are a new design of their own as well: never over this design's server file, and
         // this design stays tied to its own (Antigravity round 31).
-        const packedScene = savingHistoryView || partShapes ? null : projectSceneFingerprint(shapesNow, notesNow) + attachmentsFingerprint(attachmentsNow);
+        const packedScene = savingHistoryView || partShapes ? null : projectSceneFingerprint(packedShapes, packedNotes) + attachmentsFingerprint(attachmentsNow);
         const tying = serverSaveProjectRef.current !== projectId;
         serverTyingSceneRef.current = tying ? packedScene : null;
         const savedText = await saveSharedProject({ exportName: exportName.trim() || projectName, bytes, thumbnailDataUrl: resolvedThumbnail, detached: savingHistoryView || Boolean(partShapes), packed: packedParts });
@@ -36532,7 +37400,7 @@ export function LayerlingEditor({
       saveEnded?.();
       setLylExporting(false);
     }
-  }, [placementElevation, placementWorkplane, projectCreatedAt, projectName, lylExporting, settleVases, snapGrid]);
+  }, [historyToStore, lylExporting, openGroupCount, openGroupLevelsForView, placementElevation, placementWorkplane, projectCreatedAt, projectName, readClosedSaveSnapshot, settleVases, snapGrid, warmOpenGroupsForSave]);
   /**
    * One save at a time, known at once: `lylExporting` is only set after the file dialog and the checks on the file, and
    * a second Ctrl+S in that time started a second write into the same file. A save asked for while one runs is left
@@ -36607,8 +37475,23 @@ export function LayerlingEditor({
     if (projectInfoRef.current.projectId !== snapshotProjectId) return false;
     if (projectInteractionActiveRef.current || vaseBeingDragged() || historyViewStateRef.current) return false;
     settleVases();
+    if (openGroupsRef.current.length > 0) {
+      const warmed = await warmOpenGroupsForSave(snapshotProjectId, () => ({
+        shapes: shapesRef.current,
+        notes: notesRef.current,
+        levels: openGroupsRef.current,
+      }));
+      if ((!warmed.ok && warmed.changed) || projectInfoRef.current.projectId !== snapshotProjectId) return false;
+      if (projectInteractionActiveRef.current || vaseBeingDragged() || historyViewStateRef.current) return false;
+      settleVases();
+    }
     const shapesNow = shapesRef.current;
     const notesNow = notesRef.current;
+    const save = readClosedSaveSnapshot(shapesNow, notesNow, null, false, true);
+    if (!save) return false;
+    const { shapes: snapshotShapes, notes: snapshotNotes, levels: levelsNow } = save;
+    const historySnapshot = historyRef.current;
+    const historyIndexSnapshot = historyIndexRef.current;
     const assetsNow = projectAssetsRef.current;
     const attachmentsNow = projectAttachmentsRef.current;
     const workspaceNow = workspaceSettingsRef.current;
@@ -36616,7 +37499,7 @@ export function LayerlingEditor({
     const elevationNow = placementElevationRef.current;
     const workplaneNow = placementWorkplaneRef.current;
     const infoNow = projectInfoRef.current;
-    const storedHistory = historyToStore(shapesNow);
+    const storedHistory = historyToStore(snapshotShapes, projectShapesFingerprint(snapshotShapes), snapshotNotes, levelsNow, workplaneNow, historySnapshot, historyIndexSnapshot);
     const exportedHistory = editorHistoryForExport(storedHistory.entries, storedHistory.index, workspaceNow.historyLimit);
     // Too big with the whole history, or out of memory packing it: the snapshot keeps the newest steps that fit, as
     // the copy in the browser does. It used to fail without a word, and was packed whole again every half minute.
@@ -36627,8 +37510,8 @@ export function LayerlingEditor({
       createdAt: infoNow.projectCreatedAt,
       modifiedAt: Date.now(),
       extraFiles,
-      shapes: shapesNow,
-      notes: notesNow,
+      shapes: snapshotShapes,
+      notes: snapshotNotes,
       history: entries,
       historyIndex: index,
       assets: assetsNow,
@@ -36802,7 +37685,21 @@ export function LayerlingEditor({
           ? rememberBugReportEvent(reportErrorsRef.current, lastMcpError)
           : reportErrorsRef.current,
       });
-      const exportedHistory = historyToStore(currentShapes);
+      const reportLevels = openGroupsRef.current;
+      const reportHistorySnapshot = historyRef.current;
+      const reportHistoryIndexSnapshot = historyIndexRef.current;
+      let reportShapes = currentShapes;
+      let reportNotes = notesRef.current;
+      let reportLevelsUsed: readonly OpenGroupLevel[] = [];
+      if (reportLevels.length > 0) {
+        const closed = await resolveOpenGroupsForSave(currentShapes, reportNotes, reportLevels, { quiet: true }).catch(() => ({ ok: false as const, failure: "" }));
+        if (closed.ok) {
+          reportShapes = closed.shapes;
+          reportNotes = closed.notes;
+          reportLevelsUsed = reportLevels;
+        }
+      }
+      const exportedHistory = historyToStore(reportShapes, projectShapesFingerprint(reportShapes), reportNotes, reportLevelsUsed, workplane, reportHistorySnapshot, reportHistoryIndexSnapshot);
       // No attachments in a bug report (#820): the file is meant to be sent in, and what a user attached to the design is theirs.
       // The whole history goes in where it fits; too big or out of memory, the newest steps that fit, as every other save
       // does (Antigravity round 30) - a big design is when a report is wanted most.
@@ -36812,8 +37709,8 @@ export function LayerlingEditor({
         projectName,
         createdAt: projectCreatedAt,
         modifiedAt: projectModifiedAtRef.current,
-        shapes: currentShapes,
-        notes: notesRef.current,
+        shapes: reportShapes,
+        notes: reportNotes,
         history: entries,
         historyIndex: index,
         assets: projectAssetsRef.current,
@@ -36840,7 +37737,7 @@ export function LayerlingEditor({
     } catch (error) {
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.saveProjectFailed"));
     }
-  }, [editorLanguage, placementElevation, placementWorkplane, projectCreatedAt, projectName, setNotice, settleVases, sketchActive, snapGrid]);
+  }, [editorLanguage, historyToStore, placementElevation, placementWorkplane, projectCreatedAt, projectName, resolveOpenGroupsForSave, setNotice, settleVases, sketchActive, snapGrid]);
 
   /**
    * A project opened from the server keeps working on the fast local copy, and
@@ -36968,8 +37865,25 @@ export function LayerlingEditor({
         settleVases();
         flushPendingNoteCommitRef.current();
       }
+      if (openGroupsRef.current.length > 0) {
+        const warmed = await warmOpenGroupsForSave(sourceProjectId, () => ({
+          shapes: shapesRef.current,
+          notes: notesRef.current,
+          levels: openGroupsRef.current,
+        }));
+        if (!warmed.ok && warmed.changed) return;
+        if (!inHistoryView && !serverSaveEditorGoneRef.current) {
+          settleVases();
+          flushPendingNoteCommitRef.current();
+        }
+      }
       const shapesNow = shapesRef.current;
       const notesNow = notesRef.current;
+      const save = readClosedSaveSnapshot(shapesNow, notesNow, null, false, true);
+      if (!save) {
+        if (serverSaveEditorGoneRef.current) serverParts?.gaveUp(serverOpeningRef.current);
+        return;
+      }
       const assetsNow = projectAssetsRef.current;
       const attachmentsNow = projectAttachmentsRef.current;
       const workspaceNow = workspaceSettingsRef.current;
@@ -36978,8 +37892,9 @@ export function LayerlingEditor({
       const workplaneNow = placementWorkplaneRef.current;
       const infoNow = projectInfoRef.current;
       const besideNow = designSidesNow();
-      const packed = serverParts?.packing({ attachments: attachmentsNow, notes: notesNow }, serverOpeningRef.current, projectShapesFingerprint(canonicalShapeList(shapesNow)), besideNow);
-      const exportedHistory = historyToStore(shapesNow);
+      const packed = serverParts?.packing({ attachments: attachmentsNow, notes: save.notes }, serverOpeningRef.current, projectShapesFingerprint(canonicalShapeList(save.shapes)), besideNow);
+      const { shapes: serverShapes, notes: serverNotes, levels: levelsNow } = save;
+      const exportedHistory = historyToStore(serverShapes, projectShapesFingerprint(serverShapes), serverNotes, levelsNow, workplaneNow);
       // Too big with the whole history, or out of memory packing it: the newest steps that fit go to the server,
       // as into the browser's copy and a saved file. Without this such a design was packed whole every five
       // seconds, failed every time and never reached the server at all.
@@ -36989,8 +37904,8 @@ export function LayerlingEditor({
         createdAt: infoNow.projectCreatedAt,
         modifiedAt: Date.now(),
         extraFiles,
-        shapes: shapesNow,
-        notes: notesNow,
+        shapes: serverShapes,
+        notes: serverNotes,
         history: entries,
         historyIndex: index,
         assets: assetsNow,
@@ -37010,7 +37925,7 @@ export function LayerlingEditor({
         await saveSharedProject({ exportName: infoNow.projectName, bytes, thumbnailDataUrl, targetFileName: serverFileName, packed });
       });
       if (projectInfoRef.current.projectId !== sourceProjectId) return;
-      serverSavedFingerprintRef.current = { projectId: sourceProjectId ?? null, fingerprint: projectSceneFingerprint(shapesNow, notesNow) + attachmentsFingerprint(attachmentsNow) };
+      serverSavedFingerprintRef.current = { projectId: sourceProjectId ?? null, fingerprint: projectSceneFingerprint(serverShapes, serverNotes) + attachmentsFingerprint(attachmentsNow) };
       serverSaveFailuresRef.current = 0;
       setNotice(historyTrimmed
         ? `${t("status.serverSaved")} ${t("status.savedWithLessHistory", { kept: historyTrimmed.kept, total: historyTrimmed.total })}`
@@ -37046,10 +37961,28 @@ export function LayerlingEditor({
       serverSaveRunningRef.current = false;
       saveEnded?.();
     }
-  }, [placementElevation, placementWorkplane, projectCreatedAt, projectName, scheduleServerSaveRetry, serverFileName, settleVases, snapGrid]);
+  }, [historyToStore, placementElevation, placementWorkplane, projectCreatedAt, projectName, readClosedSaveSnapshot, scheduleServerSaveRetry, serverFileName, settleVases, snapGrid, warmOpenGroupsForSave]);
 
   const saveToServerRef = useRef(saveToServerNow);
   saveToServerRef.current = saveToServerNow;
+  const closedServerFingerprint = useCallback((liveShapes: WorkplaneShape[], liveNotes: WorkplaneNote[], liveAttachments: ProjectAttachment[], levels: readonly OpenGroupLevel[]) => {
+    if (levels.length === 0) return projectSceneFingerprint(liveShapes, liveNotes) + attachmentsFingerprint(liveAttachments);
+    const closed = closeOpenGroupsSync(liveShapes, liveNotes, levels, lookupRebuiltOpenGroup, storeRebuiltOpenGroup, recordValidOpenGroup);
+    if (closed) return projectSceneFingerprint(closed.shapes, closed.notes) + attachmentsFingerprint(liveAttachments);
+    const workKey = openGroupWorkKey(levels, liveShapes);
+    if (!failedOpenGroupKeysRef.current.has(workKey)) return null;
+    const fallback = closeOpenGroupsWithFallbackSync(
+      liveShapes,
+      liveNotes,
+      levels,
+      lookupRebuiltOpenGroup,
+      lookupValidOpenGroup,
+      storeRebuiltOpenGroup,
+      recordValidOpenGroup,
+    );
+    return projectSceneFingerprint(fallback.shapes, fallback.notes) + attachmentsFingerprint(liveAttachments);
+  }, [lookupRebuiltOpenGroup, lookupValidOpenGroup, recordValidOpenGroup, storeRebuiltOpenGroup]);
+
   // A save by hand that went through ends a stop of the automatic one: the design is tied to the file just written, and
   // nothing said that later changes would not reach it. What was changed since it was packed is still to send.
   serverSavedByHandRef.current = (packedScene) => {
@@ -37057,7 +37990,8 @@ export function LayerlingEditor({
     serverSaveStoppedRef.current = false;
     serverSaveFailuresRef.current = 0;
     serverSavedFingerprintRef.current = { projectId: projectInfoRef.current.projectId, fingerprint: packedScene };
-    serverSavePendingRef.current = projectSceneFingerprint(shapesRef.current, notesRef.current) + attachmentsFingerprint(projectAttachmentsRef.current) !== packedScene;
+    const currentFp = closedServerFingerprint(shapesRef.current, notesRef.current, projectAttachmentsRef.current, openGroupsRef.current);
+    serverSavePendingRef.current = currentFp === null || currentFp !== packedScene;
     if (serverSavePendingRef.current) scheduleServerSaveRetry(SERVER_SAVE_IDLE_MS);
   };
 
@@ -37077,7 +38011,8 @@ export function LayerlingEditor({
     // The files of the design count as content too: one added or removed is saved to the server like a shape. Not the
     // workplane and the settings (grid, view), which go with the next change: they also come in as a design is opened,
     // and one nobody touched would be sent.
-    const fingerprint = projectSceneFingerprint(shapes, notes) + attachmentsFingerprint(projectAttachments);
+    const fingerprint = closedServerFingerprint(shapes, notes, projectAttachments, openGroups);
+    if (fingerprint === null) return;
     if (serverSaveProjectRef.current !== (projectId ?? null)) {
       serverSaveProjectRef.current = projectId ?? null;
       serverSaveStoppedRef.current = false;
@@ -37103,7 +38038,7 @@ export function LayerlingEditor({
       serverSaveTimerRef.current = null;
       void saveToServerRef.current();
     }, SERVER_SAVE_IDLE_MS);
-  }, [clearServerSaveSchedule, notes, projectAttachments, projectId, projectInteractionActive, serverFileName, shapes]);
+  }, [clearServerSaveSchedule, closedServerFingerprint, notes, openGroupSaveRound, openGroups, projectAttachments, projectId, projectInteractionActive, serverFileName, shapes]);
 
   // The start page reads the server file only once a change made here is in it, if that can go now: not after a failure.
   useEffect(() => {
@@ -37139,7 +38074,8 @@ export function LayerlingEditor({
   oweLastChangeRef.current = () => {
     const saved = serverSavedFingerprintRef.current;
     if (!serverFileName || serverSavePendingRef.current || !saved || saved.projectId !== (projectId ?? null)) return;
-    serverSavePendingRef.current = projectSceneFingerprint(shapesRef.current, notesRef.current) + attachmentsFingerprint(projectAttachmentsRef.current) !== saved.fingerprint;
+    const currentFp = closedServerFingerprint(shapesRef.current, notesRef.current, projectAttachmentsRef.current, openGroupsRef.current);
+    serverSavePendingRef.current = currentFp === null || currentFp !== saved.fingerprint;
   };
   scheduleHeldServerSaveRef.current = () => {
     if (!serverFileName) return;
@@ -37188,7 +38124,7 @@ export function LayerlingEditor({
     if (!image || image.length <= 100) return;
     if (isDesignPreview(image)) ownPreviewRef.current = { projectId, picture: image };
     lastProjectSnapshotRef.current = sceneKey;
-    void Promise.resolve(onProjectSnapshot({ image, projectId, shapes: currentShapes.length })).catch(() => {});
+    void Promise.resolve(onProjectSnapshot({ image, projectId, shapes: closedShapeCount(currentShapes, openGroupsRef.current) })).catch(() => {});
   }, [onProjectSnapshot, projectId]);
 
   /**
@@ -37242,25 +38178,44 @@ export function LayerlingEditor({
       }
       afterLeave({ itemCount: countDesignItems(), ...(byBack ? { byBack: true } : {}) });
     };
-    leaveNowRef.current = leave;
-    leaveTimerRef.current ??= window.setTimeout(() => {
-      leaveTimerRef.current = null;
-      leaveNowRef.current();
-    }, LEAVE_SNAPSHOT_DEADLINE_MS);
-    // Der Entwurf auf dem Server wartet sonst auf den Fuenf-Sekunden-Takt. Wer
-    // die Arbeitsflaeche verlaesst, ist fertig - dann soll er hochgeladen
-    // werden, nicht gleich. Der Editor bleibt dabei im Baum stehen, also
-    // greift das Aufraeumen beim Abbau hier gar nicht.
-    clearServerSaveSchedule();
-    // A save still waiting for its pause goes now, before the start page may remove the design.
-    sketchDraftWriteRef.current?.();
-    saveProjectShapesNow();
-    oweLastChangeRef.current();
-    void saveToServerRef.current();
-    const waitSnapshot = flushProjectSnapshot({ evenIfUnchanged: true });
-    const waitServerCapture = serverSaveCaptureRef.current;
-    void (waitServerCapture ? Promise.allSettled([waitSnapshot, waitServerCapture]) : waitSnapshot).finally(leave);
-  }, [clearServerSaveSchedule, countDesignItems, flushProjectSnapshot, saveProjectShapesNow]);
+    const finishLeave = () => {
+      if (left || editorClosedRef.current || leaveRunRef.current !== run) return;
+      leaveNowRef.current = leave;
+      leaveTimerRef.current ??= window.setTimeout(() => {
+        leaveTimerRef.current = null;
+        leaveNowRef.current();
+      }, LEAVE_SNAPSHOT_DEADLINE_MS);
+      // Der Entwurf auf dem Server wartet sonst auf den Fuenf-Sekunden-Takt. Wer
+      // die Arbeitsflaeche verlaesst, ist fertig - dann soll er hochgeladen
+      // werden, nicht gleich. Der Editor bleibt dabei im Baum stehen, also
+      // greift das Aufraeumen beim Abbau hier gar nicht.
+      clearServerSaveSchedule();
+      // A save still waiting for its pause goes now, before the start page may remove the design.
+      sketchDraftWriteRef.current?.();
+      saveProjectShapesNow();
+      oweLastChangeRef.current();
+      void saveToServerRef.current();
+      const waitSnapshot = flushProjectSnapshot({ evenIfUnchanged: true });
+      const waitServerCapture = serverSaveCaptureRef.current;
+      void (waitServerCapture ? Promise.allSettled([waitSnapshot, waitServerCapture]) : waitSnapshot).finally(leave);
+    };
+    const levelsNow = openGroupsRef.current;
+    const canonicalLeave = canonicalShapeList(shapesRef.current);
+    const leaveWorkKey = levelsNow.length > 0 ? openGroupWorkKey(levelsNow, canonicalLeave) : "";
+    if (
+      levelsNow.length > 0
+      && !failedOpenGroupKeysRef.current.has(leaveWorkKey)
+      && !closeOpenGroupsSync(canonicalLeave, notesRef.current, levelsNow, lookupRebuiltOpenGroup, storeRebuiltOpenGroup, recordValidOpenGroup)
+    ) {
+      // Wait briefly for an uncached async open-group rebuild so leaving writes the closed group instead of falling back.
+      void Promise.race([
+        resolveOpenGroupsForSave(canonicalLeave, notesRef.current, levelsNow, { quiet: true }),
+        new Promise<void>((resolve) => { window.setTimeout(resolve, 5000); }),
+      ]).finally(finishLeave);
+      return;
+    }
+    finishLeave();
+  }, [clearServerSaveSchedule, countDesignItems, flushProjectSnapshot, lookupRebuiltOpenGroup, recordValidOpenGroup, resolveOpenGroupsForSave, saveProjectShapesNow, storeRebuiltOpenGroup]);
   leaveEditorCallbackRef.current = leaveEditor;
 
   const leaveToDashboard = useCallback(() => {
@@ -37367,8 +38322,10 @@ export function LayerlingEditor({
         pendingProjectShapesRef.current
         || projectSyncTimerRef.current !== null
         || owedToPageRef.current
-        || interactionHistoryTimerRef.current !== null,
+        || interactionHistoryTimerRef.current !== null
+        || openGroupSavePendingRef.current,
       ),
+      openGroupSavePending: openGroupSavePendingRef.current,
       editorVisible: editorOpenRef.current,
     });
     return () => {
@@ -38190,7 +39147,7 @@ export function LayerlingEditor({
             // Ruin had only the shape selected; both are again, as with its Cancel button.
             if (punchTool.ruin) setSelectedIds([punchTool.targetId, punchTool.punchId]);
           })
-          : flexiTool ? (flexiTool.busy ? callOffToolWork : () => setFlexiTool(null))
+          : flexiTool ? (flexiTool.busy ? callOffToolWork : flexiTool.drawingLine ? () => setFlexiTool((current) => current ? { ...current, drawingLine: false } : current) : () => setFlexiTool(null))
           : jigsawTool ? (jigsawTool.busy ? callOffToolWork : () => setJigsawTool(null))
           : cookieCutterTool ? (cookieCutterTool.busy ? callOffToolWork : () => setCookieCutterTool(null))
           : adapterTool ? (adapterTool.busy ? callOffToolWork : adapterTool.picking ? () => setAdapterTool((current) => (current ? { ...current, picking: false } : current)) : () => setAdapterTool(null))
@@ -39819,6 +40776,11 @@ export function LayerlingEditor({
           onSplitJointMarkDragStart={flexiPreview && !flexiTool?.busy ? startFlexiJointDrag : undefined}
           onSplitJointMarkDrag={flexiPreview && !flexiTool?.busy ? dragFlexiJoint : undefined}
           onSplitJointMarkDragCancel={flexiPreview && !flexiTool?.busy ? cancelFlexiJointDrag : undefined}
+          flexiLinesOverlay={flexiLinesOverlay}
+          onFlexiLineDrawCommit={flexiLinesOverlay && !flexiTool?.busy ? commitFlexiLineDraw : undefined}
+          onFlexiLineDragStart={flexiLinesOverlay && !flexiTool?.busy ? startFlexiLineDrag : undefined}
+          onFlexiLineDrag={flexiLinesOverlay && !flexiTool?.busy ? dragFlexiLine : undefined}
+          onFlexiLineDragCancel={flexiLinesOverlay && !flexiTool?.busy ? cancelFlexiLineDrag : undefined}
           placementWorkplane={historyViewState ? historyViewState.placementWorkplane : placementWorkplane}
           workplaneHidden={workplaneHidden || viewMode.mode === "presentation"}
           presentationMode={viewMode.mode === "presentation"}
@@ -40641,6 +41603,8 @@ export function LayerlingEditor({
             targetName={targets.map(displayShapeName).join(", ")}
             settings={flexiTool}
             length={length}
+            outline={flexiActiveOutline}
+            resolvedLines={flexiResolvedLines}
             workspace={workspaceSettings}
             busy={flexiTool.busy}
             error={flexiTool.error}
@@ -40650,14 +41614,14 @@ export function LayerlingEditor({
               const nextAxis = patch.axis ?? current.axis;
               const nextLength = nextAxis === "x" ? extent.x : nextAxis === "z" ? extent.z : Math.max(extent.x, extent.z);
               const endMax = Math.max(1, Math.floor(nextLength / 2));
-              // Another way of bending suggests its own joints and angle.
+              // Another way of bending suggests its own joints and angle; leaving "fold" exits "lines" mode while keeping saved lines.
               const nextWidth = nextAxis === "x" ? extent.z : nextAxis === "z" ? extent.x : Math.min(extent.x, extent.z);
               const turned = patch.bend && patch.bend !== current.bend
                 ? patch.bend === "fold"
                   ? { joints: automaticFoldJoints(nextLength, extent.y, current.clearance), swing: DEFAULT_FLEXI_FOLD }
                   : patch.bend === "any"
-                    ? { joints: automaticAnyJoints(nextLength, nextWidth, extent.y, current.clearance, DEFAULT_FLEXI_ANY_SWING), swing: DEFAULT_FLEXI_ANY_SWING, size: Math.round(flexiAnySizeRange(current.clearance, DEFAULT_FLEXI_ANY_SWING).auto * 2) / 2 }
-                    : { joints: automaticFlexiJoints(nextLength, nextWidth), swing: FLEXI_DEFAULTS.swing, size: 12 }
+                    ? { joints: automaticAnyJoints(nextLength, nextWidth, extent.y, current.clearance, DEFAULT_FLEXI_ANY_SWING), swing: DEFAULT_FLEXI_ANY_SWING, size: Math.round(flexiAnySizeRange(current.clearance, DEFAULT_FLEXI_ANY_SWING).auto * 2) / 2, ...(current.placement === "lines" ? { placement: "even" as const, drawingLine: false } : {}) }
+                    : { joints: automaticFlexiJoints(nextLength, nextWidth), swing: FLEXI_DEFAULTS.swing, size: 12, ...(current.placement === "lines" ? { placement: "even" as const, drawingLine: false } : {}) }
                 : {};
               const next = { ...current, ...turned, ...patch, ownSettings: true, error: null };
               return { ...next, start: Math.min(next.start, endMax), end: Math.min(next.end, endMax), errorJoint: null, positions: next.placement === "custom" ? flexiFitCustomPositions(next.positions, nextLength) : next.positions };
@@ -41480,7 +42444,7 @@ async function surfaceTexturedAgain(rebuilt: WorkplaneShape, stale: WorkplaneSha
     return made ? { body: made } : null;
   }
   const outcomes: Awaited<ReturnType<typeof textureSurfaceOffThread>>[] = [];
-  let positions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(rebuilt), signal);
+  let positions: Float64Array = await rejectOnAbort(wholeOnThePage(() => surfaceTextureInputAsync(rebuilt), signal), signal);
   for (const layer of surfaceTextureLayersToMake(settings, layers)) {
     const made = await textureSurfaceOffThread(positions, withArchPartRegions(layer, stale, shapes, positions), undefined, signal);
     outcomes.push(made);

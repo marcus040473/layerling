@@ -707,7 +707,7 @@ export function syncTransformOverlay(
       const outward = project(world.clone().addScaledVector(way, 10));
       const clear = handleClearOfOthers(point, { x: outward.x - point.x, y: outward.y - point.y }, others);
       if (clear.visible) others.push(clear);
-      const segmentClass = segment !== null && segment < segmentCount ? ` tube-segment-${segment}` : "";
+      const segmentClass = segment === null ? " tube-side-branch" : segment < segmentCount ? ` tube-segment-${segment}` : "";
       return { point: clear, handle: { key, className: `height-top slope-end tube-end${segmentClass}`, kind: "height" as const, x: clear.x, y: clear.y, title: t(segment === null ? "prop.channelBranchLength" : "transform.tubeEnd") } };
     });
   })();

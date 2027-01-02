@@ -23,6 +23,9 @@ import type { ShellSide, WorkplaneShape } from "@/types/layerling";
 /** The part of a lid's group that is the box: the solid that can be hollowed again from its settings. */
 const isHollowedBox = (child: WorkplaneShape) => !child.hole && shellRebuildEntry(child) !== null;
 
+/** A hollowed box inside a lid's group that carries a changeable surface texture directly on the box child. */
+const isTexturedHollowedBox = (child: WorkplaneShape) => !child.hole && Boolean(child.surfaceTexture) && shellRebuildEntry(lidBodyUnderTexture(child)) !== null;
+
 /**
  * The part of a lid's group that is the box the lid was made for, as the Lid tool sees it: a hollowed box, or a
  * Gridfinity bin or tray, which is open at the top as it is made and is not hollowed (issue #2252). Hollow keeps to
@@ -51,9 +54,11 @@ export function lidGroupOnlyBox(group: WorkplaneShape): WorkplaneShape | null {
   return own.length === 1 && !own[0].hole && group.groupedShapes!.length > 1 ? own[0] : null;
 }
 
-/** The part of `group` that a resize makes the lid again for: the hollowed box as ever, or the only box in it (Discussion #3087). */
+/** The part of `group` that a resize makes the lid again for: the hollowed box as ever, a lone textured hollowed box, or the only box in it (Discussion #3087). */
 export function lidGroupBox(group: WorkplaneShape): (child: WorkplaneShape) => boolean {
   if (group.groupedShapes?.some(isHollowedBox)) return isHollowedBox;
+  const textured = group.groupedShapes?.filter(isTexturedHollowedBox) ?? [];
+  if (textured.length === 1) return (child) => child === textured[0];
   const box = lidGroupOnlyBox(group);
   return (child) => child === box;
 }
@@ -118,7 +123,9 @@ export function lidGroupBody(group: WorkplaneShape, isBox: (child: WorkplaneShap
  * Those that lie beside the lid, or were moved away from the box, are none of it.
  */
 export function lidPartsOnBox(standing: WorkplaneShape, shapes: readonly WorkplaneShape[]): WorkplaneShape[] {
-  const at = standing.hole ? -1 : standing.groupedShapes?.findIndex(isHollowedBox) ?? -1;
+  const children = standing.hole ? undefined : standing.groupedShapes;
+  const hollowAt = children?.findIndex(isHollowedBox) ?? -1;
+  const at = hollowAt >= 0 ? hollowAt : children?.findIndex(isTexturedHollowedBox) ?? -1;
   const grouped = at < 0 ? [] : restoreGroupedChildren(standing).filter((child, index) => index !== at && !child.hole);
   const loose = new Set(lidsOf(shapes, standing).filter((shape) => lidLatchOnBox(shape.lidFor!.options.latchStyle as string | undefined)).flatMap((lid) => lid.lidFor!.parts ?? []));
   const box = boundsForShapes([standing]);
@@ -626,7 +633,7 @@ export function lidGroupOwnParts(group: WorkplaneShape, isBox: (child: Workplane
     return { parts: own.map((index) => standing[index]), lidParts };
   }
   const { scale, made, box, past, size } = layout;
-  const feature = shellRebuildEntry(children[at])?.feature;
+  const feature = shellRebuildEntry(lidBodyUnderTexture(children[at]))?.feature;
   // What ends in the wall, at its inside or outside is at it.
   const wall = (feature?.amount ?? 0) + 1;
   const floor = Math.max(feature?.amount ?? 0, feature?.shellFloor ?? 0) + 1;

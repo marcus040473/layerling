@@ -238,10 +238,31 @@ function colorChannel(value: number, scale: number) {
   return Math.round(Math.min(1, Math.max(0, value / scale)) * 255).toString(16).padStart(2, "0");
 }
 
-function hexColor(r: number, g: number, b: number) {
+function hexColor(r: number, g: number, b: number, byteFile = false) {
   // 0..1 ist die Regel; manche Programme schreiben 0..255.
-  const scale = r > 1 || g > 1 || b > 1 ? 255 : 1;
+  const scale = byteFile || r > 1 || g > 1 || b > 1 ? 255 : 1;
   return `#${colorChannel(r, scale)}${colorChannel(g, scale)}${colorChannel(b, scale)}`;
+}
+
+/**
+ * Whether a file's colours are all written in 0..255. Colour by colour, its near-black "1 1 1" reads as white: that only
+ * the other colours tell. One fraction in the file, and each colour is judged by itself as before.
+ */
+class ObjColorScale {
+  private above = false;
+  private fraction = false;
+  private unclear = false;
+
+  add(r: number, g: number, b: number) {
+    if (r > 1 || g > 1 || b > 1) this.above = true;
+    else if (r === 1 || g === 1 || b === 1) this.unclear = true;
+    if (!Number.isInteger(r) || !Number.isInteger(g) || !Number.isInteger(b)) this.fraction = true;
+  }
+
+  /** The file is in 0..255 and holds a colour that reads differently for it. */
+  get misread() {
+    return this.above && this.unclear && !this.fraction;
+  }
 }
 
 /**
@@ -254,7 +275,8 @@ function materialName(text: string) {
 
 /** Die Grundfarben (Kd) einer .mtl, je Materialname. */
 export function parseMtlColors(source: string): Map<string, string> {
-  const colors = new Map<string, string>();
+  const found = new Map<string, readonly [number, number, number]>();
+  const scale = new ObjColorScale();
   let current: string | null = null;
   source.split(/\r\n|\r|\n/).forEach((sourceLine) => {
     const line = sourceLine.split("#", 1)[0].trim();
@@ -266,10 +288,14 @@ export function parseMtlColors(source: string): Map<string, string> {
     }
     if (keyword === "Kd" && current !== null) {
       const values = rest.slice(0, 3).map(Number);
-      if (values.length === 3 && values.every(Number.isFinite)) colors.set(current, hexColor(values[0], values[1], values[2]));
+      if (values.length === 3 && values.every(Number.isFinite)) {
+        const [r, g, b] = values;
+        found.set(current, [r, g, b]);
+        scale.add(r, g, b);
+      }
     }
   });
-  return colors;
+  return new Map([...found].map(([name, [r, g, b]]) => [name, hexColor(r, g, b, scale.misread)]));
 }
 
 /**
@@ -307,6 +333,8 @@ export const MAX_OBJ_OBJECT_PARTS = 1000;
 class ObjVertexColorOverflow extends Error {}
 class ObjMaterialOverflow extends Error {}
 class ObjObjectOverflow extends Error {}
+/** The vertex colours turned out to be in 0..255 although some were read in 0..1: the file is read again. */
+class ObjByteColors extends Error {}
 
 /**
  * Liest die Dreiecke einer OBJ und ordnet sie nach Farbe: Eckpunktfarben
@@ -377,6 +405,7 @@ function parseObjParts(
   ignoreMaterials = false,
   ignoreObjects = false,
   saved = false,
+  byteColors = false,
 ) {
   const source = rawSource.includes("\\") ? joinObjContinuations(rawSource) : rawSource;
   const header = objHeader(source);
@@ -398,6 +427,7 @@ function parseObjParts(
   let vertexCount = 0;
   const vertexColors: Array<string | undefined> = [];
   let hasVertexColors = false;
+  const colorScale = new ObjColorScale();
   const normals: number[] = [];
   let normalCount = 0;
   const parts = new Map<string, ObjPart>();
@@ -519,7 +549,8 @@ function parseObjParts(
         const b = Number(source.slice(tokenStarts[5], tokenEnds[5]));
         if (Number.isFinite(r) && Number.isFinite(g) && Number.isFinite(b)) {
           hasVertexColors = true;
-          vertexColors[vertexCount] = hexColor(r, g, b);
+          vertexColors[vertexCount] = hexColor(r, g, b, byteColors);
+          if (!byteColors) colorScale.add(r, g, b);
         }
       }
       vertexCount += 1;
@@ -701,6 +732,7 @@ function parseObjParts(
   if (!vertexCount || !faceCount) {
     throw new Error("OBJ has no readable mesh geometry");
   }
+  if (colorScale.misread) throw new ObjByteColors();
   return [...parts.values()].filter((part) => part.positions.length >= 9);
 }
 
@@ -712,16 +744,18 @@ function parseObjPartsLimited(source: string, materialColors: ReadonlyMap<string
   let ignoreVertexColors = false;
   let ignoreMaterials = false;
   let ignoreObjects = false;
+  let byteColors = false;
   for (;;) {
     try {
       return {
-        parts: parseObjParts(source, materialColors, legacyAxes, ignoreVertexColors, ignoreMaterials, ignoreObjects, saved),
+        parts: parseObjParts(source, materialColors, legacyAxes, ignoreVertexColors, ignoreMaterials, ignoreObjects, saved, byteColors),
         droppedVertexColors: ignoreVertexColors || ignoreMaterials,
       };
     } catch (error) {
       if (error instanceof ObjVertexColorOverflow && !ignoreVertexColors) ignoreVertexColors = true;
       else if (error instanceof ObjMaterialOverflow && !ignoreMaterials) ignoreMaterials = true;
       else if (error instanceof ObjObjectOverflow && !ignoreObjects) ignoreObjects = true;
+      else if (error instanceof ObjByteColors && !byteColors) byteColors = true;
       else throw error;
     }
   }

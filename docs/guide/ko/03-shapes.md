@@ -102,6 +102,8 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 | {{ui:shape.tube}} | 원형, 사각, 육각, 팔각 단면을 가진 곧은 속 빈 파이프나 슬리브입니다. {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}}, {{ui:prop.bentTubeWall}} 중 두 가지를 입력하면 나머지 하나가 자동으로 정해집니다. |
 | {{ui:shape.bentTube}} | 배관이나 케이블 통로용으로 직선 구간과 굽힘 구간을 최대 12개까지 이어 만든 파이프 또는 U자 채널입니다. U자 채널에는 {{ui:prop.uChannelLid}} 덮개도 추가할 수 있습니다. |
 | {{ui:shape.channelTee}} | 옆 가지와 다른 채널에 끼워지는 도브테일 끝이 있는 U 채널입니다. 곧은 U 채널에서 {{ui:prop.channelBranch}}을(를) 켜도 같은 조각이 됩니다. |
+| {{ui:shape.channelWye}} | 둘로 갈라지는 U 채널입니다. 가지가 벌어지는 정도는 {{ui:prop.channelBranchAngle}}로 정하며 끝은 도브테일입니다. |
+| {{ui:shape.channelCross}} | 직각으로 교차하는 두 U 채널입니다. 네 끝 모두 도브테일입니다. |
 | {{ui:shape.pipeFitting}} | 배기·집진·호스 어댑터용 엘보(15°~180°), 커플러, 티, 와이(30°~60°), 크로스, 더블 와이, 더블 엘보. 각 끝을 소켓({{ui:pipeFitting.connection.socket}})이나 스피곳({{ui:pipeFitting.connection.spigot}})으로 원하는 크기로 조합할 수 있습니다. |
 | {{ui:shape.vase}} | 꽃병이나 바구니용으로 윤곽, 리브, 비틀림, 표면 무늬를 자유롭게 넣을 수 있는 용기입니다. {{ui:prop.vaseVaseMode}} 옵션을 켜면 한 겹 나선형(꽃병 모드)으로 출력됩니다. |
 | {{ui:vase.purposePot}} | 바닥에 {{ui:prop.vaseDrainHoles}} 물구멍이 있는 화분으로, 필요하면 딱 맞는 {{ui:prop.vaseSaucer}}, 속화분, 벽걸이 거치대도 함께 만듭니다. |
@@ -613,6 +615,8 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 {{ui:vase.purpose}}의 세 번째 선택지는 {{ui:prop.vaseLamp}}입니다(이 역시 라이브러리에 전용 타일이 있습니다). 전등갓을 고르면 서포트 없이 출력 가능한 전등갓 형태({{ui:vase.profileShadeCone}}, {{ui:vase.profileShadeBell}}, {{ui:vase.profileShadeDome}}, {{ui:vase.profileShadeLantern}}, {{ui:vase.profileShadeDrum}}), 얇은 벽 및 전구 소켓 거치대가 제공됩니다. {{ui:prop.vaseLampSpokes}} 옵션을 켜면 소켓 주위의 원판이 살(Spoke)로 지지되는 고리 형태로 바뀌어 빛과 뜨거운 공기가 위아래로 잘 통합니다. {{ui:vase.lampOnBase}} 옵션은 바닥이 없는 전등갓을 LED 퍽이나 나사식 소켓이 들어가는 별도의 받침대 위에 올려놓습니다({{ui:prop.vaseLampBaseShape}}, {{ui:prop.vaseLampBaseHeight}}, {{ui:prop.vaseLampBaseRibs}} 설정 가능). 전원 케이블은 받침대 뒤쪽으로 빠져나갑니다. {{ui:vase.lampWall}} 옵션은 뒷면이 평평한 전등갓 앞쪽 절반과 나사 구멍이 뚫린 별도의 벽면 고정판으로 구성된 벽등을 만듭니다. {{ui:prop.vaseLampBulb}} 옵션은 일반 전구(또는 직접 입력한 전구 치수)를 전등갓 안에 가상으로 대보아 출력 점검 시 전구가 들어갈 공간이 충분한지, 벽면과 얼마나 가까운지 알려 줍니다. 슬라이서의 꽃병 모드로 출력할 때는 바닥 레이어 없이 출력해 받침대나 LED 퍽 위에 올려놓아 사용합니다.
 
 {{ui:vase.profileShadeEnds}}: 갓의 가운데는 곧게 두고 양끝만 좁힙니다. {{ui:prop.vaseEndTop}} 및 {{ui:prop.vaseEndBottom}} 값은 각 끝에서 얼마나 떨어진 곳에서 시작할지, {{ui:prop.vaseEndTopWidth}} 및 {{ui:prop.vaseEndBottomWidth}} 값은 끝이 얼마나 좁아질지, {{ui:prop.vaseEndForm}} 설정은 벽이 안쪽으로 휘어질지 기울어질지를 정합니다. 위와 아래는 보기에서 갓이 서 있는 방향을 뜻합니다. 짧은 높이에서 끝이 많이 좁아질수록 오버행이 커지며, 서포트가 필요하면 출력 검사가 알려 줍니다.
+
+패턴이 튀어나온 곳에서는 갓의 벽이 두꺼워져 빛을 막습니다. {{ui:prop.vaseInner}}에서 {{ui:vase.innerPattern}}를 고르면 패턴이 안쪽에도 나타납니다. 그러면 벽 두께가 어디나 {{ui:prop.vaseWall}} 값과 거의 같아지고, 빛이 고르게 통과하며 필라멘트도 덜 듭니다. 이 선택은 갓에 패턴이 있을 때 나타나며 {{ui:vase.effectFacets}}은 예외입니다. 속이 빈 꽃병에서도 똑같이 작동합니다. 목에 뚜껑이나 내부 부품이 들어가는 곳은 안쪽이 매끈하게 유지됩니다.
 
 {{ui:shade.card}} 카드는 전등갓 벽에 사진을 넣습니다. 벽이 사진에 맞춰 얇아지고 두꺼워지므로 램프를 켜면 사진이 나타납니다. 원뿔형, 종형, 돔형, 드럼형은 물론 각진 전등갓에도 쓸 수 있습니다. {{ui:shade.start}} 버튼 하나면 충분합니다. {{ui:shade.addPhoto}} 버튼으로 서로 다른 사진을 여덟 장까지 넣을 수 있으며, {{ui:shade.count}}가 사진보다 많으면 사진이 번갈아 나옵니다. {{ui:shade.layout.frames}} 배치에서는 이미지가 모두 같은 크기이고 둘레에 민무늬 벽이 남으며, {{ui:shade.fit}} 버튼은 이미지를 전등갓에 들어가는 최대 크기로 만듭니다. {{ui:shade.layout.around}} 배치에서는 사진들이 전등갓 전체를 나누어 쓰고, 그 사이에 민무늬 띠가 남습니다. 이미지 크기는 벽을 따라 재므로 전등갓이 아무리 비스듬해도 얼굴이 찌그러지지 않습니다. 부조는 안쪽에 있어 램프를 켜기 전까지 전등갓이 매끈해 보이며, {{ui:lithophane.relief}} 설정에서 바깥쪽으로 바꿀 수 있습니다. 전등갓의 패턴은 사진이 있는 곳에서 끊깁니다. 매다는 전등갓은 위아래를 뒤집어 출력하므로 3D 보기에서는 사진이 거꾸로 서 있습니다. 사진을 넣은 전등갓은 벽 두께가 곳마다 다르므로 꽃병 모드로 출력하지 마세요.
 

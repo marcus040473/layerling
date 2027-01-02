@@ -3,7 +3,7 @@
 import { getEditorProfile } from "@/lib/editorProfile";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
+import { focusPanelAfterFieldBlur, MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { StepButton } from "@/components/workplane/StepButton";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { Check, LoaderCircle, Minus, Pencil, Plus, RotateCcw, X } from "lucide-react";
@@ -20,7 +20,7 @@ import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { selectWholeValue } from "@/lib/numberField";
 import { STEP_LIMIT_EPS, snapStepFromTinyFloor, useStepHold } from "@/lib/useStepHold";
 import { useWheelField } from "@/lib/useWheelField";
-import { isShortInchRange, lengthFieldWheelStep, stepButtonBaseStep, wheelBaseStep, wheelNextValue, wheelValueFactor } from "@/lib/wheelValueStep";
+import { isShortLengthRange, lengthFieldWheelStep, stepButtonBaseStep, wheelBaseStep, wheelNextValue, wheelValueFactor } from "@/lib/wheelValueStep";
 
 const MIN_EDGE_MODIFIER_AMOUNT = 0.001;
 const EDGE_MODIFIER_AMOUNT_STEP = 0.001;
@@ -219,12 +219,17 @@ export function EdgeModifierSlider({
     prevUnitRef.current = { key: unitKey, workspace };
     const formatted = formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals);
     if (!editing) {
+      steppedDisplayRef.current = null;
       setDraft(formatted);
     } else if ((changed || unitChanged) && (draftRef.current === openedWithRef.current || (wheelShownRef.current !== null && draftRef.current === wheelShownRef.current))) {
+      if (unitChanged || (steppedDisplayRef.current !== null && Math.abs(controlValue - steppedDisplayRef.current) > 1e-5)) {
+        steppedDisplayRef.current = null;
+      }
       openedWithRef.current = formatted;
       wheelShownRef.current = null;
       setDraft(formatted);
     } else if (unitChanged && length) {
+      steppedDisplayRef.current = null;
       const parsed = parseLengthInput(draftRef.current, prevUnit.workspace);
       if (Number.isFinite(parsed)) {
         const mm = displayToMillimeters(parsed, prevUnit.workspace);
@@ -258,6 +263,7 @@ export function EdgeModifierSlider({
     if (autoFocus) numberInputRef.current?.focus();
   }, [autoFocus]);
   const wheelShownRef = useRef<string | null>(null);
+  const steppedDisplayRef = useRef<number | null>(null);
   // Escape leaves the field with its value as it was. It stayed in the field, still taking keys, and what was typed
   // after it - or the rounded reading - was handed on when the field was left later (Antigravity, round 31).
   const cancelledRef = useRef(false);
@@ -275,17 +281,23 @@ export function EdgeModifierSlider({
     accuracy: shownDecimals ?? (controlStep >= 1 ? 0 : workspace.accuracy),
   });
   useWheelField(numberInputRef, editing && !disabled, ({ direction, keys, shiftStep }) => {
-    const parsed = readDraft(draftRef.current);
-    const current = Number.isFinite(parsed) ? parsed : controlValue;
+    const unchanged = draftRef.current === openedWithRef.current || (wheelShownRef.current !== null && draftRef.current === wheelShownRef.current);
+    const parsed = unchanged ? Number.NaN : readDraft(draftRef.current);
+    const current = Number.isFinite(parsed) ? parsed : (steppedDisplayRef.current ?? controlValue);
     const inches = length && unitLabel === "in";
-    const autoStep = inches && isShortInchRange(controlMin, controlMax) ? buttonBaseStep() : wheelBaseStep(controlMin, controlMax, buttonStep ?? controlStep, inches);
+    const autoStep = lengthUnit && isShortLengthRange(controlMin, controlMax, lengthUnit.millimetersPerUnit)
+      ? buttonBaseStep()
+      : wheelBaseStep(controlMin, controlMax, buttonStep ?? controlStep, inches);
     const next = clamp(acrossGap(wheelNextValue(current, direction, length ? lengthFieldWheelStep(autoStep) : autoStep, keys, lengthUnit ? shiftStep?.(lengthUnit.millimetersPerUnit) : undefined), current), controlMin, controlMax);
-    const shown = formatSliderValue(next, workspace.accuracy, controlStep, shownDecimals);
+    const nextModel = clamp(toModelValue(next), safeMin, safeMax);
+    const clampedDisplay = length ? millimetersToDisplay(nextModel, workspace) : nextModel;
+    steppedDisplayRef.current = clampedDisplay;
+    const shown = formatSliderValue(clampedDisplay, workspace.accuracy, controlStep, shownDecimals);
     wheelShownRef.current = shown;
     // The value has changed under the field: typing back what it opened with is a change again.
     openedWithRef.current = null;
     setDraft(shown);
-    onChange(clamp(toModelValue(next), safeMin, safeMax));
+    onChange(nextModel);
   }, true);
 
   const wholeOnly = !length && step >= 1 && (decimals === undefined || decimals === 0);
@@ -391,6 +403,7 @@ export function EdgeModifierSlider({
         disabled={disabled}
         onFocus={(event) => {
           wheelShownRef.current = null;
+          steppedDisplayRef.current = null;
           cancelledRef.current = false;
           const opened = formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals);
           openedWithRef.current = opened;
@@ -400,9 +413,11 @@ export function EdgeModifierSlider({
         }}
         onChange={(event) => {
           wheelShownRef.current = null;
+          steppedDisplayRef.current = null;
           setDraft(event.currentTarget.value);
         }}
         onBlur={() => {
+          steppedDisplayRef.current = null;
           if (cancelledRef.current) {
             cancelledRef.current = false;
             return;
@@ -430,7 +445,9 @@ export function EdgeModifierSlider({
             cancelledRef.current = true;
             setDraft(formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals));
             setEditing(false);
-            event.currentTarget.blur();
+            const field = event.currentTarget;
+            field.blur();
+            focusPanelAfterFieldBlur(field);
           }
         }}
       />

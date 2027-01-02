@@ -299,4 +299,24 @@ describe("the edges and the frame in the surface texture card", () => {
     expect(applied).toHaveLength(1);
     expect(applied[0]).toMatchObject({ margin: 6 });
   });
+
+  it("hides the fade slider and its hint while tufted upholstery has a roll along its edges", () => {
+    mount(() => {});
+    act(() => container!.querySelector<HTMLButtonElement>(".pattern-picker-trigger")!.click());
+    const tufted = [...container!.querySelectorAll<HTMLButtonElement>(".pattern-picker-grid [role=option]")].find((option) => option.textContent === "Tufted");
+    expect(tufted).toBeDefined();
+    act(() => tufted!.click());
+    const rimSelect = [...container!.querySelectorAll<HTMLSelectElement>("select")].find((select) => [...select.options].some((option) => option.value === "piping"))!;
+    expect(rimSelect).toBeDefined();
+    for (const [tuftRim, shown] of [["plain", true], ["piping", false], ["stitched", false], ["plain", true]] as const) {
+      act(() => {
+        Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(rimSelect, tuftRim);
+        rimSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      const text = container!.textContent ?? "";
+      expect(Boolean(row("surfaceFade")), tuftRim).toBe(shown);
+      expect(text.includes("Fade in over"), tuftRim).toBe(shown);
+      expect(text.includes("runs out over this many millimetres"), tuftRim).toBe(shown);
+    }
+  });
 });

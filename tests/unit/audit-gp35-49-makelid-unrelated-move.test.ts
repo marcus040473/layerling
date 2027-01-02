@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { partsLaidOver } from "@/lib/drawerRebuild";
 import { projectShapesFingerprint } from "@/lib/editorHistory";
+import { combineAbortSignals } from "@/lib/hollowCallOff";
 import { mcpReadSwitches, withMcpLimitNote } from "@/lib/mcpLimits";
 import { lidGroupBody, lidGroupForHollow } from "@/lib/lidGroup";
 import { sceneShape } from "@/lib/shapeCatalog";
@@ -60,6 +61,7 @@ describe("audit gp35-49: makeLid with into ignores unrelated moves and hollow re
         projectInfoRef,
         workspaceSettingsRef: { current: { accuracy: 1, booleanTriangleLimit: 10000 } },
         geometryAbortRef: { current: null },
+        combineAbortSignals,
         historyJumpRef: { current: 0 },
         sketchActiveRef: { current: false },
         commitRefusalRef: { current: null },
@@ -91,6 +93,7 @@ describe("audit gp35-49: makeLid with into ignores unrelated moves and hollow re
         formatLengthWithUnit: (v: number) => `${v} mm`,
         numberLocale: () => "en-US",
         lidBodyUp: () => "top",
+        lidBodyUnderTexture: (shape: WorkplaneShape) => shape,
         LID_DEFAULTS: { depth: 3 },
         withInsertRemade: async (list: WorkplaneShape[]) => ({ shapes: list, insert: null, insertFailed: null }),
         partsRemadeNote: (m: string) => m,

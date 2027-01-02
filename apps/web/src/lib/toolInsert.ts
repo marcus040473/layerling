@@ -913,18 +913,35 @@ function filledPicture(loops: ReadonlyArray<ReadonlyArray<{ x: number; z: number
 const SVG_UNITS_IN_MM: Record<string, number> = { mm: 1, cm: 10, in: 25.4, pt: 25.4 / 72, pc: 25.4 / 6, px: 25.4 / 96, "": 25.4 / 96 };
 
 /**
- * How many millimetres one unit of an SVG drawing is: from its width given with a unit and its viewBox, or
- * a 96th of an inch, the unit of a drawing that states no other.
+ * How many millimetres one unit of an SVG drawing is: from its width/height given with a unit and its viewBox,
+ * or a 96th of an inch (CSS px) when no viewBox or root size sets another scale. Without a viewBox,
+ * resolveSvgPhysicalUnits already converts child physical lengths to 96-DPI CSS px.
  */
 export function svgUnitInMm(source: string) {
   // The root outside comments, and the attribute itself after a space: \b also matched behind the hyphen of
   // stroke-width (as svgPageOfDrawing reads the page).
   const tag = openingSvgTag(source) ?? "";
   const attribute = (name: string) => new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)["']`, "i").exec(tag)?.[1];
-  const length = /^\s*((?:\d+(?:\.\d+)?|\.\d+)(?:e[-+]?\d+)?)\s*(mm|cm|in|pt|pc|px)?\s*$/i.exec(attribute("width") ?? "");
+  const lengthMm = (name: string) => {
+    const match = /^\s*((?:\d+(?:\.\d+)?|\.\d+)(?:e[-+]?\d+)?)\s*(mm|cm|in|pt|pc|px)?\s*$/i.exec(attribute(name) ?? "");
+    if (!match || !(Number(match[1]) > 0)) return null;
+    return Number(match[1]) * SVG_UNITS_IN_MM[(match[2] ?? "").toLowerCase()];
+  };
   const viewBox = (attribute("viewBox") ?? "").trim().split(/[\s,]+/).map(Number);
-  const unit = SVG_UNITS_IN_MM[(length?.[2] ?? "").toLowerCase()];
-  if (!length || !(Number(length[1]) > 0)) return SVG_UNITS_IN_MM.px;
-  if (viewBox.length === 4 && viewBox.every(Number.isFinite) && viewBox[2] > 0) return (Number(length[1]) * unit) / viewBox[2];
-  return unit;
+  if (viewBox.length === 4 && viewBox.every(Number.isFinite)) {
+    const widthMm = lengthMm("width");
+    const heightMm = lengthMm("height");
+    const across = widthMm !== null && viewBox[2] > 0 ? widthMm / viewBox[2] : null;
+    const down = heightMm !== null && viewBox[3] > 0 ? heightMm / viewBox[3] : null;
+    if (across !== null && down !== null) {
+      const fit = attribute("preserveAspectRatio") ?? "";
+      if (Math.abs(across - down) > 0.01 * Math.max(across, down) && !/\bnone\b/i.test(fit)) {
+        return /\bslice\b/i.test(fit) ? Math.max(across, down) : Math.min(across, down);
+      }
+      return across;
+    }
+    if (across !== null) return across;
+    if (down !== null) return down;
+  }
+  return SVG_UNITS_IN_MM.px;
 }

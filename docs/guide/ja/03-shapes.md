@@ -102,6 +102,8 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 | {{ui:shape.tube}} | 丸、四角、六角、八角の断面を持つまっすぐな中空パイプやスリーブです。{{ui:prop.outerDiameter}}、{{ui:prop.innerDiameter}}、{{ui:prop.bentTubeWall}}のうち2つを入力すると残りの1つが自動で決まります。 |
 | {{ui:shape.bentTube}} | 最大12個の直線と曲げを組み合わせて、ダクトや配線ルートを作れるパイプやU字チャンネルです。U字チャンネルには{{ui:prop.uChannelLid}}も付けられます。 |
 | {{ui:shape.channelTee}} | 分岐と、ほかのチャンネルにはまるアリ溝の端を備えたU字チャンネルです。まっすぐなU字チャンネルで{{ui:prop.channelBranch}}を選んでも同じものになります。 |
+| {{ui:shape.channelWye}} | 2本に分かれるU字チャンネルです。開きは{{ui:prop.channelBranchAngle}}で決まり、端はアリ溝です。 |
+| {{ui:shape.channelCross}} | 直角に交わる2本のU字チャンネルです。4つの端すべてにアリ溝があります。 |
 | {{ui:shape.pipeFitting}} | 排気・集塵・ホース変換用のエルボ（15°〜180°）、カプラー、チーズ、Y字継手（30°〜60°）、クロス、ダブルY字継手、ダブルエルボ。各端をソケット（{{ui:pipeFitting.connection.socket}}）またはスピゴット（{{ui:pipeFitting.connection.spigot}}）で自由に設定できます。 |
 | {{ui:shape.vase}} | 輪郭、リブ、ねじれ、表面模様を自由に組み合わせられる花瓶・バスケット向けの器です。{{ui:prop.vaseVaseMode}}をオンにすると、1本書きのらせん（花瓶モード）で印刷できます。 |
 | {{ui:vase.purposePot}} | 底に{{ui:prop.vaseDrainHoles}}を備えた植木鉢で、お好みで合うサイズの{{ui:prop.vaseSaucer}}、インナーポット、壁掛けホルダーも付けられます。 |
@@ -613,6 +615,8 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 {{ui:vase.purpose}}の 3 つ目の選択肢は{{ui:prop.vaseLamp}}です（これもライブラリに専用のタイルがあります）。サポートなしで印刷できるシェードの形（{{ui:vase.profileShadeCone}}、{{ui:vase.profileShadeBell}}、{{ui:vase.profileShadeDome}}、{{ui:vase.profileShadeLantern}}、{{ui:vase.profileShadeDrum}}）、うすい壁、ソケット用の支えが付きます。{{ui:prop.vaseLampSpokes}}を使うとソケットのまわりの板がスポークで支えたリングになり、光やあたたかい空気が通ります。{{ui:vase.lampOnBase}}にすると底のないシェードが、中に LED ライトやねじ式ソケットを入れる専用の台座の上に乗ります（{{ui:prop.vaseLampBaseShape}}、{{ui:prop.vaseLampBaseHeight}}、{{ui:prop.vaseLampBaseRibs}}）。ケーブルは台の後ろから出ます。{{ui:vase.lampWall}}は壁掛けライトになり、シェードの前半分に平らな背中が付き、ねじ穴のある背板が別のパーツとして作られます。{{ui:prop.vaseLampBulb}}ではよく使われる電球（または自分の寸法）をシェードの中にあてはめてみられ、プリントチェックで入るかどうかと壁までのきょりを教えてくれます。スライサーの花びんモードでは、シェードを台座や LED ライトの上にかぶせて使うため、底の層（ボトムレイヤー）なしで印刷します。
 
 {{ui:vase.profileShadeEnds}}は、シェードの中央をまっすぐに保ち、両端だけを細くします。{{ui:prop.vaseEndTop}}と{{ui:prop.vaseEndBottom}}で各端からどれだけ離れた所で始まるか、{{ui:prop.vaseEndTopWidth}}と{{ui:prop.vaseEndBottomWidth}}で端の細さ、{{ui:prop.vaseEndForm}}で壁が内側へ曲がるか傾くかを決めます。上と下は、ビューに立っているシェードの向きで考えます。短い高さで端を大きく絞るほどオーバーハングが強くなります。サポートが必要なときは印刷チェックが知らせます。
+
+模様が出っ張るところではシェードの壁が厚くなり、光がさえぎられます。{{ui:prop.vaseInner}}で{{ui:vase.innerPattern}}を選ぶと、模様が内側にも現れます。壁の厚さはどこもほぼ{{ui:prop.vaseWall}}の値になり、光を均一に通し、フィラメントも少なくて済みます。この選択肢は、シェードに模様があるときに表示されます（{{ui:vase.effectFacets}}を除く）。中空の花瓶でも同じように使えます。首にふたや内側の部品が入るところは、内側がなめらかなままです。
 
 {{ui:shade.card}}カードでは、シェードの壁に写真を入れられます。壁の厚さが写真に合わせて変わるので、ランプをつけると写真が浮かび上がります。円すい、ベル、ドーム、ドラムの形でも、角のあるシェードでも使えます。必要なのは {{ui:shade.start}} だけです。{{ui:shade.addPhoto}} で、違う写真を 8 枚まで入れられます。{{ui:shade.count}}が写真の枚数より多いときは、写真が順番にくり返されます。{{ui:shade.layout.frames}}では、画像はすべて同じ大きさで、まわりに無地の壁が残ります。{{ui:shade.fit}} を押すと、シェードに入るいちばん大きいサイズになります。{{ui:shade.layout.around}}では、写真がシェード全体を分け合い、間に無地の帯が入ります。画像の大きさは壁に沿って測るので、シェードがどれだけ斜めでも、顔が押しつぶされることはありません。レリーフは内側にあるので、ランプをつけるまでシェードはなめらかに見えます。{{ui:lithophane.relief}}で外側に変えることもできます。シェードの模様は、写真のところで途切れます。つり下げるシェードは上下逆に印刷するので、3D ビューでは写真が逆さまになっています。写真を入れたシェードは、壁の厚さが場所によって違うので、花びんモードでは印刷しないでください。
 

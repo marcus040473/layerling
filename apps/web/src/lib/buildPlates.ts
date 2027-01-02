@@ -103,6 +103,28 @@ export function plateOfShape(workspace: PlateWorkspace, shape: WorkplaneShape): 
   return plateIndexAt(workspace, (footprint.minX + footprint.maxX) / 2, (footprint.minZ + footprint.maxZ) / 2);
 }
 
+/**
+ * The plate all selected bodies stand on, or null when nothing is selected, only one plate exists,
+ * or the selection spans more than one plate (Discussion #3372).
+ */
+export function sharedPlateOfSelection(
+  workspace: PlateWorkspace,
+  shapes: readonly WorkplaneShape[],
+  selectedIds: readonly string[],
+): number | null {
+  if (plateCount(workspace) <= 1 || selectedIds.length === 0) return null;
+  const ids = selectedIds.length === 1 ? null : new Set(selectedIds);
+  const singleId = selectedIds.length === 1 ? selectedIds[0] : null;
+  let shared: number | null = null;
+  for (const shape of shapes) {
+    if (ids ? !ids.has(shape.id) : shape.id !== singleId) continue;
+    const plate = plateOfShape(workspace, shape);
+    if (shared === null) shared = plate;
+    else if (shared !== plate) return null;
+  }
+  return shared;
+}
+
 /** How far a body's plate lies from the first one, on X: what the inspector takes off its X. */
 export function plateOffsetOfShape(workspace: PlateWorkspace, shape: WorkplaneShape): number {
   return plateCenterX(workspace, plateOfShape(workspace, shape));
@@ -529,6 +551,84 @@ export type PlatePacking = {
 };
 
 /**
+ * Per-plate spatial index of `held` footprints for `packOntoPlates`.
+ * Preserves the exact `past = Math.max(past, footprint.maxX + margin)` collision test while
+ * avoiding O(N^2) scans over all held/overflowing obstacles on every placement step.
+ */
+export function createPlateObstacleIndex(
+  held: readonly BedFootprint[],
+  pMinX: number,
+  pMinZ: number,
+  usableWidth: number,
+  usableDepth: number,
+  margin: number,
+) {
+  const pMaxX = pMinX + usableWidth;
+  const pMaxZ = pMinZ + usableDepth;
+  const plateHeld: BedFootprint[] = [];
+  for (let i = 0; i < held.length; i += 1) {
+    const f = held[i];
+    if (pMinX < f.maxX + margin - 1e-6 && pMaxX > f.minX - margin + 1e-6
+      && pMinZ < f.maxZ + margin - 1e-6 && pMaxZ > f.minZ - margin + 1e-6) {
+      plateHeld.push(f);
+    }
+  }
+  if (plateHeld.length <= 16 || usableWidth <= 0 || usableDepth <= 0) {
+    return (left: number, back: number, width: number, depth: number): number => {
+      let past = -Infinity;
+      for (let i = 0; i < plateHeld.length; i += 1) {
+        const f = plateHeld[i];
+        if (left < f.maxX + margin - 1e-6 && left + width > f.minX - margin + 1e-6
+          && back < f.maxZ + margin - 1e-6 && back + depth > f.minZ - margin + 1e-6) {
+          past = Math.max(past, f.maxX + margin);
+        }
+      }
+      return past;
+    };
+  }
+  const gridN = Math.min(32, Math.max(8, Math.ceil(Math.sqrt(plateHeld.length))));
+  const invCellW = gridN / usableWidth;
+  const invCellD = gridN / usableDepth;
+  const cells: BedFootprint[][] = Array.from({ length: gridN * gridN }, () => []);
+  const pad = Math.max(0, margin) + 1e-5;
+  const clampCell = (v: number) => (v < 0 ? 0 : v >= gridN ? gridN - 1 : v);
+  for (let i = 0; i < plateHeld.length; i += 1) {
+    const f = plateHeld[i];
+    const x0 = clampCell(Math.floor((f.minX - pad - pMinX) * invCellW));
+    const x1 = clampCell(Math.floor((f.maxX + pad - pMinX) * invCellW));
+    const z0 = clampCell(Math.floor((f.minZ - pad - pMinZ) * invCellD));
+    const z1 = clampCell(Math.floor((f.maxZ + pad - pMinZ) * invCellD));
+    for (let cz = z0; cz <= z1; cz += 1) {
+      const row = cz * gridN;
+      for (let cx = x0; cx <= x1; cx += 1) {
+        cells[row + cx].push(f);
+      }
+    }
+  }
+  return (left: number, back: number, width: number, depth: number): number => {
+    const x0 = clampCell(Math.floor((left - pMinX) * invCellW));
+    const x1 = clampCell(Math.floor((left + width - pMinX) * invCellW));
+    const z0 = clampCell(Math.floor((back - pMinZ) * invCellD));
+    const z1 = clampCell(Math.floor((back + depth - pMinZ) * invCellD));
+    let past = -Infinity;
+    for (let cz = z0; cz <= z1; cz += 1) {
+      const row = cz * gridN;
+      for (let cx = x0; cx <= x1; cx += 1) {
+        const bucket = cells[row + cx];
+        for (let i = 0; i < bucket.length; i += 1) {
+          const f = bucket[i];
+          if (left < f.maxX + margin - 1e-6 && left + width > f.minX - margin + 1e-6
+            && back < f.maxZ + margin - 1e-6 && back + depth > f.minZ - margin + 1e-6) {
+            past = Math.max(past, f.maxX + margin);
+          }
+        }
+      }
+    }
+    return past;
+  };
+}
+
+/**
  * "Arrange on plates": the bodies `ids` laid out row by row from the plates' back left corner, the largest
  * first, PLATE_PACK_MARGIN apart and from the edges, onto the plates in turn and onto new ones while the
  * design can hold more. A round plate packs into the square inside its circle. The bodies keep their
@@ -561,27 +661,78 @@ export function packOntoPlates(
   // A loose hole travels with the chosen body it lies over most, and the room it takes past that body's edge is
   // packed with it: left out, a neighbour was packed into it and cut on export.
   const hostOf = new Map<string, string>();
-  const holeFootprints = new Map<string, BedFootprint>();
-  for (const hole of looseHoles) {
-    const footprint = shapeBedFootprint(hole);
-    holeFootprints.set(hole.id, footprint);
-    let best: { id: string; area: number } | null = null;
-    for (const item of own) {
-      const area = overlap(footprint, item.footprint);
-      if (area > 0 && (!best || area > best.area)) best = { id: item.shape.id, area };
+  const holesByHost = new Map<string, BedFootprint[]>();
+  if (looseHoles.length > 0) {
+    const holeEntries = looseHoles.map((hole, index) => ({ index, hole, footprint: shapeBedFootprint(hole) }));
+    const bestHost: Array<{ id: string; area: number; ownIndex: number } | null> = holeEntries.map(() => null);
+    if (own.length > 0) {
+      const ownSorted = own.map((item, ownIndex) => ({ ownIndex, id: item.shape.id, fp: item.footprint })).sort((a, b) => a.fp.minX - b.fp.minX);
+      const holeSorted = [...holeEntries].sort((a, b) => a.footprint.minX - b.footprint.minX);
+      const activeOwn: typeof ownSorted = [];
+      const activeHoles: typeof holeSorted = [];
+      let oi = 0;
+      let hi = 0;
+      const consider = (holeIndex: number, holeFp: BedFootprint, ownItem: (typeof ownSorted)[number]) => {
+        const area = overlap(holeFp, ownItem.fp);
+        if (area <= 0) return;
+        const cur = bestHost[holeIndex];
+        if (!cur || area > cur.area || (area === cur.area && ownItem.ownIndex < cur.ownIndex)) {
+          bestHost[holeIndex] = { id: ownItem.id, area, ownIndex: ownItem.ownIndex };
+        }
+      };
+      while (oi < ownSorted.length || hi < holeSorted.length) {
+        const takeOwn = hi >= holeSorted.length || (oi < ownSorted.length && ownSorted[oi].fp.minX <= holeSorted[hi].footprint.minX);
+        if (takeOwn) {
+          const item = ownSorted[oi++];
+          let keep = 0;
+          for (let k = 0; k < activeHoles.length; k += 1) {
+            const h = activeHoles[k];
+            if (h.footprint.maxX > item.fp.minX) {
+              activeHoles[keep++] = h;
+              consider(h.index, h.footprint, item);
+            }
+          }
+          activeHoles.length = keep;
+          activeOwn.push(item);
+        } else {
+          const h = holeSorted[hi++];
+          let keep = 0;
+          for (let k = 0; k < activeOwn.length; k += 1) {
+            const item = activeOwn[k];
+            if (item.fp.maxX > h.footprint.minX) {
+              activeOwn[keep++] = item;
+              consider(h.index, h.footprint, item);
+            }
+          }
+          activeOwn.length = keep;
+          activeHoles.push(h);
+        }
+      }
     }
-    if (best) hostOf.set(hole.id, best.id);
-    else baseHeld.push(footprint);
+    for (let i = 0; i < holeEntries.length; i += 1) {
+      const { hole, footprint } = holeEntries[i];
+      const best = bestHost[i];
+      if (best) {
+        hostOf.set(hole.id, best.id);
+        const list = holesByHost.get(best.id);
+        if (list) list.push(footprint);
+        else holesByHost.set(best.id, [footprint]);
+      } else {
+        baseHeld.push(footprint);
+      }
+    }
   }
   const sized = own.map(({ shape, footprint: bodyFootprint }) => {
     const footprint = { ...bodyFootprint };
-    for (const [holeId, host] of hostOf) {
-      if (host !== shape.id) continue;
-      const hole = holeFootprints.get(holeId) as BedFootprint;
-      footprint.minX = Math.min(footprint.minX, hole.minX);
-      footprint.maxX = Math.max(footprint.maxX, hole.maxX);
-      footprint.minZ = Math.min(footprint.minZ, hole.minZ);
-      footprint.maxZ = Math.max(footprint.maxZ, hole.maxZ);
+    const attached = holesByHost.get(shape.id);
+    if (attached) {
+      for (let i = 0; i < attached.length; i += 1) {
+        const hole = attached[i];
+        footprint.minX = Math.min(footprint.minX, hole.minX);
+        footprint.maxX = Math.max(footprint.maxX, hole.maxX);
+        footprint.minZ = Math.min(footprint.minZ, hole.minZ);
+        footprint.maxZ = Math.max(footprint.maxZ, hole.maxZ);
+      }
     }
     return { shape, footprint, width: footprint.maxX - footprint.minX, depth: footprint.maxZ - footprint.minZ };
   });
@@ -596,6 +747,15 @@ export function packOntoPlates(
   const pack = (held: readonly BedFootprint[]) => {
     const placed = new Map<string, { dx: number; dz: number }>();
     const noRoom: string[] = [];
+    const obstacleIndexByPlate = new Map<number, ReturnType<typeof createPlateObstacleIndex>>();
+    const obstacleCheckForPlate = (plateIndex: number, plateLeft: number, plateBack: number) => {
+      let check = obstacleIndexByPlate.get(plateIndex);
+      if (!check) {
+        check = createPlateObstacleIndex(held, plateLeft, plateBack, usableWidth, usableDepth, margin);
+        obstacleIndexByPlate.set(plateIndex, check);
+      }
+      return check;
+    };
     let step = 0;
     let plate = order[0];
     let cursorX = margin;
@@ -624,16 +784,11 @@ export function packOntoPlates(
         if (step >= order.length) break;
         // From the plate's back left corner (smallest X and Z), in the frame of plate `plate`.
         const plateLeft = plateCenterX(workspace, plate) - usableWidth / 2;
+        const plateBack = plateCenterZ(workspace, plate) - usableDepth / 2;
         left = plateLeft + cursorX;
-        back = plateCenterZ(workspace, plate) - usableDepth / 2 + rowTop;
+        back = plateBack + rowTop;
         // Past a locked body in the way, keeping the gap to it; then the row, or the plate, may run out.
-        let past = -Infinity;
-        for (const footprint of held) {
-          if (left < footprint.maxX + margin - 1e-6 && left + item.width > footprint.minX - margin + 1e-6
-            && back < footprint.maxZ + margin - 1e-6 && back + item.depth > footprint.minZ - margin + 1e-6) {
-            past = Math.max(past, footprint.maxX + margin);
-          }
-        }
+        const past = obstacleCheckForPlate(plate, plateLeft, plateBack)(left, back, item.width, item.depth);
         if (past === -Infinity) break;
         cursorX = past - plateLeft;
       }

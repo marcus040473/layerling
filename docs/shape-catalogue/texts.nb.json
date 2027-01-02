@@ -115,6 +115,14 @@
   "about": "En T-formet avgrening for en kabel- eller LED-kanal, laget med det bøyde rørets U-kanal.",
   "example": "En forgrening der en LED-stripe svinger av langs en hylle."
  },
+ "channelWye": {
+  "about": "En Y-formet forgrening for en kabel- eller LED-kanal, laget med det bøyde rørets U-kanal.",
+  "example": "Der en kabelbunt deler seg til to skrivebord."
+ },
+ "channelCross": {
+  "about": "Et kryss for kabel- eller LED-kanaler, laget med det bøyde rørets U-kanal.",
+  "example": "Der to kabelføringer krysser hverandre på en vegg."
+ },
  "pipeFitting": {
   "about": "Bend, skjøtemuffe, T-rør eller grenrør, med muffer eller tapper i endene.",
   "example": "Koble sammen to slanger til sponavsug."

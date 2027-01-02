@@ -249,7 +249,7 @@ const MAX_UNION_LOOK_FACES = 50_000;
 const MAX_UNION_LOOK_PAIRS = 200;
 
 /** `solid` with its points moved by up to `shake`, each part of its surface still known by its colour; null where the kernel does not take it. */
-function shakenSolid(runtime: ManifoldToplevel, solid: ManifoldSolid, shake: number): ManifoldSolid | null {
+export function shakenSolid(runtime: ManifoldToplevel, solid: ManifoldSolid, shake: number): ManifoldSolid | null {
   const mesh = solid.getMesh();
   let middled: ManifoldSolid | null = null;
   let read: InstanceType<ManifoldToplevel["Mesh"]> | null = null;
@@ -356,7 +356,8 @@ export function unionSplitManifoldComponents(runtime: ManifoldToplevel, source: 
     const bodies = solidPieces.filter((component) => component.volume() > 0);
     const cavities = solidPieces.filter((component) => component.volume() < 0);
     if (bodies.length <= 1) {
-      return { solid: source, created: components };
+      components.forEach(freeManifold);
+      return { solid: source, created: [] as ManifoldSolid[] };
     }
 
     let solid = unionBodiesWhole(runtime, bodies, created);
@@ -373,9 +374,13 @@ export function unionSplitManifoldComponents(runtime: ManifoldToplevel, source: 
       created.push(solid);
       solid = keepBodiesInCavities(runtime, source, bodies, filled, solid, created);
     }
+    const result = isSolid(solid) ? solid : null;
+    for (const handle of new Set(created)) {
+      if (handle !== result && handle !== source) freeManifold(handle);
+    }
     return {
-      solid: isSolid(solid) ? solid : null,
-      created,
+      solid: result,
+      created: result && result !== source ? [result] : ([] as ManifoldSolid[]),
     };
   } catch (error) {
     // What was made never reaches the caller's list when a step fails: it is freed here.
@@ -471,20 +476,22 @@ const SLIVER_THICKNESS = 1e-5;
  */
 export function dropSplitSlivers(runtime: ManifoldToplevel, half: ManifoldSolid) {
   const components = half.decompose();
+  let solid: ManifoldSolid | null = null;
   try {
     const kept = components.filter((component) => Math.abs(component.volume()) * 2 > component.surfaceArea() * SLIVER_THICKNESS);
     if (kept.length === components.length) {
-      return { solid: half, created: components };
+      return { solid: half, created: [] as ManifoldSolid[] };
     }
     if (kept.length === 0) {
-      return { solid: null, created: components };
+      return { solid: null, created: [] as ManifoldSolid[] };
     }
-    const solid = composePreservingCavities(runtime, kept);
-    return { solid, created: [...components, solid] };
+    solid = composePreservingCavities(runtime, kept);
+    return { solid, created: [solid] };
   } catch (error) {
-    // The pieces never reach the caller's list when a step fails: they are freed here.
-    components.forEach(freeManifold);
+    freeManifold(solid);
     throw error;
+  } finally {
+    components.forEach(freeManifold);
   }
 }
 

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { remadeLidLooseParts, remadeLidLoosePartIds, remadeLidTurns } from "@/components/LayerlingEditor";
 import { buildGroupedShapeFromSelection, groupedShape, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { projectShapesFingerprint } from "@/lib/editorHistory";
+import { combineAbortSignals } from "@/lib/hollowCallOff";
 import { boundsForShapes } from "@/lib/editorMeshCore";
 import {
   lidBodyUp,
@@ -85,6 +86,7 @@ async function runWithLidsRemade(
       buildGroupedShapeOffThread: async (parts: WorkplaneShape[]) => buildGroupedShapeFromSelection(parts, 250000),
       workspaceSettingsRef: { current: { booleanTriangleLimit: 250000 } },
       geometryAbortRef: { current: null },
+      combineAbortSignals,
       carryPreservedShapeMetadata,
       canonicalizeShape,
       shapeWidth,

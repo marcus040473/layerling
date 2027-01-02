@@ -347,10 +347,11 @@ describe("drawings", () => {
     expect(drawingPicture({ points: [], segments: [] }, 50)).toBeNull();
   });
 
-  it("reads a drawing's unit from its width and viewBox", () => {
+  it("reads a drawing's unit from its width/height and viewBox", () => {
     expect(svgUnitInMm('<svg width="100mm" height="50mm" viewBox="0 0 200 100">')).toBeCloseTo(0.5);
     expect(svgUnitInMm('<svg width="2in" viewBox="0 0 2 1">')).toBeCloseTo(25.4);
-    expect(svgUnitInMm('<svg width="10cm">')).toBeCloseTo(10);
+    expect(svgUnitInMm('<svg height="2in" viewBox="0 0 100 100">')).toBeCloseTo(0.508);
+    expect(svgUnitInMm('<svg width="10cm">')).toBeCloseTo(25.4 / 96);
     expect(svgUnitInMm('<svg width="96" height="96">')).toBeCloseTo(25.4 / 96);
     expect(svgUnitInMm('<svg viewBox="0 0 10 10">')).toBeCloseTo(25.4 / 96);
     expect(svgUnitInMm('<svg width="100%">')).toBeCloseTo(25.4 / 96);

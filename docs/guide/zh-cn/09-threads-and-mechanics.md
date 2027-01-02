@@ -159,7 +159,7 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:prop.channelDovetail}}：将槽首尾相扣：起点在底部有插槽，终点有燕尾，从上方落入下一段槽的插槽。外侧保持平整，两者都可平放无支撑打印。插槽在起点需要 18.5 mm 的直槽，燕尾在终点需要 9 mm。{{ui:prop.channelDovetailGap}}：燕尾每侧的间隙：越小越紧，越大越松。只改变插槽，因此任何燕尾都能配合。
 
-{{ui:prop.channelBranch}}：从此槽中间以直角引出第二条槽，成为 T 形件。分支末端可为平端、插座或燕尾，盖子也会跟随。需要另一侧时请镜像形状。{{ui:prop.channelBranchLength}}：从槽的中间到分支开口。
+{{ui:prop.channelBranch}}：把直槽做成 T 形、Y 形或 X 形件，并设定第一个分支的末端。盖子也会跟随。需要 T 形件的分支在另一侧时，请镜像形状。{{ui:prop.channelBranchLength}}：从各槽交汇处到分支开口。{{ui:prop.channelBranchForm}}：T：从槽的中间伸出一个分支。Y：槽分成两个相同的分支，第二个分支的端部由“燕尾端”中的“终点”决定。X：两个分支相对而立。{{ui:prop.channelBranchAngle}}：两个分支各自偏离直行方向的角度。{{ui:prop.channelBranchOpposite}}：另一侧分支的端部形式。长度与第一个分支相同。
 
 对于外圆内圆的管子，{{ui:prop.bellEnd}} 可将起点、终点或两端扩大为插接承口，用来接入另一根相同外径的管子，带 {{ui:prop.bellDepth}}、{{ui:prop.bellClearance}}（取自打印机实测间隙）和内部 45° 止档锥面。承口位于端部直段内，开启 {{ui:prop.tubeBoreHole}} 时其较宽内孔也会随分组一同挖空。承口朝下放置时因内部 45° 锥面无需支撑（朝上也能打印）；请先试打一小段检查配合，打印插接接头不保证气密。
 
@@ -510,6 +510,8 @@ PDF 会按其页面标明的尺寸读入，因此扫描一张用笔描出工具�
 窗口打开时，实体上会显示带编号标记的半透明切面，标出每个关节的位置。在 3D 视图中沿实体拖动任意标记即可直接移动该关节；拖动会自动切换到 {{ui:flexi.placement.custom}}，并按吸附网格对齐（按住 Alt 键可精细移动），不会越过相邻关节或移出实体。在列表中还可以用 {{ui:flexi.addJoint}} 在最长的一节中间新增关节、移除某个关节，或用 {{ui:flexi.spreadEvenly}} 重新等距排布。应用时若有某个关节放不下，其标记会变为红色，直到更改设置。
 
 把 {{ui:flexi.bend}} 设为 {{ui:flexi.bend.fold}} 后，各节改为上下翻折，就像柔性钥匙扣、彩蛋或手环上的条带。每个切口会变成一个平躺着横穿实体、位于一半高度的铰链：三个或五个并排的铰节，轮流属于两侧的两节，其中一节的每个铰节上都有一个 45° 的锥体，伸进另一节相邻的铰节里。铰节旁边的切口从侧面看是一个 V 形，张开的角度由 {{ui:flexi.fold}} 决定。铰链的尺寸取自实体的高度，因此这里不需要设置关节大小；放铰链的位置实体至少应高 3.5 毫米（5 毫米以上更牢固）、宽约 12 毫米。
+
+当 {{ui:flexi.bend}} 设为 {{ui:flexi.bend.fold}} 时，{{ui:flexi.placement}} 还提供 {{ui:flexi.placement.lines}}。点击 {{ui:flexi.drawLine}} 即可在物体上以任意角度拖动绘制切线（按住 Shift 以 15° 吸附；Escape 先停止绘制，再按才关闭窗口），也可用 {{ui:flexi.addLine}} 添加线条。每条线包含一个或多个局部折叠铰链，可在列表中调整尺寸（{{ui:flexi.lineSize.thin}}、{{ui:flexi.lineSize.medium}}、{{ui:flexi.lineSize.thick}} 或 {{ui:flexi.lineSize.auto}}）、数量、角度、中心 X/Y、复制与镜像。端点、整条线和单个铰链都可在 3D 视图中直接拖动；无效线条会标红并说明原因。
 
 将 {{ui:flexi.bend}} 设为 {{ui:flexi.bend.any}} 时，各节可向左右及上下弯曲。每处切口中，一节末端为绕内部横杆挖出通道的球体，相邻一节带有套在横杆上的竖直圆环，底部贴平平台。外侧面按 {{ui:flexi.swingAny}}（10° 至 35°，默认 25°）的一半呈锥形张开。勾选 {{ui:flexi.autoSize}} 会按高度和宽度自动选择不超过标准尺寸的最大球径；取消勾选可手动设置 {{ui:flexi.sizeAny}}。在 0.4 mm 间隙与 25° 弯曲下，关节处至少需要约 5.9 mm 高、7.5 mm 宽（标准尺寸约 7.5 × 9.5 mm）。
 

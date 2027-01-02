@@ -256,6 +256,27 @@ function sameContent(a: WorkplaneShape, b: WorkplaneShape): boolean {
   return leftParts.length === rightParts.length && leftParts.every((part, index) => sameContent(part, rightParts[index]));
 }
 
+function copyBucketKey(shape: WorkplaneShape): string {
+  return [
+    shape.kind,
+    shape.width,
+    shape.depth,
+    shape.height,
+    shape.name ?? "",
+    shape.color ?? "",
+    shape.rotation ?? 0,
+    shape.rotationX ?? 0,
+    shape.rotationZ ?? 0,
+    shape.hole ? 1 : 0,
+    shape.locked ? 1 : 0,
+    shape.hidden ? 1 : 0,
+    shape.mirrorX ? 1 : 0,
+    shape.mirrorY ? 1 : 0,
+    shape.mirrorZ ? 1 : 0,
+    shape.groupedShapes ? shape.groupedShapes.length : -1,
+  ].join("\0");
+}
+
 /**
  * The objects that came in as copies of objects that were there before -
  * Duplicate, paste, an Alt-drag or a pattern - as the source each copies, or
@@ -263,11 +284,28 @@ function sameContent(a: WorkplaneShape, b: WorkplaneShape): boolean {
  * compared in full, so a step with large meshes stays quick.
  */
 function copySources(before: WorkplaneShape[], added: WorkplaneShape[]): WorkplaneShape[] | null {
+  const matches = (candidate: WorkplaneShape, copy: WorkplaneShape) => candidate.kind === copy.kind
+    && candidate.width === copy.width && candidate.depth === copy.depth && candidate.height === copy.height
+    && sameContent(candidate, copy);
   const sources: WorkplaneShape[] = [];
+  if (added.length <= 2) {
+    for (const copy of added) {
+      const source = before.find((candidate) => matches(candidate, copy));
+      if (!source) return null;
+      sources.push(source);
+    }
+    return sources;
+  }
+  const buckets = new Map<string, WorkplaneShape[]>();
+  for (const candidate of before) {
+    const key = copyBucketKey(candidate);
+    const list = buckets.get(key);
+    if (list) list.push(candidate);
+    else buckets.set(key, [candidate]);
+  }
   for (const copy of added) {
-    const source = before.find((candidate) => candidate.kind === copy.kind
-      && candidate.width === copy.width && candidate.depth === copy.depth && candidate.height === copy.height
-      && sameContent(candidate, copy));
+    const candidates = buckets.get(copyBucketKey(copy));
+    const source = candidates?.find((candidate) => matches(candidate, copy));
     if (!source) return null;
     sources.push(source);
   }
@@ -329,7 +367,11 @@ function describeShapes(before: WorkplaneShape[], after: WorkplaneShape[], openG
     if (added.length > 1) {
       // The bodies may sit a group deeper: a box made of a solid and a hole is grouped on its own first.
       const heldIds = (shape: WorkplaneShape): string[] => (shape.groupedShapes ?? []).flatMap((part) => [localIdBase(part.id), ...heldIds(part)]);
-      const holders = added.filter((shape) => shape.groupedShapes?.length && removed.every((gone) => heldIds(shape).includes(localIdBase(gone.id))));
+      const holders = added.filter((shape) => {
+        if (!shape.groupedShapes?.length) return false;
+        const held = new Set(heldIds(shape));
+        return removed.every((gone) => held.has(localIdBase(gone.id)));
+      });
       if (holders.length === 1) {
         const made = added.filter((shape) => shape !== holders[0]);
         return made.length === 1

@@ -350,11 +350,11 @@ export function MagnetPocketPanel({
               <div className="shell-opening-options">
                 <label>
                   <span>X ({unit.label})</span>
-                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionX")} data-wheel-step="length" value={xText} disabled={busy} onFocus={() => focusField("x")} onBlur={() => blurField("x")} onKeyDown={(event) => onFieldKeyDown("x", event)} onChange={(event) => changeCoordinate("x", event.target.value)} />
+                  <input type="text" inputMode={unit.label === "in" ? "text" : "decimal"} aria-label={t("threadInsert.positionX")} data-wheel-step="length" value={xText} disabled={busy} onFocus={() => focusField("x")} onBlur={() => blurField("x")} onKeyDown={(event) => onFieldKeyDown("x", event)} onChange={(event) => changeCoordinate("x", event.target.value)} />
                 </label>
                 <label>
                   <span>Y ({unit.label})</span>
-                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionY")} data-wheel-step="length" value={yText} disabled={busy} onFocus={() => focusField("y")} onBlur={() => blurField("y")} onKeyDown={(event) => onFieldKeyDown("y", event)} onChange={(event) => changeCoordinate("y", event.target.value)} />
+                  <input type="text" inputMode={unit.label === "in" ? "text" : "decimal"} aria-label={t("threadInsert.positionY")} data-wheel-step="length" value={yText} disabled={busy} onFocus={() => focusField("y")} onBlur={() => blurField("y")} onKeyDown={(event) => onFieldKeyDown("y", event)} onChange={(event) => changeCoordinate("y", event.target.value)} />
                 </label>
               </div>
               <span>{t("threadInsert.positionHint")}</span>

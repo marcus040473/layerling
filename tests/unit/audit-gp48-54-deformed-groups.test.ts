@@ -44,7 +44,9 @@ describe("Audit gp48-54: deformed groups on rebuild", () => {
     const body = editorSource.slice(start, end);
     expect(body).toContain('original.groupOperation === "group"');
     expect(body).toContain("unturnPartsForDeformedGroup");
-    expect(body).toContain("returnDeformedGroupToPose");
+    expect(body).toContain("finalizeRebuiltGroup(");
+    const saveSource = fs.readFileSync(path.resolve("apps/web/src/lib/openGroupSave.ts"), "utf8");
+    expect(saveSource).toContain("returnDeformedGroupToPose");
   });
 
   it("scales sideDrop with height in groupDeformOf just like slopeEnd", () => {

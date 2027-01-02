@@ -126,7 +126,7 @@ import {
   MIN_BENT_TUBE_WALL,
   bentTubeSettings,
 } from "@/lib/bentTubeGeometry";
-import { CHANNEL_BRANCH_ENDS, channelBranchPlan, DEFAULT_CHANNEL_BRANCH_LENGTH, DEFAULT_CHANNEL_DOVETAIL_GAP, MAX_CHANNEL_BRANCH_LENGTH, MAX_CHANNEL_DOVETAIL_GAP, MIN_CHANNEL_DOVETAIL_GAP } from "@/lib/uChannelDovetail";
+import { CHANNEL_BRANCH_ENDS, CHANNEL_BRANCH_FORMS, channelBranchPlan, channelBranchSocket, DEFAULT_CHANNEL_BRANCH_ANGLE, DEFAULT_CHANNEL_BRANCH_LENGTH, DEFAULT_CHANNEL_DOVETAIL_GAP, MAX_CHANNEL_BRANCH_ANGLE, MAX_CHANNEL_DOVETAIL_GAP, MIN_CHANNEL_BRANCH_ANGLE, MIN_CHANNEL_DOVETAIL_GAP } from "@/lib/uChannelDovetail";
 import { numberLocale, shownNumber, t, type MessageKey } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import {
@@ -139,7 +139,7 @@ import {
   writeStartWithCornerRuler,
   type StartCornerRulerPlace,
 } from "@/lib/cornerRulerStore";
-import { formatLengthWithUnit, lengthDisplayUnit, measurementOptionLabel, normalizeScaleForUnits, parseMeasurementInput, scaleOptionsForUnits, showsInchFractions, WORKSPACE_UNIT_OPTIONS, parseLengthInput } from "@/lib/measurementUnits";
+import { formatGapWithUnit, formatLengthWithUnit, lengthDisplayUnit, measurementOptionLabel, normalizeScaleForUnits, parseMeasurementInput, scaleOptionsForUnits, showsInchFractions, WORKSPACE_UNIT_OPTIONS, parseLengthInput } from "@/lib/measurementUnits";
 import { shapeAssetDefaultDimensions, shapeAssetLabel, shapeAssetSpecialDefaults, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { BOOLEAN_TRIANGLE_LIMIT_PRESETS, BOOLEAN_TRIANGLE_LIMIT_STEP, DEFAULT_HOLE_COLOR, DEFAULT_WORKPLANE_WORKSPACE, HOLE_OPACITY_MAX, HOLE_OPACITY_MIN, effectiveHoleOpacity, ZOOM_SPEED_SLIDER_MAX, PAN_SPEED_SLIDER_MAX, MAX_BOOLEAN_TRIANGLE_LIMIT, MAX_CUSTOM_SHAPE_DIMENSION, MAX_GRID_BLOCK_SIZE, MAX_HIGH_RESOLUTION_SIDES, MAX_HIGH_RESOLUTION_STEPS, MAX_WORKSPACE_SIZE, MIN_BOOLEAN_TRIANGLE_LIMIT, MIN_CUSTOM_SHAPE_DIMENSION, MIN_GRID_BLOCK_SIZE, MIN_WORKSPACE_SIZE, booleanTriangleLimitPreset, workspaceForUnits, snapGridForUnits, snapGridStep, type BooleanTriangleLimitPreset, DEFAULT_SNAP_GRID, MAX_CUSTOM_SNAP_GRID, MAX_CUSTOM_SNAP_GRID_NAME, MAX_CUSTOM_SNAP_GRIDS, MIN_CUSTOM_SNAP_GRID, customSnapGridDivisors, customSnapGridLabel, customSnapGridSize, moveCustomSnapGrid, normalizeFlushFaces, normalizeHoleColorMode, normalizeMouseScheme, parseCustomSnapGrid, readWorkspaceDefault, resetGridInSavedDefault, snapGridOptions, sortCustomSnapGridsBySize, standardGridSettings, workspaceWithSavedDefault } from "@/lib/workplaneSettings";
 import { storeViewHabits } from "@/lib/viewHabits";
@@ -455,7 +455,7 @@ type ShapeSpecialNumberKey = "corrugatedThickness" | "corrugatedPitch" | "profil
   | "shapedTop" | "shapedBottom" | "shapedTopRim" | "shapedBottomRim" | "shapedWall" | "shapedSide" | "shapedWidest" | "shapedFullness"
   | "turningKnobDiameter" | "turningKnobLobes" | "turningKnobLength" | "turningKnobHubDiameter" | "turningKnobFlutes" | "turningKnobCollarHeight" | "turningKnobCollarDiameter" | "turningKnobChamfer"
   | "shelfConnectorBoardThickness" | "shelfConnectorClearance" | "shelfConnectorArmLength" | "shelfConnectorGripDepth" | "shelfConnectorWall" | "shelfConnectorBase" | "shelfConnectorBraceSize" | "shelfConnectorScrewHole" | "shelfConnectorScrewHead"
-  | "bellDepth" | "bellClearance" | "channelDovetailGap" | "channelBranchLength"
+  | "bellDepth" | "bellClearance" | "channelDovetailGap" | "channelBranchLength" | "channelBranchAngle"
   | "pipeFittingAngle" | "pipeFittingBendRadius" | "pipeFittingMiddleLength" | "pipeFittingWall" | "pipeFittingClearance" | "pipeFittingEndADiameter" | "pipeFittingEndALength" | "pipeFittingEndACentre" | "pipeFittingEndBDiameter" | "pipeFittingEndBLength" | "pipeFittingEndBCentre" | "pipeFittingEndCDiameter" | "pipeFittingEndCLength" | "pipeFittingEndDDiameter" | "pipeFittingEndDLength"
   | "eggWidth" | "eggHeight" | "eggHole" | "eggWall" | "eggNeck" | "eggPitch" | "eggGap" | "eggBead" | "eggTeeth" | "eggCrackWidth" | "eggCrackDepth"
   | "bearingBore" | "bearingOuterDiameter" | "bearingWidth" | "bearingClearance" | "bearingRidgeDepth"
@@ -464,7 +464,7 @@ type ShapeSpecialNumberKey = "corrugatedThickness" | "corrugatedPitch" | "profil
   | "trapezohedronTopFlat" | "trapezohedronBottomFlat";
 type ShapeSpecialField =
   | { type: "number"; key: ShapeSpecialNumberKey; label: string; defaultValue: number; min: number; max: number; step?: number; unit?: string }
-  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "ratchetDirection" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline" | "arrowStyle" | "eggParts" | "profileBarType" | "corrugatedType" | "gemCut" | "shapedBottomMode" | "turningKnobGrip" | "turningKnobCenter" | "turningKnobHexSize" | "shelfConnectorType" | "shelfConnectorBrace" | "pipeFittingType" | "pipeFittingEndAConnection" | "pipeFittingEndBConnection" | "pipeFittingEndCConnection" | "pipeFittingEndDConnection" | "bellEnd" | "channelDovetail" | "channelBranch"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
+  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "ratchetDirection" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline" | "arrowStyle" | "eggParts" | "profileBarType" | "corrugatedType" | "gemCut" | "shapedBottomMode" | "turningKnobGrip" | "turningKnobCenter" | "turningKnobHexSize" | "shelfConnectorType" | "shelfConnectorBrace" | "pipeFittingType" | "pipeFittingEndAConnection" | "pipeFittingEndBConnection" | "pipeFittingEndCConnection" | "pipeFittingEndDConnection" | "bellEnd" | "channelDovetail" | "channelBranch" | "channelBranchForm" | "channelBranchOpposite"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
   | { type: "text"; key: "text"; label: string; defaultValue: string; maxLength: number };
 
 function clamp(value: number, min: number, max: number) {
@@ -1063,12 +1063,19 @@ export function specialFieldsForShape(
       // The dovetail ends belong to the U channel, and their gap to a socket: shown by what is saved, as no tube starts so.
       ...(customization.bentTubeProfile === "uChannel" ? [
         { type: "select", key: "channelDovetail", label: t("prop.channelDovetail"), defaultValue: "none", options: bellOptions },
-        // The side branch a T piece was saved with, which the library's T piece starts with.
+        // The side branch a T piece was saved with, which the library's T, Y and X pieces start with.
         ...(customization.channelBranch ? [
           { type: "select", key: "channelBranch", label: t("prop.channelBranch"), defaultValue: "tail", options: CHANNEL_BRANCH_ENDS.map((value) => ({ value, label: t(`channelBranch.${value}`) })) },
-          { type: "number", key: "channelBranchLength", label: t("prop.channelBranchLength"), defaultValue: DEFAULT_CHANNEL_BRANCH_LENGTH, min: channelBranchPlan(bentTubeSettings(customization)).minBranchLength, max: MAX_CHANNEL_BRANCH_LENGTH, step: 0.5, unit: "mm" },
+          { type: "select", key: "channelBranchForm", label: t("prop.channelBranchForm"), defaultValue: "tee", options: CHANNEL_BRANCH_FORMS.map((value) => ({ value, label: t(`channelBranch.${value}`) })) },
+          ...(customization.channelBranchForm === "wye" ? [
+            { type: "number", key: "channelBranchAngle", label: t("prop.channelBranchAngle"), defaultValue: DEFAULT_CHANNEL_BRANCH_ANGLE, min: MIN_CHANNEL_BRANCH_ANGLE, max: MAX_CHANNEL_BRANCH_ANGLE, step: 1, unit: "°" },
+          ] satisfies ShapeSpecialField[] : []),
+          ...(customization.channelBranchForm === "cross" ? [
+            { type: "select", key: "channelBranchOpposite", label: t("prop.channelBranchOpposite"), defaultValue: "tail", options: CHANNEL_BRANCH_ENDS.map((value) => ({ value, label: t(`channelBranch.${value}`) })) },
+          ] satisfies ShapeSpecialField[] : []),
+          { type: "number", key: "channelBranchLength", label: t("prop.channelBranchLength"), defaultValue: DEFAULT_CHANNEL_BRANCH_LENGTH, min: channelBranchPlan(bentTubeSettings(customization)).minBranchLength, max: channelBranchPlan(bentTubeSettings(customization)).maxBranchLength, step: 0.5, unit: "mm" },
         ] satisfies ShapeSpecialField[] : []),
-        ...(customization.channelDovetail === "start" || customization.channelDovetail === "both" || customization.channelBranch === "socket" ? [
+        ...(customization.channelDovetail === "start" || customization.channelDovetail === "both" || channelBranchSocket(customization) ? [
           { type: "number", key: "channelDovetailGap", label: t("prop.channelDovetailGap"), defaultValue: DEFAULT_CHANNEL_DOVETAIL_GAP, min: MIN_CHANNEL_DOVETAIL_GAP, max: MAX_CHANNEL_DOVETAIL_GAP, step: 0.01, unit: "mm" },
         ] satisfies ShapeSpecialField[] : []),
       ] satisfies ShapeSpecialField[] : []),
@@ -2649,6 +2656,7 @@ export function WorkspaceSettingsModal({
                               ? clamp(Number(effectiveValue), field.min, field.max)
                               : Number(effectiveValue);
                             const isLength = field.unit === "mm";
+                            const isNarrowLength = isLength && (selectedShapePlayStart[field.key] !== undefined || (field.max <= 5 && field.step !== undefined && field.step <= 0.1));
                             return (
                               <label data-help={t("workspace.shapeDefaults")} key={`${selectedShapeKind}-${field.key}`}>
                                 <span {...settingHintProps(field.label, fieldHint)}>{field.label}</span>
@@ -2660,6 +2668,7 @@ export function WorkspaceSettingsModal({
                                       workspace={workspace}
                                       minMm={field.min}
                                       maxMm={field.max}
+                                      trimTrailingZeros={isNarrowLength}
                                       allowEmpty
                                       onCommitMm={(mm) => setShapeSpecialLength(field, mm)}
                                     />
@@ -2686,7 +2695,7 @@ export function WorkspaceSettingsModal({
                                 )}
                                 <small>{t(selectedShapePlayStart[field.key] !== undefined ? "workspace.fitTestDefault" : "workspace.appDefault", {
                                     value: isLength
-                                      ? formatLengthWithUnit(field.defaultValue, workspace)
+                                      ? (isNarrowLength ? formatGapWithUnit(field.defaultValue, workspace) : formatLengthWithUnit(field.defaultValue, workspace))
                                       : `${field.step === 1 ? Math.round(field.defaultValue) : shownNumber(Number(field.defaultValue.toFixed(workspace.accuracy)))}${field.unit ? ` ${field.unit}` : ""}`,
                                   })}</small>
                               </label>

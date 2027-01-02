@@ -1430,7 +1430,7 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
   workspace: WorkplaneWorkspaceSettings;
   onCommit: (millimeters: number) => void;
 }) {
-  const shown = formatMeasurementNumber(millimetersToDisplay(value, workspace), workspace.accuracy);
+  const shown = formatLengthMm(value, workspace.accuracy, workspace);
   const [draft, setDraftState] = useState<string | null>(null);
   const draftRef = useRef<string | null>(null);
   const setDraft = (next: string | null) => {
@@ -1441,7 +1441,7 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
   // it on (it set the value Escape was meant to cancel; Antigravity, round 21).
   const cancelledRef = useRef(false);
   const editedRef = useRef(false);
-  const unitKey = `${workspace.units}|${workspace.scale}`;
+  const unitKey = `${workspace.units}|${workspace.scale}|${workspace.inchFormat ?? ""}`;
   const prevUnitRef = useRef({ key: unitKey, workspace });
   useEffect(() => {
     const prevUnit = prevUnitRef.current;
@@ -1454,7 +1454,7 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
       const parsed = parseLengthInput(draftRef.current, prevUnit.workspace);
       if (Number.isFinite(parsed)) {
         const mm = displayToMillimeters(parsed, prevUnit.workspace);
-        setDraft(formatMeasurementNumber(millimetersToDisplay(mm, workspace), workspace.accuracy));
+        setDraft(formatLengthMm(mm, workspace.accuracy, workspace));
       }
     }
   }, [shown, unitKey, workspace]);

@@ -79,6 +79,7 @@ function sizeBoxes(shapes: WorkplaneShape[], selectedIds = shapes.map((shape) =>
   });
   const code = ts.transpile([
     part("  const rememberResizeAnchor = useCallback(", "\n  }, []);"), "\n  }, []);",
+    part("function shapeMapById(", "\n}\n"), "\n}\n",
     part("function patchWithKeptProportions(", "\n}\n"), "\n}\n",
     part("function resizeSelectionToSizes(", "\n}\n"), "\n}\n",
     part("function restHeightsOf(", "\n}\n"), "\n}\n",

@@ -37,6 +37,15 @@ export function toolPanelKeptHeight(panel: HTMLElement): number {
 }
 
 /**
+ * After Escape leaves an input inside a tool panel, move focus to the enclosing panel (`tabIndex={-1}`) instead of
+ * letting the browser drop it to `document.body`, so Tab stays inside the panel and a second Escape closes it.
+ */
+export function focusPanelAfterFieldBlur(field: HTMLElement) {
+  if (document.activeElement && document.activeElement !== document.body) return;
+  field.closest<HTMLElement>("[tabindex='-1']")?.focus({ preventScroll: true });
+}
+
+/**
  * Escape in a text field, a text box or a list leaves it, as it leaves a number field, and the next one closes the window:
  * these keep their keys from the editor, so Escape did nothing at all there. A field with an Escape of its own comes first.
  */

@@ -30,8 +30,8 @@ describe("audit gp14-11: view state cleanup after structural changes", () => {
     const emptySlice = editor.slice(emptyBlock, emptyBlock + 420);
     expect(emptySlice).toContain("setLayFlatPickMode(false);");
 
-    const plateSwitch = editor.indexOf("setAlignFramePickMode(false);\n  }, [projectId, buildPlates.active]);");
-    const plateSwitchWithLayFlat = editor.indexOf("setLayFlatPickMode(false);\n  }, [projectId, buildPlates.active]);");
+    const plateSwitch = editor.indexOf("setAlignFramePickMode(false);\n  }, [projectId, buildPlates.plateSwitch]);");
+    const plateSwitchWithLayFlat = editor.indexOf("setLayFlatPickMode(false);\n  }, [projectId, buildPlates.plateSwitch]);");
     expect(plateSwitch).toBe(-1);
     expect(plateSwitchWithLayFlat).toBeGreaterThan(-1);
   });

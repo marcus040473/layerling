@@ -1,4 +1,4 @@
-import { parseMeasurementInput } from "@/lib/measurementUnits";
+import { currentShowsInchFractions, parseMeasurementInput } from "@/lib/measurementUnits";
 import { selectWholeValue } from "@/lib/numberField";
 import { arrowShiftStep, currentWheelSettings, lengthFieldWheelStep, wheelBaseStep, wheelLengthFieldStep, wheelNextValue, wheelTurn } from "@/lib/wheelValueStep";
 
@@ -14,7 +14,14 @@ export function anyFieldWheelStep(marker: string | undefined, stepAttribute: str
   if (marker === "off") return null;
   if (marker === "mm") return wheelLengthFieldStep(1, currentWheelSettings().fieldStep);
   if (marker?.startsWith("mm:")) return wheelLengthFieldStep(Number(marker.slice(3)), currentWheelSettings().fieldStep);
-  if (marker === "length") return lengthFieldWheelStep(Math.abs(millimetersPerUnit - 25.4) < 1e-9 ? 1 / 16 : 1);
+  if (marker === "length") {
+    const auto = Math.abs(millimetersPerUnit - 25.4) < 1e-9
+      ? (currentShowsInchFractions() ? 1 / 16 : 0.1)
+      : millimetersPerUnit >= 100
+        ? 0.1
+        : 1;
+    return lengthFieldWheelStep(auto);
+  }
   const marked = marker === undefined ? Number.NaN : Number(marker);
   if (Number.isFinite(marked) && marked > 0) return marked;
   const step = stepAttribute === undefined ? Number.NaN : Number(stepAttribute);

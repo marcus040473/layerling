@@ -115,6 +115,14 @@
   "about": "Uma derivação em T para uma calha de cabos ou LED, feita com a calha em U do tubo curvado.",
   "example": "Uma junção onde uma fita LED vira ao longo de uma prateleira."
  },
+ "channelWye": {
+  "about": "Uma bifurcação em Y para uma calha de cabos ou LED, feita com a calha em U do tubo curvado.",
+  "example": "Onde um feixe de cabos se divide para duas secretárias."
+ },
+ "channelCross": {
+  "about": "Um cruzamento para calhas de cabos ou LED, feito com a calha em U do tubo curvado.",
+  "example": "Onde dois trajetos de cabos se cruzam numa parede."
+ },
  "pipeFitting": {
   "about": "Joelho, união, T ou Y, com bocais fêmea ou macho nas extremidades.",
   "example": "Ligar duas mangueiras de extração de poeiras."
