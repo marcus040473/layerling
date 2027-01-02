@@ -4,7 +4,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ScalePercentPanel, type ScalePercentSettings } from "@/components/workplane/ScalePercentPanel";
 import { PointCoordinateField } from "@/components/workplane/ViewportOverlays";
-import { formatSectionOffsetDisplay } from "@/components/WorkplaneViewport";
+import { formatSectionOffsetDisplay, sectionWheelStart } from "@/components/WorkplaneViewport";
+import { parseLengthInput } from "@/lib/measurementUnits";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -99,5 +100,19 @@ describe("Audit gp58-07: fractional inches and small-value precision in ScalePer
     expect(formatSectionOffsetDisplay(1.5, DEC_IN)).toBe("1.5");
     expect(formatSectionOffsetDisplay(0.0005, METERS)).toBe("0.0005");
     expect(formatSectionOffsetDisplay(10, MM)).toBe("10");
+  });
+
+  it("fine notches of the wheel in the section field go on although the fraction shown rounds to 1/64", () => {
+    const notch = 1 / 160;
+    let wheelValue: number | null = null;
+    let shown = formatSectionOffsetDisplay(1, FRAC_IN);
+    for (let turn = 0; turn < 10; turn += 1) {
+      wheelValue = sectionWheelStart({ parsed: parseLengthInput(shown, FRAC_IN), edited: false, wheelValue, offsetDisplay: 1 }) + notch;
+      shown = formatSectionOffsetDisplay(wheelValue, FRAC_IN);
+    }
+    expect(wheelValue).toBeCloseTo(1.0625, 9);
+    // What was typed still counts, and a field only opened starts from the exact value behind its reading.
+    expect(sectionWheelStart({ parsed: 2, edited: true, wheelValue: null, offsetDisplay: 1 })).toBe(2);
+    expect(sectionWheelStart({ parsed: 1.5, edited: false, wheelValue: null, offsetDisplay: 1.503 })).toBe(1.503);
   });
 });

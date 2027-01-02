@@ -3330,6 +3330,8 @@ export function WorkplaneViewport({
   const sectionOffsetDraftRef = useRef<string | null>(null);
   sectionOffsetDraftRef.current = sectionOffsetDraft;
   const sectionWheelShownRef = useRef<string | null>(null);
+  // The value behind the wheel's reading: an inch fraction rounds to 1/64, and a fine notch read back from it stood still.
+  const sectionWheelValueRef = useRef<number | null>(null);
   const sectionOffsetEditedRef = useRef(false);
   useWheelField(sectionOffsetInputRef, sectionOffsetDraft !== null, ({ direction, keys }) => {
     const settings = sectionSettingsRef.current;
@@ -3337,13 +3339,19 @@ export function WorkplaneViewport({
     const sign = settings.axis === "z" ? -1 : 1;
     const display = workspaceRef.current;
     const parsed = parseLengthInput(sectionOffsetDraftRef.current ?? "", display);
-    const current = Number.isFinite(parsed) ? parsed : millimetersToDisplay(sign * settings.offset, display);
+    const current = sectionWheelStart({
+      parsed,
+      edited: sectionOffsetEditedRef.current,
+      wheelValue: sectionWheelShownRef.current !== null && sectionWheelShownRef.current === sectionOffsetDraftRef.current ? sectionWheelValueRef.current : null,
+      offsetDisplay: millimetersToDisplay(sign * settings.offset, display),
+    });
     const base = lengthFieldWheelStep(wheelBaseStep(millimetersToDisplay(bounds.min, display), millimetersToDisplay(bounds.max, display), 0, lengthDisplayUnit(display).label === "in"));
     const next = wheelNextValue(current, direction, base, keys);
     const shown = formatSectionOffsetDisplay(next, display);
     sectionOffsetDraftRef.current = shown;
     setSectionOffsetDraft(shown);
     sectionWheelShownRef.current = shown;
+    sectionWheelValueRef.current = next;
     sectionOffsetEditedRef.current = false;
     handleSectionOffsetChange(sign * displayToMillimeters(next, display));
   });
@@ -14200,6 +14208,7 @@ export function WorkplaneViewport({
                           onStep={(nextDisplay) => {
                             const shownNext = formatSectionOffsetDisplay(nextDisplay, workspace);
                             sectionWheelShownRef.current = shownNext;
+                            sectionWheelValueRef.current = nextDisplay;
                             sectionOffsetEditedRef.current = false;
                             if (sectionOffsetDraft !== null) setSectionOffsetDraft(shownNext);
                             handleSectionOffsetChange(sign * displayToMillimeters(nextDisplay, workspace));
@@ -15897,6 +15906,12 @@ function prepareCruiseGhost(object: THREE.Object3D) {
   // The shared looks the ghost let go of may leave the cache now, as when a body is taken away (Antigravity round 37).
   // Its own looks were never drawn, so they hold nothing on the graphics card.
   trimSharedShapeMaterialCache();
+}
+
+/** Where a notch of the wheel in the section field starts: from what was typed, else from the exact value, not its rounded reading. */
+export function sectionWheelStart({ parsed, edited, wheelValue, offsetDisplay }: { parsed: number; edited: boolean; wheelValue: number | null; offsetDisplay: number }): number {
+  if (edited && Number.isFinite(parsed)) return parsed;
+  return wheelValue ?? offsetDisplay;
 }
 
 /** Formats a section plane offset (already in workspace display units) for the section input field. */
