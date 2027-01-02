@@ -35,7 +35,9 @@ import { groupShowsPartPaint, showsForeignPaint } from "@/lib/groupPaint";
 import { coloredSolid, cutterInPartColors, partSolids, partsJoinedInColors, partsSharingGround, shavedFacesInColors } from "@/lib/colorsThroughCuts";
 import { paintedSourceSolid, pieceFaceColors, recoloredSolid, runColors, withFaceColors } from "@/lib/pieceOfPaintedBody";
 import { gridfinityBuiltLabelColor, gridfinityLabelColor, gridfinityLetterMeshes } from "@/lib/gridfinityLetterColor";
-import { acceleratedRaycast, computeBoundsTree, MeshBVH } from "three-mesh-bvh";
+import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree, MeshBVH } from "three-mesh-bvh";
+import { twistBandCount } from "@/lib/heightSlices";
+import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { findPatternPeriod, patternCopies, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGroupedVertices, type GroupPartPlacement } from "@/lib/groupScale";
 import { hasThickness } from "@/lib/manifoldSkin";
@@ -57,7 +59,7 @@ import { shapedIsStretched } from "@/lib/shapedCylinder";
 import { cagedLadderIsStretched, cagedLadderScaledPatch, innerMeasuresScaledPatch, pipeClampScaledPatch } from "@/lib/scaleByPercent";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { normalizeTClipSeatWall } from "@/lib/skadisGeometry";
-import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cutsAsHoleInGroup, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, relinkCrossBodyLinks, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cutsAsHoleInGroup, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, relinkCrossBodyLinks, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { meshSurfaceAreas, type BodyVolumeAreas } from "@/lib/printEstimate";
 import { createLocalId, derivedLocalId } from "@/lib/localIds";
@@ -3938,6 +3940,13 @@ async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes:
         if (options?.painted && gruppe.length === 1 && !cut?.[gruppe[0]]) {
           vereinigt = paintCutGroupMesh(shapes[gruppe[0]], vereinigt) ?? vereinigt;
           if (runtime && options.partsOf) vereinigt = flushGroupInColors(runtime, shapes[gruppe[0]], meshes[gruppe[0]], union, options.partsOf, created) ?? vereinigt;
+          // If a deformed painted pile could not be re-joined in colour (e.g. a deformed surface-pattern bundle whose
+          // pattern shell meets the body along sub-micron seams), keep the closed non-overlapping painted pile rather
+          // than dropping the paint onto the unpainted union.
+          if (knownExportFaceColors(meshes[gruppe[0]]) && !knownExportFaceColors(vereinigt)
+            && stlEdgeFaults(meshes[gruppe[0]]) === 0 && sameVolume(drawnMeshVolume(meshes[gruppe[0]]), union.volume())) {
+            vereinigt = meshes[gruppe[0]];
+          }
         }
       }
     } catch (error) {
@@ -4047,9 +4056,14 @@ function flushGroupInColors(runtime: ManifoldToplevel, shape: WorkplaneShape, pi
   try {
     const parts = isPileOfSolids(shape) && hasOwnFaceColors(shape) ? partsOf(shape, true) : null;
     const sharing = parts && partsSharingGround(parts);
-    if (!sharing?.some((earlier) => earlier.length > 0)) return null;
-    const colored = partsJoinedInColors(runtime, pile, parts!, sharing, partSolids(runtime, widenedCutterMesh, created), created);
-    if (!colored?.shared || !sameVolume(closedMeshVolume(colored.mesh.vertices, colored.mesh.faces), joined.volume())) return null;
+    const hasSharing = Boolean(sharing?.some((earlier) => earlier.length > 0));
+    // A deformed bundle or uncut group whose painted child was already cut into `pile` cannot be re-cut on `joined`
+    // by an affine matrix (`paintCutGroupMesh` skips `!affine`), so join its coloured parts directly via Manifold runs.
+    const hasPaintedPile = Boolean(knownExportFaceColors(pile));
+    if (!parts || !sharing || (!hasSharing && !hasPaintedPile)) return null;
+    const colored = partsJoinedInColors(runtime, pile, parts, sharing, partSolids(runtime, widenedCutterMesh, created), created);
+    const coloredVolume = colored ? (colored.shared ? drawnMeshVolume(colored.mesh) : colored.solid.volume()) : 0;
+    if (!colored || (!hasPaintedPile && !colored.shared) || !sameVolume(coloredVolume, joined.volume())) return null;
     rememberExportFaceColors(colored.mesh, colored.colors);
     return colored.mesh;
   } catch (error) {
@@ -4452,7 +4466,7 @@ function expandBundleEntry(
   enclosing: readonly ExportBundleTransform[],
   allowPaint: boolean,
 ): WorkplaneShape[] {
-  if (shape.groupOperation === "bundle" && shape.groupedShapes?.length && !keptWholeForItsDeform(shape)) {
+  if (shape.groupOperation === "bundle" && shape.groupedShapes?.length && (enclosing.length > 0 || !keptWholeForItsDeform(shape))) {
     // The outermost bundle sets the scope; a bundle that is a hole as a whole has none, its holes cut as loose ones.
     const own = scope ?? (shape.hole ? undefined : shape.id);
     const patternPair = shape.surfaceTexture ? shape.id : undefined;
@@ -4479,7 +4493,7 @@ function expandBundleEntry(
       const asHole = shape.hole ? withHoleMode(part, true) : part;
       const part2: WorkplaneShape = shape.multicolor === false ? { ...asHole, color: shape.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined } : asHole;
       const marked = patternPair ? ({ ...part2, exportPatternPair: patternPair } as ExportScopedShape) : part2;
-      if (child.groupOperation === "bundle" && child.groupedShapes?.length && !keptWholeForItsDeform(child)) {
+      if (child.groupOperation === "bundle" && child.groupedShapes?.length) {
         return expandBundleEntry(marked, child, own, options, chain, nextAllowPaint);
       }
       const leaf = resizedBundleLeafPart(marked, child, chain, options, nextAllowPaint);
@@ -4533,6 +4547,57 @@ function isLinearEvenPrimitive(shape: WorkplaneShape): boolean {
     && !shape.paint?.length;
 }
 
+/** Whether transforming a mesh through `shape` can subdivide faces (twist bands or slope cuts). */
+function shapeMaySubdivideFaces(shape: WorkplaneShape): boolean {
+  return (shapeHasExtrudeDeform(shape) && twistBandCount(shape.extrudeTwist ?? 0) > 1) || shapeHasAlongDeform(shape);
+}
+
+/**
+ * Places a mesh that carries per-face colours through `place`. When `maySubdivide` is true (or `place` changes the
+ * triangle count), each colour's faces are placed as a separate patch so twist bands and slope cuts keep every triangle's
+ * colour aligned.
+ */
+function placeMeshWithFaceColors(
+  local: MeshData,
+  faceColors: readonly string[],
+  place: (mesh: MeshData) => MeshData,
+  maySubdivide: boolean,
+): { mesh: MeshData; faceColors: string[] } {
+  if (!maySubdivide) {
+    const placed = place(local);
+    if (placed.faces.length === faceColors.length) return { mesh: placed, faceColors: [...faceColors] };
+  }
+  const byColor = new Map<string, number[]>();
+  faceColors.forEach((color, face) => {
+    const list = byColor.get(color);
+    if (list) list.push(face);
+    else byColor.set(color, [face]);
+  });
+  const vertices: Vec3[] = [];
+  const faces: Array<[number, number, number]> = [];
+  const nextFaceColors: string[] = [];
+  byColor.forEach((list, color) => {
+    const used = new Map<number, number>();
+    const patchVertices: Vec3[] = [];
+    const patchFaces = list.map((face) => local.faces[face].map((corner) => {
+      if (!used.has(corner)) {
+        used.set(corner, patchVertices.length);
+        patchVertices.push(local.vertices[corner]);
+      }
+      return used.get(corner)!;
+    }) as [number, number, number]);
+    const placed = place({ name: local.name, vertices: patchVertices, faces: patchFaces });
+    const base = vertices.length;
+    // One by one: spread as arguments, a patch of some hundred thousand corners overflowed the call stack.
+    for (const vertex of placed.vertices) vertices.push(vertex);
+    placed.faces.forEach(([a, b, c]) => {
+      faces.push([a + base, b + base, c + base]);
+      nextFaceColors.push(color);
+    });
+  });
+  return { mesh: { name: local.name, vertices, faces }, faceColors: nextFaceColors };
+}
+
 function applyBundleTransformChain(local: MeshData, chain: readonly ExportBundleTransform[]): MeshData {
   let mesh = local;
   for (const step of chain) {
@@ -4540,6 +4605,50 @@ function applyBundleTransformChain(local: MeshData, chain: readonly ExportBundle
     mesh = transformMesh(mesh, step.group, step.deformFrame);
   }
   return mesh;
+}
+
+function applyBundleTransformChainWithFaceColors(
+  local: MeshData,
+  faceColors: readonly string[],
+  chain: readonly ExportBundleTransform[],
+): { mesh: MeshData; faceColors: string[] } {
+  let current = { mesh: local, faceColors: [...faceColors] };
+  for (const step of chain) {
+    const place = (patch: MeshData) => transformMesh(
+      { name: patch.name, vertices: scaleGroupedVertices(patch.vertices, step.stretch) as Vec3[], faces: patch.faces },
+      step.group,
+      step.deformFrame,
+    );
+    current = placeMeshWithFaceColors(current.mesh, current.faceColors, place, shapeMaySubdivideFaces(step.group));
+  }
+  return current;
+}
+
+function pileColoredMeshes(
+  name: string,
+  entries: readonly { mesh: MeshData; color: string; faceColors?: readonly string[] }[],
+): { mesh: MeshData; faceColors: string[] } {
+  const vertices: Vec3[] = [];
+  const faces: Array<[number, number, number]> = [];
+  const faceColors: string[] = [];
+  for (const entry of entries) {
+    const base = vertices.length;
+    for (const vertex of entry.mesh.vertices) vertices.push(vertex);
+    const entryColors = entry.faceColors && entry.faceColors.length === entry.mesh.faces.length ? entry.faceColors : null;
+    entry.mesh.faces.forEach(([a, b, c], faceIndex) => {
+      faces.push([a + base, b + base, c + base]);
+      faceColors.push(entryColors ? entryColors[faceIndex] : entry.color);
+    });
+  }
+  return { mesh: { name, vertices, faces }, faceColors };
+}
+
+function disposePartColorSolids(solids: PartColorSolid[]) {
+  solids.forEach(({ probe }) => {
+    if (probe.geometry.boundsTree) disposeBoundsTree.call(probe.geometry);
+    probe.geometry.dispose();
+    (probe.material as THREE.Material).dispose();
+  });
 }
 
 function measuresDeviation(own: { volume: number; spread: readonly number[] }, drawn: { volume: number; spread: readonly number[] }): number {
@@ -4595,11 +4704,14 @@ function resizedBundleLeafPart(
     return !child.groupedShapes?.length ? attachOrigin(part) : part;
   }
   if (child.kind === "text") {
-    const world = applyBundleTransformChain(meshForShape(child), chain);
+    const paintedText = hasDeform && allowPaint && !part.hole && child.paint?.length ? paintedWorldMesh(child) : null;
+    const placed = paintedText ? applyBundleTransformChainWithFaceColors(paintedText.mesh, paintedText.faceColors, chain) : null;
+    const world = placed ? placed.mesh : applyBundleTransformChain(meshForShape(child), chain);
     const stretched = stretchedPartMeshShape(part, world);
     if (stretched) {
-      stretchedTextBodies.add(stretched);
-      return withPatternPair(stretched);
+      const colored = placed ? withFaceColors(stretched, placed.faceColors) : stretched;
+      stretchedTextBodies.add(colored);
+      return withPatternPair(colored);
     }
     return part;
   }
@@ -4621,10 +4733,33 @@ function resizedBundleLeafPart(
   }
   if (!differs) return part;
   const painted = allowPaint && !part.hole && child.paint?.length ? paintedWorldMesh(child) : null;
-  const world = painted ? applyBundleTransformChain(painted.mesh, chain) : (prebuiltWorld ?? applyBundleTransformChain(meshForShape(child), chain));
+  let placedColored: { mesh: MeshData; faceColors: string[] } | null = null;
+  if (painted) {
+    placedColored = applyBundleTransformChainWithFaceColors(painted.mesh, painted.faceColors, chain);
+  } else if (allowPaint && !part.hole && (showsOwnPartColors(child) || Boolean(gridfinityLabelColor(child)))) {
+    if (!child.importedMesh && showsOwnPartColors(child)) {
+      const entries = partColorMeshes(child, undefined, undefined, undefined, true);
+      if (entries.length) {
+        const piled = pileColoredMeshes(part.name, entries);
+        placedColored = applyBundleTransformChainWithFaceColors(piled.mesh, piled.faceColors, chain);
+      }
+    } else {
+      const solids = multicolorExportSolids(child);
+      if (solids) {
+        try {
+          const local = meshForShape(child);
+          const localColors = exportFaceColors(local, solids, child.color);
+          placedColored = applyBundleTransformChainWithFaceColors(local, localColors, chain);
+        } finally {
+          disposePartColorSolids(solids);
+        }
+      }
+    }
+  }
+  const world = placedColored ? placedColored.mesh : (prebuiltWorld ?? applyBundleTransformChain(meshForShape(child), chain));
   const stretched = stretchedPartMeshShape(part, world);
   if (!stretched) return part;
-  const colored = painted ? withFaceColors(stretched, painted.faceColors) : stretched;
+  const colored = placedColored ? withFaceColors(stretched, placedColored.faceColors) : stretched;
   stretchedTextBodies.add(colored);
   return withPatternPair(colored);
 }
@@ -4649,7 +4784,7 @@ function bundleExportParts(bundle: WorkplaneShape): WorkplaneShape[] {
   return parts.map((part, index) => {
     const child = children[index];
     if (!child || child.hidden || part.hidden) return part;
-    if (child.groupOperation === "bundle" && child.groupedShapes?.length && !keptWholeForItsDeform(child)) {
+    if (child.groupOperation === "bundle" && child.groupedShapes?.length) {
       const innerParts = expandBundleEntry(part, child, undefined, undefined, chain, allowPaint).map((entry) => {
         const scoped = entry as ExportScopedShape;
         if (scoped.exportBundleOrigin === undefined && scoped.exportBundleScope === undefined && scoped.exportPatternPair === undefined && scoped.exportBundleDeformSource === undefined) return entry;
@@ -4957,9 +5092,15 @@ function partColorMeshes(
       : scaleGroupedVertices(local.vertices, scale!) as Vec3[];
     return transformMesh({ name: local.name, vertices, faces: local.faces }, shape, frame);
   };
+  const maySubdivide = shapeMaySubdivideFaces(shape);
   const add = (local: MeshData, color: string, faceColors?: string[], coarse?: number) => {
     if (local.faces.length === 0) return;
-    meshes.push({ mesh: own(local), color, ...(faceColors ? { faceColors } : {}), ...(coarse ? { coarse } : {}) });
+    if (faceColors && faceColors.length === local.faces.length) {
+      const placed = placeMeshWithFaceColors(local, faceColors, own, maySubdivide);
+      if (placed.mesh.faces.length) meshes.push({ mesh: placed.mesh, color, faceColors: placed.faceColors, ...(coarse ? { coarse } : {}) });
+      return;
+    }
+    meshes.push({ mesh: own(local), color, ...(coarse ? { coarse } : {}) });
   };
   // A cut group resized keeping its treated edges their size stretches its mesh round them: no one matrix places its parts.
   const affine = outerAffine && !shapeHasShapeDeform(shape) && !(imported && preservesEdgeTreatmentSize(shape));
@@ -4983,37 +5124,9 @@ function partColorMeshes(
       return;
     }
     painted?.push({ part, place: (mesh) => outer(own(mesh)), affine });
-    // Placed colour by colour: a twisted group slices the faces it turns into bands, and each band keeps its colour.
-    const byColor = new Map<string, number[]>();
-    // Each face added to its colour's list in place: copying the list for every face took seconds on a large painted part.
-    paintedMesh.faceColors.forEach((color, face) => {
-      const list = byColor.get(color);
-      if (list) list.push(face);
-      else byColor.set(color, [face]);
-    });
-    const vertices: Vec3[] = [];
-    const faces: Array<[number, number, number]> = [];
-    const faceColors: string[] = [];
-    byColor.forEach((list, color) => {
-      const used = new Map<number, number>();
-      const patchVertices: Vec3[] = [];
-      const patchFaces = list.map((face) => paintedMesh.mesh.faces[face].map((corner) => {
-        if (!used.has(corner)) {
-          used.set(corner, patchVertices.length);
-          patchVertices.push(paintedMesh.mesh.vertices[corner]);
-        }
-        return used.get(corner)!;
-      }) as [number, number, number]);
-      const placed = own({ name: paintedMesh.mesh.name, vertices: patchVertices, faces: patchFaces });
-      const base = vertices.length;
-      // One by one: spread as arguments, a patch of some hundred thousand corners overflowed the call stack.
-      for (const vertex of placed.vertices) vertices.push(vertex);
-      placed.faces.forEach(([a, b, c]) => {
-        faces.push([a + base, b + base, c + base]);
-        faceColors.push(color);
-      });
-    });
-    if (faces.length) meshes.push({ mesh: { name: paintedMesh.mesh.name, vertices, faces }, color: part.color, faceColors, coarse: coarseness(part) });
+    // Placed colour by colour: a twisted or sloped group slices faces into bands, and each band keeps its colour.
+    const placed = placeMeshWithFaceColors(paintedMesh.mesh, paintedMesh.faceColors, own, maySubdivide);
+    if (placed.mesh.faces.length) meshes.push({ mesh: placed.mesh, color: part.color, faceColors: placed.faceColors, coarse: coarseness(part) });
   });
   return meshes;
 }
@@ -5021,8 +5134,9 @@ function partColorMeshes(
 /**
  * A group showing its parts' colours as it goes into a file, cut along the paint of its painted parts, so a patch of
  * paint smaller than one of the group's faces has faces of its own to take its colour (exportFaceColors). Null when it
- * has none, or before the kernel is there. A part in a tapered or twisted group stands where no one matrix puts it: its
- * paint colours the group's faces as they are, each by the part's painted face nearest to it.
+ * has none, or before the kernel is there. For a tapered, twisted or sloped uncut group/bundle whose painted children
+ * stand where no one affine matrix puts them, the pre-cut painted parts are deformed colour by colour and piled with
+ * their face colours remembered (and joined via Manifold colour runs in flushGroupInColors).
  */
 function hasPaintedVisibleSolidChild(shape: WorkplaneShape): boolean {
   for (const child of shape.groupedShapes ?? []) {
@@ -5038,7 +5152,15 @@ function paintCutGroupMesh(shape: WorkplaneShape, base?: MeshData): MeshData | n
   const runtime = loadedManifoldRuntime();
   if (!runtime) return null;
   const painted: PaintedPartPlacement[] = [];
-  partColorMeshes(shape, painted);
+  const partMeshes = partColorMeshes(shape, painted, undefined, undefined, true);
+  if (!base && !shape.importedMesh && painted.some(({ affine }) => !affine)) {
+    if (!partMeshes.length) return null;
+    const name = shape.name.replace(/[^a-z0-9_-]+/gi, "_") || "shape";
+    const piled = pileColoredMeshes(name, partMeshes);
+    if (!piled.mesh.faces.length) return null;
+    rememberExportFaceColors(piled.mesh, piled.faceColors);
+    return piled.mesh;
+  }
   let mesh: MeshData | null = null;
   for (const { part, place, affine } of painted) {
     if (!affine) continue;
