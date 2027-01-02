@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { insideToScreenPositions, makeSurfaceTextureLayout, normalizeSurfaceTexture, surfaceTextureValueAt } from "@/lib/surfaceTexture";
+import { createSurfaceTextureSession, insideToScreenPositions, makeSurfaceTextureLayout, normalizeSurfaceTexture, surfaceTextureValueAt } from "@/lib/surfaceTexture";
 import { prepareSurfaceBase, surfaceMeshReport } from "@/lib/surfaceTextureMesh";
 import { tuftRimCuts } from "@/lib/surfaceTextureTufted";
 import { BODIES, lathe, layoutOf, prism, ring, square, type Settings, type Vec3 } from "./helpers/tuftedHarness";
@@ -252,4 +252,18 @@ describe("the roll along tufting's edges", () => {
       for (const i of places) expect(Math.hypot(...[0, 1, 2].filter((axis) => axis !== out).map((axis) => v[i * 3 + axis] - middles[axis]))).toBeLessThan(3 / Math.cos(Math.PI / 8) + 0.03);
     }
   });
+
+  it("sizes the coarser tufted grid from the measured cut growth instead of retrying many passes", () => {
+    let passes = 0;
+    const made = createSurfaceTextureSession(prism(square(30), 60)).apply(
+      { pattern: "tufted", detail: "fine", spacing: 10, tuftSeam: "stitched", tuftSurface: "leather", tuftButton: "round", tuftRim: "piping" },
+      { maxTriangles: 150_000, onTuftPass: () => { passes += 1; } },
+    );
+    expect(passes).toBeGreaterThan(0);
+    expect(passes).toBeLessThanOrEqual(5);
+    expect(made.stats.limited).toBe(true);
+    expect(made.stats.triangles).toBeGreaterThan(100_000);
+    expect(made.stats.triangles).toBeLessThanOrEqual(150_000);
+    expect(surfaceMeshReport(made.indices)).toMatchObject({ openEdges: 0, nonManifoldEdges: 0 });
+  }, 60_000);
 });

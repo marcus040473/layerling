@@ -19602,8 +19602,13 @@ export function SurfaceTextureCard({
                   )}
                   {range("surfaceMargin", t("inspector.surfaceMargin"), settings.margin, SURFACE_TEXTURE_LIMITS.margin, 0.5, (margin) => set({ margin }))}
                   <p className="cylinder-wrap-hint">{t("inspector.surfaceMarginHint")}</p>
-                  {range("surfaceFade", t("inspector.surfaceFade"), settings.fade, SURFACE_TEXTURE_LIMITS.fade, 0.1, (fade) => set({ fade }))}
-                  <p className="cylinder-wrap-hint">{t("inspector.surfaceFadeHint")}</p>
+                  {/* A roll ends the tufting by itself, right at the edge: fade does not apply there. */}
+                  {settings.pattern === "tufted" && settings.tuftRim !== "plain" ? null : (
+                    <>
+                      {range("surfaceFade", t("inspector.surfaceFade"), settings.fade, SURFACE_TEXTURE_LIMITS.fade, 0.1, (fade) => set({ fade }))}
+                      <p className="cylinder-wrap-hint">{t("inspector.surfaceFadeHint")}</p>
+                    </>
+                  )}
                 </>
               )}
               {/* Or a region drawn on a face (Discussion #1579): the pattern only inside it, the rest of the face smooth or
