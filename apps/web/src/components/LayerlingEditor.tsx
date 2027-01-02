@@ -11806,6 +11806,12 @@ export function LayerlingEditor({
     }
     // A workplane that comes back or goes away is a step of its own - say so (#246).
     const workplaneChanged = placementWorkplaneFingerprint(resolved.placementWorkplane) !== placementWorkplaneFingerprint(placementWorkplaneRef.current);
+    // Cancel any in-flight tool window apply (Flexi, Lid, Mold, Hole Pattern, etc.) so Undo/Redo never leaves a
+    // panel stuck busy on an obsolete worker run or leaves a stale Flexi/Lid/Mold error standing after body changes.
+    callOffToolWorkForHistoryRef.current?.();
+    setFlexiTool((current) => (current && (current.error || current.errorJoint !== null) ? { ...current, error: null, errorJoint: null } : current));
+    setLidTool((current) => (current && current.error ? { ...current, error: null } : current));
+    setMoldTool((current) => (current && current.error ? { ...current, error: null } : current));
     historyIndexRef.current = resolved.index;
     historyJumpRef.current += 1;
     keyRunRef.current = null;
@@ -11815,12 +11821,6 @@ export function LayerlingEditor({
     shellRunRef.current += 1;
     shellCancelAbortRef.current?.abort();
     shellCancelAbortRef.current = null;
-    // Cancel any in-flight tool window apply (Flexi, Lid, Mold, Hole Pattern, etc.) so Undo/Redo never leaves a
-    // panel stuck busy on an obsolete worker run or leaves a stale Flexi/Lid/Mold error standing after body changes.
-    callOffToolWorkForHistoryRef.current?.();
-    setFlexiTool((current) => (current && (current.error || current.errorJoint !== null) ? { ...current, error: null, errorJoint: null } : current));
-    setLidTool((current) => (current && current.error ? { ...current, error: null } : current));
-    setMoldTool((current) => (current && current.error ? { ...current, error: null } : current));
     shapesRef.current = resolved.shapes;
     selectedIdsRef.current = resolved.selectedIds;
     notesRef.current = resolved.notes;
