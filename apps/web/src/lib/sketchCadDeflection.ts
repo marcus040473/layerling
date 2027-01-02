@@ -1,6 +1,6 @@
 import { SKETCH_CAD_DEFLECTION } from "@/lib/cadModifierRuntime";
 import type { CadModifierDeflection } from "@/lib/cadModifierTypes";
-import type { SketchProfile, SketchRevolveSmoothness, SketchSmoothness } from "@/types/layerling";
+import type { SketchProfile, SketchRevolveSmoothness, SketchSmoothness, WorkplaneShape } from "@/types/layerling";
 
 /**
  * A sketch with this many curves is a drawing, traced or imported (an SVG), not an outline drawn by hand.
@@ -26,6 +26,51 @@ export const SKETCH_SMOOTHNESS: Record<SketchSmoothness, CadModifierDeflection> 
 
 export function normalizeSketchSmoothness(value: unknown): SketchSmoothness | undefined {
   return value === "fine" || value === "extraFine" ? value : undefined;
+}
+
+/**
+ * The finest deliberately chosen sketch smoothness (`sketchSmoothness` or `sketchRevolve.smoothness`) on a body or any
+ * descendant inside its `groupedShapes`, or undefined when none was set (Discussion #3380).
+ */
+export function groupSketchSmoothnessDeflection(
+  shape: Pick<WorkplaneShape, "sketchSmoothness" | "sketchRevolve" | "groupedShapes"> | null | undefined,
+): CadModifierDeflection | undefined {
+  if (!shape) return undefined;
+  let linear = Number.POSITIVE_INFINITY;
+  let angular = Number.POSITIVE_INFINITY;
+  const fold = (smoothness: unknown) => {
+    const normalized = normalizeSketchSmoothness(smoothness);
+    if (!normalized) return;
+    const d = SKETCH_SMOOTHNESS[normalized];
+    linear = Math.min(linear, d.linear);
+    angular = Math.min(angular, d.angular);
+  };
+  const visit = (entry: Pick<WorkplaneShape, "sketchSmoothness" | "sketchRevolve" | "groupedShapes">) => {
+    fold(entry.sketchSmoothness);
+    fold(entry.sketchRevolve?.smoothness);
+    entry.groupedShapes?.forEach(visit);
+  };
+  visit(shape);
+  return Number.isFinite(linear) ? { linear, angular } : undefined;
+}
+
+/**
+ * The finest CAD deflection floor a body asks edge tools / modifiers to keep: its own `cadMeshDeflection` folded with
+ * any deliberately chosen `sketchSmoothness` / `sketchRevolve.smoothness` on itself or its grouped parts. Without a
+ * smoothness setting on the body or its children, returns `shape.cadMeshDeflection` unchanged.
+ */
+export function shapeMinCadDeflection(
+  shape: Pick<WorkplaneShape, "cadMeshDeflection" | "sketchSmoothness" | "sketchRevolve" | "groupedShapes"> | null | undefined,
+): CadModifierDeflection | undefined {
+  if (!shape) return undefined;
+  const own = shape.cadMeshDeflection;
+  const chosen = groupSketchSmoothnessDeflection(shape);
+  if (!chosen) return own;
+  if (!own) return chosen;
+  return {
+    linear: Math.min(own.linear, chosen.linear),
+    angular: Math.min(own.angular, chosen.angular),
+  };
 }
 
 /** How finely the kernel cuts an exact sketch body: the usual for its sketch, or finer as its smoothness asks. */

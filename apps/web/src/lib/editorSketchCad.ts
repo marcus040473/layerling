@@ -323,7 +323,7 @@ export async function cadShapeFromSketchProfile(profile: SketchProfile, height: 
   // A cutting edge (#982) is chamfered onto whatever the stroke is built as, the kernel's own outline or the straight pieces.
   const topChamfer = strokeEdgeChamfer(builtSketchStroke(profile), safeHeight);
   const buildOnWorker = (build: SketchProfile, stroke?: SketchStroke, inset?: SketchInset) =>
-    requestSketchCad({ type: "build", profile: cloneSketchProfile(build), height: safeHeight, ...(stroke ? { stroke } : {}), ...(inset ? { inset } : {}), ...(topChamfer > 0 ? { topChamfer } : {}), ...(resolvedSmoothness ? { smoothness: resolvedSmoothness } : {}) }, SKETCH_CAD_TIMEOUT_MS, signal);
+    requestSketchCad({ type: "build", profile: cloneSketchProfile(build), height: safeHeight, ...(stroke ? { stroke } : {}), ...(inset ? { inset } : {}), ...(topChamfer > 0 ? { topChamfer } : {}), ...(resolvedSmoothness ? { smoothness: resolvedSmoothness } : {}) }, resolvedSmoothness ? SKETCH_SWEEP_TIMEOUT_MS : SKETCH_CAD_TIMEOUT_MS, signal);
   // An icon tag layer laid in flush (#215): the layer above lies in a pocket in its top, which the 2D kernel builds as a mesh.
   // Text on an icon tag's back (tagBack.ts) is cut, or filled, the same way.
   const flushed = profile.flush?.pocket || profile.back ? flushSketchSolid(await getManifoldRuntime(), profile, safeHeight) : null;
@@ -526,7 +526,7 @@ export async function cadShapeFromSketchLoft(sections: ReadonlyArray<SketchLoftS
   const section = ({ profile, stroke, place }: SketchLoftSection): SketchLoftSection => ({ profile: cloneSketchProfile(profile), ...(stroke ? { stroke } : {}), place });
   // Through many sketches the kernel works for longer than a single sketch takes.
   const build = (parts: readonly SketchLoftSection[]) =>
-    requestSketchCad({ type: "build", profile: cloneSketchProfile(parts[0].profile), height: MIN_SHAPE_DIMENSION, loft: { sections: parts.map(section), smooth }, ...(resolvedSmoothness ? { smoothness: resolvedSmoothness } : {}) }, parts.length > 2 ? SKETCH_SWEEP_TIMEOUT_MS : SKETCH_CAD_TIMEOUT_MS, signal);
+    requestSketchCad({ type: "build", profile: cloneSketchProfile(parts[0].profile), height: MIN_SHAPE_DIMENSION, loft: { sections: parts.map(section), smooth }, ...(resolvedSmoothness ? { smoothness: resolvedSmoothness } : {}) }, parts.length > 2 || resolvedSmoothness ? SKETCH_SWEEP_TIMEOUT_MS : SKETCH_CAD_TIMEOUT_MS, signal);
   let response = await build(sections);
   if (response.type === "error" && response.message === SKETCH_LOFT_STROKE_UNSUPPORTED) {
     response = await build(sections.map(({ filled, place }) => ({ profile: filled, place })));
@@ -591,7 +591,7 @@ async function cadShapeFromSketchRevolve(
       profile: cloneSketchProfile(profile),
       height: MIN_SHAPE_DIMENSION,
       revolve: { startAngle: settings.startAngle, sweepAngle: settings.sweepAngle, ...(settings.smoothness ? { smoothness: settings.smoothness } : {}) },
-    }, SKETCH_CAD_TIMEOUT_MS, signal);
+    }, settings.smoothness ? SKETCH_SWEEP_TIMEOUT_MS : SKETCH_CAD_TIMEOUT_MS, signal);
     if (response.type === "error") return null;
     const source = canonicalizeShape({
       id: existing?.id ?? createLocalId("sketch-revolve"),

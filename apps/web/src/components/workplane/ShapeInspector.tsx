@@ -14564,7 +14564,7 @@ export function ShapeInspector({
                     { value: "fine", label: t("prop.revolveSmoothnessFine") },
                     { value: "extraFine", label: t("prop.revolveSmoothnessExtraFine") },
                   ]}
-                  hint={t("prop.revolveSmoothnessHint")}
+                  hint={offersSmoothLoft(shape) && onLoftSmoothChange ? t("prop.revolveSmoothnessHint") : undefined}
                   disabled={frozen}
                   onChange={(value) => onSketchSmoothnessChange(value === "fine" || value === "extraFine" ? value : undefined)}
                 />

@@ -606,7 +606,7 @@ import { raisedTriangleLimit, withLooseHoleHint } from "@/lib/triangleLimitNotic
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
 import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, buildLoosePieceHoleShapesOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, punchPlanWithFilledLooseOffThread, sectionMeshesOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, flexiBodyBoundsOffThread, flexiBodyOutlineOffThread, jigsawOutlineOffThread, jigsawShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, fitPieceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, verifyCutLooseCandidateOffThread, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
 import { buildSketchLoftFromSelection, rebuildSketchLoft, canSketchLoft, MAX_LOFT_SKETCHES, offersLoftSmoothness, offersSmoothLoft } from "@/lib/sketchLoft";
-import { normalizeSketchSmoothness } from "@/lib/sketchCadDeflection";
+import { normalizeSketchSmoothness, shapeMinCadDeflection } from "@/lib/sketchCadDeflection";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { BLEND_DETAILS, BLEND_RADIUS, blendStretch, drawnBlendRadius } from "@/lib/blendLimits";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
@@ -14499,7 +14499,7 @@ export function LayerlingEditor({
       ...(sideAmount !== undefined ? { sideAmount } : {}),
       ...(concave ? { concave } : {}),
       ...(outward ? { outward } : {}),
-      minDeflection: shape.cadMeshDeflection,
+      minDeflection: shapeMinCadDeflection(shape),
       sessionId: response.requestId,
     }, [], 30000, options?.signal);
     if (previewResponse.type !== "preview") {
@@ -14923,7 +14923,7 @@ export function LayerlingEditor({
       ...(clearance > 0 ? { shellClearance: clearance } : {}),
       ...(offset ? { offsetShrink: offset.shrink } : {}),
       ...(offset?.sideways ? { offsetSideways: true } : {}),
-      minDeflection: shape.cadMeshDeflection,
+      minDeflection: shapeMinCadDeflection(shape),
     };
     const timeoutMs = cadModifierShellTimeoutMs(prepareTimeoutMs);
     let bodyLost = false;
@@ -15079,7 +15079,7 @@ export function LayerlingEditor({
       amount: 1,
       quality: "standard",
       chamferAngle: 45,
-      minDeflection: shape.cadMeshDeflection,
+      minDeflection: shapeMinCadDeflection(shape),
       sessionId: prepared.response.requestId,
     }, [], MAKE_EXACT_TIMEOUT_MS);
     if (previewResponse.type !== "preview") throw new Error(t("makeExact.failed"));
@@ -15288,7 +15288,7 @@ export function LayerlingEditor({
       amount: 1,
       quality: "standard",
       chamferAngle: 45,
-      minDeflection: shape.cadMeshDeflection,
+      minDeflection: shapeMinCadDeflection(shape),
       sessionId: response.requestId,
     }, [], 45000, signal).catch((error: unknown) => {
       if (error instanceof HollowCalledOff || signal?.aborted) throw new HollowCalledOff();
@@ -19794,7 +19794,7 @@ export function LayerlingEditor({
       cadPreviewQueueRef.current.request({
         type: "preview",
         ...cadPreviewSettings(edgeModifier),
-        ...(mouldingProfile ? { mouldingProfile } : { minDeflection: cadModifierBaseShapeRef.current?.cadMeshDeflection }),
+        ...(mouldingProfile ? { mouldingProfile } : { minDeflection: shapeMinCadDeflection(cadModifierBaseShapeRef.current) }),
         ...(addedEdgeIds.length ? { addedEdgeIds } : {}),
       });
     }, 120);
@@ -25046,22 +25046,42 @@ export function LayerlingEditor({
     return { ok: true, hull: rebuilt };
   }, [commitShapes, rebuildGroupFromParts]);
 
-  /** A loft through three sketches or more built again with straight or smooth walls (Discussion #3164), as one step. */
-  const setLoftSmoothNow = useCallback(async (loftId: string, smooth: boolean): Promise<{ ok: true; loft: WorkplaneShape } | { ok: false; message: string }> => {
+  /** A loft built again with new smooth and/or smoothness settings (Discussions #3164, #3380), atomically as one step. */
+  const setLoftOptionsNow = useCallback(async (
+    loftId: string,
+    options: { smooth?: boolean; smoothness?: SketchSmoothness | undefined; hasSmoothness?: boolean },
+  ): Promise<{ ok: true; loft: WorkplaneShape; droppedTreatments?: boolean; paintRemoved?: boolean } | { ok: false; message: string }> => {
     const fail = (message: string) => {
       setNotice(message, true);
       return { ok: false as const, message };
     };
     const loft = shapesRef.current.find((shape) => shape.id === loftId);
-    if (!loft || !offersSmoothLoft(loft)) return { ok: false, message: t("status.loftNeedsSketches") };
-    if (bodyLocked(loft)) return { ok: false, message: bodyLockRefusalMessage([loft]) };
-    if (Boolean(loft.sketchLoftSmooth) === smooth) return { ok: true, loft };
+    if (!loft || loft.groupOperation !== "loft") return { ok: false, message: t("status.loftNeedsSketches") };
+    const changeSmooth = typeof options.smooth === "boolean";
+    const changeSmoothness = Boolean(options.hasSmoothness);
+    if (changeSmooth && !offersSmoothLoft(loft)) return { ok: false, message: t("status.loftNeedsSketches") };
+    if (changeSmoothness && !offersLoftSmoothness(loft)) return { ok: false, message: t("status.selectSketchShape") };
+    if (bodyLocked(loft)) return fail(bodyLockRefusalMessage([loft]));
+    const nextSmooth = changeSmooth ? Boolean(options.smooth) : Boolean(loft.sketchLoftSmooth);
+    const nextSmoothness = changeSmoothness ? normalizeSketchSmoothness(options.smoothness) : loft.sketchSmoothness;
+    if (Boolean(loft.sketchLoftSmooth) === nextSmooth && (loft.sketchSmoothness ?? undefined) === (nextSmoothness ?? undefined)) {
+      return { ok: true, loft };
+    }
     if (historyViewStateRef.current) return fail(t("status.historyViewBlocksEdits"));
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("status.lofting"), true);
-    const result = await rebuildGroupFromParts({ ...loft, sketchLoftSmooth: smooth }, restoreGroupedChildren(loft.hidden ? { ...loft, hidden: false } : loft));
+    let result: { group: WorkplaneShape; mergeWarning: string } | { group: null; failure: string };
+    try {
+      result = await rebuildGroupFromParts(
+        { ...loft, sketchLoftSmooth: nextSmooth, sketchSmoothness: nextSmoothness },
+        restoreGroupedChildren(loft.hidden ? { ...loft, hidden: false } : loft),
+      );
+    } catch (error) {
+      if (editorClosedRef.current || (error instanceof Error && error.name === "AbortError") || projectInfoRef.current.projectId !== sourceProjectId) return { ok: false, message: t("status.loftChanged") };
+      return fail(error instanceof Error ? localizedError(error.message) : t("status.loftFailed"));
+    }
     // Another design is open by now: nothing is said in it about this one.
     if (editorClosedRef.current || geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return { ok: false, message: t("status.loftChanged") };
     if (historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
@@ -25069,33 +25089,50 @@ export function LayerlingEditor({
     }
     if (!result.group) return fail(result.failure);
     const rebuilt = result.group;
-    if (!commitShapes(shapesRef.current.map((shape) => (shape.id === loftId ? rebuilt : shape)), loftId, t("status.lofted"))) {
+    const droppedTreatments = Boolean(sketchRebuildDropsTreatments(loft) && !rebuilt.edgeTreatments?.length && !rebuilt.surfaceTexture);
+    const paintRemoved = lostItsColors(loft, rebuilt);
+    const withPaintLost = (text: string) => (paintRemoved ? `${text.replace(/\.$/, "")}. ${t("status.paintCleared")}` : text);
+    const stepText = droppedTreatments ? t("status.sketchUpdatedEdgesLost") : t("status.lofted");
+    notesRef.current = notesOnRebuiltBody(notesRef.current, loft, rebuilt);
+    if (!commitShapes(shapesRef.current.map((shape) => (shape.id === loftId ? rebuilt : shape)), loftId, stepText)) {
       return { ok: false, message: commitRefusalRef.current ?? t("status.loftChanged") };
     }
-    return { ok: true, loft: rebuilt };
+    if (droppedTreatments) setNotice(withPaintLost(t("status.sketchUpdatedEdgesLost")), true);
+    else if (paintRemoved) setNotice(withPaintLost(stepText), true);
+    return { ok: true, loft: rebuilt, ...(droppedTreatments ? { droppedTreatments: true } : {}), ...(paintRemoved ? { paintRemoved: true } : {}) };
   }, [commitShapes, rebuildGroupFromParts]);
+  /** A loft through three sketches or more built again with straight or smooth walls (Discussion #3164), as one step. */
+  const setLoftSmoothNow = useCallback(
+    (loftId: string, smooth: boolean) => setLoftOptionsNow(loftId, { smooth }),
+    [setLoftOptionsNow],
+  );
   // One change after the other: of two quick clicks on the switch the second was refused as a changed scene.
   const loftSmoothRunRef = useRef<Promise<unknown>>(Promise.resolve());
-  const setLoftSmooth = useCallback((loftId: string, smooth: boolean) => {
+  const setLoftOptions = useCallback((loftId: string, options: { smooth?: boolean; smoothness?: SketchSmoothness | undefined; hasSmoothness?: boolean }) => {
     const projectId = projectInfoRef.current.projectId;
     const historyJump = historyJumpRef.current;
     const run = loftSmoothRunRef.current.then(() => (projectInfoRef.current.projectId === projectId && historyJumpRef.current === historyJump
-      ? setLoftSmoothNow(loftId, smooth)
+      ? setLoftOptionsNow(loftId, options)
       : { ok: false as const, message: t("status.loftChanged") }));
     loftSmoothRunRef.current = run.catch(() => undefined);
     return run;
-  }, [setLoftSmoothNow]);
+  }, [setLoftOptionsNow]);
+  const setLoftSmooth = useCallback((loftId: string, smooth: boolean) => setLoftOptions(loftId, { smooth }), [setLoftOptions]);
 
   /** An exact extruded or swept sketch body, or a sketch loft, built again at another smoothness (Discussion #3380), as one step. */
-  const setSketchSmoothnessNow = useCallback(async (shapeId: string, smoothness: SketchSmoothness | undefined): Promise<{ ok: true; shape: WorkplaneShape } | { ok: false; message: string }> => {
+  const setSketchSmoothnessNow = useCallback(async (shapeId: string, smoothness: SketchSmoothness | undefined): Promise<{ ok: true; shape: WorkplaneShape; droppedTreatments?: boolean; paintRemoved?: boolean } | { ok: false; message: string }> => {
     const fail = (message: string) => {
       setNotice(message, true);
       return { ok: false as const, message };
     };
     const target = shapesRef.current.find((shape) => shape.id === shapeId);
     const isLoft = Boolean(target && offersLoftSmoothness(target));
+    if (isLoft) {
+      const result = await setLoftOptionsNow(shapeId, { smoothness, hasSmoothness: true });
+      return result.ok ? { ok: true, shape: result.loft, droppedTreatments: result.droppedTreatments, paintRemoved: result.paintRemoved } : result;
+    }
     const isSketch = Boolean(target?.sketchProfile && target.sketchOperation !== "revolve" && !target.sketchRevolve && target.cadBrep);
-    if (!target || (!isLoft && !isSketch)) return { ok: false, message: t("status.selectSketchShape") };
+    if (!target || !isSketch) return { ok: false, message: t("status.selectSketchShape") };
     if (bodyLocked(target)) return fail(bodyLockRefusalMessage([target]));
     const nextSmoothness = normalizeSketchSmoothness(smoothness);
     if ((target.sketchSmoothness ?? undefined) === nextSmoothness) return { ok: true, shape: target };
@@ -25103,34 +25140,29 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
-    setNotice(t(isLoft ? "status.lofting" : "status.buildingSketch"), true);
+    setNotice(t("status.buildingSketch"), true);
     let rebuilt: WorkplaneShape | null = null;
     try {
-      if (isLoft) {
-        const result = await rebuildGroupFromParts({ ...target, sketchSmoothness: nextSmoothness }, restoreGroupedChildren(target.hidden ? { ...target, hidden: false } : target));
-        if (editorClosedRef.current || geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return { ok: false, message: t("status.loftChanged") };
-        if (historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) return fail(t("status.loftChanged"));
-        if (!result.group) return fail(result.failure);
-        rebuilt = result.group;
-      } else {
-        rebuilt = await rebuildSketchSmoothnessBody(target, nextSmoothness);
-        if (editorClosedRef.current || geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return { ok: false, message: t("status.loftChanged") };
-        if (historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) return fail(t("status.loftChanged"));
-        if (!rebuilt) return fail(t("status.sketchCannotExtrude"));
-      }
+      rebuilt = await rebuildSketchSmoothnessBody(target, nextSmoothness);
+      if (editorClosedRef.current || geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return { ok: false, message: t("status.loftChanged") };
+      if (historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) return fail(t("status.loftChanged"));
+      if (!rebuilt) return fail(t("status.sketchCannotExtrude"));
     } catch (error) {
       if (editorClosedRef.current || (error instanceof Error && error.name === "AbortError") || projectInfoRef.current.projectId !== sourceProjectId) return { ok: false, message: t("status.loftChanged") };
-      return fail(error instanceof Error ? localizedError(error.message) : t(isLoft ? "status.loftFailed" : "status.sketchCannotExtrude"));
+      return fail(error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude"));
     }
-    const dropped = !isLoft && Boolean(sketchRebuildDropsTreatments(target) && !rebuilt.edgeTreatments?.length);
+    const droppedTreatments = Boolean(sketchRebuildDropsTreatments(target) && !rebuilt.edgeTreatments?.length && !rebuilt.surfaceTexture);
+    const paintRemoved = lostItsColors(target, rebuilt);
+    const withPaintLost = (text: string) => (paintRemoved ? `${text.replace(/\.$/, "")}. ${t("status.paintCleared")}` : text);
     notesRef.current = notesOnRebuiltBody(notesRef.current, target, rebuilt);
-    const stepText = isLoft ? t("status.lofted") : t(dropped ? "status.sketchUpdatedEdgesLost" : "status.sketchUpdated");
+    const stepText = t(droppedTreatments ? "status.sketchUpdatedEdgesLost" : "status.sketchUpdated");
     if (!commitShapes(shapesRef.current.map((shape) => (shape.id === shapeId ? rebuilt! : shape)), shapeId, stepText)) {
       return { ok: false, message: commitRefusalRef.current ?? t("status.loftChanged") };
     }
-    if (dropped) setNotice(t("status.sketchUpdatedEdgesLost"), true);
-    return { ok: true, shape: rebuilt };
-  }, [commitShapes, rebuildGroupFromParts, rebuildSketchSmoothnessBody]);
+    if (droppedTreatments) setNotice(withPaintLost(t("status.sketchUpdatedEdgesLost")), true);
+    else if (paintRemoved) setNotice(withPaintLost(stepText), true);
+    return { ok: true, shape: rebuilt, ...(droppedTreatments ? { droppedTreatments: true } : {}), ...(paintRemoved ? { paintRemoved: true } : {}) };
+  }, [commitShapes, rebuildSketchSmoothnessBody, setLoftOptionsNow]);
   const setSketchSmoothness = useCallback((shapeId: string, smoothness: SketchSmoothness | undefined) => {
     const projectId = projectInfoRef.current.projectId;
     const historyJump = historyJumpRef.current;
@@ -30514,10 +30546,12 @@ export function LayerlingEditor({
         // none where the sketch cannot give the body asked for.
         let sketchMessage: "status.sketchUpdated" | "status.revolveUpdated" | null = null;
         let sketchEdgesLost = false;
+        let sketchPaintLost = false;
         const sketchLocks = locksOf(updated);
         const sketchRebuilt = (rebuilt: WorkplaneShape, message: "status.sketchUpdated" | "status.revolveUpdated") => {
           assertTargetAsRead();
           sketchEdgesLost ||= sketchRebuildDropsTreatments(updated) && !rebuilt.edgeTreatments?.length;
+          sketchPaintLost ||= lostItsColors(updated, rebuilt);
           sketchMessage = message;
           sketchRebuilds.push([updated, rebuilt]);
           updated = rebuilt;
@@ -30588,7 +30622,8 @@ export function LayerlingEditor({
             : t("status.shapeUpdatedMcp", { name: displayShapeName(updated) }),
         );
         let stepAdded = syncStepAdded();
-        if (sketchProfileDroppedEdges) setNotice(t("status.sketchUpdatedEdgesLost"), true);
+        if (sketchProfileDroppedEdges) setNotice(sketchPaintLost ? `${t("status.sketchUpdatedEdgesLost").replace(/\.$/, "")}. ${t("status.paintCleared")}` : t("status.sketchUpdatedEdgesLost"), true);
+        else if (sketchPaintLost) setNotice(`${t(sketchMessage ?? "status.sketchUpdated").replace(/\.$/, "")}. ${t("status.paintCleared")}`, true);
         // A bin's swappable labels follow its change (Discussion #2509), before any are laid out anew; the answer waits for them.
         const followed = labelled.length ? await followGridfinityLabels(labelled) : null;
         // A group that keeps its holes and small parts is built again at its new size (#526); the answer waits for it.
@@ -30623,7 +30658,8 @@ export function LayerlingEditor({
           return { object: mcpShapeSummary(updated), parts: parts.map(mcpShapeSummary), ...(notPossible.length ? { notPossible } : {}), ...(shapeWarning ? { warning: shapeWarning } : {}) };
         }
         const notTaken = [...(followed ? [followed] : []), ...(roundSize.depthNotTaken ? [MCP_ROUND_DEPTH_NOT_TAKEN] : [])];
-        return withMcpLimitNote({ object: updated.bentTubeLid ? mcpSceneSummary(updated, shapesRef.current) : mcpShapeSummary(updated), ...(notTaken.length ? { notPossible: notTaken } : {}), ...(shapeWarning ? { warning: shapeWarning } : {}) }, params, updated.kind === "slot" ? { slotEndRatio: updated.slotEndRatio ?? 1 } : {});
+        const updateWarning = [shapeWarning, sketchProfileDroppedEdges ? t("status.sketchUpdatedEdgesLost") : null].filter(Boolean).join(" ") || undefined;
+        return withMcpLimitNote({ object: updated.bentTubeLid ? mcpSceneSummary(updated, shapesRef.current) : mcpShapeSummary(updated), ...(notTaken.length ? { notPossible: notTaken } : {}), ...(updateWarning ? { warning: updateWarning } : {}), ...(sketchPaintLost ? { paintRemoved: true } : {}) }, params, updated.kind === "slot" ? { slotEndRatio: updated.slotEndRatio ?? 1 } : {});
       }
 
       if (command.action === "open_group") {
@@ -33574,7 +33610,7 @@ export function LayerlingEditor({
         }
         if (targets.length !== ids.size) throw new Error("One of the ids is no object of the open scene");
         const askedSmoothness = params.smoothness === "fine" || params.smoothness === "extraFine" ? params.smoothness : undefined;
-        // One loft with smooth and/or smoothness: that loft built again (Discussions #3164, #3380).
+        // One loft with smooth and/or smoothness: that loft built again in a single atomic step (Discussions #3164, #3380).
         if (targets.length === 1 && targets[0].groupOperation === "loft" && (typeof params.smooth === "boolean" || params.smoothness !== undefined)) {
           if (typeof params.smooth === "boolean" && !offersSmoothLoft(targets[0])) {
             throw new Error("A smooth loft needs three sketch bodies or more; between two the walls are straight");
@@ -33582,18 +33618,16 @@ export function LayerlingEditor({
           if (params.smoothness !== undefined && !offersLoftSmoothness(targets[0])) {
             throw new Error("smoothness is for an exact sketch loft");
           }
-          let loft = targets[0];
-          if (typeof params.smooth === "boolean") {
-            const changed = await setLoftSmooth(loft.id, params.smooth);
-            if (!changed.ok) throw new Error(changed.message);
-            loft = changed.loft;
-          }
-          if (params.smoothness !== undefined) {
-            const changed = await setSketchSmoothness(loft.id, askedSmoothness);
-            if (!changed.ok) throw new Error(changed.message);
-            loft = changed.shape;
-          }
-          return { object: committedSummary(loft) };
+          const changed = await setLoftOptions(targets[0].id, {
+            ...(typeof params.smooth === "boolean" ? { smooth: params.smooth } : {}),
+            ...(params.smoothness !== undefined ? { smoothness: askedSmoothness, hasSmoothness: true } : {}),
+          });
+          if (!changed.ok) throw new Error(changed.message);
+          return {
+            object: committedSummary(changed.loft),
+            ...(changed.droppedTreatments ? { warning: t("status.sketchUpdatedEdgesLost") } : {}),
+            ...(changed.paintRemoved ? { paintRemoved: true } : {}),
+          };
         }
         if (targets.length < 2 || targets.length > MAX_LOFT_SKETCHES) throw new Error(`Pass the ids of 2 to ${MAX_LOFT_SKETCHES} sketch bodies to loft between`);
         if (params.smooth === true && targets.length === 2) throw new Error("A smooth loft needs three sketch bodies or more; between two the walls are straight");

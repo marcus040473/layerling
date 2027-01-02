@@ -24,13 +24,13 @@ describe("audit gp9-07: dropped edge-treatment notices on sketch rebuilds and MC
     expect(body).toContain('t("status.sketchUpdatedEdgesLost")');
   });
 
-  it("MCP update_object warns when sketch fill, operation, or revolve smoothness rebuild drops edge treatments", () => {
-    // All three end in one place since audit gp34-77 (audit-gp34-77-mcp-real-editor.test.ts asks the editor itself).
+  it("MCP update_object warns when sketch fill, operation, revolve smoothness, or sketch smoothness rebuild drops edge treatments", () => {
+    // All five end in one place since audit gp34-77 (audit-gp34-77-mcp-real-editor.test.ts asks the editor itself).
     const start = EDITOR_SOURCE.indexOf("const sketchRebuilt = (rebuilt: WorkplaneShape");
     expect(start).toBeGreaterThan(-1);
-    const body = EDITOR_SOURCE.slice(start, start + 5000);
+    const body = EDITOR_SOURCE.slice(start, start + 6500);
     expect(body).toContain("sketchEdgesLost ||= sketchRebuildDropsTreatments(updated) && !rebuilt.edgeTreatments?.length;");
-    expect(body.match(/ sketchRebuilt\(/g)).toHaveLength(3);
+    expect(body.match(/ sketchRebuilt\(/g)).toHaveLength(5);
     expect(body).toContain("sketchProfileDroppedEdges ||= sketchEdgesLost;");
     expect(body).toContain('t("status.sketchUpdatedEdgesLost")');
   });

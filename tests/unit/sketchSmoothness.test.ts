@@ -7,7 +7,8 @@ import { editorHistoryEntry } from "@/lib/editorHistory";
 import { mcpShapeSummary } from "@/lib/editorMcpSummary";
 import { cloneAsGroupChild, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
-import { DENSE_SKETCH_ANGULAR_DEFLECTION, DENSE_SKETCH_CURVES, normalizeSketchSmoothness, SKETCH_SMOOTHNESS, sketchSmoothCadDeflection } from "@/lib/sketchCadDeflection";
+import { sketchRebuildDropsTreatments } from "@/lib/edgeTreatmentHistory";
+import { DENSE_SKETCH_ANGULAR_DEFLECTION, DENSE_SKETCH_CURVES, groupSketchSmoothnessDeflection, normalizeSketchSmoothness, shapeMinCadDeflection, SKETCH_SMOOTHNESS, sketchSmoothCadDeflection } from "@/lib/sketchCadDeflection";
 import { offersLoftSmoothness, offersSmoothLoft, rebuildSketchLoft } from "@/lib/sketchLoft";
 import { canonicalizeShape, workplaneShapesEqual } from "@/lib/workplaneShapes";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -213,5 +214,96 @@ describe("smoothness on extruded, swept and lofted sketch bodies", () => {
     const badLoftSmoothness = loftBlock.indexOf('throw new Error("smoothness must be standard, fine or extraFine")');
     expect(badLoftSmoothness).toBeGreaterThan(0);
     expect(badLoftSmoothness).toBeLessThan(loftBuild);
+  });
+
+  it("flags dropped edge treatments, hollowing and surface textures on both lofts and hollowed sketch bodies", () => {
+    const loft = canonicalizeShape({
+      ...sketchBody("l1", { sketchProfile: undefined, sketchOperation: undefined }),
+      groupOperation: "loft",
+      groupedShapes: [sketchBody("a"), sketchBody("b", { elevation: 20 })],
+    } as WorkplaneShape);
+    expect(sketchRebuildDropsTreatments(loft)).toBe(false);
+    expect(sketchRebuildDropsTreatments({ ...loft, edgeTreatments: [{ kind: "fillet", amount: 1, edgeCount: 4 }] })).toBe(true);
+    expect(sketchRebuildDropsTreatments({ ...loft, edgeTreatments: [{ kind: "chamfer", amount: 1, edgeCount: 4 }] })).toBe(true);
+    expect(sketchRebuildDropsTreatments({ ...loft, edgeTreatments: [{ kind: "shell", amount: 2, edgeCount: 1 }] })).toBe(true);
+    expect(sketchRebuildDropsTreatments({ ...loft, edgeTreatments: [{ kind: "surfaceTexture", amount: 0.5, edgeCount: 0 }] })).toBe(true);
+    expect(sketchRebuildDropsTreatments({ ...loft, surfaceTexture: { kind: "knurl", depth: 0.5 } as WorkplaneShape["surfaceTexture"] })).toBe(true);
+
+    const hollowedSketch = canonicalizeShape(sketchBody("s1", { edgeTreatments: [{ kind: "shell", amount: 2, edgeCount: 1 }] }));
+    expect(sketchRebuildDropsTreatments(hollowedSketch)).toBe(true);
+
+    // UI and MCP paths report dropped treatments and lost paint for both lofts and sketch bodies.
+    const editorSource = readFileSync(resolve(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
+    const loftOptsStart = editorSource.indexOf("const setLoftOptionsNow = useCallback(");
+    const loftOptsEnd = editorSource.indexOf("const setLoftSmoothNow = useCallback(", loftOptsStart);
+    const loftOptsBlock = editorSource.slice(loftOptsStart, loftOptsEnd);
+    expect(loftOptsBlock).toContain("sketchRebuildDropsTreatments(loft)");
+    expect(loftOptsBlock).toContain("lostItsColors(loft, rebuilt)");
+    expect(loftOptsBlock).toContain('t("status.sketchUpdatedEdgesLost")');
+    expect(loftOptsBlock).toContain('t("status.paintCleared")');
+
+    const loftMcpStart = editorSource.indexOf('if (command.action === "loft_sketches")');
+    const loftMcpEnd = editorSource.indexOf('if (command.action === "ungroup_objects")', loftMcpStart);
+    const loftMcpBlock = editorSource.slice(loftMcpStart, loftMcpEnd);
+    expect(loftMcpBlock).toContain("setLoftOptions(");
+    expect(loftMcpBlock).not.toContain("setLoftSmooth(");
+    expect(loftMcpBlock).toContain("droppedTreatments");
+    expect(loftMcpBlock).toContain("paintRemoved");
+
+    const updateStart = editorSource.indexOf('if (command.action === "update_object")');
+    const updateEnd = editorSource.indexOf('if (command.action === "delete_objects")', updateStart);
+    const updateBlock = editorSource.slice(updateStart, updateEnd);
+    expect(updateBlock).toContain("sketchPaintLost ||= lostItsColors(updated, rebuilt)");
+    expect(updateBlock).toContain("sketchProfileDroppedEdges ? t(\"status.sketchUpdatedEdgesLost\")");
+    expect(updateBlock).toContain("...(sketchPaintLost ? { paintRemoved: true } : {})");
+  });
+
+  it("propagates finest deliberate child sketchSmoothness / revolve smoothness to groups for edge tools and relief", () => {
+    const plainChild = canonicalizeShape(sketchBody("plain"));
+    const fineChild = canonicalizeShape(sketchBody("fine", { sketchSmoothness: "fine" }));
+    const extraFineRevolve = canonicalizeShape({
+      ...sketchBody("rev", { sketchOperation: "revolve", sketchSmoothness: undefined }),
+      sketchRevolve: { startAngle: 0, sweepAngle: 360, smoothness: "extraFine" },
+    } as WorkplaneShape);
+    const hole = canonicalizeShape({ ...sketchBody("hole", { sketchProfile: undefined, sketchOperation: undefined }), kind: "cylinder", hole: true } as WorkplaneShape);
+
+    const plainGroup = canonicalizeShape({
+      ...sketchBody("g0", { sketchProfile: undefined, sketchOperation: undefined, cadMeshDeflection: undefined }),
+      groupedShapes: [plainChild, hole],
+    } as WorkplaneShape);
+    expect(groupSketchSmoothnessDeflection(plainGroup)).toBeUndefined();
+    expect(shapeMinCadDeflection(plainGroup)).toBeUndefined();
+
+    const fineGroup = canonicalizeShape({
+      ...sketchBody("g1", { sketchProfile: undefined, sketchOperation: undefined, cadMeshDeflection: undefined }),
+      groupedShapes: [fineChild, hole],
+    } as WorkplaneShape);
+    expect(shapeMinCadDeflection(fineGroup)).toEqual(SKETCH_SMOOTHNESS.fine);
+    expect(relievedCadDeflection(fineGroup)).toEqual(SKETCH_SMOOTHNESS.fine);
+
+    const nestedGroup = canonicalizeShape({
+      ...sketchBody("g2", { sketchProfile: undefined, sketchOperation: undefined, cadMeshDeflection: { linear: 0.05, angular: 0.16 } }),
+      groupedShapes: [fineGroup, extraFineRevolve],
+    } as WorkplaneShape);
+    expect(shapeMinCadDeflection(nestedGroup)).toEqual(SKETCH_SMOOTHNESS.extraFine);
+    expect(relievedCadDeflection(nestedGroup)).toEqual(SKETCH_SMOOTHNESS.extraFine);
+
+    // A filleted group whose groupedShapes live in edgeTreatmentHistory.before keeps the child's fineness on relief.
+    const filletedGroup = canonicalizeShape({
+      ...sketchBody("g3", { sketchProfile: undefined, sketchOperation: undefined, cadMeshDeflection: { linear: 0.0025, angular: 0.028 } }),
+      edgeTreatments: [{ kind: "fillet", amount: 1, edgeCount: 4 }],
+      edgeTreatmentHistory: [{ id: "h1", feature: { kind: "fillet", amount: 1, edgeCount: 4 }, before: fineGroup }],
+    } as WorkplaneShape);
+    expect(relievedCadDeflection(filletedGroup).linear).toBeLessThanOrEqual(SKETCH_SMOOTHNESS.fine.linear);
+    expect(relievedCadDeflection(filletedGroup).angular).toBeLessThanOrEqual(SKETCH_SMOOTHNESS.fine.angular);
+  });
+
+  it("does not show prop.revolveSmoothnessHint twice on a 2-sketch loft in ShapeInspector", () => {
+    const inspector = readFileSync(resolve(process.cwd(), "apps/web/src/components/workplane/ShapeInspector.tsx"), "utf8");
+    const blockStart = inspector.indexOf("{offersLoftSmoothness(shape) && onSketchSmoothnessChange ? (");
+    const blockEnd = inspector.indexOf(") : null}", inspector.indexOf("cylinder-wrap-hint", blockStart));
+    const block = inspector.slice(blockStart, blockEnd);
+    expect(block).toContain('hint={offersSmoothLoft(shape) && onLoftSmoothChange ? t("prop.revolveSmoothnessHint") : undefined}');
+    expect(block).toContain('<GuideHelpLink section="intersection" className="inspector-help-link" />');
   });
 });

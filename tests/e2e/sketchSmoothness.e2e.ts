@@ -1,18 +1,26 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { OcctKernel } from "occt-wasm";
+import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
+import { OcctKernel, type Mesh, type ShapeHandle } from "occt-wasm";
 import { buildExtrudedSketchSolid } from "@/lib/cadSketchExtrude";
 import { buildSketchLoftSolid, type SketchLoftPlace } from "@/lib/cadSketchLoft";
 import { buildStrokedSketchSolid, chamferTopEdges } from "@/lib/cadSketchStroke";
 import { buildSweptSketchSolid } from "@/lib/cadSketchSweep";
 import { tessellateCappingFlatGaps } from "@/lib/cadRuledStrips";
-import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
+import { splitShapeByPlane } from "@/lib/editorBooleans";
+import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { cadSketchRegions } from "@/lib/sketchCadProfile";
 import { sketchSmoothCadDeflection } from "@/lib/sketchCadDeflection";
 import { shapeFromCadMesh } from "@/lib/editorSketchCad";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { SketchPoint, SketchProfile, SketchSegment, SketchSmoothness, SketchStroke, WorkplaneShape } from "@/types/layerling";
+
+const manifoldKernel = vi.hoisted(() => ({ runtime: null as Promise<ManifoldToplevel> | null }));
+vi.mock("@/lib/editorMeshCore", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/editorMeshCore")>()),
+  getManifoldRuntime: () => manifoldKernel.runtime,
+}));
 
 const K = 0.5522847498;
 
@@ -64,13 +72,14 @@ function curvedSweepProfile(): SketchProfile {
 const LEVELS: Array<SketchSmoothness | undefined> = [undefined, "fine", "extraFine"];
 
 /** Verifies every edge of a welded mesh is shared by exactly 2 triangles (0 open or non-manifold edges). */
-function hasOpenOrNonManifoldEdges(mesh: { positions: ArrayLike<number>; indices: ArrayLike<number> }): boolean {
-  const { positions, indices } = mesh;
+function hasOpenOrNonManifoldEdges(mesh: { positions: ArrayLike<number>; indices?: ArrayLike<number> }): boolean {
+  const { positions } = mesh;
+  const indices = mesh.indices ?? Array.from({ length: Math.floor(positions.length / 3) }, (_, i) => i);
   const vertexIds = new Map<string, number>();
   const vertOf = new Int32Array(Math.floor(positions.length / 3));
   let nextId = 0;
   for (let v = 0; v < vertOf.length; v += 1) {
-    const key = `${Math.round(positions[v * 3] * 1e4)},${Math.round(positions[v * 3 + 1] * 1e4)},${Math.round(positions[v * 3 + 2] * 1e4)}`;
+    const key = `${Math.round(positions[v * 3] * 1e3)},${Math.round(positions[v * 3 + 1] * 1e3)},${Math.round(positions[v * 3 + 2] * 1e3)}`;
     let id = vertexIds.get(key);
     if (id === undefined) {
       id = nextId++;
@@ -96,12 +105,65 @@ function hasOpenOrNonManifoldEdges(mesh: { positions: ArrayLike<number>; indices
   return false;
 }
 
+/** Measures max interior surface deviation (centroids + edge midpoints) and flipped triangle count against the exact OCCT solid. */
+function measureSurfaceDeviation(cad: OcctKernel, solid: ShapeHandle, mesh: Mesh, maxSamples = 60): { maxDev: number; flipped: number } {
+  const faces = cad.getSubShapes(solid, "face");
+  try {
+    let maxDev = 0;
+    let flipped = 0;
+    const step = Math.max(1, Math.floor(mesh.triangleCount / maxSamples));
+    const pAt = (v: number): [number, number, number] => [mesh.positions[v * 3], mesh.positions[v * 3 + 1], mesh.positions[v * 3 + 2]];
+    for (let t = 0; t < mesh.triangleCount; t += step) {
+      const a = pAt(mesh.indices[t * 3]);
+      const b = pAt(mesh.indices[t * 3 + 1]);
+      const c = pAt(mesh.indices[t * 3 + 2]);
+      const pts = [
+        { x: (a[0] + b[0] + c[0]) / 3, y: (a[1] + b[1] + c[1]) / 3, z: (a[2] + b[2] + c[2]) / 3 },
+        { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, z: (a[2] + b[2]) / 2 },
+        { x: (b[0] + c[0]) / 2, y: (b[1] + c[1]) / 2, z: (b[2] + c[2]) / 2 },
+        { x: (c[0] + a[0]) / 2, y: (c[1] + a[1]) / 2, z: (c[2] + a[2]) / 2 },
+      ];
+      for (let pi = 0; pi < pts.length; pi += 1) {
+        const pt = pts[pi];
+        let bestDist = Infinity;
+        let bestFace = faces[0];
+        for (const f of faces) {
+          const proj = cad.projectPointOnFace(f, pt);
+          const dist = Math.hypot(proj.x - pt.x, proj.y - pt.y, proj.z - pt.z);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestFace = f;
+          }
+        }
+        if (bestDist > maxDev) maxDev = bestDist;
+        if (pi === 0) {
+          const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+          const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+          const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+          const uv = cad.uvFromPoint(bestFace, cad.projectPointOnFace(bestFace, pt));
+          const sn = cad.surfaceNormal(bestFace, uv.u, uv.v);
+          if (nx * sn.x + ny * sn.y + nz * sn.z <= 0) flipped += 1;
+        }
+      }
+    }
+    return { maxDev, flipped };
+  } finally {
+    faces.forEach((f) => cad.release(f));
+  }
+}
+
 describe("sketchSmoothness with real OCCT (Discussion #3380)", () => {
   let cad: OcctKernel;
 
   beforeAll(async () => {
     const wasm = join(dirname(fileURLToPath(import.meta.resolve("occt-wasm"))), "occt-wasm.wasm");
     cad = await OcctKernel.init({ wasm });
+    manifoldKernel.runtime = manifoldModule().then((loaded) => {
+      loaded.setup();
+      rememberManifoldRuntime(loaded);
+      return loaded;
+    });
+    await manifoldKernel.runtime;
   });
 
   it("cuts an extruded curved sketch finer at each level and stays watertight", () => {
@@ -153,11 +215,11 @@ describe("sketchSmoothness with real OCCT (Discussion #3380)", () => {
     expect(counts[2]).toBeGreaterThan(counts[1]);
   });
 
-  it("lofts a 100 mm x 600 mm airfoil twisted 3 degrees in all 3 levels, watertight, and keeps fineness after split", () => {
+  it("lofts a 100 mm x 600 mm airfoil twisted 3 degrees in all 3 levels, stays accurate & light, and splits cleanly with Manifold", async () => {
     const foil = airfoilProfile(100, 15);
     const lower: SketchLoftPlace = { centerX: 0, centerZ: 0, x: 0, z: 0, y: 0, rotation: 0 };
     const upper: SketchLoftPlace = { centerX: 0, centerZ: 0, x: 0, z: 0, y: 600, rotation: 3 };
-    const metrics: Array<{ level: string; triangles: number; buildMs: number; tessMs: number }> = [];
+    const metrics: Array<{ level: string; triangles: number; buildMs: number; tessMs: number; maxDev: number }> = [];
     let extraFineShape: WorkplaneShape | null = null;
     let standardTriangles = 0;
 
@@ -171,11 +233,16 @@ describe("sketchSmoothness with real OCCT (Discussion #3380)", () => {
       const mesh = tessellateCappingFlatGaps(cad, solid, { linearDeflection: d.linear, angularDeflection: d.angular });
       const t2 = performance.now();
       expect(hasOpenOrNonManifoldEdges(mesh)).toBe(false);
+      const { maxDev, flipped } = measureSurfaceDeviation(cad, solid, mesh, 60);
+      expect(flipped).toBe(0);
+      if (level === "fine") expect(maxDev).toBeLessThanOrEqual(0.02);
+      if (level === "extraFine") expect(maxDev).toBeLessThanOrEqual(0.01);
       metrics.push({
         level: level ?? "standard",
         triangles: mesh.triangleCount,
         buildMs: Math.round((t1 - t0) * 10) / 10,
         tessMs: Math.round((t2 - t1) * 10) / 10,
+        maxDev: Math.round(maxDev * 1e6) / 1e6,
       });
       if (level === undefined) standardTriangles = mesh.triangleCount;
       if (level === "extraFine") {
@@ -184,22 +251,67 @@ describe("sketchSmoothness with real OCCT (Discussion #3380)", () => {
       }
     }
     console.log("AIRFOIL_LOFT_METRICS", JSON.stringify(metrics));
+    expect(metrics[0].triangles).toBe(1224);
     expect(metrics[1].triangles).toBeGreaterThan(metrics[0].triangles);
     expect(metrics[2].triangles).toBeGreaterThan(metrics[1].triangles);
+    expect(metrics[2].triangles).toBeLessThan(20_000);
 
-    // Splitting the extraFine airfoil mesh preserves its fine triangulation in the halves.
+    // Real Manifold split through the middle (y = 300 mm): both halves stay watertight and keep the narrow strips.
     expect(extraFineShape?.importedMesh).toBeTruthy();
-    const pos = extraFineShape!.importedMesh!.positions;
-    const half1: number[] = [];
-    const half2: number[] = [];
-    for (let i = 0; i < pos.length; i += 9) {
-      const cy = (pos[i + 1] + pos[i + 4] + pos[i + 7]) / 3;
-      const target = cy < 300 ? half1 : half2;
-      for (let k = 0; k < 9; k += 1) target.push(pos[i + k]);
+    const split = await splitShapeByPlane(extraFineShape!, { axis: "y", normal: [0, 1, 0], position: 300 });
+    expect(split.error).toBeUndefined();
+    expect(split.parts).toHaveLength(2);
+    const [halfA, halfB] = split.parts!;
+    expect(hasOpenOrNonManifoldEdges({ positions: halfA.importedMesh!.positions })).toBe(false);
+    expect(hasOpenOrNonManifoldEdges({ positions: halfB.importedMesh!.positions })).toBe(false);
+    expect(halfA.importedMesh!.triangleCount).toBeGreaterThan(standardTriangles);
+    expect(halfB.importedMesh!.triangleCount).toBeGreaterThan(standardTriangles);
+    // Measure average horizontal edge width on the side walls of each half to confirm narrow strips are preserved.
+    const meanSideEdgeWidth = (positions: readonly number[]) => {
+      let sum = 0;
+      let count = 0;
+      for (let i = 0; i + 8 < positions.length; i += 9) {
+        const y0 = positions[i + 1], y1 = positions[i + 4], y2 = positions[i + 7];
+        if (Math.max(y0, y1, y2) - Math.min(y0, y1, y2) < 1) continue; // skip flat caps
+        const verts = [
+          [positions[i], positions[i + 1], positions[i + 2]],
+          [positions[i + 3], positions[i + 4], positions[i + 5]],
+          [positions[i + 6], positions[i + 7], positions[i + 8]],
+        ];
+        for (let e = 0; e < 3; e += 1) {
+          const a = verts[e], b = verts[(e + 1) % 3];
+          if (Math.abs(a[1] - b[1]) < 1) {
+            sum += Math.hypot(a[0] - b[0], a[2] - b[2]);
+            count += 1;
+          }
+        }
+      }
+      return count > 0 ? sum / count : Infinity;
+    };
+    expect(meanSideEdgeWidth(halfA.importedMesh!.positions)).toBeLessThan(2.5);
+    expect(meanSideEdgeWidth(halfB.importedMesh!.positions)).toBeLessThan(2.5);
+  });
+
+  it("lofts a 3-sketch smooth airfoil in all 3 levels and stays watertight", () => {
+    const foil = airfoilProfile(100, 15);
+    const midFoil = airfoilProfile(120, 20);
+    const p0: SketchLoftPlace = { centerX: 0, centerZ: 0, x: 0, z: 0, y: 0, rotation: 0 };
+    const p1: SketchLoftPlace = { centerX: 0, centerZ: 0, x: 0, z: 0, y: 300, rotation: 1.5 };
+    const p2: SketchLoftPlace = { centerX: 0, centerZ: 0, x: 0, z: 0, y: 600, rotation: 3 };
+    const metrics: Array<{ level: string; triangles: number; tessMs: number }> = [];
+    for (const level of LEVELS) {
+      cad.releaseAll();
+      const solid = buildSketchLoftSolid(cad, [{ profile: foil, place: p0 }, { profile: midFoil, place: p1 }, { profile: foil, place: p2 }], true);
+      expect(cad.isValid(solid)).toBe(true);
+      const d = sketchSmoothCadDeflection(foil, level);
+      const t0 = performance.now();
+      const mesh = tessellateCappingFlatGaps(cad, solid, { linearDeflection: d.linear, angularDeflection: d.angular });
+      const t1 = performance.now();
+      expect(hasOpenOrNonManifoldEdges(mesh)).toBe(false);
+      metrics.push({ level: level ?? "standard", triangles: mesh.triangleCount, tessMs: Math.round((t1 - t0) * 10) / 10 });
     }
-    const pieceA = splitShapeFromWorldPositions(extraFineShape!, half1, "Wing A");
-    const pieceB = splitShapeFromWorldPositions(extraFineShape!, half2, "Wing B");
-    expect(pieceA && pieceB).toBeTruthy();
-    expect((pieceA!.importedMesh?.triangleCount ?? 0) + (pieceB!.importedMesh?.triangleCount ?? 0)).toBeGreaterThan(standardTriangles);
+    console.log("SMOOTH_3SKETCH_LOFT_METRICS", JSON.stringify(metrics));
+    expect(metrics[1].triangles).toBeGreaterThan(metrics[0].triangles);
+    expect(metrics[2].triangles).toBeGreaterThan(metrics[1].triangles);
   });
 });
