@@ -1557,7 +1557,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "shell.errorRailsFailed": "Não foi possível construir as calhas neste corpo. Desativa-as.",
   "shell.insertError.frontClosed": "uma frente precisa de uma caixa aberta num dos lados",
   "status.lidGroupResized": "A caixa foi reconstruída com o novo tamanho. As suas paredes têm a mesma espessura de antes e a tampa e as suas peças foram refeitas para corresponder.",
-  "status.texturedLidGroupNotRebuilt": "Esta caixa com textura e tampa não pôde ser reconstruída automaticamente no novo tamanho, pelo que foi apenas escalada e a tampa e qualquer preenchimento dourado permaneceram inalterados. Remova a textura, redimensione a caixa e volte a aplicar a textura.",
+  "status.texturedLidGroupNotRebuilt": "Esta caixa com textura e tampa não pôde ser reconstruída automaticamente no novo tamanho, pelo que foi apenas escalada e a tampa e qualquer preenchimento dourado permaneceram inalterados. Remove a textura, redimensiona a caixa e volta a aplicar a textura.",
   "status.lidRemadeOne": "A sua tampa foi refeita para corresponder.",
   "status.lidRemadeMany": "As suas {count} tampas foram refeitas para corresponder.",
   "status.lidNotRemade": "Não foi possível refazer a tampa e esta mantém-se como estava: {reason}",
