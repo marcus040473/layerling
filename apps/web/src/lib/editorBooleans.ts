@@ -4372,6 +4372,263 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
   }
 }
 
+/**
+ * Repairs STL unions where flush-touching solids were cut independently by a shared loose hole: per-body cuts can
+ * perturb seam vertices by ~1e-15 mm so the later union keeps internal double walls or float32 non-manifold rim edges.
+ *
+ * Only runs when a merged cluster had >= 2 cut bodies, a shared loose hole (with no bundle-scope conflict or texture
+ * pattern pair), AND the cut-then-union mesh shows edge faults, extra shells, or unmerged seam area. Every already-clean
+ * export (including every design without a shared loose hole) is returned untouched and byte-identical.
+ */
+export async function repairStlSharedHoleSeams(
+  visible: readonly WorkplaneShape[],
+  cutSolids: WorkplaneShape[],
+  cutMeshes: MeshData[],
+  wasCut: readonly boolean[],
+  joined: Awaited<ReturnType<typeof unionOverlappingExportMeshes>>,
+): Promise<Awaited<ReturnType<typeof unionOverlappingExportMeshes>>> {
+  if (joined.verschmolzen === 0 || cutSolids.length < 2) return joined;
+  const holes = visible.filter((shape) => shape.hole && !isNonSolidShape(shape));
+  if (holes.length === 0) return joined;
+
+  const cutBounds = cutMeshes.map((mesh) => meshBounds(mesh.vertices));
+  const clusters = overlappingExportClusters(cutBounds);
+  const candidateClusters = clusters.filter((cluster) => {
+    if (cluster.length < 2) return false;
+    if (cluster.filter((index) => wasCut[index]).length < 2) return false;
+    const pairedParts = exportPatternPairOf(cutSolids[cluster[0]]) !== undefined
+      && cluster.every((index) => exportPatternPairOf(cutSolids[index]) === exportPatternPairOf(cutSolids[cluster[0]]));
+    return !pairedParts;
+  });
+  if (candidateClusters.length === 0) return joined;
+
+  const runtime = await manifoldRuntimeIfAny();
+  if (!runtime) return joined;
+
+  const outIndexByFirst = new Map<number, number>();
+  joined.quellen.forEach((sourceIndex, outIndex) => {
+    if (!outIndexByFirst.has(sourceIndex)) outIndexByFirst.set(sourceIndex, outIndex);
+  });
+
+  const meshTotalArea = (mesh: MeshData) => {
+    const { sideMm2, flatMm2 } = meshSurfaceAreas(mesh.vertices, mesh.faces);
+    return sideMm2 + flatMm2;
+  };
+  const meshShellCount = (mesh: MeshData): number => {
+    let solid: ManifoldSolid | null = null;
+    let parts: ManifoldSolid[] = [];
+    try {
+      solid = manifoldFromMeshData(runtime, mesh);
+      if (solid.status() !== "NoError" || solid.numTri() === 0) return Number.POSITIVE_INFINITY;
+      parts = solid.decompose();
+      return parts.length;
+    } catch (error) {
+      if (noteManifoldFault(error)) throw error;
+      return Number.POSITIVE_INFINITY;
+    } finally {
+      parts.forEach(disposeManifold);
+      disposeManifold(solid);
+    }
+  };
+
+  type BrokenCluster = {
+    cluster: number[];
+    outIndex: number;
+    currentFaults: number;
+    currentShells: number;
+    currentArea: number;
+  };
+  const broken: BrokenCluster[] = [];
+  for (const cluster of candidateClusters) {
+    const outIndex = outIndexByFirst.get(cluster[0]);
+    if (outIndex === undefined) continue;
+    // Skip clusters that fell back to separate unmerged meshes in joined.
+    if (cluster.slice(1).some((index) => outIndexByFirst.has(index))) continue;
+    const currentMesh = joined.meshes[outIndex];
+    const currentFaults = stlEdgeFaults(currentMesh);
+    const currentShells = meshShellCount(currentMesh);
+    const currentArea = meshTotalArea(currentMesh);
+    const partsArea = cluster.reduce((sum, index) => sum + meshTotalArea(cutMeshes[index]), 0);
+    if (currentFaults === 0 && currentShells <= 1 && currentArea < partsArea - 1e-2) continue;
+    broken.push({ cluster, outIndex, currentFaults, currentShells, currentArea });
+  }
+  if (broken.length === 0) return joined;
+
+  const uncutBounds = cutSolids.map((shape) => meshBounds(meshForShape(shape).vertices));
+  const solidScopes = cutSolids.map(exportBundleScopeOf);
+  const holeScopes = holes.map(exportBundleScopeOf);
+  const roughMargin = CUTTER_LATERAL_PADDING + CUTTER_PADDING + 1e-2;
+  type LooseCutterEntry = {
+    holeIndex: number;
+    padded: WorkplaneShape;
+    wallWidened: boolean;
+    roughBounds: ReturnType<typeof meshBounds>;
+    exactBounds: ReturnType<typeof meshBounds>;
+    data: MeshData | null;
+    solid: ManifoldSolid | null;
+    built: boolean;
+  };
+  const cutters: (LooseCutterEntry | null)[] = holes.map((hole, holeIndex) => {
+    const padded = paddedCutterShape(hole);
+    const holeScope = holeScopes[holeIndex];
+    if (wallWidenedCutters.has(padded)) {
+      const roughBounds = boundsForShapesOfVertices([hole]);
+      const maybeReaches = uncutBounds.some((bounds, solidIndex) => {
+        const scope = solidScopes[solidIndex];
+        return (scope === undefined || holeScope !== scope)
+          && Boolean(bounds && boundsOverlap(bounds, roughBounds, roughMargin));
+      });
+      if (!maybeReaches) return null;
+      return { holeIndex, padded, wallWidened: true, roughBounds, exactBounds: null, data: null, solid: null, built: false };
+    }
+    const data = meshForShape(padded);
+    const bounds = meshBounds(data.vertices);
+    return { holeIndex, padded, wallWidened: false, roughBounds: bounds, exactBounds: bounds, data, solid: null, built: false };
+  });
+
+  const sharedCutterCreated: ManifoldSolid[] = [];
+  let nextMeshes: MeshData[] | null = null;
+  let extraSplinters = 0;
+  try {
+    const resolveCutter = (entry: LooseCutterEntry): LooseCutterEntry => {
+      if (entry.built) return entry;
+      entry.built = true;
+      if (entry.wallWidened) {
+        const wide = widenedCutter(runtime, entry.padded);
+        if (wide) {
+          sharedCutterCreated.push(wide.solid);
+          entry.data = wide.data;
+          entry.solid = wide.solid;
+          entry.exactBounds = meshBounds(wide.data.vertices);
+          return entry;
+        }
+        entry.data = meshForShape(entry.padded);
+        entry.exactBounds = meshBounds(entry.data.vertices);
+      }
+      if (!entry.data) return entry;
+      try {
+        entry.solid = normalizedMeshManifold(runtime, entry.data, sharedCutterCreated);
+      } catch (error) {
+        if (noteManifoldFault(error)) throw error;
+        entry.solid = null;
+      }
+      return entry;
+    };
+
+    for (const { cluster, outIndex, currentFaults, currentShells, currentArea } of broken) {
+      const candidateSet = new Map<number, LooseCutterEntry>();
+      for (const solidIndex of cluster) {
+        const bounds = uncutBounds[solidIndex];
+        const scope = solidScopes[solidIndex];
+        if (!bounds) continue;
+        for (const entry of cutters) {
+          if (!entry) continue;
+          const holeScope = holeScopes[entry.holeIndex];
+          if (scope !== undefined && holeScope === scope) continue;
+          const overlaps = entry.exactBounds
+            ? boundsOverlap(bounds, entry.exactBounds, -1e-4)
+            : Boolean(entry.roughBounds && boundsOverlap(bounds, entry.roughBounds, roughMargin));
+          if (!overlaps) continue;
+          candidateSet.set(entry.holeIndex, entry);
+        }
+      }
+      if (candidateSet.size === 0) continue;
+      // Only skip if a hole that cuts at least one solid in this cluster is shielded from another solid in it.
+      const scopeConflict = [...candidateSet.keys()].some((holeIndex) => {
+        const holeScope = holeScopes[holeIndex];
+        return holeScope !== undefined && cluster.some((solidIndex) => solidScopes[solidIndex] === holeScope);
+      });
+      if (scopeConflict) continue;
+
+      const ordered = [...candidateSet.values()].sort((a, b) => a.holeIndex - b.holeIndex);
+      const cutting: LooseCutterEntry[] = [];
+      let hasShared = false;
+      for (const entry of ordered) {
+        resolveCutter(entry);
+        if (!entry.exactBounds) continue;
+        let hits = 0;
+        for (const solidIndex of cluster) {
+          const bounds = uncutBounds[solidIndex];
+          if (bounds && boundsOverlap(bounds, entry.exactBounds, -1e-4)) hits += 1;
+        }
+        if (hits > 0) cutting.push(entry);
+        if (hits >= 2) hasShared = true;
+      }
+      if (!hasShared || !cutting.every((entry) => Boolean(entry.solid))) continue;
+
+      const created: ManifoldSolid[] = [];
+      let candidate: MeshData | null = null;
+      try {
+        const members = cluster.map((index) => cutSolids[index]);
+        const mergedSolid = withWholeArchParts(runtime, members, created, () => shapesToManifoldUnion(runtime, members, created, true), false);
+        if (mergedSolid) created.push(mergedSolid);
+        if (mergedSolid && mergedSolid.status() === "NoError" && mergedSolid.numTri() > 0) {
+          const tools = cutting.map((entry) => entry.solid!);
+          const cutterShapes = cutting.map((entry) => entry.padded);
+          const cutter = tools.length === 1 ? tools[0] : runtime.Manifold.union(tools);
+          if (tools.length > 1) created.push(cutter);
+          const wideRest = mergedSolid.subtract(cutter);
+          created.push(wideRest);
+          let rest = subtractWithUnwidenedFallback(
+            runtime,
+            mergedSolid,
+            cutterShapes,
+            wideRest,
+            (plainCutter) => {
+              const plainRest = mergedSolid.subtract(plainCutter);
+              created.push(plainRest);
+              return plainRest;
+            },
+            created,
+          );
+          if (rest.status() === "NoError") {
+            rest = foldCutterPaddingSteps(rest, created);
+            if (rest.numTri() > 0) candidate = manifoldMeshToMeshData(rest.getMesh(), joined.meshes[outIndex].name);
+          }
+        }
+      } catch (error) {
+        if (noteManifoldFault(error)) throw error;
+        candidate = null;
+      } finally {
+        Array.from(new Set(created)).forEach(disposeManifold);
+      }
+      if (!candidate || candidate.faces.length === 0) continue;
+
+      const uncutDrawn: DrawnMesh[] = cluster
+        .filter((index) => !wasCut[index])
+        .map((index) => (cutSolids[index]?.importedMesh?.sourceFormat === "json" ? { ...cutMeshes[index], workedOut: true } : cutMeshes[index]));
+      const cleaned = withoutSplinters({
+        meshes: [candidate],
+        quellen: [cluster[0]],
+        verschmolzen: cluster.length,
+        gescheitert: 0,
+        gestutzt: [true],
+        gezeichnet: [uncutDrawn],
+      });
+      const finalMesh = cleaned.meshes[0];
+      if (!finalMesh || finalMesh.faces.length === 0) continue;
+
+      const candFaults = stlEdgeFaults(finalMesh);
+      const candShells = meshShellCount(finalMesh);
+      const candArea = meshTotalArea(finalMesh);
+      const currentVolume = Math.abs(closedMeshVolume(joined.meshes[outIndex].vertices, joined.meshes[outIndex].faces));
+      const candVolume = Math.abs(closedMeshVolume(finalMesh.vertices, finalMesh.faces));
+      const volumeKept = Math.abs(candVolume - currentVolume) <= Math.max(0.5, currentVolume * 1e-3);
+      const cleaner = candFaults < currentFaults
+        || (candFaults === currentFaults && (candShells < currentShells || candArea < currentArea - 1e-2));
+      if (!volumeKept || !cleaner) continue;
+
+      if (!nextMeshes) nextMeshes = [...joined.meshes];
+      nextMeshes[outIndex] = finalMesh;
+      extraSplinters += cleaned.splinters;
+    }
+  } finally {
+    Array.from(new Set(sharedCutterCreated)).forEach(disposeManifold);
+  }
+
+  return nextMeshes ? { ...joined, meshes: nextMeshes, splinters: joined.splinters + extraSplinters } : joined;
+}
+
 export async function exportSolidVolume(source: readonly WorkplaneShape[]) {
   const { visible } = visibleExportShapes(source);
   const { solids, meshes: cut, cut: wasCut, holeCutsFailed } = await exportBodiesWithLooseHoles(visible);
