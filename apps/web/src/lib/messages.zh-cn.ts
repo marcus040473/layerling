@@ -1361,6 +1361,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "lid.clickBumpsHint": "唇边或扣沿上的小凸点卡进实体上的凹坑，盖子咔哒一声扣住。不适用于平盖或转轴销。",
   "lid.clickBumpHeight": "凸点高度",
   "lid.clickBumpHeightHint": "每个凸点伸进实体壁里的深度。小盒子或较硬的唇边调小，想扣得更紧就调大。",
+  "lid.clickBumpCount": "最长边上的凸点数（0 = 自动）",
+  "lid.clickBumpCountHint": "较短的边按比例减少，每边至少一个；圆形盖子则沿整圈分布这么多个。每个凸点需要 12 mm。设为 0 时每边一个凸点，超过 80 mm 的边两个。",
   "lid.clickBumpsOn": "卡扣凸点位置",
   "lid.clickBumpsOn.all": "所有壁",
   "lid.clickBumpsOn.dividers": "仅隔板",

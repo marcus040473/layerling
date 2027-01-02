@@ -1404,6 +1404,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "lid.clickBumpsHint": "Kleine nokjes op de lip of rand klikken in kuiltjes in het lichaam, zodat het deksel vastklikt. Niet voor een plat deksel of draaipennen.",
   "lid.clickBumpHeight": "Hoogte van de nokjes",
   "lid.clickBumpHeightHint": "Hoe ver elk nokje in de wand van het lichaam grijpt. Minder voor een kleine doos of een stugge lip, meer voor een stevigere klik.",
+  "lid.clickBumpCount": "Nokjes op de langste zijde (0 = automatisch)",
+  "lid.clickBumpCountHint": "Kortere zijden krijgen er naar verhouding minder, elk minstens één; een rond deksel krijgt er zoveel rondom. Elk nokje heeft 12 mm nodig. Bij 0 heeft een zijde één nokje, of twee boven 80 mm.",
   "lid.clickBumpsOn": "Kliknokjes op",
   "lid.clickBumpsOn.all": "Alle wanden",
   "lid.clickBumpsOn.dividers": "Alleen tussenschotten",

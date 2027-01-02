@@ -1399,6 +1399,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "lid.clickBumpsHint": "Kis bütykök a peremen a test mélyedéseibe pattannak, így a fedél kattanva a helyére ugrik. Lapos fedélhez és forgócsapokhoz nem.",
   "lid.clickBumpHeight": "Bütyök magassága",
   "lid.clickBumpHeightHint": "Mennyire nyúlik be minden bütyök a test falába. Kis doboznál vagy merev peremnél kevesebb, határozottabb kattanáshoz több.",
+  "lid.clickBumpCount": "Bütykök a leghosszabb oldalon (0 = automatikus)",
+  "lid.clickBumpCountHint": "A rövidebb oldalak arányosan kevesebbet kapnak, legalább egyet-egyet; a kerek fedél ennyit kap körben. Minden bütyöknek 12 mm kell. 0 esetén egy oldalon egy bütyök van, 80 mm felett kettő.",
   "lid.clickBumpsOn": "Bepattanó bütykök helye",
   "lid.clickBumpsOn.all": "Minden fal",
   "lid.clickBumpsOn.dividers": "Csak a válaszfalak",

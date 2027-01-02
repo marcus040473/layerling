@@ -1261,6 +1261,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.clickBumpsHint": "Majhne izbokline na ustnici ali robu zaskočijo v jamice v telesu, da se pokrov zaskoči. Ne za raven pokrov ali vrtilne zatiče.",
   "lid.clickBumpHeight": "Višina izboklin",
   "lid.clickBumpHeightHint": "Kako globoko vsaka izboklina seže v steno telesa. Manj za majhno škatlo ali togo ustnico, več za trdnejši zaskok.",
+  "lid.clickBumpCount": "Izbokline na najdaljši stranici (0 = samodejno)",
+  "lid.clickBumpCountHint": "Krajše stranice jih dobijo sorazmerno manj, vsaka vsaj eno; okrogel pokrov jih dobi toliko po vsem obodu. Vsaka izboklina potrebuje 12 mm. Pri 0 ima stranica eno izboklino, nad 80 mm dve.",
   "lid.clickBumpsOn": "Zaskočne izbokline na",
   "lid.clickBumpsOn.all": "Vseh stenah",
   "lid.clickBumpsOn.dividers": "Samo pregradah",

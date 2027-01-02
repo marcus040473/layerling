@@ -1393,6 +1393,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "lid.clickBumpsHint": "Små knaster på leppen eller kanten klikker inn i fordypninger i legemet, slik at lokket smekker på plass. Ikke for flate lokk eller svingtapper.",
   "lid.clickBumpHeight": "Knasthøyde",
   "lid.clickBumpHeightHint": "Hvor langt hver knast stikker inn i veggen til legemet. Mindre for en liten boks eller stiv leppe, mer for et fastere klikk.",
+  "lid.clickBumpCount": "Knaster på den lengste siden (0 = automatisk)",
+  "lid.clickBumpCountHint": "Kortere sider får forholdsmessig færre, minst én hver; et rundt lokk får så mange rundt hele. Hver knast trenger 12 mm. Ved 0 har en side én knast, eller to over 80 mm.",
   "lid.clickBumpsOn": "Klikknaster på",
   "lid.clickBumpsOn.all": "Alle vegger",
   "lid.clickBumpsOn.dividers": "Bare skillevegger",

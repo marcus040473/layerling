@@ -1424,6 +1424,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.clickBumpsHint": "בליטות קטנות על השפה ננעלות בגומות בגוף, כך שהמכסה נוקש למקומו. לא למכסה שטוח או לפיני ציר.",
   "lid.clickBumpHeight": "גובה הבליטה",
   "lid.clickBumpHeightHint": "כמה כל בליטה נכנסת לדופן הגוף. פחות לקופסה קטנה או שפה קשיחה, יותר לנקישה חזקה.",
+  "lid.clickBumpCount": "בליטות בצד הארוך ביותר (0 = אוטומטי)",
+  "lid.clickBumpCountHint": "צדדים קצרים יותר מקבלים פחות, באופן יחסי, לפחות אחת כל אחד; מכסה עגול מקבל מספר כזה לכל היקפו. כל בליטה צריכה 12 מ״מ. ב-0 יש לצד בליטה אחת, או שתיים מעל 80 מ״מ.",
   "lid.clickBumpsOn": "בליטות נקישה על",
   "lid.clickBumpsOn.all": "כל הדפנות",
   "lid.clickBumpsOn.dividers": "מחיצות בלבד",

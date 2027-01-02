@@ -1393,6 +1393,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "lid.clickBumpsHint": "Sisä- tai ulkoreunuksen pienet kyhmyt napsahtavat kappaleen kuoppiin, jotta kansi lukittuu paikoilleen. Ei sovi litteään kanteen tai tappisaranaan.",
   "lid.clickBumpHeight": "Kyhmyn korkeus",
   "lid.clickBumpHeightHint": "Kuinka pitkälle kukin kyhmy ulottuu kappaleen seinämään. Pienempi arvo pieneen laatikkoon tai jäykkään reunukseen, suurempi tiukempaan napsahdukseen.",
+  "lid.clickBumpCount": "Kyhmyjä pisimmällä sivulla (0 = automaattinen)",
+  "lid.clickBumpCountHint": "Lyhyemmät sivut saavat suhteessa vähemmän, kukin vähintään yhden; pyöreä kansi saa näin monta koko kehälle. Jokainen kyhmy tarvitsee 12 mm. Arvolla 0 sivulla on yksi kyhmy, tai kaksi, jos se on yli 80 mm.",
   "lid.clickBumpsOn": "Napsautuskyhmyt kohdassa",
   "lid.clickBumpsOn.all": "Kaikilla seinillä",
   "lid.clickBumpsOn.dividers": "Vain väliseinillä",

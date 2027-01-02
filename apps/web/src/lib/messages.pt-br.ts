@@ -1399,6 +1399,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "lid.clickBumpsHint": "Pequenos ressaltos na aba interna ou externa encaixam em cavidades no corpo, para a tampa fechar com um clique. Não vale para tampa plana nem pinos pivô.",
   "lid.clickBumpHeight": "Altura do ressalto",
   "lid.clickBumpHeightHint": "O quanto cada ressalto entra na parede do corpo. Menos para uma caixa pequena ou uma aba rígida, mais para um clique mais firme.",
+  "lid.clickBumpCount": "Ressaltos no lado mais longo (0 = automático)",
+  "lid.clickBumpCountHint": "Os lados mais curtos recebem menos, em proporção, pelo menos um cada; uma tampa redonda recebe essa quantidade em toda a volta. Cada ressalto precisa de 12 mm. Com 0, um lado tem um ressalto, ou dois acima de 80 mm.",
   "lid.clickBumpsOn": "Ressaltos de clique em",
   "lid.clickBumpsOn.all": "Todas as paredes",
   "lid.clickBumpsOn.dividers": "Só nas divisórias",

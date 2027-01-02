@@ -1393,6 +1393,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "lid.clickBumpsHint": "İç geçme veya dış kenar üzerindeki küçük çıkıntılar gövdedeki girintilere oturarak kapağın tık diye kapanmasını sağlar. Düz kapak veya eksen pimleri için değildir.",
   "lid.clickBumpHeight": "Çıkıntı yüksekliği",
   "lid.clickBumpHeightHint": "Her çıkıntının gövde duvarına ne kadar girdiğini belirler. Küçük bir kutu veya sert bir kenar için daha az, daha sıkı bir kapanış için daha fazla.",
+  "lid.clickBumpCount": "En uzun kenardaki çıkıntılar (0 = otomatik)",
+  "lid.clickBumpCountHint": "Daha kısa kenarlar orantılı olarak daha az, her biri en az bir çıkıntı alır; yuvarlak kapak çevresi boyunca bu sayıda alır. Her çıkıntı 12 mm ister. 0'da bir kenarda bir çıkıntı, 80 mm'nin üzerinde iki çıkıntı olur.",
   "lid.clickBumpsOn": "Tıklama çıkıntılarının yeri",
   "lid.clickBumpsOn.all": "Tüm duvarlar",
   "lid.clickBumpsOn.dividers": "Yalnızca ara duvarlar",
