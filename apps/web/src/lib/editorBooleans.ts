@@ -76,6 +76,7 @@ import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
 import { normalizeSketchStroke } from "@/lib/sketchStroke";
 import { curvedTextMeasurable, curvedTextPatch } from "@/lib/textGeometry";
+import { foldedFaceAreaThreshold, foldedFaceOverlapAreaFromManifold, foldedFaceOverlapAreaFromPositions, unwidenedCutVolumeMatches } from "@/lib/foldedCutFaces";
 import { type Vec3, type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, type DeformFrame, CUTTER_PADDING, CUTTER_LATERAL_PADDING, POINT_TOLERANCE, CUTTER_RESIDUAL_INSET, MIN_SHAPE_DIMENSION, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, COPLANAR_BOOLEAN_RESCUE_DEGREES, cleanModelDimension, getManifoldRuntime, markCutterMeshPad, transformMesh, meshForShape, archPartBodyAndPlacement, groupedContentMesh, groupedThreadAtStretch, deformFrameOf, appendMeshData, formatTriangleCount, shapeAabb, boundsForShapesOfVertices, boundsForCuboids, meshAabb, geometryFromMeshData, positionsFromGeometryDrawRange, boundsForPositions, positionsDifferFromMeshData, geometryDiffersFromMeshData, positionsBoundaryEdges, meshDataPositions, midpoint, localGroupBounds, groupIsResized } from "@/lib/editorMeshCore";
 
 export type GroupBuildResult = {
@@ -142,6 +143,107 @@ export function paddedCutterShape(shape: WorkplaneShape): WorkplaneShape {
   const padded = paddedCutterShapeBase(shape);
   if (!widensEvenlyWhenScaled(shape)) wallWidenedCutters.set(padded, shape);
   return padded;
+}
+
+/**
+ * The vertically-padded cutter shape without lateral wall widening (`wallWidenedCutters`), used when a widened cut
+ * introduces folded coplanar skins (#2758).
+ */
+function unwidenedPaddedCutter(padded: WorkplaneShape): WorkplaneShape {
+  const original = wallWidenedCutters.get(padded);
+  return original ? paddedCutterShapeBase(original) : padded;
+}
+
+/**
+ * Builds the solid of an unwidened padded cutter. When the cutter is rotated (and undeformed), reading its
+ * axis-aligned mesh first and transforming the Manifold solid avoids float32 rounding interpenetration between
+ * touching walls (#2758).
+ */
+function unwidenedCutterSolid(
+  runtime: ManifoldToplevel,
+  padded: WorkplaneShape,
+  created: ManifoldSolid[],
+  useBoxPrimitive: boolean,
+): ManifoldSolid | null {
+  const unwidened = unwidenedPaddedCutter(padded);
+  if (wallWidenedCutters.has(padded) && hasNonZeroRotation(unwidened) && !shapeHasShapeDeform(unwidened)) {
+    const level: WorkplaneShape = { ...unwidened, rotation: 0, rotationX: 0, rotationZ: 0 };
+    const base = shapeToManifoldSolid(runtime, level, created, useBoxPrimitive);
+    if (base && base.status() === "NoError" && base.numTri() > 0) {
+      const frame = (of: WorkplaneShape) => {
+        const [o, x, y, z] = transformMesh(
+          { name: "frame", vertices: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], faces: [] },
+          of,
+        ).vertices.map((point) => new THREE.Vector3(...point));
+        return new THREE.Matrix4().makeBasis(x.sub(o), y.sub(o), z.sub(o)).setPosition(o);
+      };
+      const turned = base.transform(frame(unwidened).multiply(frame(level).invert()).toArray());
+      created.push(turned);
+      if (turned.status() === "NoError" && turned.numTri() > 0) return turned;
+    }
+  }
+  return shapeToManifoldSolid(runtime, unwidened, created, useBoxPrimitive);
+}
+
+function unwidenedCuttersUnion(
+  runtime: ManifoldToplevel,
+  cutterShapes: readonly WorkplaneShape[],
+  created: ManifoldSolid[],
+  useBoxPrimitive: boolean,
+): ManifoldSolid | null {
+  const parts: ManifoldSolid[] = [];
+  for (const shape of cutterShapes) {
+    const part = unwidenedCutterSolid(runtime, shape, created, useBoxPrimitive);
+    if (part && part.status() === "NoError" && part.numTri() === 0) {
+      if (!created.includes(part)) disposeManifold(part);
+      continue;
+    }
+    if (!part || part.status() !== "NoError" || part.numTri() < 1) {
+      if (part && !created.includes(part)) disposeManifold(part);
+      return null;
+    }
+    parts.push(part);
+    if (!created.includes(part)) created.push(part);
+  }
+  if (parts.length === 0) return null;
+  if (parts.length === 1) return parts[0];
+  const union = runtime.Manifold.union(parts);
+  created.push(union);
+  return union.status() === "NoError" && union.numTri() > 0 ? union : null;
+}
+
+/**
+ * After cutting `solid` with widened `cutterShapes`, checks whether the result introduces folded coplanar faces that
+ * neither `solid` nor an unwidened (vertically padded only) cut has (#2758). Only then retries without lateral wall
+ * widening and keeps the retry when it is measurably cleaner and keeps a matching volume. All other cuts stay
+ * bit-identical.
+ */
+export function subtractWithUnwidenedFallback(
+  runtime: ManifoldToplevel,
+  solid: ManifoldSolid,
+  cutterShapes: readonly WorkplaneShape[],
+  wideCut: ManifoldSolid,
+  subtractPlain: (plainCutter: ManifoldSolid) => ManifoldSolid | null,
+  created: ManifoldSolid[],
+  useBoxPrimitive = false,
+): ManifoldSolid {
+  if (wideCut.status() !== "NoError" || wideCut.numTri() < 1) return wideCut;
+  if (!cutterShapes.some((shape) => wallWidenedCutters.has(shape))) return wideCut;
+  const wideFold = foldedFaceOverlapAreaFromManifold(wideCut);
+  const foldTrigger = foldedFaceAreaThreshold(wideCut.surfaceArea());
+  if (wideFold <= foldTrigger) return wideCut;
+  const sourceFold = foldedFaceOverlapAreaFromManifold(solid);
+  const wideAdded = wideFold - sourceFold;
+  if (wideAdded <= foldTrigger) return wideCut;
+  const plainCutter = unwidenedCuttersUnion(runtime, cutterShapes, created, useBoxPrimitive);
+  if (!plainCutter) return wideCut;
+  const plainCut = subtractPlain(plainCutter);
+  if (!plainCut || plainCut.status() !== "NoError" || plainCut.numTri() < 1) return wideCut;
+  if (!unwidenedCutVolumeMatches(solid.volume(), wideCut.volume(), plainCut.volume())) return wideCut;
+  const plainFold = foldedFaceOverlapAreaFromManifold(plainCut);
+  const plainAdded = Math.max(0, plainFold - sourceFold);
+  if (plainAdded < wideAdded - foldTrigger && plainAdded <= wideAdded * 0.5) return plainCut;
+  return wideCut;
 }
 
 function nextHashCapacity(count: number): number {
@@ -724,10 +826,57 @@ function widensEvenlyWhenScaled(shape: WorkplaneShape) {
   return !!shape.importedMesh && meshConvexContainsBoxCenter(shape.importedMesh.positions);
 }
 
-function brushFromShape(shape: WorkplaneShape, cutter = false) {
-  const brush = new Brush(geometryFromMeshData(cutter ? cutterMeshData(loadedManifoldRuntime(), paddedCutterShape(shape)) : meshForShape(shape)));
+function brushFromShape(shape: WorkplaneShape, cutter = false, widen = true) {
+  const data = cutter
+    ? (widen ? cutterMeshData(loadedManifoldRuntime(), paddedCutterShape(shape)) : meshForShape(paddedCutterShapeBase(shape)))
+    : meshForShape(shape);
+  const brush = new Brush(geometryFromMeshData(data));
   brush.updateMatrixWorld(true);
   return brush;
+}
+
+function positionsMetrics(positions: ArrayLike<number>): { volume: number; area: number } {
+  let volume = 0;
+  let area = 0;
+  for (let i = 0; i + 8 < positions.length; i += 9) {
+    const ax = positions[i], ay = positions[i + 1], az = positions[i + 2];
+    const bx = positions[i + 3], by = positions[i + 4], bz = positions[i + 5];
+    const cx = positions[i + 6], cy = positions[i + 7], cz = positions[i + 8];
+    volume += (ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx)) / 6;
+    const ux = bx - ax, uy = by - ay, uz = bz - az;
+    const vx = cx - ax, vy = cy - ay, vz = cz - az;
+    area += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) * 0.5;
+  }
+  return { volume, area };
+}
+
+/** Retries a BVH brush subtraction without wall widening when widened cutters introduce folded coplanar skins (#2758). */
+function bvhCutWithUnwidenedFallback(
+  wideResult: Brush,
+  sourcePositions: ArrayLike<number>,
+  holes: readonly WorkplaneShape[],
+  evaluatePlain: () => Brush,
+): Brush {
+  if (!holes.some((hole) => !widensEvenlyWhenScaled(hole))) return wideResult;
+  const widePositions = positionsFromGeometryDrawRange(wideResult.geometry);
+  if (widePositions.length < 9) return wideResult;
+  const wideFold = foldedFaceOverlapAreaFromPositions(widePositions);
+  const wideMetrics = positionsMetrics(widePositions);
+  const foldTrigger = foldedFaceAreaThreshold(wideMetrics.area);
+  if (wideFold <= foldTrigger) return wideResult;
+  const sourceFold = foldedFaceOverlapAreaFromPositions(sourcePositions);
+  const wideAdded = wideFold - sourceFold;
+  if (wideAdded <= foldTrigger) return wideResult;
+  const plainResult = evaluatePlain();
+  const plainPositions = positionsFromGeometryDrawRange(plainResult.geometry);
+  if (plainPositions.length < 9) return wideResult;
+  const sourceMetrics = positionsMetrics(sourcePositions);
+  const plainMetrics = positionsMetrics(plainPositions);
+  if (!unwidenedCutVolumeMatches(sourceMetrics.volume, wideMetrics.volume, plainMetrics.volume)) return wideResult;
+  const plainFold = foldedFaceOverlapAreaFromPositions(plainPositions);
+  const plainAdded = Math.max(0, plainFold - sourceFold);
+  if (plainAdded < wideAdded - foldTrigger && plainAdded <= wideAdded * 0.5) return plainResult;
+  return wideResult;
 }
 
 function positiveCuboid(cuboid: Cuboid) {
@@ -1120,15 +1269,26 @@ function booleanMeshShape(selection: WorkplaneShape[], groupChildren?: Workplane
     const evaluator = new Evaluator();
     evaluator.useGroups = false;
     evaluator.attributes = ["position", "normal"];
-    let result = brushFromShape(activeSolids[0]);
+    let solidBrush = brushFromShape(activeSolids[0]);
 
     activeSolids.slice(1).forEach((solid) => {
-      result = evaluator.evaluate(result, brushFromShape(solid), ADDITION);
+      solidBrush = evaluator.evaluate(solidBrush, brushFromShape(solid), ADDITION);
     });
 
-    activeHoles.forEach((hole) => {
-      result = evaluator.evaluate(result, brushFromShape(hole, true), SUBTRACTION);
-    });
+    const subtractHoles = (widen: boolean) => {
+      let current = solidBrush;
+      activeHoles.forEach((hole) => {
+        current = evaluator.evaluate(current, brushFromShape(hole, true, widen), SUBTRACTION);
+      });
+      return current;
+    };
+
+    const result = bvhCutWithUnwidenedFallback(
+      subtractHoles(true),
+      positionsFromGeometryDrawRange(solidBrush.geometry),
+      activeHoles,
+      () => subtractHoles(false),
+    );
 
     const resultPositions = positionsFromGeometryDrawRange(result.geometry);
     const groupBounds = boundsForPositions(resultPositions);
@@ -2146,8 +2306,20 @@ export function targetsToManifoldSolid(runtime: ManifoldToplevel, targets: reado
     if (cutters.length) {
       const together = runtime.Manifold.union(cutters);
       created.push(together);
-      body = body.subtract(together);
-      created.push(body);
+      const wideCut = body.subtract(together);
+      created.push(wideCut);
+      body = subtractWithUnwidenedFallback(
+        runtime,
+        body,
+        holes,
+        wideCut,
+        (plainCutter) => {
+          const plainCut = body.subtract(plainCutter);
+          created.push(plainCut);
+          return plainCut;
+        },
+        created,
+      );
     }
     return ok(body) ? body : null;
   }
@@ -2159,8 +2331,9 @@ export function targetsToManifoldSolid(runtime: ManifoldToplevel, targets: reado
   });
   const solids = [...rest.filter((shape) => !shape.hole), ...bundleSets.flatMap((set) => set.solids)];
   const outerHoles = rest.filter((shape) => shape.hole);
+  const paddedOuterHoles = outerHoles.map(paddedCutterShape);
   const rawSolids = solids.map((shape) => shapeToManifoldSolid(runtime, shape, created));
-  const rawOuterHoles = outerHoles.map((shape) => shapeToManifoldSolid(runtime, paddedCutterShape(shape), created));
+  const rawOuterHoles = paddedOuterHoles.map((shape) => shapeToManifoldSolid(runtime, shape, created));
   if (!rawSolids.every(valid) || !rawOuterHoles.every(valid)) return null;
   const built = rawSolids.filter(ok);
   if (!built.length) return null;
@@ -2170,8 +2343,20 @@ export function targetsToManifoldSolid(runtime: ManifoldToplevel, targets: reado
   if (builtOuterHoles.length) {
     const together = builtOuterHoles.length === 1 ? builtOuterHoles[0] : runtime.Manifold.union(builtOuterHoles);
     if (builtOuterHoles.length > 1) created.push(together);
-    body = body.subtract(together);
-    created.push(body);
+    const wideCut = body.subtract(together);
+    created.push(wideCut);
+    body = subtractWithUnwidenedFallback(
+      runtime,
+      body,
+      paddedOuterHoles,
+      wideCut,
+      (plainCutter) => {
+        const plainCut = body.subtract(plainCutter);
+        created.push(plainCut);
+        return plainCut;
+      },
+      created,
+    );
   }
   for (const set of bundleSets) {
     const bores = set.holes.filter((hole) => set.solids.includes(boreSolids.get(hole)!));
@@ -2181,25 +2366,44 @@ export function targetsToManifoldSolid(runtime: ManifoldToplevel, targets: reado
     ];
     for (const { holes, own } of groups) {
       if (!holes.length) continue;
-      const rawHoles = holes.map((shape) => shapeToManifoldSolid(runtime, paddedCutterShape(shape), created));
+      const paddedGroupHoles = holes.map(paddedCutterShape);
+      const rawHoles = paddedGroupHoles.map((shape) => shapeToManifoldSolid(runtime, shape, created));
       if (!rawHoles.every(valid)) return null;
       const builtHoles = rawHoles.filter(ok);
       if (!builtHoles.length) continue;
       let cutter = builtHoles.length === 1 ? builtHoles[0] : runtime.Manifold.union(builtHoles);
       if (builtHoles.length > 1) created.push(cutter);
+      let kept: ManifoldSolid | null = null;
       if (own.length) {
         const rawOwn = own.map((shape) => shapeToManifoldSolid(runtime, paddedCutterShape(shape), created));
         if (!rawOwn.every(valid)) return null;
         const builtOwn = rawOwn.filter(ok);
         if (builtOwn.length) {
-          const kept = builtOwn.length === 1 ? builtOwn[0] : runtime.Manifold.union(builtOwn);
+          kept = builtOwn.length === 1 ? builtOwn[0] : runtime.Manifold.union(builtOwn);
           if (builtOwn.length > 1) created.push(kept);
           cutter = cutter.subtract(kept);
           created.push(cutter);
         }
       }
-      body = body.subtract(cutter);
-      created.push(body);
+      const wideCut = body.subtract(cutter);
+      created.push(wideCut);
+      body = subtractWithUnwidenedFallback(
+        runtime,
+        body,
+        paddedGroupHoles,
+        wideCut,
+        (plainCutter) => {
+          let effective = plainCutter;
+          if (kept) {
+            effective = plainCutter.subtract(kept);
+            created.push(effective);
+          }
+          const plainCut = body.subtract(effective);
+          created.push(plainCut);
+          return plainCut;
+        },
+        created,
+      );
     }
   }
   return ok(body) ? body : null;
@@ -3840,9 +4044,9 @@ function flushGroupInColors(runtime: ManifoldToplevel, shape: WorkplaneShape, pi
  * the body behind it, divided where one part ends and the next begins, or the body's own. "empty" when nothing is left;
  * null for a body in one colour, and where the kernel does not take it with its colours.
  */
-function cutInColors(runtime: ManifoldToplevel, shape: WorkplaneShape, mesh: MeshData, cutters: readonly ManifoldSolid[], partsOf: ExportPartsOf, created: ManifoldSolid[]): MeshData | "empty" | null {
+function cutInColors(runtime: ManifoldToplevel, shape: WorkplaneShape, mesh: MeshData, cutters: readonly ManifoldSolid[], partsOf: ExportPartsOf, created: ManifoldSolid[], cutterShapes: readonly WorkplaneShape[] = []): MeshData | "empty" | null {
   try {
-    return withoutCutters(runtime, shape, mesh, cutters, partsOf, created);
+    return withoutCutters(runtime, shape, mesh, cutters, partsOf, created, cutterShapes);
   } catch (error) {
     // The colours of a cut must not cost the cut: it is made without them, unless the kernel gave out.
     if (noteManifoldFault(error)) throw error;
@@ -3850,7 +4054,7 @@ function cutInColors(runtime: ManifoldToplevel, shape: WorkplaneShape, mesh: Mes
   }
 }
 
-function withoutCutters(runtime: ManifoldToplevel, shape: WorkplaneShape, mesh: MeshData, cutters: readonly ManifoldSolid[], partsOf: ExportPartsOf, created: ManifoldSolid[]): MeshData | "empty" | null {
+function withoutCutters(runtime: ManifoldToplevel, shape: WorkplaneShape, mesh: MeshData, cutters: readonly ManifoldSolid[], partsOf: ExportPartsOf, created: ManifoldSolid[], cutterShapes: readonly WorkplaneShape[] = []): MeshData | "empty" | null {
   const parts = partsOf(shape);
   const solidOf = partSolids(runtime, widenedCutterMesh, created);
   const drawn = isPileOfSolids(shape) && !knownExportFaceColors(mesh) ? partsOf(shape, true) : null;
@@ -3868,8 +4072,21 @@ function withoutCutters(runtime: ManifoldToplevel, shape: WorkplaneShape, mesh: 
   const whole = cutters.length === 1 ? cutters[0] : runtime.Manifold.union([...cutters]);
   if (cutters.length > 1) created.push(whole);
   const tool = (parts && cutterInPartColors(runtime, whole, cutters.map((cutter) => cutter.boundingBox()), parts, solidOf, runs, created)) ?? whole;
-  const rest = body.subtract(tool);
-  created.push(rest);
+  const wideRest = body.subtract(tool);
+  created.push(wideRest);
+  const rest = subtractWithUnwidenedFallback(
+    runtime,
+    body,
+    cutterShapes,
+    wideRest,
+    (plainWhole) => {
+      const plainTool = (parts && cutterInPartColors(runtime, plainWhole, [plainWhole.boundingBox()], parts, solidOf, runs, created)) ?? plainWhole;
+      const plainRest = body.subtract(plainTool);
+      created.push(plainRest);
+      return plainRest;
+    },
+    created,
+  );
   if (rest.status() !== "NoError") return null;
   if (rest.numTri() === 0) return "empty";
   const made = rest.getMesh();
@@ -4029,15 +4246,28 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
         hadOverlap = true;
         if (!runtime) throw new Error("no manifold runtime");
         const tools = cutting.map((entry) => entry.solid);
-        const inColors = colored && tools.every(Boolean) ? cutInColors(runtime, solids[index], mesh, tools as ManifoldSolid[], options.partsOf!, created) : null;
+        const cutterShapes = cutting.map((entry) => entry.padded);
+        const inColors = colored && tools.every(Boolean) ? cutInColors(runtime, solids[index], mesh, tools as ManifoldSolid[], options.partsOf!, created, cutterShapes) : null;
         if (colored && !inColors) body = readPlain();
         if (inColors === "empty") emptied = true;
         else if (inColors) result = inColors;
         else if (body && tools.every(Boolean)) {
           const cutter = tools.length === 1 ? tools[0]! : runtime.Manifold.union(tools as ManifoldSolid[]);
           if (tools.length > 1) created.push(cutter);
-          let rest = body.subtract(cutter);
-          created.push(rest);
+          const wideRest = body.subtract(cutter);
+          created.push(wideRest);
+          let rest = subtractWithUnwidenedFallback(
+            runtime,
+            body,
+            cutterShapes,
+            wideRest,
+            (plainCutter) => {
+              const plainRest = body!.subtract(plainCutter);
+              created.push(plainRest);
+              return plainRest;
+            },
+            created,
+          );
           if (rest.status() === "NoError") {
             // Not for a body cut along its paint: folding thin triangles merged the rim of a painted patch into its
             // neighbours and the patch went out in the body's own colour (paintExport.e2e).
@@ -5395,7 +5625,18 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
         if (cutterShapes.length === 0) return solid;
         const cutterSolid = shapesToManifoldUnion(runtime, cutterShapes, created, true);
         if (!cutterSolid) return null;
-        const cut = cutWithoutLoss(runtime, solid, cutterSolid, solids.some(madeOfTurnedParts), created, solids.length === 1 ? sourceMesh : undefined);
+        const cracked = solids.some(madeOfTurnedParts);
+        const uncutMesh = solids.length === 1 ? sourceMesh : undefined;
+        const wideCut = cutWithoutLoss(runtime, solid, cutterSolid, cracked, created, uncutMesh);
+        const cut = subtractWithUnwidenedFallback(
+          runtime,
+          solid,
+          cutterShapes,
+          wideCut,
+          (plainCutter) => cutWithoutLoss(runtime, solid, plainCutter, cracked, created, uncutMesh),
+          created,
+          true,
+        );
         if (cut.status() !== "NoError") return null;
         if (cut.numTri() < 1) {
           if (options.outcome && Math.abs(solid.volume()) > 1e-6) options.outcome.consumed = true;
@@ -5929,9 +6170,21 @@ async function manifoldBundleCutShape(selected: WorkplaneShape[], triangleLimit:
       const initialVolume = Math.abs(result.volume());
       let uncutMesh: MeshData | undefined = solids.length === 1 ? sourceMesh : undefined;
       if (activeOuterHoles.length) {
-        const cutter = shapesToManifoldUnion(runtime, activeOuterHoles.map(padded), created, true);
+        const outerCutters = activeOuterHoles.map(padded);
+        const cutter = shapesToManifoldUnion(runtime, outerCutters, created, true);
         if (!cutter) return null;
-        result = cutWithoutLoss(runtime, result, cutter, cracked, created, uncutMesh);
+        const wideCut = cutWithoutLoss(runtime, result, cutter, cracked, created, uncutMesh);
+        const beforeOuter = result;
+        const outerUncut = uncutMesh;
+        result = subtractWithUnwidenedFallback(
+          runtime,
+          beforeOuter,
+          outerCutters,
+          wideCut,
+          (plainCutter) => cutWithoutLoss(runtime, beforeOuter, plainCutter, cracked, created, outerUncut),
+          created,
+          true,
+        );
         uncutMesh = undefined;
       }
       for (const set of bundleSets) {
@@ -5945,16 +6198,36 @@ async function manifoldBundleCutShape(selected: WorkplaneShape[], triangleLimit:
         for (const { holes, own } of steps) {
           const activeHoles = holes.filter(shapeHasMesh);
           if (activeHoles.length === 0) continue;
-          let cutter = shapesToManifoldUnion(runtime, activeHoles.map(padded), created, true);
+          const stepCutters = activeHoles.map(padded);
+          let cutter = shapesToManifoldUnion(runtime, stepCutters, created, true);
           if (!cutter) return null;
           const activeOwn = own.filter(shapeHasMesh);
+          let kept: ManifoldSolid | null = null;
           if (activeOwn.length) {
-            const kept = shapesToManifoldUnion(runtime, activeOwn.map(padded), created, true);
+            kept = shapesToManifoldUnion(runtime, activeOwn.map(padded), created, true);
             if (!kept) return null;
             cutter = cutter.subtract(kept);
             created.push(cutter);
           }
-          result = cutWithoutLoss(runtime, result, cutter, cracked, created, uncutMesh);
+          const beforeStep = result;
+          const stepUncut = uncutMesh;
+          const wideCut = cutWithoutLoss(runtime, beforeStep, cutter, cracked, created, stepUncut);
+          result = subtractWithUnwidenedFallback(
+            runtime,
+            beforeStep,
+            stepCutters,
+            wideCut,
+            (plainCutter) => {
+              let effective = plainCutter;
+              if (kept) {
+                effective = plainCutter.subtract(kept);
+                created.push(effective);
+              }
+              return cutWithoutLoss(runtime, beforeStep, effective, cracked, created, stepUncut);
+            },
+            created,
+            true,
+          );
           uncutMesh = undefined;
         }
       }
@@ -6255,10 +6528,25 @@ export async function buildHullShapeFromSelection(groupable: WorkplaneShape[], t
     }
     const activeHullHoles = holes.filter(shapeHasMesh);
     if (activeHullHoles.length) {
-      const cutter = shapesToManifoldUnion(runtime, activeHullHoles.map(paddedCutterShape), created, true);
+      const hullCutters = activeHullHoles.map(paddedCutterShape);
+      const cutter = shapesToManifoldUnion(runtime, hullCutters, created, true);
       if (!cutter) return { group: null, failureNotice: t("status.hullFailed") };
-      result = result.subtract(cutter);
-      created.push(result);
+      const beforeCut = result;
+      const wideCut = beforeCut.subtract(cutter);
+      created.push(wideCut);
+      result = subtractWithUnwidenedFallback(
+        runtime,
+        beforeCut,
+        hullCutters,
+        wideCut,
+        (plainCutter) => {
+          const plainCut = beforeCut.subtract(plainCutter);
+          created.push(plainCut);
+          return plainCut;
+        },
+        created,
+        true,
+      );
       result = foldCutterPaddingSteps(result, created);
     }
     if (result.status() !== "NoError" || result.numTri() < 1) return { group: null, failureNotice: t("status.hullFailed") };
@@ -6326,10 +6614,25 @@ export async function buildBlendShapeFromSelection(groupable: WorkplaneShape[], 
     created.push(result);
     const activeBlendHoles = holes.filter(shapeHasMesh);
     if (activeBlendHoles.length) {
-      const cutter = shapesToManifoldUnion(runtime, activeBlendHoles.map(paddedCutterShape), created, true);
+      const blendCutters = activeBlendHoles.map(paddedCutterShape);
+      const cutter = shapesToManifoldUnion(runtime, blendCutters, created, true);
       if (!cutter) return failed;
-      result = result.subtract(cutter);
-      created.push(result);
+      const beforeCut = result;
+      const wideCut = beforeCut.subtract(cutter);
+      created.push(wideCut);
+      result = subtractWithUnwidenedFallback(
+        runtime,
+        beforeCut,
+        blendCutters,
+        wideCut,
+        (plainCutter) => {
+          const plainCut = beforeCut.subtract(plainCutter);
+          created.push(plainCut);
+          return plainCut;
+        },
+        created,
+        true,
+      );
       result = foldCutterPaddingSteps(result, created);
     }
     if (result.status() !== "NoError" || result.numTri() < 1) return failed;
@@ -6425,14 +6728,24 @@ function importedBooleanMeshShape(selection: WorkplaneShape[], groupChildren?: W
       evaluator.useGroups = false;
       evaluator.attributes = ["position", "normal"];
       (evaluator as Evaluator & { useCDTClipping: boolean }).useCDTClipping = true;
-      let result = new Brush(geometryFromMeshData(mergedSolidMesh));
-      result.updateMatrixWorld(true);
+      const baseBrush = new Brush(geometryFromMeshData(mergedSolidMesh));
+      baseBrush.updateMatrixWorld(true);
 
       const operationHoles = attempt.rescueCoplanar ? activeHoles.map(coplanarRescueCutterShape) : activeHoles;
-      operationHoles.forEach((hole) => {
-        result = evaluator.evaluate(result, brushFromShape(hole, true), attempt.operation);
-        result.updateMatrixWorld(true);
-      });
+      const runBvhHoles = (widen: boolean) => {
+        let current = baseBrush;
+        operationHoles.forEach((hole) => {
+          current = evaluator.evaluate(current, brushFromShape(hole, true, widen), attempt.operation);
+          current.updateMatrixWorld(true);
+        });
+        return current;
+      };
+      const result = bvhCutWithUnwidenedFallback(
+        runBvhHoles(true),
+        meshDataPositions(mergedSolidMesh),
+        operationHoles,
+        () => runBvhHoles(false),
+      );
 
       const group = resultGeometryToMeshShape(selection, solids, result.geometry, attempt.idPrefix, groupChildren);
       const resultPositions = positionsFromGeometryDrawRange(result.geometry);
