@@ -9,7 +9,8 @@ import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { UnsavedDesignBanner, type UnsavedDesign } from "@/components/UnsavedDesignBanner";
 import { type GroupHoleChange, withHoleDiameters } from "@/lib/groupHoles";
 import { watchAutoTitles } from "@/lib/autoButtonTitles";
-import { currentSketchDraftWrite, deferSketchDraftDeletion, deleteSketchDraft, hasUnstoredSketchDrafts, loadSketchDraft, saveSketchDraft, sketchHasWork, type SketchDraft } from "@/lib/sketchDraftStore";
+import { currentSketchDraftWrite, deferSketchDraftDeletion, deleteSketchDraft, hasUnstoredSketchDrafts, loadSketchDraft, onSketchDraftUnstoredChange, saveSketchDraft, sketchHasWork, type SketchDraft } from "@/lib/sketchDraftStore";
+import { SCALE_MIN_SIZE_MM } from "@/lib/scaleByPercent";
 import { normalizeNarrowStart, normalizeSlopeCurve, normalizeSlopeFrom, normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope } from "@/lib/slopeAlong";
 import { AlertTriangle, LoaderCircle, X } from "lucide-react";
 import { bodyLocked, clearShapeLock, firstInnerShapeLocked, groupHeld, holdsShapeLock, patchFitsShapeLock, shapeLockBroken, shouldLockSelectionShape } from "@/lib/shapeLock";
@@ -57,7 +58,7 @@ import { DEFAULT_THREAD_PROFILE, defaultThreadHeadHeight, normalizeThreadHeadHei
 import { cableTagWallParts, holdsCutCable, isCutCableTag, offsetThroughOutlines } from "@/lib/outlineOffset";
 import { denseBodyMessage, MeshTooDenseError } from "@/lib/meshTooDense";
 import { curvedTextCentredOn, curvedTextCircleCentre, curvedTextPatch, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_SPACING, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_SPACING, textPathAsDrawn, textPathMiddle } from "@/lib/textGeometry";
-import { textPathFromParams, textPathFromSketch, textPathSketch } from "@/lib/textPath";
+import { MIN_TEXT_PATH_LENGTH, textPathFromParams, textPathFromSketch, textPathSketch } from "@/lib/textPath";
 import { isTextEdgeSide, normalizeTextEdge } from "@/lib/textEdge";
 import { tagBackArgument } from "@/lib/tagBack";
 import { DEFAULT_TEXT_LAYERS, layerTextKeyringArgument, placedKeyring, layerTextLayersError, normalizeTextLayers, resolveLayerTextKeyrings, tagFlushArgument, type NameTagKeyring, type TextLayer } from "@/lib/textLayers";
@@ -9304,6 +9305,41 @@ export function LayerlingEditor({
     sketchOperationSwitchRef.current = draft.switchedFrom
       ?? (ownOperation && ownOperation !== draft.operation ? { operation: ownOperation, workplane: draft.workplane } : null);
   }, [beginSketch, shapes, sketchActive, sketchDraftLoaded]);
+  const [sketchDraftUnstored, setSketchDraftUnstored] = useState(false);
+  const [dismissedSketchDraftSession, setDismissedSketchDraftSession] = useState<number | null>(null);
+  useEffect(() => {
+    if (!projectId) {
+      setSketchDraftUnstored(false);
+      return;
+    }
+    setSketchDraftUnstored(hasUnstoredSketchDrafts(projectId));
+    const unsubscribe = onSketchDraftUnstoredChange((id, isUnstored) => {
+      if (id === projectId) setSketchDraftUnstored(isUnstored);
+    });
+    const retryOnReturn = () => {
+      if (document.visibilityState === "visible" && hasUnstoredSketchDrafts(projectId)) sketchDraftWriteRef.current?.();
+    };
+    document.addEventListener("visibilitychange", retryOnReturn);
+    return () => {
+      unsubscribe();
+      document.removeEventListener("visibilitychange", retryOnReturn);
+    };
+  }, [projectId]);
+  const sketchDraftUnsavedNoticeShown = useMemo(() => {
+    if (toolbarMode !== "sketch" || !sketchActive || !projectId || !sketchDraftUnstored || !sketchHasWork(sketchProfile)) return false;
+    if (dismissedSketchDraftSession === sketchSessionRef.current) return false;
+    // When editing an existing saved body's sketch with no changes yet, the sketch is already safe on that body.
+    if (!projectUnsaved && !sketchOperationSwitchRef.current && openedSketchRef.current && editingSketchShapeId) {
+      const editedBody = shapes.find((shape) => shape.id === editingSketchShapeId) ?? null;
+      if (editedBody && sketchEditChange(openedSketchRef.current, editedBody, {
+        profile: sketchProfile,
+        operation: sketchOperation,
+        revolve: sketchRevolveSettings,
+        extrudeHeight: sketchExtrudeHeight,
+      }) === "none") return false;
+    }
+    return true;
+  }, [dismissedSketchDraftSession, editingSketchShapeId, projectId, projectUnsaved, shapes, sketchActive, sketchDraftUnstored, sketchExtrudeHeight, sketchOperation, sketchProfile, sketchRevolveSettings, toolbarMode]);
 
   /**
    * What the open sketch becomes - extruded, revolved or swept - changed while drawing (#655). The sketch
@@ -10371,7 +10407,19 @@ export function LayerlingEditor({
       }
       const drawn = textPathFromSketch(drawnProfile, Boolean(editedBody.textPath?.upright));
       if ("problem" in drawn) {
-        setNotice(t(drawn.problem === "many" ? "status.textPathMany" : "status.textPathNone"), true);
+        const workspace = workspaceSettingsRef.current;
+        const unit = lengthDisplayUnit(workspace);
+        const textPathMessage = drawn.problem === "many"
+          ? t("status.textPathMany")
+          : unit.label === "mm"
+            ? t("status.textPathNone")
+            : t("status.textPathNoneUnit", {
+              min: formatLengthWithUnit(MIN_TEXT_PATH_LENGTH, {
+                ...workspace,
+                accuracy: Math.max(workspace.accuracy, unit.label === "ft" ? 4 : 2) as MeasurementAccuracy,
+              }),
+            });
+        setNotice(textPathMessage, true);
         return;
       }
       if (bodyLocked(editedBody)) {
@@ -11931,7 +11979,7 @@ export function LayerlingEditor({
   }, [commitShapes, liveSelection]);
 
   /** The selection scaled by a percentage (#179), not laid in yet: the MCP action first makes sure that the drawers of its boxes can follow. */
-  const planScaleByPercent = useCallback((ids: readonly string[], percent: number, mode: ScalePercentSettings["mode"]) => {
+  const planScaleByPercent = useCallback((ids: readonly string[], percent: number, mode: ScalePercentSettings["mode"], options?: { inMillimeters?: boolean }) => {
     const idSet = new Set(ids);
     const targets = shapesRef.current.filter((shape) => idSet.has(shape.id) && !bodyLocked(shape));
     if (targets.length === 0) {
@@ -11945,11 +11993,15 @@ export function LayerlingEditor({
       return { ok: false as const, message: localizedThrownError(error) };
     }
     if (!result.ok) {
+      const workspace = workspaceSettingsRef.current;
+      const useMm = options?.inMillimeters || lengthDisplayUnit(workspace).label === "mm";
       const message = result.reason === "percent"
         ? t("scalePercent.errorPercent")
         : result.reason === "zoneTooLarge"
           ? t("scalePercent.errorZoneTooLarge")
-          : t(result.reason === "tooSmall" ? "scalePercent.errorTooSmall" : result.reason === "zoneMesh" ? "scalePercent.errorZoneMesh" : result.reason === "zoneGroup" ? "scalePercent.errorZoneGroup" : "scalePercent.errorTooLarge", { name: result.name ?? "" });
+          : result.reason === "tooSmall" && !useMm
+            ? t("scalePercent.errorTooSmallUnit", { name: result.name ?? "", min: formatGapWithUnit(SCALE_MIN_SIZE_MM, workspace) })
+            : t(result.reason === "tooSmall" ? "scalePercent.errorTooSmall" : result.reason === "zoneMesh" ? "scalePercent.errorZoneMesh" : result.reason === "zoneGroup" ? "scalePercent.errorZoneGroup" : "scalePercent.errorTooLarge", { name: result.name ?? "" });
       return { ok: false as const, message };
     }
     // Only parts of one size, each on its own: nothing to change, and no undo step for it.
@@ -30515,7 +30567,7 @@ export function LayerlingEditor({
           if (!Number.isFinite(percent)) throw new Error(`scale must be between ${MODEL_SCALE_RATIO_MIN} and ${MODEL_SCALE_RATIO_MAX}, realSize a size in mm above 0`);
         }
         const unscaled = new Map(currentShapes().map((shape) => [shape.id, shape]));
-        const result = planScaleByPercent(ids, percent, mode);
+        const result = planScaleByPercent(ids, percent, mode, { inMillimeters: true });
         if (!result.ok) throw new Error(result.message);
         // A box whose drawer must fit it is hollowed again first: where that is refused, nothing is scaled.
         if (result.commit) result.commit.lay(await resizedLikeAsked(result.commit.shapes));
@@ -41146,7 +41198,22 @@ export function LayerlingEditor({
       {overhangLine ? (
         <div className={`overhang-figures${overhangWarning ? (openGroup ? " stacked-2" : " stacked-1") : ""}`} role="status" data-testid="overhang-figures">
           <span className="overhang-figures-swatch" aria-hidden="true" />
-          <span>{overhangFiguresText(overhangLine)}</span>
+          <span>{overhangFiguresText(overhangLine, workspaceSettings)}</span>
+        </div>
+      ) : null}
+      {sketchDraftUnsavedNoticeShown ? (
+        <div className="sketch-draft-unsaved-notice" role="status" aria-live="polite" data-testid="sketch-draft-unsaved-notice">
+          <AlertTriangle size={15} aria-hidden="true" />
+          <span>{t("status.sketchDraftNotSaved")}</span>
+          <button
+            type="button"
+            className="sketch-draft-unsaved-dismiss"
+            aria-label={t("status.dismiss")}
+            title={t("status.dismiss")}
+            onClick={() => setDismissedSketchDraftSession(sketchSessionRef.current)}
+          >
+            <X size={13} strokeWidth={2.6} aria-hidden="true" />
+          </button>
         </div>
       ) : null}
       {overhangWarning ? (

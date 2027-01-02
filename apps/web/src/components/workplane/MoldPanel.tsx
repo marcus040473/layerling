@@ -480,7 +480,7 @@ export function MoldPanel({
                     return (<Fragment key={`${piece.name}${piece.number}`}>
                       <li className={`layer-check-row ${stuck ? "problem" : "hint"}`}>
                         <span className="layer-check-row-text"><span className="layer-check-remedy">{stuck
-                          ? t("mold.slipPieceStuck", { piece: name, area: formatPrintCheckArea(piece.stuckMm2), from: lenNum(piece.from), to: lenText(piece.to), kg: formatEstimateNumber(piece.dryKg, 2) })
+                          ? t("mold.slipPieceStuck", { piece: name, area: formatPrintCheckArea(piece.stuckMm2, workspace), from: lenNum(piece.from), to: lenText(piece.to), kg: formatEstimateNumber(piece.dryKg, 2) })
                           : t("mold.slipPieceOk", { piece: name, kg: formatEstimateNumber(piece.dryKg, 2) })}
                           {settings.slipMake === "cases" && mix && mix.bG > 0.5 && slipDry > 0
                             ? ` · ${t("mold.slipPieceMix", { a: grams((mix.aG * piece.dryKg) / slipDry), b: grams((mix.bG * piece.dryKg) / slipDry), nameA: moldMixNames(mix.material)[0], nameB: moldMixNames(mix.material)[1] })}`
@@ -488,7 +488,7 @@ export function MoldPanel({
                       </li>
                       {piece.drags ? (
                         <li className="layer-check-row warning">
-                          <span className="layer-check-row-text"><span className="layer-check-remedy">{t("mold.slipPieceDrags", { piece: name, area: formatPrintCheckArea(piece.dragMm2), from: lenNum(piece.dragFrom), to: lenText(piece.dragTo) })}</span></span>
+                          <span className="layer-check-row-text"><span className="layer-check-remedy">{t("mold.slipPieceDrags", { piece: name, area: formatPrintCheckArea(piece.dragMm2, workspace), from: lenNum(piece.dragFrom), to: lenText(piece.dragTo) })}</span></span>
                         </li>
                       ) : null}
                     </Fragment>);
@@ -606,7 +606,7 @@ export function MoldPanel({
               <p>{t("mold.analysis.outer", { x: outerAxis(analysis.outer[0]), y: outerAxis(analysis.outer[1]), z: length(analysis.outer[2]) })}</p>
               {kind === "twoPart" ? <p>{t("mold.analysis.volume", { ml: moldFigure(analysis.volume, 1), oz: moldFigure(analysis.volume / MOLD_ML_PER_US_FL_OZ, 2) })} · {t("mold.analysis.weight", { g: grams(analysis.weightG) })}</p> : null}
               <p>{analysis.rating.undercutMm2 >= 5
-                ? t("mold.analysis.undercut", { area: formatPrintCheckArea(analysis.rating.undercutMm2), percent: percent(analysis.rating.undercutPercent) })
+                ? t("mold.analysis.undercut", { area: formatPrintCheckArea(analysis.rating.undercutMm2, workspace), percent: percent(analysis.rating.undercutPercent) })
                 : t("mold.analysis.noUndercut")}</p>
               {analysis.fourParts ? <p>{t("mold.analysis.fourParts", { percent: percent(analysis.fourParts.undercutPercent), direction: t(`mold.direction.${analysis.fourParts.axis}`) })}</p> : null}
               {kind === "twoPart" && !analysis.findings.some((finding) => finding.kind === "airTrap") && (own ? settings.openings.some((opening) => opening.kind === "sprue") : settings.sprue) ? <p>{t("mold.analysis.airOk")}</p> : null}

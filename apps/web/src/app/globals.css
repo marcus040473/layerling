@@ -17024,6 +17024,56 @@ body:has(.workspace-modal) .editor-status {
   background: repeating-linear-gradient(135deg, #e0453a 0 3px, #ffffff 3px 6px);
 }
 
+/* Quiet notice shown once per sketch when the browser cannot store the open sketch draft. */
+.sketch-draft-unsaved-notice {
+  position: fixed;
+  bottom: calc(44px + var(--plate-bar-room, 0px));
+  left: 50%;
+  z-index: 42;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(640px, calc(100vw - 32px));
+  padding: 7px 10px 7px 14px;
+  color: #5c442b;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  background: rgba(255, 252, 246, 0.96);
+  border: 1px solid #dfc5a4;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(68, 49, 28, 0.14);
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+.sketch-draft-unsaved-notice svg {
+  flex: none;
+  color: #a96314;
+}
+
+.sketch-draft-unsaved-dismiss {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0.72;
+}
+
+.sketch-draft-unsaved-dismiss:hover,
+.sketch-draft-unsaved-dismiss:focus-visible {
+  background: rgba(92, 68, 43, 0.1);
+  opacity: 1;
+}
+
 .bed-overhang-dismiss:hover,
 .bed-overhang-dismiss:focus-visible {
   background: rgba(216, 106, 0, 0.14);
@@ -19050,6 +19100,21 @@ html[data-theme="dark"] .overhang-figures {
   color: #f1e4d3;
   background: rgba(40, 32, 24, 0.94);
   border-color: rgba(227, 181, 122, 0.35);
+}
+
+html[data-theme="dark"] .sketch-draft-unsaved-notice {
+  color: #f1e4d3;
+  background: rgba(44, 34, 24, 0.96);
+  border-color: rgba(227, 181, 122, 0.42);
+}
+
+html[data-theme="dark"] .sketch-draft-unsaved-notice svg {
+  color: #eab367;
+}
+
+html[data-theme="dark"] .sketch-draft-unsaved-dismiss:hover,
+html[data-theme="dark"] .sketch-draft-unsaved-dismiss:focus-visible {
+  background: rgba(241, 228, 211, 0.14);
 }
 
 html[data-theme="dark"] .bed-overhang-warning {

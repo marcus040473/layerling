@@ -113,6 +113,28 @@ let writes = 0;
 let activeDraftWrites = 0;
 /** The newest drafts the browser did not take, by design, with their write sequence. */
 const unstored = new Map<string, { draft: SketchDraft; seq: number }>();
+const unstoredListeners = new Set<(id: string, isUnstored: boolean) => void>();
+
+function notifyUnstoredChange(id: string, isUnstored: boolean) {
+  for (const listener of unstoredListeners) listener(id, isUnstored);
+}
+
+function setUnstored(id: string, entry: { draft: SketchDraft; seq: number }) {
+  const had = unstored.has(id);
+  unstored.set(id, entry);
+  if (!had) notifyUnstoredChange(id, true);
+}
+
+function clearUnstored(id: string) {
+  if (!unstored.delete(id)) return;
+  notifyUnstoredChange(id, false);
+}
+
+/** Subscribes to changes in whether a design has an unstored open sketch draft in this page. */
+export function onSketchDraftUnstoredChange(listener: (id: string, isUnstored: boolean) => void): () => void {
+  unstoredListeners.add(listener);
+  return () => { unstoredListeners.delete(listener); };
+}
 
 /** The write sequence of the newest sketch draft save requested for this design in this session (0 when none yet). */
 export function currentSketchDraftWrite(id: string): number {
@@ -160,7 +182,7 @@ async function writeForDesign(
   } else {
     trackDesignWrite(newestDeletion, id, own);
     deferredDeleteUpTo.delete(id);
-    unstored.delete(id);
+    clearUnstored(id);
   }
   activeDraftWrites += 1;
   let wrote = false;
@@ -191,7 +213,7 @@ export async function saveSketchDraft(draft: SketchDraft): Promise<void> {
     });
     if (wrote) {
       trackDesignWrite(newestStored, id, seq);
-      if ((unstored.get(id)?.seq ?? Infinity) <= seq) unstored.delete(id);
+      if ((unstored.get(id)?.seq ?? Infinity) <= seq) clearUnstored(id);
     }
   } catch {
     if (
@@ -199,7 +221,7 @@ export async function saveSketchDraft(draft: SketchDraft): Promise<void> {
       && asked > (newestStored.get(id) ?? 0)
       && asked >= (unstored.get(id)?.seq ?? 0)
     ) {
-      unstored.set(id, { draft, seq: asked });
+      setUnstored(id, { draft, seq: asked });
     }
   }
 }
@@ -228,7 +250,7 @@ export async function loadSketchDraft(id: string): Promise<SketchDraft | null> {
   const here = unstored.get(id);
   if (here) {
     if (stored && stored.savedAt > here.draft.savedAt) {
-      if (unstored.get(id) === here) unstored.delete(id);
+      if (unstored.get(id) === here) clearUnstored(id);
       return stored;
     }
     return here.draft;

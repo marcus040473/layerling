@@ -10,7 +10,7 @@ import { formatEstimateNumber } from "@/lib/editorBooleans";
 import { formatTriangleCount } from "@/lib/editorMeshCore";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
-import { parseLengthInput } from "@/lib/measurementUnits";
+import { lengthDisplayUnit, parseLengthInput } from "@/lib/measurementUnits";
 import { comboLabel } from "@/lib/keyNames";
 import { overhangFiguresText } from "@/lib/overhangFigures";
 import {
@@ -96,7 +96,7 @@ export function printCheckRows(result: PrintCheckResult, workspace: Pick<Workpla
         line: "thin",
         state: "warning",
         title: t("printCheck.thin.title"),
-        detail: t("printCheck.thin.found", { thickness: length(thinnest.thinnestMm), name: thinnest.name, area: formatPrintCheckArea(thin.places.reduce((sum, place) => sum + place.areaMm2, 0)), wall }),
+        detail: t("printCheck.thin.found", { thickness: length(thinnest.thinnestMm), name: thinnest.name, area: formatPrintCheckArea(thin.places.reduce((sum, place) => sum + place.areaMm2, 0), workspace), wall }),
         meaning: t("printCheck.thin.meaning"),
       }
       : { line: "thin", state: "ok", title: t("printCheck.thin.title"), detail: t("printCheck.thin.ok", { wall }), meaning: null });
@@ -125,7 +125,7 @@ export function printCheckRows(result: PrintCheckResult, workspace: Pick<Workpla
       line: "contact",
       state: "warning",
       title: t("printCheck.contact.title"),
-      detail: namedList(contact.map((piece) => t("printCheck.contact.item", { name: piece.name, area: formatPrintCheckArea(piece.footprintMm2 ?? 0), height: length(piece.heightMm) }))),
+      detail: namedList(contact.map((piece) => t("printCheck.contact.item", { name: piece.name, area: formatPrintCheckArea(piece.footprintMm2 ?? 0, workspace), height: length(piece.heightMm) }))),
       meaning: t("printCheck.contact.meaning"),
     }
     : { line: "contact", state: "ok", title: t("printCheck.contact.title"), detail: t("printCheck.contact.ok"), meaning: null });
@@ -135,7 +135,7 @@ export function printCheckRows(result: PrintCheckResult, workspace: Pick<Workpla
     line: "overhang",
     state: result.overhang.areaMm2 > 0 ? "warning" : "ok",
     title: t("printCheck.overhang.title"),
-    detail: overhangFiguresText(result.overhang),
+    detail: overhangFiguresText(result.overhang, workspace),
     meaning: result.overhang.areaMm2 > 0 ? t("printCheck.overhang.meaning", { angle: result.overhang.angle }) : null,
   });
 
@@ -393,12 +393,23 @@ export function PrintCheckPanel({
 
       {result ? (
         <p className="clearance-hint">
-          {t("printCheck.hint", {
-            area: formatPrintCheckArea(PRINT_CHECK_MIN_THIN_AREA_MM2),
-            touch: formatClearanceLength(PRINT_CHECK_TOUCH_MM, workspace),
-            ratio: formatEstimateNumber(PRINT_CHECK_CONTACT_MM2_PER_MM, 1),
-            height: formatClearanceLength(PRINT_CHECK_FOOTPRINT_HEIGHT_MM, workspace),
-          })}
+          {(() => {
+            const unit = lengthDisplayUnit(workspace);
+            return unit.label === "mm"
+              ? t("printCheck.hint", {
+                area: formatPrintCheckArea(PRINT_CHECK_MIN_THIN_AREA_MM2, workspace),
+                touch: formatClearanceLength(PRINT_CHECK_TOUCH_MM, workspace),
+                ratio: formatEstimateNumber(PRINT_CHECK_CONTACT_MM2_PER_MM, 1),
+                height: formatClearanceLength(PRINT_CHECK_FOOTPRINT_HEIGHT_MM, workspace),
+              })
+              : t("printCheck.hintUnit", {
+                area: formatPrintCheckArea(PRINT_CHECK_MIN_THIN_AREA_MM2, workspace),
+                touch: formatClearanceLength(PRINT_CHECK_TOUCH_MM, workspace),
+                ratio: formatPrintCheckArea(PRINT_CHECK_CONTACT_MM2_PER_MM * unit.millimetersPerUnit, workspace),
+                height: formatClearanceLength(PRINT_CHECK_FOOTPRINT_HEIGHT_MM, workspace),
+                step: `1 ${unit.label}`,
+              });
+          })()}
           {result.unchecked.length ? ` ${t("printCheck.unchecked", { names: namedList(result.unchecked.map((entry) => entry.name)) })}` : ""}
           {result.joined ? "" : ` ${t("printCheck.notJoined")}`}
         </p>

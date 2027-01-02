@@ -10,6 +10,7 @@ import { usePrinterPlay } from "@/lib/usePrinterPlay";
 import { CLEARANCE_SEARCH_MM, clearancePairKey, type ClearanceResult } from "@/lib/clearanceCheck";
 import { formatEstimateNumber } from "@/lib/editorBooleans";
 import { t } from "@/lib/i18n";
+import { lengthDisplayUnit } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { settingHintProps } from "@/lib/settingHelpCard";
 import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -42,8 +43,8 @@ export type ClearanceRow = {
   detail: string;
 };
 
-export { clearanceMarkFor, clearanceRowIds, formatClearanceLength } from "@/components/workplane/checkResultPlaces";
-import { formatClearanceLength } from "@/components/workplane/checkResultPlaces";
+export { clearanceMarkFor, clearanceRowIds, formatClearanceLength, formatClearanceVolume } from "@/components/workplane/checkResultPlaces";
+import { formatClearanceLength, formatClearanceVolume } from "@/components/workplane/checkResultPlaces";
 
 /** The result as the rows of the list, in its order: overlaps, touching, too tight, fine, then what was not checked. */
 export function clearanceRows(result: ClearanceResult, workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale">): ClearanceRow[] {
@@ -51,6 +52,7 @@ export function clearanceRows(result: ClearanceResult, workspace: Pick<Workplane
   const name = (key: string) => names.get(key) ?? key;
   const pair = (a: string, b: string) => ({ key: clearancePairKey(a, b), a: name(a), b: name(b) });
   const gap = (value: number, direction: "layer" | "side") => t("clearance.gap", { gap: formatClearanceLength(value, workspace), direction: t(`clearance.direction.${direction}`) });
+  const isMm = lengthDisplayUnit(workspace).label === "mm";
   const volume = (value: number) => formatEstimateNumber(value, value < 10 ? 2 : 1);
   return [
     // Each lid as it closes its box comes first: a lid beside its box has no other row.
@@ -61,10 +63,17 @@ export function clearanceRows(result: ClearanceResult, workspace: Pick<Workplane
       kind: lid.unchecked ? "unchecked" : lid.overlap ? "overlap" : lid.tight ? "tight" : "fine",
       detail: lid.unchecked
         ? t(`clearance.unchecked.${lid.unchecked}`)
-        : lid.overlap ? t("clearance.lid.overlap", { volume: volume(lid.overlap.volumeMm3) })
+        : lid.overlap
+          ? (isMm ? t("clearance.lid.overlap", { volume: volume(lid.overlap.volumeMm3) }) : t("clearance.lid.overlapUnit", { volume: formatClearanceVolume(lid.overlap.volumeMm3, workspace) }))
           : lid.gapMm === null ? t("clearance.lid.flat") : t(lid.tight ? "clearance.lid.tight" : "clearance.lid.gap", { gap: formatClearanceLength(lid.gapMm, workspace) }),
     })),
-    ...result.overlaps.map((overlap) => ({ ...pair(overlap.a, overlap.b), kind: "overlap" as const, detail: t("clearance.overlap", { volume: volume(overlap.volumeMm3) }) })),
+    ...result.overlaps.map((overlap) => ({
+      ...pair(overlap.a, overlap.b),
+      kind: "overlap" as const,
+      detail: isMm
+        ? t("clearance.overlap", { volume: volume(overlap.volumeMm3) })
+        : t("clearance.overlapUnit", { volume: formatClearanceVolume(overlap.volumeMm3, workspace) }),
+    })),
     ...result.touching.map((touch) => ({ ...pair(touch.a, touch.b), kind: "touching" as const, detail: t("clearance.touching") })),
     ...result.tight.map((entry) => ({ ...pair(entry.a, entry.b), kind: "tight" as const, detail: gap(entry.gapMm, entry.direction) })),
     ...result.fine.map((entry) => ({ ...pair(entry.a, entry.b), kind: "fine" as const, detail: gap(entry.gapMm, entry.direction) })),

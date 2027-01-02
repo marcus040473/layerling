@@ -4,10 +4,11 @@ import { BREAKAWAY_FOOT_MM, standsOnBreakawayBase } from "@/lib/breakawayBase";
 import { appendMeshData, importedMeshWorldPositions, meshForShape, meshWithPileRanges, type Vec3 } from "@/lib/editorMeshCore";
 import { expandBundles, exportBundleScopeOf } from "@/lib/editorBooleans";
 import { numberLocale, t } from "@/lib/i18n";
+import { lengthDisplayUnit } from "@/lib/measurementUnits";
 import { OVERHANG_PLATE_TOLERANCE, overhangArea, overhangAreaFlat } from "@/lib/overhang";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { isNonSolidShape, mirroredAxisCount } from "@/lib/workplaneShapes";
-import type { WorkplaneShape } from "@/types/layerling";
+import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 /** What "Show overhangs" finds on one body: the area that needs supports and its steepest overhang. */
 export type BodyOverhang = {
@@ -518,6 +519,9 @@ export function overhangFigures(shapes: readonly WorkplaneShape[], angle: number
   return { angle, areaMm2, steepest };
 }
 
+const MM2_PER_IN2 = 25.4 * 25.4;
+const MM2_PER_FT2 = 304.8 * 304.8;
+
 /** Square centimetres the way the line says them: two places below 1 (more when tiny so positive area never reads as 0), one below 10, none above. */
 function squareCentimetres(areaMm2: number) {
   const cm2 = areaMm2 / 100;
@@ -525,17 +529,47 @@ function squareCentimetres(areaMm2: number) {
   return cm2.toLocaleString(numberLocale(), { maximumFractionDigits: digits });
 }
 
+/** Overhang area in the workspace unit with trimmed trailing zeros, never rounding a positive area down to 0. */
+function overhangAreaWithUnit(areaMm2: number, workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale">) {
+  const label = lengthDisplayUnit(workspace).label;
+  let value: number;
+  let unit: string;
+  if (label === "in" || label === "ft") {
+    if (label === "ft" && areaMm2 >= MM2_PER_FT2) {
+      value = areaMm2 / MM2_PER_FT2;
+      unit = "ft²";
+    } else {
+      value = areaMm2 / MM2_PER_IN2;
+      unit = "in²";
+    }
+  } else if (label === "m" ? areaMm2 >= 10_000 : areaMm2 >= 1e6) {
+    value = areaMm2 / 1e6;
+    unit = "m²";
+  } else {
+    value = areaMm2 / 100;
+    unit = "cm²";
+  }
+  const baseDigits = value > 0 && value < 0.1 ? 3 : value < 1 ? 2 : value < 10 ? 1 : 0;
+  let digits = value > 0 && value < 0.5 * 10 ** -baseDigits ? Math.min(10, Math.max(baseDigits, Math.ceil(-Math.log10(value)))) : baseDigits;
+  while (value > 0 && digits < 10 && Math.round(value * 10 ** digits) === 0) digits += 1;
+  return `${value.toLocaleString(numberLocale(), { maximumFractionDigits: digits })} ${unit}`;
+}
+
 /**
  * The line under the view while overhangs are shown. Below the limit the steepest angle is rounded down; once faces
  * pass the limit it never rounds down to the limit itself. The area is what the hatching marks.
  */
-export function overhangFiguresText(figures: OverhangFigures) {
+export function overhangFiguresText(figures: OverhangFigures, workspace?: Pick<WorkplaneWorkspaceSettings, "units" | "scale">) {
   const { angle, areaMm2, steepest } = figures;
   if (!steepest) return t("overhang.figuresNone");
   const floored = Math.floor(steepest.degrees);
   const degrees = areaMm2 > 0 && steepest.degrees > angle && floored <= angle ? Math.ceil(steepest.degrees) : floored;
   if (areaMm2 <= 0) return t("overhang.figuresBelow", { angle: degrees, name: steepest.name, limit: angle });
-  return t("overhang.figures", { angle: degrees, name: steepest.name, area: squareCentimetres(areaMm2), limit: angle });
+  const label = workspace ? lengthDisplayUnit(workspace).label : "mm";
+  if (label === "mm" || label === "stud") {
+    return t("overhang.figures", { angle: degrees, name: steepest.name, area: squareCentimetres(areaMm2), limit: angle });
+  }
+  return t("overhang.figuresUnit", { angle: degrees, name: steepest.name, area: overhangAreaWithUnit(areaMm2, workspace!), limit: angle });
 }
 
 /**
