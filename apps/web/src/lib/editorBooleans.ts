@@ -39,7 +39,7 @@ import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree, MeshBVH } fro
 import { twistBandCount } from "@/lib/heightSlices";
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { findPatternPeriod, patternCopies, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
-import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGroupedVertices, type GroupPartPlacement } from "@/lib/groupScale";
+import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, offersGroupResize, scaleGroupedVertices, type GroupPartPlacement } from "@/lib/groupScale";
 import { hasThickness } from "@/lib/manifoldSkin";
 import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { surfaceMeshReport } from "@/lib/surfaceTextureMesh";
@@ -3357,19 +3357,18 @@ export function shorterStretchPart(shape: WorkplaneShape, plane: SplitPlaneArgs,
 }
 
 /**
- * Whether a group is stretched part by part: what `groupCanKeepParts` allows, and a body with its surface pattern as a part
- * of its own (upholstery with buttons in another colour). Stretched as one body that one lost the pattern's colour. Split, it
- * is cut as one body and takes its colours as paint (splitShapesByPlaneInColors), without the floor hidden under the pattern.
+ * Whether a group is stretched part by part: any group or bundle that can open into its parts (mirrored and turned
+ * groups included, as `openedParts` / `restoreGroupedChildren` places each child in the group's world frame) without a
+ * whole-group deform, edge treatment, cylinder wrap or non-bundle surface texture, plus a body with its surface pattern
+ * as a part of its own (upholstery with buttons in another colour). Stretched as one body, a multi-colour group or
+ * bundle would lose its parts' colours. Split, a pattern bundle is cut as one body and takes its colours as paint
+ * (splitShapesByPlaneInColors), without the floor hidden under the pattern.
  */
 function groupCanStretchByParts(shape: WorkplaneShape): boolean {
-  if (groupCanKeepParts(shape)) return true;
-  return shape.groupOperation === "bundle"
-    && Boolean(shape.surfaceTexture || shape.surfacePatternPair)
-    && Boolean(shape.groupedShapes?.length)
-    && !shape.mirrorX && !shape.mirrorY && !shape.mirrorZ
-    && !shapeHasShapeDeform(shape)
-    && !shape.edgeTreatments?.length
-    && !shape.cylinderWrap;
+  if (!shape.groupedShapes?.length) return false;
+  if (shapeHasShapeDeform(shape) || shape.edgeTreatments?.length || shape.cylinderWrap) return false;
+  if (offersGroupResize(shape) && !shape.surfaceTexture) return true;
+  return shape.groupOperation === "bundle" && Boolean(shape.surfaceTexture || shape.surfacePatternPair);
 }
 
 /**
@@ -3643,7 +3642,7 @@ export async function splitShapesByPlane(
       continue;
     }
     if (!result.parts) return { status: "failed", shape, error: result.error ?? t("split.error.failedDefault") };
-    if (triedStretchByParts && byParts === null && exportColorOrder([shape]).length > 1 && exportColorOrder(result.parts).length < 2) {
+    if (stretch !== undefined && byParts === null && exportColorOrder([shape]).length > 1 && exportColorOrder(result.parts).length < 2) {
       colorsLost = true;
     }
     replacements.set(shape.id, result.parts);
@@ -4042,46 +4041,287 @@ function piledMeshes(parts: readonly MeshData[]): MeshData {
   return { name: parts[0]?.name ?? "", vertices, faces };
 }
 
+const f32FaultScratch = new Float32Array(3);
+const u32FaultScratch = new Uint32Array(f32FaultScratch.buffer);
+
+/**
+ * How many edges of one or more meshes together a slicer would call broken once the corners are welded as an STL holds
+ * them (32-bit numbers): edges not used once each way by two faces, plus triangles that collapse to a line. 0 for closed
+ * non-colliding shells. Uses flat typed-array tables so large pattern meshes avoid string/Map overhead and array copying.
+ */
+function stlEdgeFaultBreakdown(parts: readonly MeshData[]): { open: number; badEdges: number; collapsed: number; total: number } {
+  let totalVerts = 0;
+  let totalFaces = 0;
+  for (let i = 0; i < parts.length; i += 1) {
+    totalVerts += parts[i].vertices.length;
+    totalFaces += parts[i].faces.length;
+  }
+  if (totalFaces === 0) return { open: 0, badEdges: 0, collapsed: 0, total: 0 };
+
+  let vCap = 8;
+  while (vCap < totalVerts * 2) vCap <<= 1;
+  const vMask = vCap - 1;
+  const vKeyX = new Uint32Array(vCap);
+  const vKeyY = new Uint32Array(vCap);
+  const vKeyZ = new Uint32Array(vCap);
+  const vSlotId = new Int32Array(vCap).fill(-1);
+  const weld = new Int32Array(totalVerts);
+  let nextVertId = 0;
+  let vertOffset = 0;
+  for (let m = 0; m < parts.length; m += 1) {
+    const verts = parts[m].vertices;
+    for (let i = 0; i < verts.length; i += 1) {
+      const v = verts[i];
+      f32FaultScratch[0] = v[0];
+      f32FaultScratch[1] = v[1];
+      f32FaultScratch[2] = v[2];
+      const bx = u32FaultScratch[0] === 0x80000000 ? 0 : u32FaultScratch[0];
+      const by = u32FaultScratch[1] === 0x80000000 ? 0 : u32FaultScratch[1];
+      const bz = u32FaultScratch[2] === 0x80000000 ? 0 : u32FaultScratch[2];
+      let slot = (Math.imul(bx, 73856093) ^ Math.imul(by, 19349663) ^ Math.imul(bz, 83492791)) & vMask;
+      while (true) {
+        const existing = vSlotId[slot];
+        if (existing === -1) {
+          vKeyX[slot] = bx;
+          vKeyY[slot] = by;
+          vKeyZ[slot] = bz;
+          vSlotId[slot] = nextVertId;
+          weld[vertOffset + i] = nextVertId;
+          nextVertId += 1;
+          break;
+        }
+        if (vKeyX[slot] === bx && vKeyY[slot] === by && vKeyZ[slot] === bz) {
+          weld[vertOffset + i] = existing;
+          break;
+        }
+        slot = (slot + 1) & vMask;
+      }
+    }
+    vertOffset += verts.length;
+  }
+
+  let eCap = 8;
+  while (eCap < totalFaces * 4) eCap <<= 1;
+  const eMask = eCap - 1;
+  const edgeLow = new Int32Array(eCap).fill(-1);
+  const edgeHigh = new Int32Array(eCap);
+  const edgeUses = new Int32Array(eCap);
+  const use = (from: number, to: number) => {
+    const low = from < to ? from : to;
+    const high = from < to ? to : from;
+    const delta = from < to ? 1 : 0x10000;
+    let slot = (Math.imul(low, 73856093) ^ Math.imul(high, 19349663)) & eMask;
+    while (true) {
+      const existing = edgeLow[slot];
+      if (existing === -1) {
+        edgeLow[slot] = low;
+        edgeHigh[slot] = high;
+        edgeUses[slot] = delta;
+        return;
+      }
+      if (existing === low && edgeHigh[slot] === high) {
+        edgeUses[slot] += delta;
+        return;
+      }
+      slot = (slot + 1) & eMask;
+    }
+  };
+
+  let collapsed = 0;
+  vertOffset = 0;
+  for (let m = 0; m < parts.length; m += 1) {
+    const part = parts[m];
+    const faces = part.faces;
+    for (let i = 0; i < faces.length; i += 1) {
+      const face = faces[i];
+      const p = weld[vertOffset + face[0]];
+      const q = weld[vertOffset + face[1]];
+      const r = weld[vertOffset + face[2]];
+      if (p === q || q === r || p === r) {
+        collapsed += 1;
+        continue;
+      }
+      use(p, q);
+      use(q, r);
+      use(r, p);
+    }
+    vertOffset += part.vertices.length;
+  }
+  let open = 0;
+  let badEdges = 0;
+  for (let slot = 0; slot < eCap; slot += 1) {
+    if (edgeLow[slot] === -1) continue;
+    const count = edgeUses[slot];
+    if (count !== 0x10001) {
+      badEdges += 1;
+      if ((count & 0xffff) + (count >>> 16) === 1) open += 1;
+    }
+  }
+  return { open, badEdges, collapsed, total: collapsed + badEdges };
+}
+
+function stlEdgeFaultsOfMeshes(parts: readonly MeshData[]): number {
+  return stlEdgeFaultBreakdown(parts).total;
+}
+
 /**
  * How many edges of a mesh a slicer would call broken once the corners are welded as an STL holds them (32-bit numbers):
  * edges that are not used once each way by two faces (more than two faces, one, or two running the same way), plus the
  * triangles that collapse to a line. 0 for a closed mesh.
  */
 function stlEdgeFaults(mesh: MeshData): number {
-  const ids = new Map<string, number>();
-  const weld = new Int32Array(mesh.vertices.length);
-  mesh.vertices.forEach((vertex, index) => {
-    const key = `${Math.fround(vertex[0])},${Math.fround(vertex[1])},${Math.fround(vertex[2])}`;
-    let id = ids.get(key);
-    if (id === undefined) {
-      id = ids.size;
-      ids.set(key, id);
+  return stlEdgeFaultsOfMeshes([mesh]);
+}
+
+/**
+ * Whether two meshes of a surface-pattern pair are dense closed shells whose meeting surfaces sit a hair apart without
+ * sharing exact 32-bit vertices. Unioning two such shells in Manifold takes seconds and leaves hundreds/thousands of
+ * 4-edges or lost volume, only to be discarded in favour of the two closed shells (Discussion #2676). Smooth hosts
+ * (box/cylinder with < 1000 faces) and exact vertex-sharing pairs return false and still join into one body.
+ */
+function hairApartPatternPair(m0: MeshData, m1: MeshData): boolean {
+  if (m0.faces.length < 1000 || m1.faces.length < 1000) return false;
+  // Both shells together must be watertight with no open edges and virtually no shared non-manifold edges
+  // (stretched Manifold outputs may carry a handful of zero-area float32 collapsed triangles, which do not open the shell).
+  const faults = stlEdgeFaultBreakdown([m0, m1]);
+  if (faults.open > 0 || faults.badEdges > 64 || faults.collapsed > 64) return false;
+
+  const v0 = m0.vertices;
+  const v1 = m1.vertices;
+  let eCap = 8;
+  while (eCap < v0.length * 2) eCap <<= 1;
+  const eMask = eCap - 1;
+  const eUsed = new Uint8Array(eCap);
+  const eX = new Uint32Array(eCap);
+  const eY = new Uint32Array(eCap);
+  const eZ = new Uint32Array(eCap);
+
+  const INV = 100; // 0.01 mm cells
+  let cCap = 8;
+  while (cCap < v0.length * 2) cCap <<= 1;
+  const cMask = cCap - 1;
+  const cUsed = new Uint8Array(cCap);
+  const cX = new Int32Array(cCap);
+  const cY = new Int32Array(cCap);
+  const cZ = new Int32Array(cCap);
+
+  let unique0 = 0;
+  for (let i = 0; i < v0.length; i += 1) {
+    const v = v0[i];
+    f32FaultScratch[0] = v[0];
+    f32FaultScratch[1] = v[1];
+    f32FaultScratch[2] = v[2];
+    const bx = u32FaultScratch[0] === 0x80000000 ? 0 : u32FaultScratch[0];
+    const by = u32FaultScratch[1] === 0x80000000 ? 0 : u32FaultScratch[1];
+    const bz = u32FaultScratch[2] === 0x80000000 ? 0 : u32FaultScratch[2];
+    let slot = (Math.imul(bx, 73856093) ^ Math.imul(by, 19349663) ^ Math.imul(bz, 83492791)) & eMask;
+    let isNew = false;
+    while (true) {
+      if (!eUsed[slot]) {
+        eUsed[slot] = 1;
+        eX[slot] = bx;
+        eY[slot] = by;
+        eZ[slot] = bz;
+        unique0 += 1;
+        isNew = true;
+        break;
+      }
+      if (eX[slot] === bx && eY[slot] === by && eZ[slot] === bz) break;
+      slot = (slot + 1) & eMask;
     }
-    weld[index] = id;
-  });
-  const span = ids.size + 1;
-  // Per edge, the faces running one way count 1 and the faces running the other way 0x10000: a good edge is 0x10001.
-  const uses = new Map<number, number>();
-  const use = (from: number, to: number) => {
-    const key = from < to ? from * span + to : to * span + from;
-    uses.set(key, (uses.get(key) ?? 0) + (from < to ? 1 : 0x10000));
+    if (!isNew) continue;
+    const gx = Math.floor(v[0] * INV);
+    const gy = Math.floor(v[1] * INV);
+    const gz = Math.floor(v[2] * INV);
+    let cSlot = (Math.imul(gx, 73856093) ^ Math.imul(gy, 19349663) ^ Math.imul(gz, 83492791)) & cMask;
+    while (true) {
+      if (!cUsed[cSlot]) {
+        cUsed[cSlot] = 1;
+        cX[cSlot] = gx;
+        cY[cSlot] = gy;
+        cZ[cSlot] = gz;
+        break;
+      }
+      if (cX[cSlot] === gx && cY[cSlot] === gy && cZ[cSlot] === gz) break;
+      cSlot = (cSlot + 1) & cMask;
+    }
+  }
+  if (unique0 < 500) return false;
+
+  const hasExact0 = (bx: number, by: number, bz: number) => {
+    let slot = (Math.imul(bx, 73856093) ^ Math.imul(by, 19349663) ^ Math.imul(bz, 83492791)) & eMask;
+    while (eUsed[slot]) {
+      if (eX[slot] === bx && eY[slot] === by && eZ[slot] === bz) return true;
+      slot = (slot + 1) & eMask;
+    }
+    return false;
   };
-  let collapsed = 0;
-  for (const face of mesh.faces) {
-    const p = weld[face[0]], q = weld[face[1]], r = weld[face[2]];
-    if (p === q || q === r || p === r) {
-      collapsed += 1;
+  const hasCell0 = (gx: number, gy: number, gz: number) => {
+    let slot = (Math.imul(gx, 73856093) ^ Math.imul(gy, 19349663) ^ Math.imul(gz, 83492791)) & cMask;
+    while (cUsed[slot]) {
+      if (cX[slot] === gx && cY[slot] === gy && cZ[slot] === gz) return true;
+      slot = (slot + 1) & cMask;
+    }
+    return false;
+  };
+
+  let sCap = 8;
+  while (sCap < v1.length * 2) sCap <<= 1;
+  const sMask = sCap - 1;
+  const sUsed = new Uint8Array(sCap);
+  const sX = new Uint32Array(sCap);
+  const sY = new Uint32Array(sCap);
+  const sZ = new Uint32Array(sCap);
+  let unique1 = 0;
+  let exactMatches = 0;
+  let nearOnly = 0;
+  for (let i = 0; i < v1.length; i += 1) {
+    const v = v1[i];
+    f32FaultScratch[0] = v[0];
+    f32FaultScratch[1] = v[1];
+    f32FaultScratch[2] = v[2];
+    const bx = u32FaultScratch[0] === 0x80000000 ? 0 : u32FaultScratch[0];
+    const by = u32FaultScratch[1] === 0x80000000 ? 0 : u32FaultScratch[1];
+    const bz = u32FaultScratch[2] === 0x80000000 ? 0 : u32FaultScratch[2];
+    let slot = (Math.imul(bx, 73856093) ^ Math.imul(by, 19349663) ^ Math.imul(bz, 83492791)) & sMask;
+    let isNew = false;
+    while (true) {
+      if (!sUsed[slot]) {
+        sUsed[slot] = 1;
+        sX[slot] = bx;
+        sY[slot] = by;
+        sZ[slot] = bz;
+        unique1 += 1;
+        isNew = true;
+        break;
+      }
+      if (sX[slot] === bx && sY[slot] === by && sZ[slot] === bz) break;
+      slot = (slot + 1) & sMask;
+    }
+    if (!isNew) continue;
+    if (hasExact0(bx, by, bz)) {
+      exactMatches += 1;
       continue;
     }
-    use(p, q);
-    use(q, r);
-    use(r, p);
+    const gx = Math.floor(v[0] * INV);
+    const gy = Math.floor(v[1] * INV);
+    const gz = Math.floor(v[2] * INV);
+    if (hasCell0(gx, gy, gz)) {
+      nearOnly += 1;
+      continue;
+    }
+    let found = false;
+    for (let dx = -1; dx <= 1 && !found; dx += 1) {
+      for (let dy = -1; dy <= 1 && !found; dy += 1) {
+        for (let dz = -1; dz <= 1 && !found; dz += 1) {
+          if ((dx || dy || dz) && hasCell0(gx + dx, gy + dy, gz + dz)) found = true;
+        }
+      }
+    }
+    if (found) nearOnly += 1;
   }
-  let faults = collapsed;
-  uses.forEach((count) => {
-    if (count !== 0x10001) faults += 1;
-  });
-  return faults;
+  const smaller = Math.min(unique0, unique1);
+  return smaller >= 500 && nearOnly >= 500 && nearOnly >= smaller * 0.5 && nearOnly > exactMatches && faults.badEdges * 8 < nearOnly;
 }
 
 async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes: MeshData[], cut?: readonly boolean[], options?: { painted?: boolean; partsOf?: ExportPartsOf }) {
@@ -4092,9 +4332,10 @@ async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes:
   const drawnMeshes = (indices: readonly number[]): DrawnMesh[] => indices
     .filter((index) => !cut?.[index])
     .map((index) => (shapes[index]?.importedMesh?.sourceFormat === "json" ? { ...meshes[index], workedOut: true } : meshes[index]));
+  const knownVolumes = new Map<MeshData, number>();
   const gruppen = overlappingExportClusters(meshes.map((mesh) => meshBounds(mesh.vertices)));
   if (!gruppen.some((gruppe) => gruppe.length > 1 || isPileOfSolids(shapes[gruppe[0]]))) {
-    return { meshes, quellen: meshes.map((_, index) => index), verschmolzen: 0, gescheitert: 0, gestutzt: meshes.map((_, index) => Boolean(cut?.[index])), gezeichnet: meshes.map((_, index) => drawnMeshes([index])) };
+    return { meshes, quellen: meshes.map((_, index) => index), verschmolzen: 0, gescheitert: 0, gestutzt: meshes.map((_, index) => Boolean(cut?.[index])), gezeichnet: meshes.map((_, index) => drawnMeshes([index])), volumes: knownVolumes };
   }
   const runtime = await getManifoldRuntime().catch(() => null);
   const ergebnis: MeshData[] = [];
@@ -4115,8 +4356,57 @@ async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes:
       gezeichnet.push(drawnMeshes(gruppe));
       continue;
     }
+    const pairedParts = gruppe.length > 1 && exportPatternPairOf(shapes[gruppe[0]]) !== undefined
+      && gruppe.every((index) => exportPatternPairOf(shapes[index]) === exportPatternPairOf(shapes[gruppe[0]]));
+    // Avoid a futile Manifold union when a pattern pair's two closed shells already sit a hair apart over hundreds of vertices.
+    if (pairedParts && gruppe.length === 2 && !gruppe.some((index) => cut?.[index]) && hairApartPatternPair(meshes[gruppe[0]], meshes[gruppe[1]])) {
+      gruppe.forEach((index) => {
+        ergebnis.push(meshes[index]);
+        quellen.push(index);
+        gestutzt.push(false);
+        gezeichnet.push(drawnMeshes([index]));
+      });
+      continue;
+    }
+    // Same fast path when an unexpanded surface-pattern bundle (e.g. direct 3MF export of a stretched pattern bundle)
+    // reaches this loop as a single pile: avoid shaken-union retries and flushGroupInColors splitting on hair-apart shells.
+    if (gruppe.length === 1 && !cut?.[gruppe[0]]) {
+      const single = shapes[gruppe[0]];
+      if (single.groupOperation === "bundle" && Boolean(single.surfaceTexture || single.surfacePatternPair)
+        && single.groupedShapes?.length === 2 && !shapeHasShapeDeform(single) && !single.hole) {
+        const parts = bundleExportParts(single);
+        if (parts.length === 2 && !parts[0].hole && !parts[1].hole && !parts[0].hidden && !parts[1].hidden) {
+          const m0 = meshForShape(parts[0]);
+          const m1 = meshForShape(parts[1]);
+          if (hairApartPatternPair(m0, m1)) {
+            const piled = piledMeshes([m0, m1]);
+            piled.name = meshes[gruppe[0]].name;
+            if (options?.painted) {
+              const existing = knownExportFaceColors(meshes[gruppe[0]]);
+              if (existing && existing.length === piled.faces.length) {
+                rememberExportFaceColors(piled, existing);
+              } else if (groupShowsPartColors(single) && !parts[0].paint?.length && !parts[1].paint?.length && !parts[0].groupedShapes?.length && !parts[1].groupedShapes?.length) {
+                const c0 = resolvedExportColor(parts[0]) ?? parts[0].color;
+                const c1 = resolvedExportColor(parts[1]) ?? parts[1].color;
+                const faceColors = new Array<string>(piled.faces.length);
+                faceColors.fill(c0, 0, m0.faces.length);
+                faceColors.fill(c1, m0.faces.length);
+                rememberExportFaceColors(piled, faceColors);
+              }
+            }
+            ergebnis.push(piled);
+            quellen.push(gruppe[0]);
+            gestutzt.push(false);
+            gezeichnet.push(drawnMeshes(gruppe));
+            continue;
+          }
+        }
+      }
+    }
     const created: ManifoldSolid[] = [];
     let vereinigt: MeshData | null = null;
+    let unionVolume: number | null = null;
+    let plainManifoldResult = false;
     try {
       // A body a loose hole was cut from is joined as its cut mesh, not rebuilt from its uncut shape.
       let union: ManifoldSolid | null = null;
@@ -4132,10 +4422,13 @@ async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes:
       }
       if (union) created.push(union);
       if (union && union.status() === "NoError" && union.numTri() > 0) {
+        unionVolume = Math.abs(union.volume());
         vereinigt = manifoldMeshToMeshData(union.getMesh(), meshes[gruppe[0]].name);
+        plainManifoldResult = true;
         // Rebuilding a Multicolor group from its parts drops the paint cuts made in exportBodiesWithLooseHoles:
         // cut the painted parts' strokes into the unioned mesh so circles, brushes and height bands survive.
         if (options?.painted && gruppe.length === 1 && !cut?.[gruppe[0]]) {
+          const beforePaint = vereinigt;
           vereinigt = paintCutGroupMesh(shapes[gruppe[0]], vereinigt) ?? vereinigt;
           if (runtime && options.partsOf) vereinigt = flushGroupInColors(runtime, shapes[gruppe[0]], meshes[gruppe[0]], union, options.partsOf, created) ?? vereinigt;
           // If a deformed painted pile could not be re-joined in colour (e.g. a deformed surface-pattern bundle whose
@@ -4145,6 +4438,7 @@ async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes:
             && stlEdgeFaults(meshes[gruppe[0]]) === 0 && sameVolume(drawnMeshVolume(meshes[gruppe[0]]), union.volume())) {
             vereinigt = meshes[gruppe[0]];
           }
+          if (vereinigt !== beforePaint) plainManifoldResult = false;
         }
       }
     } catch (error) {
@@ -4158,19 +4452,30 @@ async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes:
     // that can leave edges of four faces and slivers that a slicer cannot repair without the texture. When the two as
     // the closed shells they are are the cleaner file, they stay so, as a slicer joins them when it cuts the layers
     // (Discussion #2676). A join that comes out clean, as on a plain box, stays one body.
-    const pairedParts = gruppe.length > 1 && exportPatternPairOf(shapes[gruppe[0]]) !== undefined
-      && gruppe.every((index) => exportPatternPairOf(shapes[index]) === exportPatternPairOf(shapes[gruppe[0]]));
     // The weight estimate and the drawing take the same two shells (exportSolidVolume, buildDrawing): the volume is then
     // whole where the broken join lost a share of it, and the surface at their meeting faces is counted twice.
     const unionFaults = vereinigt && pairedParts ? stlEdgeFaults(vereinigt) : 0;
-    const cleanerApart = unionFaults > 0 && stlEdgeFaults(piledMeshes(gruppe.map((index) => meshes[index]))) < unionFaults;
+    const cleanerApart = unionFaults > 0 && stlEdgeFaultsOfMeshes(gruppe.map((index) => meshes[index])) < unionFaults;
     // Only where the faults leave it open: sorting out how a mesh of many such edges is wound takes minutes. The kernel
     // winds what it joined the right way round, so its volume is read straight off.
+    // A valid union satisfies max(part) <= vol(union) <= sum(parts); loose-brick bundles (gruppe.length > 2) and outward
+    // relief shells intentionally embed slightly into the host (< 0.5% for a 2-part pair, a few % for loose bricks), so
+    // only reject impossible excess (> sum), loss below the largest part, or > 0.5% loss on a 2-part resting shell pair.
     const lostVolume = () => {
-      // Loose bricks reach into their wall, so the parts' sum says nothing; the whole is never less than its largest part.
-      const largest = Math.max(...gruppe.map((index) => Math.abs(closedMeshVolume(meshes[index].vertices, meshes[index].faces))));
-      const joined = Math.abs(drawnMeshVolume(vereinigt!));
-      return joined < largest && !sameVolume(joined, largest);
+      let apart = 0;
+      let maxPart = 0;
+      for (const index of gruppe) {
+        const vol = knownVolumes.get(meshes[index]) ?? Math.abs(closedMeshVolume(meshes[index].vertices, meshes[index].faces));
+        knownVolumes.set(meshes[index], vol);
+        apart += vol;
+        if (vol > maxPart) maxPart = vol;
+      }
+      if (!(apart > 0)) return false;
+      const joinedVol = unionVolume ?? Math.abs(drawnMeshVolume(vereinigt!));
+      const excessTol = Math.max(0.05, apart * 1e-4);
+      if (joinedVol > apart + excessTol) return true;
+      if (joinedVol < maxPart - excessTol) return true;
+      return gruppe.length === 2 && joinedVol < apart - Math.max(0.05, apart * 5e-3);
     };
     if (vereinigt && pairedParts && (cleanerApart || lostVolume())) {
       gruppe.forEach((index) => {
@@ -4182,6 +4487,7 @@ async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes:
       continue;
     }
     if (vereinigt && vereinigt.faces.length > 0) {
+      if (plainManifoldResult && unionVolume !== null) knownVolumes.set(vereinigt, unionVolume);
       ergebnis.push(vereinigt);
       quellen.push(gruppe[0]);
       // One shape that is only a pile of its own pieces, such as a text, has lost nothing by being joined.
@@ -4198,7 +4504,7 @@ async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes:
       gescheitert += 1;
     }
   }
-  return { meshes: ergebnis, quellen, verschmolzen, gescheitert, gestutzt, gezeichnet };
+  return { meshes: ergebnis, quellen, verschmolzen, gescheitert, gestutzt, gezeichnet, volumes: knownVolumes };
 }
 
 /**
@@ -4843,10 +5149,10 @@ export async function exportSolidVolume(source: readonly WorkplaneShape[]) {
   const { visible } = visibleExportShapes(source);
   const { solids, meshes: cut, cut: wasCut, holeCutsFailed } = await exportBodiesWithLooseHoles(visible);
   if (solids.length === 0) return { volumeMm3: 0, sideMm2: 0, flatMm2: 0, parts: [] as BodyVolumeAreas[], solids: 0, bodies: 0, unionFailed: 0 };
-  const { meshes, gescheitert } = await unionOverlappingExportMeshes(solids, cut, wasCut);
+  const { meshes, gescheitert, volumes } = await unionOverlappingExportMeshes(solids, cut, wasCut);
   // The volume and surface per body, so thin bodies clamp their own skin instead of stealing infill from thick ones (#320).
   const parts: BodyVolumeAreas[] = meshes.map((mesh) => ({
-    volumeMm3: Math.abs(closedMeshVolume(mesh.vertices, mesh.faces)),
+    volumeMm3: volumes.get(mesh) ?? Math.abs(closedMeshVolume(mesh.vertices, mesh.faces)),
     ...meshSurfaceAreas(mesh.vertices, mesh.faces),
   }));
   const volumeMm3 = parts.reduce((sum, part) => sum + part.volumeMm3, 0);

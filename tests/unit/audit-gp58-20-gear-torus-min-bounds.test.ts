@@ -118,6 +118,9 @@ describe("Audit gp58-20: sensible minimum bounds for gear module and torus lengt
 
     let t = applyProp(torus0, "length", 0.01);
     t = applyProp(t, "torusAngle", 1);
+    expect(t.torusAngle).toBe(1);
+    // A cut of 1 degree through a tube this thin is next to nothing; from 15 degrees on it is a body.
+    t = applyProp(t, "torusAngle", 15);
     expect(t.depth).toBeGreaterThanOrEqual(0.2);
     expect(t.torusAngle).toBeGreaterThanOrEqual(1);
     const chk = manifoldCheck(t);

@@ -3701,6 +3701,9 @@ function orientMeshFaces(
       for (let corner = 0; corner < 3; corner += 1) {
         const other = adjFace[base + corner];
         if (other === -3) continue;
+        // A closed piece (`pieceClosed`) was already verified above to balance its own faces at every non-manifold edge (-2),
+        // so its triangles still form a closed orientable 2-cycle for ray-grid winding.
+        if (other === -2 && pieceClosed[pieceOf[index]]) continue;
         if (other < 0 || other === index) return false;
         if (orientation[other] !== adjSign[base + corner] * orientation[index]) return false;
       }
@@ -3814,12 +3817,15 @@ function rayGrid(
   list: readonly number[],
   bounds: Float64Array,
   piece: number,
+  axis: 0 | 1 | 2 = 0,
 ): RayGrid | null {
-  const y0 = bounds[piece * 6 + 1];
-  const z0 = bounds[piece * 6 + 2];
-  const y1 = bounds[piece * 6 + 4];
-  const z1 = bounds[piece * 6 + 5];
-  const scale = Math.max(Math.abs(bounds[piece * 6]), Math.abs(bounds[piece * 6 + 3]), Math.abs(y0), Math.abs(y1), Math.abs(z0), Math.abs(z1), 1e-9);
+  const a1 = (axis + 1) % 3;
+  const a2 = (axis + 2) % 3;
+  const y0 = bounds[piece * 6 + a1];
+  const z0 = bounds[piece * 6 + a2];
+  const y1 = bounds[piece * 6 + 3 + a1];
+  const z1 = bounds[piece * 6 + 3 + a2];
+  const scale = Math.max(Math.abs(bounds[piece * 6 + axis]), Math.abs(bounds[piece * 6 + 3 + axis]), Math.abs(y0), Math.abs(y1), Math.abs(z0), Math.abs(z1), 1e-9);
   if (!(y1 - y0 > 0) || !(z1 - z0 > 0)) return null;
   const cellY = (y1 - y0) / RAY_GRID_CELLS;
   const cellZ = (z1 - z0) / RAY_GRID_CELLS;
@@ -3833,7 +3839,8 @@ function rayGrid(
     const order = orientation[index] === 1 ? [face[0], face[1], face[2]] : [face[0], face[2], face[1]];
     let minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
     for (let corner = 0; corner < 3; corner += 1) {
-      const [x, y, z] = vertices[order[corner]];
+      const v = vertices[order[corner]];
+      const x = v[axis], y = v[a1], z = v[a2];
       corners[k * 9 + corner * 3] = x;
       corners[k * 9 + corner * 3 + 1] = y;
       corners[k * 9 + corner * 3 + 2] = z;
@@ -3857,9 +3864,11 @@ function rayGrid(
   return { y0, z0, y1, z1, cellY, cellZ, tolerance: 1e-7 * scale, start, items, corners };
 }
 
-/** The winding number of the shell round `point` by a ray along +x, or null where the ray grazes and the solid angles must decide. */
-function rayGridWinding(grid: RayGrid, point: readonly [number, number, number]): number | null {
-  const [px, py, pz] = point;
+/** The winding number of the shell round `point` by a ray along +axis or -axis (cyclic coords), or null where both rays graze and the solid angles must decide. */
+function rayGridWinding(grid: RayGrid, point: readonly [number, number, number], axis: 0 | 1 | 2 = 0): number | null {
+  const px = point[axis];
+  const py = point[(axis + 1) % 3];
+  const pz = point[(axis + 2) % 3];
   const { tolerance } = grid;
   if (py < grid.y0 - tolerance || py > grid.y1 + tolerance || pz < grid.z0 - tolerance || pz > grid.z1 + tolerance) return 0;
   if (py <= grid.y0 + tolerance || py >= grid.y1 - tolerance || pz <= grid.z0 + tolerance || pz >= grid.z1 - tolerance) return null;
@@ -3867,13 +3876,16 @@ function rayGridWinding(grid: RayGrid, point: readonly [number, number, number])
   const iz = Math.min(RAY_GRID_CELLS - 1, Math.max(0, Math.floor((pz - grid.z0) / grid.cellZ)));
   const cell = iy * RAY_GRID_CELLS + iz;
   const c9 = grid.corners;
-  let winding = 0;
+  let plusWinding = 0;
+  let minusWinding = 0;
+  let plusOk = true;
+  let minusOk = true;
   for (let item = grid.start[cell]; item < grid.start[cell + 1]; item += 1) {
     const at = grid.items[item] * 9;
     const ax = c9[at], ay = c9[at + 1], az = c9[at + 2];
     const bx = c9[at + 3], by = c9[at + 4], bz = c9[at + 5];
     const cx = c9[at + 6], cy = c9[at + 7], cz = c9[at + 8];
-    // Twice the area of the face seen along x, signed: the x part of its normal.
+    // Twice the area of the face seen along axis, signed: the axis part of its normal.
     const area = (by - ay) * (cz - az) - (bz - az) * (cy - ay);
     const e0 = (by - ay) * (pz - az) - (bz - az) * (py - ay);
     const e1 = (cy - by) * (pz - bz) - (cz - bz) * (py - by);
@@ -3881,12 +3893,17 @@ function rayGridWinding(grid: RayGrid, point: readonly [number, number, number])
     const sign = area > 0 ? 1 : area < 0 ? -1 : 0;
     const l0 = Math.hypot(by - ay, bz - az), l1 = Math.hypot(cy - by, cz - bz), l2 = Math.hypot(ay - cy, az - cz);
     if (sign === 0) {
-      // A face seen edge on: the ray misses it unless it runs along it, which the edges round it tell.
+      // A face seen edge on: a ray misses it unless it runs along it on that side of px.
       const reach = Math.max(l0, l1, l2);
       const d0 = l0 > 0 ? Math.abs(e0) / l0 : Math.hypot(py - ay, pz - az);
       if (reach === 0 ? Math.hypot(py - ay, pz - az) <= tolerance : d0 <= tolerance || (l1 > 0 && Math.abs(e1) / l1 <= tolerance) || (l2 > 0 && Math.abs(e2) / l2 <= tolerance)) {
         const minY = Math.min(ay, by, cy), maxY = Math.max(ay, by, cy), minZ = Math.min(az, bz, cz), maxZ = Math.max(az, bz, cz);
-        if (py >= minY - tolerance && py <= maxY + tolerance && pz >= minZ - tolerance && pz <= maxZ + tolerance) return null;
+        if (py >= minY - tolerance && py <= maxY + tolerance && pz >= minZ - tolerance && pz <= maxZ + tolerance) {
+          const minX = Math.min(ax, bx, cx), maxX = Math.max(ax, bx, cx);
+          if (maxX >= px - tolerance) plusOk = false;
+          if (minX <= px + tolerance) minusOk = false;
+          if (!plusOk && !minusOk) return null;
+        }
       }
       continue;
     }
@@ -3895,12 +3912,20 @@ function rayGridWinding(grid: RayGrid, point: readonly [number, number, number])
     const d2 = (sign * e2) / Math.max(l2, 1e-300);
     const nearest = Math.min(d0, d1, d2);
     if (nearest < -tolerance) continue;
-    if (nearest <= tolerance) return null;
     const x = (e1 * ax + e2 * bx + e0 * cx) / area;
     if (Math.abs(x - px) <= tolerance) return null;
-    if (x > px) winding += sign;
+    if (nearest <= tolerance) {
+      if (x > px) plusOk = false;
+      else minusOk = false;
+      if (!plusOk && !minusOk) return null;
+      continue;
+    }
+    if (x > px) plusWinding += sign;
+    else minusWinding -= sign;
   }
-  return winding;
+  if (plusOk) return plusWinding;
+  if (minusOk) return minusWinding;
+  return null;
 }
 
 /**
@@ -3981,18 +4006,21 @@ function enclosedCavities(
    * lies on a face, the solid angles decide as before (round 35, 12).
    */
   const grids = new Map<number, RayGrid | null>();
-  const windingAt = (point: readonly [number, number, number], piece: number) => {
-    let grid = grids.get(piece);
+  const orientable = new Map<number, boolean>();
+  const gridFor = (piece: number, axis: 0 | 1 | 2) => {
+    const key = piece * 3 + axis;
+    let grid = grids.get(key);
     if (grid === undefined) {
-      const list = facesOf.get(piece) as number[];
-      grid = list.length > RAY_GRID_MIN_FACES && agreesEverywhere(list) ? rayGrid(vertices, faces, orientation, list, bounds, piece) : null;
-      grids.set(piece, grid);
+      let ok = orientable.get(piece);
+      if (ok === undefined) {
+        const list = facesOf.get(piece) as number[];
+        ok = list.length > RAY_GRID_MIN_FACES && agreesEverywhere(list);
+        orientable.set(piece, ok);
+      }
+      grid = ok ? rayGrid(vertices, faces, orientation, facesOf.get(piece) as number[], bounds, piece, axis) : null;
+      grids.set(key, grid);
     }
-    if (grid) {
-      const winding = rayGridWinding(grid, point);
-      if (winding !== null) return Math.abs(winding);
-    }
-    return solidAngleWinding(point, piece);
+    return grid;
   };
   const centroidOf = (faceIndex: number): [number, number, number] => {
     const face = faces[faceIndex];
@@ -4005,23 +4033,42 @@ function enclosedCavities(
   /** Whether `inner` lies inside `outer`; skips a face of `inner` that sits directly on `outer`'s wall (winding ~ 0.5). */
   const shellInside = (inner: number, outer: number) => {
     const list = facesOf.get(inner) as number[];
+    // Try +x, then +y, then +z ray grids lazily: a tiny piece sitting on a cube face parallel to x grazes +x
+    // but resolves cleanly in microseconds along +y or +z instead of falling back to O(faces) solid-angle atan2.
+    for (const axis of [0, 1, 2] as const) {
+      const grid = gridFor(outer, axis);
+      if (!grid) break;
+      for (let k = 0; k < list.length; k += 1) {
+        const winding = rayGridWinding(grid, centroidOf(list[k]), axis);
+        if (winding !== null) return Math.abs(winding) > 0.5;
+      }
+    }
     let last = 0;
     for (let k = 0; k < list.length; k += 1) {
-      last = windingAt(centroidOf(list[k]), outer);
+      last = solidAngleWinding(centroidOf(list[k]), outer);
       if (Math.abs(last - 0.5) >= 0.05) return last > 0.5;
     }
     return last > 0.5;
   };
   for (const piece of shells) {
+    const ownSign = storedSign(piece);
+    const ownVol = Math.abs(pieceVolume[piece]);
+    const candidates: number[] = [];
+    let hasOpposite = false;
+    for (const other of shells) {
+      if (other === piece || !within(piece, other) || Math.abs(pieceVolume[other]) <= ownVol) continue;
+      candidates.push(other);
+      if (storedSign(other) !== ownSign) hasOpposite = true;
+    }
+    if (!hasOpposite) continue;
     let depth = 0;
     let around = -1;
-    for (const other of shells) {
-      if (other === piece || !within(piece, other) || Math.abs(pieceVolume[other]) <= Math.abs(pieceVolume[piece])) continue;
+    for (const other of candidates) {
       if (!shellInside(piece, other)) continue;
       depth += 1;
       if (around === -1 || Math.abs(pieceVolume[other]) < Math.abs(pieceVolume[around])) around = other;
     }
-    cavity[piece] = depth % 2 === 1 && storedSign(piece) !== storedSign(around);
+    cavity[piece] = depth % 2 === 1 && ownSign !== storedSign(around);
   }
   return cavity;
 }

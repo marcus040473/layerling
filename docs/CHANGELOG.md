@@ -47,6 +47,8 @@ code still carries it - so a lower number further down is older, not newer.
 - **Clamping bricks:** Large bricks from 16 x 16 studs up are built several times faster.
 - **Hinges, gears and tori:** Making a hinge's knuckle thicker than the open hinge is wide takes the width along. Gears with a module below 0.1 mm and tori below 0.2 mm, which came out empty, can no longer be set; saved designs stay as they are.
 - **Tavern sign:** The guild sign of the architecture parts is a closed mesh again.
+- **Bodies with a surface pattern as a part of its own:** STL, 3MF and the weight estimate are ready many times faster. Mirrored groups and bundles of several colours keep their colours when they are stretched or shortened.
+- **Flexi joints on drawn lines:** A piece that stays loose is blamed on the line that lacks a hinge, and a stretch too narrow names the least width that works. Escape and a second finger call off a line being drawn, and the active **Draw line** button shows in the dark theme.
 - **Keyboard focus:** With folded toolbar groups, or the library opened from the favourites, closing a window puts the focus back on the button you can see.
 
 - **Favourites: magnet pocket, thread insert and drilling jig too (Discussion #2963, reported by uggyuggy):** These three cards of the shape library open a tool instead of adding a shape and could not be favourites. Right click or a long press now adds them like any shape, also while the selection does not fit; they stand in the favourites bar and in the library's Favourites section, greyed out with the reason when the tool needs another selection.
