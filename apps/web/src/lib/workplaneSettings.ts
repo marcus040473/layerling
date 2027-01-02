@@ -1,4 +1,4 @@
-import { isChannelDovetailMode, MAX_CHANNEL_BRANCH_ANGLE, MAX_CHANNEL_BRANCH_LENGTH, MAX_CHANNEL_DOVETAIL_GAP, MIN_CHANNEL_BRANCH_ANGLE, MIN_CHANNEL_DOVETAIL_GAP, normalizeChannelBranch, normalizeChannelBranchForm } from "@/lib/uChannelDovetail";
+import { channelBranchPlan, isChannelDovetailMode, MAX_CHANNEL_BRANCH_ANGLE, MAX_CHANNEL_DOVETAIL_GAP, MIN_CHANNEL_BRANCH_ANGLE, MIN_CHANNEL_DOVETAIL_GAP, normalizeChannelBranch, normalizeChannelBranchForm } from "@/lib/uChannelDovetail";
 import { sliceStartSafe } from "@/lib/exportNames";
 import {
   isBellEndMode,
@@ -1427,10 +1427,20 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.channelDovetail = dovetail === "none" ? undefined : dovetail;
       entry.channelDovetailGap = optionalShapeNumber(source.channelDovetailGap, fallbackEntry?.channelDovetailGap, MIN_CHANNEL_DOVETAIL_GAP, MAX_CHANNEL_DOVETAIL_GAP);
       entry.channelBranch = normalizeChannelBranch(source.channelBranch) ?? (source.channelBranch === undefined ? fallbackEntry?.channelBranch : undefined);
-      entry.channelBranchLength = optionalShapeNumber(source.channelBranchLength, fallbackEntry?.channelBranchLength, 0, MAX_CHANNEL_BRANCH_LENGTH);
       const form = normalizeChannelBranchForm(source.channelBranchForm ?? fallbackEntry?.channelBranchForm);
       entry.channelBranchForm = form === "tee" ? undefined : form;
       entry.channelBranchAngle = optionalShapeNumber(source.channelBranchAngle, fallbackEntry?.channelBranchAngle, MIN_CHANNEL_BRANCH_ANGLE, MAX_CHANNEL_BRANCH_ANGLE);
+      const maxBranchLength = channelBranchPlan({
+        profile: "uChannel",
+        size: entry.bentTubeSize ?? 10,
+        width: entry.bentTubeProfileWidth ?? entry.bentTubeSize ?? 10,
+        wall: entry.bentTubeWall ?? 1.5,
+        segments: [],
+        lidPlay: null,
+        channelBranchForm: form,
+        channelBranchAngle: entry.channelBranchAngle,
+      }).maxBranchLength;
+      entry.channelBranchLength = optionalShapeNumber(source.channelBranchLength, fallbackEntry?.channelBranchLength, 0, maxBranchLength);
       entry.channelBranchOpposite = normalizeChannelBranch(source.channelBranchOpposite) ?? fallbackEntry?.channelBranchOpposite;
     }
     if (kind === "text") {

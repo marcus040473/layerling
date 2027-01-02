@@ -28293,7 +28293,7 @@ export function LayerlingEditor({
               : params;
             shape = { ...shape, ...(bentParams.bellClearance !== undefined ? { bellClearance: bentParams.bellClearance as number } : {}) };
             if (params.channelBranch !== undefined && params.channelBranch !== "none") {
-              shape = { ...shape, ...channelBranchFields(params) };
+              shape = { ...shape, ...channelBranchFields(params, Number.POSITIVE_INFINITY) };
               // The new shape came without the branch, and so without the gap of a branch's socket.
               if (params.channelDovetailGap !== undefined) shape = { ...shape, channelDovetailGap: params.channelDovetailGap as number };
             }

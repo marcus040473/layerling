@@ -126,7 +126,7 @@ import {
   MIN_BENT_TUBE_WALL,
   bentTubeSettings,
 } from "@/lib/bentTubeGeometry";
-import { CHANNEL_BRANCH_ENDS, CHANNEL_BRANCH_FORMS, channelBranchPlan, channelBranchSocket, DEFAULT_CHANNEL_BRANCH_ANGLE, DEFAULT_CHANNEL_BRANCH_LENGTH, DEFAULT_CHANNEL_DOVETAIL_GAP, MAX_CHANNEL_BRANCH_ANGLE, MAX_CHANNEL_BRANCH_LENGTH, MAX_CHANNEL_DOVETAIL_GAP, MIN_CHANNEL_BRANCH_ANGLE, MIN_CHANNEL_DOVETAIL_GAP } from "@/lib/uChannelDovetail";
+import { CHANNEL_BRANCH_ENDS, CHANNEL_BRANCH_FORMS, channelBranchPlan, channelBranchSocket, DEFAULT_CHANNEL_BRANCH_ANGLE, DEFAULT_CHANNEL_BRANCH_LENGTH, DEFAULT_CHANNEL_DOVETAIL_GAP, MAX_CHANNEL_BRANCH_ANGLE, MAX_CHANNEL_DOVETAIL_GAP, MIN_CHANNEL_BRANCH_ANGLE, MIN_CHANNEL_DOVETAIL_GAP } from "@/lib/uChannelDovetail";
 import { numberLocale, shownNumber, t, type MessageKey } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import {
@@ -1073,7 +1073,7 @@ export function specialFieldsForShape(
           ...(customization.channelBranchForm === "cross" ? [
             { type: "select", key: "channelBranchOpposite", label: t("prop.channelBranchOpposite"), defaultValue: "tail", options: CHANNEL_BRANCH_ENDS.map((value) => ({ value, label: t(`channelBranch.${value}`) })) },
           ] satisfies ShapeSpecialField[] : []),
-          { type: "number", key: "channelBranchLength", label: t("prop.channelBranchLength"), defaultValue: DEFAULT_CHANNEL_BRANCH_LENGTH, min: channelBranchPlan(bentTubeSettings(customization)).minBranchLength, max: Math.max(MAX_CHANNEL_BRANCH_LENGTH, channelBranchPlan(bentTubeSettings(customization)).minBranchLength), step: 0.5, unit: "mm" },
+          { type: "number", key: "channelBranchLength", label: t("prop.channelBranchLength"), defaultValue: DEFAULT_CHANNEL_BRANCH_LENGTH, min: channelBranchPlan(bentTubeSettings(customization)).minBranchLength, max: channelBranchPlan(bentTubeSettings(customization)).maxBranchLength, step: 0.5, unit: "mm" },
         ] satisfies ShapeSpecialField[] : []),
         ...(customization.channelDovetail === "start" || customization.channelDovetail === "both" || channelBranchSocket(customization) ? [
           { type: "number", key: "channelDovetailGap", label: t("prop.channelDovetailGap"), defaultValue: DEFAULT_CHANNEL_DOVETAIL_GAP, min: MIN_CHANNEL_DOVETAIL_GAP, max: MAX_CHANNEL_DOVETAIL_GAP, step: 0.01, unit: "mm" },

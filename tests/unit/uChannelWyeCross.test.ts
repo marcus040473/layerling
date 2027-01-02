@@ -181,6 +181,15 @@ describe("Y and X pieces of a U channel (Discussion #3344)", () => {
     expect(check({ channelBranchForm: "wye" }, { channelBranchOpposite: "tail" })).toThrow(/X piece/);
     expect(check({ channelBranchForm: "cross", channelBranchOpposite: "tail", bentTubeProfileWidth: 12 }, { channelBranchOpposite: "tail" })).toThrow(/channelBranchOpposite "tail" needs a channel at least 14.4/);
     expect(check({ bentTubeSegments: straight(20) }, { channelBranchForm: "tee" }, { channelBranchForm: "wye", bentTubeSegments: straight(20) })).toThrow(/at least 40 mm long/);
+    // A normal piece still refuses 1001 mm; a very wide, thick Y piece at 20° whose minimum exceeds 1000 mm takes its minimum and refuses anything above it.
+    expect(check({ channelBranchForm: "wye" }, { channelBranchLength: 1001 })).toThrow(/at most 1000 mm/);
+    const wide = { channelBranchForm: "wye" as const, channelBranchAngle: 20, bentTubeSize: 200, bentTubeProfileWidth: 500, bentTubeWall: 150, bentTubeSegments: straight(900) };
+    const wideMin = planOf(wide).minBranchLength;
+    expect(wideMin).toBeGreaterThan(1000);
+    expect(() => validateChannelBranchMcpParams({ channelBranchLength: wideMin })).not.toThrow();
+    expect(check({ ...wide, channelBranchLength: wideMin }, { channelBranchLength: wideMin })).not.toThrow();
+    expect(normalizedBentTubeFields(channel({ ...wide, channelBranchLength: wideMin })).channelBranchLength).toBe(wideMin);
+    expect(check({ ...wide, channelBranchLength: wideMin }, { channelBranchLength: wideMin + 1 })).toThrow(new RegExp(`at most ${wideMin} mm`));
   });
 
   it("have no form, angle or second end come back that another version left without a branch", () => {

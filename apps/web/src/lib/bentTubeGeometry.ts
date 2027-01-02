@@ -344,7 +344,13 @@ export function bentTubeSettings(shape: BentTubeShapeFields): BentTubeSettings {
   const wall = normalizeBentTubeWall(shape.bentTubeWall, profile, innerProfile, size, quality, width);
   const bellEnd = normalizeBellEnd(shape.bellEnd);
   const channelDovetail = normalizeChannelDovetail(shape.channelDovetail);
-  const branch = channelBranchFields(shape);
+  const segments = normalizeBentTubeSegments(shape.bentTubeSegments, profile, size, quality, width, wall);
+  const lidPlay = uChannel && shape.bentTubeLid ? clamp(finite(shape.bentTubeLid.play, DEFAULT_U_CHANNEL_LID_PLAY), 0, MAX_U_CHANNEL_LID_PLAY) : null;
+  const maxBranchLength = channelBranchPlan({
+    profile, size, width, wall, segments, lidPlay,
+    channelBranch: shape.channelBranch, channelBranchForm: shape.channelBranchForm, channelBranchAngle: shape.channelBranchAngle,
+  }).maxBranchLength;
+  const branch = channelBranchFields(shape, maxBranchLength);
   return {
     profile,
     innerProfile,
@@ -352,8 +358,8 @@ export function bentTubeSettings(shape: BentTubeShapeFields): BentTubeSettings {
     width,
     quality,
     wall,
-    segments: normalizeBentTubeSegments(shape.bentTubeSegments, profile, size, quality, width, wall),
-    lidPlay: uChannel && shape.bentTubeLid ? clamp(finite(shape.bentTubeLid.play, DEFAULT_U_CHANNEL_LID_PLAY), 0, MAX_U_CHANNEL_LID_PLAY) : null,
+    segments,
+    lidPlay,
     ...(bellEnd !== "none" ? { bellEnd } : {}),
     ...(typeof shape.bellDepth === "number" && Number.isFinite(shape.bellDepth) ? { bellDepth: clamp(shape.bellDepth, MIN_BELL_DEPTH, MAX_BELL_DEPTH) } : {}),
     ...(typeof shape.bellClearance === "number" && Number.isFinite(shape.bellClearance) ? { bellClearance: clamp(shape.bellClearance, MIN_BELL_CLEARANCE, MAX_BELL_CLEARANCE) } : {}),
@@ -393,7 +399,7 @@ export function normalizedBentTubeFields(shape: BentTubeShapeFields): Required<O
     ...bellFields,
     ...(settings.channelDovetail ? { channelDovetail: settings.channelDovetail } : {}),
     ...(settings.channelDovetailGap !== undefined ? { channelDovetailGap: settings.channelDovetailGap } : {}),
-    ...channelBranchFields(settings),
+    ...channelBranchFields(settings, channelBranchPlan(settings).maxBranchLength),
   };
 }
 

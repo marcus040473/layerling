@@ -10,7 +10,7 @@ import {
   MAX_BENT_TUBE_SEGMENTS,
 } from "@/lib/bentTubeGeometry";
 import { lidFollows } from "@/lib/bentTubeLid";
-import { channelBranchPlan, MAX_CHANNEL_BRANCH_LENGTH } from "@/lib/uChannelDovetail";
+import { channelBranchPlan } from "@/lib/uChannelDovetail";
 import { mirrorSign } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -89,7 +89,7 @@ function endsOf(shape: WorkplaneShape): BentTubeEnd[] {
     ends.push(end("tube-end", last.point, last.tangent, { length: 0, min: 0, max: MAX_BENT_TUBE_SEGMENT_LENGTH, segment: lastIndex + 1 }));
   }
   for (const { key, point, way } of bentTubeBranchOpenings(settings)) {
-    ends.push(end(`tube-${key}`, point, way, { length: plan.branchLength, min: plan.minBranchLength, max: Math.max(MAX_CHANNEL_BRANCH_LENGTH, plan.minBranchLength), segment: null }));
+    ends.push(end(`tube-${key}`, point, way, { length: plan.branchLength, min: plan.minBranchLength, max: plan.maxBranchLength, segment: null }));
   }
   return ends;
 }

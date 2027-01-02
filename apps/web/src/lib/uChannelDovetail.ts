@@ -125,14 +125,17 @@ export function normalizeChannelBranchAngle(value: unknown) {
 export const CHANNEL_BRANCH_FIELDS = ["channelBranch", "channelBranchLength", "channelBranchForm", "channelBranchAngle", "channelBranchOpposite"] as const;
 
 /** The branch fields as they are stored and built: only those its form has. Nothing without a branch. */
-export function channelBranchFields(given: Pick<ChannelDovetailSettings, "channelBranch" | "channelBranchLength" | "channelBranchForm" | "channelBranchAngle" | "channelBranchOpposite">) {
+export function channelBranchFields(
+  given: Pick<ChannelDovetailSettings, "channelBranch" | "channelBranchLength" | "channelBranchForm" | "channelBranchAngle" | "channelBranchOpposite">,
+  maxLength = MAX_CHANNEL_BRANCH_LENGTH,
+) {
   const channelBranch = normalizeChannelBranch(given.channelBranch);
   if (!channelBranch) return {};
   const length = given.channelBranchLength;
   const form = normalizeChannelBranchForm(given.channelBranchForm);
   return {
     channelBranch,
-    channelBranchLength: Math.min(MAX_CHANNEL_BRANCH_LENGTH, Math.max(0, typeof length === "number" && Number.isFinite(length) ? length : DEFAULT_CHANNEL_BRANCH_LENGTH)),
+    channelBranchLength: Math.min(maxLength, Math.max(0, typeof length === "number" && Number.isFinite(length) ? length : DEFAULT_CHANNEL_BRANCH_LENGTH)),
     ...(form !== "tee" ? { channelBranchForm: form } : {}),
     ...(form === "wye" ? { channelBranchAngle: normalizeChannelBranchAngle(given.channelBranchAngle) } : {}),
     ...(form === "cross" ? { channelBranchOpposite: normalizeChannelBranch(given.channelBranchOpposite) ?? "plain" } : {}),
@@ -163,6 +166,7 @@ export type ChannelBranchPlan = {
   minLength: number;
   branchLength: number;
   minBranchLength: number;
+  maxBranchLength: number;
   radius: number;
 };
 
@@ -184,16 +188,17 @@ export function channelBranchPlan(settings: ChannelDovetailSettings): ChannelBra
     return Math.max((settings.width / 2 + radius) / half + BRANCH_ARM, SOCKET_REACH + Math.max(0, inner - SIDE_INSET) / half);
   };
   const minBranchLength = ceil2(form === "wye" ? Math.max(beside(2 * angle), beside(180 - angle)) : settings.width / 2 + radius + BRANCH_ARM);
+  const maxBranchLength = Math.max(MAX_CHANNEL_BRANCH_LENGTH, minBranchLength);
   const minLength = form === "wye" ? ceil2(beside(180 - angle)) : 2 * minBranchLength;
   const longEnough = length >= minLength - EPS;
   const given = settings.channelBranchLength;
   // What the corners take goes before the most one can set: a very wide Y piece at a small angle needs more than that.
-  const branchLength = Math.max(minBranchLength, Math.min(MAX_CHANNEL_BRANCH_LENGTH, typeof given === "number" && Number.isFinite(given) ? given : DEFAULT_CHANNEL_BRANCH_LENGTH));
+  const branchLength = Math.max(minBranchLength, Math.min(maxBranchLength, typeof given === "number" && Number.isFinite(given) ? given : DEFAULT_CHANNEL_BRANCH_LENGTH));
   const room = channelJointRoom(settings);
   const built = (wanted: ChannelBranchEnd): ChannelBranchEnd => (settings.lidPlay !== null || !room.wideEnough || !room.highEnough ? "plain" : wanted);
   const end = !eligible || !asked || !straight || !longEnough ? null : built(asked);
   const opposite = end && form === "cross" ? built(normalizeChannelBranch(settings.channelBranchOpposite) ?? "plain") : null;
-  return { eligible, straight, longEnough, end, form, angle, opposite, middle: form === "wye" ? length : length / 2, length, minLength, branchLength, minBranchLength, radius };
+  return { eligible, straight, longEnough, end, form, angle, opposite, middle: form === "wye" ? length : length / 2, length, minLength, branchLength, minBranchLength, maxBranchLength, radius };
 }
 
 /** Whether a socket is built on one of the branches: it carries the gap. */
@@ -496,8 +501,8 @@ export function validateChannelBranchMcpParams(params: Record<string, unknown>):
     throw new Error(`channelBranch must be one of none, ${CHANNEL_BRANCH_ENDS.join(", ")}`);
   }
   const length = params.channelBranchLength;
-  if (length !== undefined && (typeof length !== "number" || !Number.isFinite(length) || length <= 0 || length > MAX_CHANNEL_BRANCH_LENGTH)) {
-    throw new Error(`channelBranchLength must be above 0 and at most ${MAX_CHANNEL_BRANCH_LENGTH} mm`);
+  if (length !== undefined && (typeof length !== "number" || !Number.isFinite(length) || length <= 0)) {
+    throw new Error("channelBranchLength must be above 0");
   }
   if (params.channelBranchForm !== undefined && !CHANNEL_BRANCH_FORMS.includes(params.channelBranchForm as ChannelBranchForm)) {
     throw new Error(`channelBranchForm must be one of ${CHANNEL_BRANCH_FORMS.join(", ")}`);
@@ -541,6 +546,8 @@ export function assertMcpChannelBranchResult(prev: ChannelBranchPlan | null, set
   }
   if (params.channelBranchLength !== undefined) {
     if (!next.end) throw new Error("channelBranchLength needs a channelBranch");
-    if ((params.channelBranchLength as number) < next.minBranchLength) throw new Error(`channelBranchLength must be at least ${next.minBranchLength} mm at this width: it is measured from where the channels meet`);
+    const length = params.channelBranchLength as number;
+    if (length < next.minBranchLength) throw new Error(`channelBranchLength must be at least ${next.minBranchLength} mm at this width: it is measured from where the channels meet`);
+    if (length > next.maxBranchLength) throw new Error(`channelBranchLength must be at most ${next.maxBranchLength} mm`);
   }
 }

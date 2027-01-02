@@ -409,7 +409,7 @@ import {
   tubeBellValuePatch,
   type BellEndMode,
 } from "@/lib/tubeBell";
-import { CHANNEL_BRANCH_ENDS, CHANNEL_BRANCH_FORMS, channelBranchHasSocket, channelBranchPlan, channelDovetailPlan, MAX_CHANNEL_BRANCH_ANGLE, MAX_CHANNEL_BRANCH_LENGTH, MAX_CHANNEL_DOVETAIL_GAP, MIN_CHANNEL_BRANCH_ANGLE, MIN_CHANNEL_DOVETAIL_GAP, type ChannelBranchEnd, type ChannelBranchForm, type ChannelDovetailMode } from "@/lib/uChannelDovetail";
+import { CHANNEL_BRANCH_ENDS, CHANNEL_BRANCH_FORMS, channelBranchHasSocket, channelBranchPlan, channelDovetailPlan, MAX_CHANNEL_BRANCH_ANGLE, MAX_CHANNEL_DOVETAIL_GAP, MIN_CHANNEL_BRANCH_ANGLE, MIN_CHANNEL_DOVETAIL_GAP, type ChannelBranchEnd, type ChannelBranchForm, type ChannelDovetailMode } from "@/lib/uChannelDovetail";
 import { halfToothBoreRotation, MAX_BORE_CLEARANCE, MAX_BORE_TEETH, MIN_BORE_TEETH, normalizeBoreClearance, normalizeBoreFlat, normalizeBoreKeyWidth, normalizeBoreRotation, normalizeBoreTeeth, normalizeShaftBoreForm, SHAFT_BORE_FORMS, SHAFT_PRESETS, shaftDiameterLimit, shaftPresetOf, type ShaftBoreForm } from "@/lib/shaftBore";
 import { usePrinterPlay } from "@/lib/usePrinterPlay";
 import { MAX_SCREW_HOLE_ANGLE, MIN_SCREW_HOLE_ANGLE, DEFAULT_SCREW_HOLE_BRIDGE, MIN_SCREW_HOLE_BRIDGE, maxScrewHoleBridge, normalizeScrewHoleBridge, maxScrewHoleChamfer, maxScrewHoleRecess, normalizeScrewHoleAngle, normalizeScrewHoleChamfer, normalizeScrewHoleHeadDepth, normalizeScrewHoleRecess, normalizeScrewHoleShaft, screwHoleHeightForLengthBelowHead, screwHoleLengthBelowHead, screwHoleSlotMeasures } from "@/lib/screwHoleGeometry";
@@ -3816,7 +3816,6 @@ function uChannelOwnLidProperties(
   const wallLimits = bentTubeWallLimits("uChannel", fields.bentTubeInnerProfile, fields.bentTubeSize, fields.bentTubeQuality, fields.bentTubeProfileWidth);
   const branch = channelBranchPlan(bentTubeSettings(shape));
   const branchFits = branch.straight && branch.longEnough;
-  const mostBranchLength = Math.max(MAX_CHANNEL_BRANCH_LENGTH, branch.minBranchLength);
   const maxPlay = uChannelLidMaxPlay(fields.bentTubeSize, fields.bentTubeWall);
   const play = Math.min(maxPlay, bentTubeSettings(shape).lidPlay ?? DEFAULT_U_CHANNEL_LID_PLAY);
   const update = (changes: Parameters<typeof bentTubeParameterPatch>[1]) => onUpdate(bentTubeParameterPatch(shape, changes));
@@ -3835,9 +3834,9 @@ function uChannelOwnLidProperties(
     },
     ...channelBranchFormProperties(shape, branch, null, onUpdate),
     ...(branch.end ? [{
-      id: "channelBranchLength", label: t("prop.channelBranchLength"), value: branch.branchLength, min: branch.minBranchLength, max: Math.min(Math.max(200, branch.minBranchLength + 50), mostBranchLength),
-      typedMax: mostBranchLength, step: 0.5, hint: t("prop.channelBranchLengthHint"),
-      onChange: (value: number) => update({ channelBranchLength: clamp(value, branch.minBranchLength, MAX_CHANNEL_BRANCH_LENGTH) }),
+      id: "channelBranchLength", label: t("prop.channelBranchLength"), value: branch.branchLength, min: branch.minBranchLength, max: Math.min(Math.max(200, branch.minBranchLength + 50), branch.maxBranchLength),
+      typedMax: branch.maxBranchLength, step: 0.5, hint: t("prop.channelBranchLengthHint"),
+      onChange: (value: number) => update({ channelBranchLength: clamp(value, branch.minBranchLength, branch.maxBranchLength) }),
     }] : []),
     // Switched off the lid goes, as on the channel.
     { type: "toggle" as const, id: "uChannelLid", label: t("prop.uChannelLid"), value: true, disabled: !takeAway, onChange: (value: boolean) => { if (!value) takeAway?.(false); } },
@@ -7032,17 +7031,16 @@ function getShapePropertiesWithAppLimits(
       });
       properties.push(...channelBranchFormProperties(shape, branch, jointFits ? null : dovetailReason ?? null, onUpdate));
       if (branch.end) {
-        const mostBranchLength = Math.max(MAX_CHANNEL_BRANCH_LENGTH, branch.minBranchLength);
         properties.push({
           id: "channelBranchLength",
           label: t("prop.channelBranchLength"),
           value: branch.branchLength,
           min: branch.minBranchLength,
-          max: Math.min(Math.max(200, branch.minBranchLength + 50), mostBranchLength),
-          typedMax: mostBranchLength,
+          max: Math.min(Math.max(200, branch.minBranchLength + 50), branch.maxBranchLength),
+          typedMax: branch.maxBranchLength,
           step: 0.5,
           hint: t("prop.channelBranchLengthHint"),
-          onChange: (value) => update({ channelBranchLength: clamp(value, branch.minBranchLength, MAX_CHANNEL_BRANCH_LENGTH) }),
+          onChange: (value) => update({ channelBranchLength: clamp(value, branch.minBranchLength, branch.maxBranchLength) }),
         });
       }
       // Only a socket carries the gap, so a tail alone has nothing to set.
