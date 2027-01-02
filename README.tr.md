@@ -67,6 +67,8 @@ Ayrıca **kendiniz çalıştırabilirsiniz**: uygulama olarak kurun (o zaman int
 
 **[Tüm şekiller ve ayarları (PDF)](https://layerling.com/downloads/layerling-shapes-tr.pdf)**: kitaplıktaki her şekil, her ayarı, aralığı ve ne yaptığıyla birlikte.
 
+**[Yazdırılabilir PDF Kılavuzları ve Özetler (28 dil)](https://layerling.com/pdfs.html?lang=tr)** – Araçlar, Ayarlar ve Kısayollar, Şekil Kataloğu, Kısayol ve Fare Özeti, 3B Baskı ve Boşluk Kılavuzu, Eskiz Modu Hızlı Kılavuz, Hızlı Başlangıç ve Sınıf Kılavuzu, Standart Parça ve Ölçü Referansı.
+
 > **Bir yapay zekâ sizinle birlikte inşa edebilir.** layerling bir MCP sunucusuyla gelir: Claude, Codex, Antigravity ve diğer yapay zekâ istemcileri açık
 > düzenleyicinizi görür ve siz izlerken içinde inşa eder: şekil ekler, ölçüleri değiştirir, kenarları yuvarlatır, sahneyi geri okur. Bu, kendiniz
 > çalıştırdığınız bir kopyada işler; layerling.com'da yapay zekâ bağlantısı kapalıdır. Kurulum: [layerling MCP Becerisi](#layerling-mcp-becerisi). En kolay

@@ -67,6 +67,8 @@ También puedes **tenerlo tú mismo**: instalarlo como aplicación (entonces arr
 
 **[Todas las formas y sus ajustes (PDF)](https://layerling.com/downloads/layerling-shapes-es.pdf)** – cada forma de la biblioteca con cada ajuste, su rango y qué hace.
 
+**[Guías PDF y hojas de referencia imprimibles (28 idiomas)](https://layerling.com/pdfs.html?lang=es)** – Herramientas, ajustes y atajos, Catálogo de formas, Hoja rápida de atajos y ratón, Guía de impresión 3D y holguras, Guía rápida del modo boceto, Inicio rápido y aula, Referencia de tornillería y normas.
+
 > **Una IA puede construir contigo.** layerling trae un servidor MCP: Claude, Codex, Antigravity y otros clientes de IA ven tu
 > editor abierto y construyen en él mientras miras: añaden formas, cambian medidas, redondean aristas y leen la escena de
 > vuelta. Funciona con una copia que ejecutes tú mismo; en layerling.com la conexión con la IA está desactivada. Configuración:

@@ -67,6 +67,8 @@ Também podes **executá-lo por tua conta**: instalá-lo como aplicação (que d
 
 **[Todas as formas e as suas definições (PDF)](https://layerling.com/downloads/layerling-shapes-pt-pt.pdf)** – cada forma da biblioteca com cada definição, o seu intervalo e o que faz.
 
+**[Guias PDF e folhas de referência para imprimir (28 idiomas)](https://layerling.com/pdfs.html?lang=pt-pt)** – Ferramentas, definições e atalhos, Catálogo de formas, Folha rápida de atalhos e rato, Guia de impressão 3D e folgas, Guia rápido do modo esboço, Início rápido e sala de aula, Referência de ferragens e normas.
+
 > **Uma IA pode construir contigo.** O layerling inclui um servidor MCP: o Claude, o Codex, o Antigravity e outros clientes de IA veem o teu
 > editor aberto e constroem nele enquanto observas – adicionam formas, mudam medidas, arredondam arestas, leem a cena. Funciona numa cópia que
 > executas por tua conta; em layerling.com a ligação à IA está desativada. Configuração: [Skill MCP do layerling](#skill-mcp-do-layerling). A forma

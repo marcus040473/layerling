@@ -67,6 +67,8 @@ Anda juga boleh **menjalankannya sendiri**: pasang sebagai aplikasi (ia kemudian
 
 **[Semua bentuk dan tetapannya (PDF)](https://layerling.com/downloads/layerling-shapes-ms.pdf)** – setiap bentuk dalam pustaka dengan setiap tetapan, julatnya dan fungsinya.
 
+**[Panduan PDF & Helaian Rujukan Boleh Cetak (28 bahasa)](https://layerling.com/pdfs.html?lang=ms)** – Alat, Tetapan & Pintasan, Katalog Bentuk, Helaian Pintasan & Tetikus, Panduan Cetakan 3D & Kelegaan, Panduan Ringkas Mod Lakaran, Mula Pantas & Panduan Bilik Darjah, Rujukan Perkakasan & Piawaian.
+
 > **AI boleh membina bersama anda.** layerling disertakan dengan pelayan MCP: Claude, Codex, Antigravity dan klien AI lain melihat editor
 > anda yang terbuka dan membina di dalamnya sementara anda memerhati – menambah bentuk, mengubah ukuran, membulatkan tepi, membaca semula adegan. Ia berjalan pada salinan
 > yang anda jalankan sendiri; di layerling.com sambungan AI dimatikan. Persediaan: [layerling MCP Skill](#layerling-mcp-skill). Cara
