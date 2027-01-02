@@ -141,8 +141,8 @@ export async function importedMeshesExportFile(shapes: readonly WorkplaneShape[]
   // Kept as they are, the bodies stay in the order of the design, as the long way leaves them then.
   const ordered = colours.length > 1 && !options.keepOverlaps ? colours.flat().map((index) => soups[index]) : soups;
   const bodies = ordered.map(({ shape, positions, reversed }): ExportSoup => ({
-    // The name the long way's mesh carries (meshForShape), which a 3MF replaces by the body's own where it has one.
-    name: format === "3mf" && shape.name ? shape.name : shape.name.replace(/[^a-z0-9_-]+/gi, "_") || "shape",
+    // Preserve the body's own UTF-8 name for both 3MF and OBJ (matching joinedMeshExportFile); each writer strips control chars.
+    name: shape.name || "shape",
     color: resolvedExportColor(shape),
     positions,
     reversed,
@@ -202,7 +202,10 @@ export async function joinedMeshExportFile(shapes: readonly WorkplaneShape[], fo
       // The colours in the order the export window lists them: the slicer's filaments 1, 2, 3 ...
       bytes = await exportMeshesTo3mfAsync(bodies, { title, colorOrder: options.colorOrder ?? exportColorOrder(shapes), filaments: options.filaments, onFilaments: (written) => { filamentColors = written; }, thumbnail });
     } else {
-      const bodies = joined.meshes.map((mesh, index) => ({ ...mesh, color: resolvedExportColor(cutSolids[joined.quellen[index]]), faceColors: faceColorsOf(mesh, index) }));
+      const bodies = joined.meshes.map((mesh, index) => {
+        const source = cutSolids[joined.quellen[index]];
+        return { ...mesh, name: source?.name || mesh.name, color: resolvedExportColor(source), faceColors: faceColorsOf(mesh, index) };
+      });
       bytes = exportMeshesToObjBytes(bodies);
     }
     written = {
