@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { plateCenterX, plateCenterZ, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
 import { meshAabb } from "@/lib/editorMeshCore";
 import { PASTE_NUDGE, pasteAtShift, pasteCenteringShift, pasteNudged, pasteNudgeFor } from "@/lib/pasteCentering";
 import { horizontalPlacementWorkplane } from "@/lib/placementWorkplane";
@@ -106,5 +107,102 @@ describe("a plain paste moves by whole steps of the snap grid (Discussion #3034)
     expect(pasteAtShift([part], raised, 1)).toEqual(pasteCenteringShift([part], raised));
     const beside = { ...horizontalPlacementWorkplane(0), origin: { x: 31, y: 0, z: 11 }, onPlate: false };
     expect(pasteAtShift([part], beside, 5)).toEqual(pasteCenteringShift([part], beside));
+  });
+});
+
+describe("a plain paste lands in place when nothing identical lies there (#3373)", () => {
+  it("keeps the exact place when the spot is free (other design, or after cut/delete)", () => {
+    const part = box("a", 32.5, -18.25, 4, 20, 10, 6);
+    const [pasted] = pasteNudged([part], []);
+    expect([pasted.x, pasted.z, pasted.elevation]).toEqual([32.5, -18.25, 4]);
+  });
+
+  it("nudges once when an identical body lies there, and steps further on each repeated paste", () => {
+    const original = box("a", 10, -5, 0, 20, 20, 10);
+    const scene: WorkplaneShape[] = [original];
+
+    const first = pasteNudged([{ ...original, id: "p1" }], scene);
+    expect([first[0].x, first[0].z]).toEqual([20, 5]);
+    scene.push(...first);
+
+    const second = pasteNudged([{ ...original, id: "p2" }], scene);
+    expect([second[0].x, second[0].z]).toEqual([30, 15]);
+    scene.push(...second);
+
+    const third = pasteNudged([{ ...original, id: "p3" }], scene);
+    expect([third[0].x, third[0].z]).toEqual([40, 25]);
+  });
+
+  it("steps on by whole grid steps when a snap grid is set", () => {
+    const original = box("a", 5, -10, 0, 15, 15, 15);
+    const first = pasteNudged([{ ...original, id: "p1" }], [original], 1);
+    expect([first[0].x, first[0].z]).toEqual([13, -2]);
+    const second = pasteNudged([{ ...original, id: "p2" }], [original, ...first], 1);
+    expect([second[0].x, second[0].z]).toEqual([21, 6]);
+  });
+
+  it("moves several parts together when only one of them coincides, keeping their places to each other", () => {
+    const partA = box("a", 0, 0, 0, 20, 20, 10);
+    const partB = box("b", 40, -10, 5, 10, 10, 8);
+    // Only partB already lies in the scene; partA's spot is empty.
+    const pasted = pasteNudged([partA, partB], [partB]);
+    const nudge = pasteNudgeFor([partA, partB]);
+    expect(pasted.map((p) => [p.x, p.z, p.elevation])).toEqual([
+      [nudge, nudge, 0],
+      [40 + nudge, -10 + nudge, 5],
+    ]);
+    expect(pasted[1].x - pasted[0].x).toBe(40);
+    expect(pasted[1].z - pasted[0].z).toBe(-10);
+  });
+
+  it("ignores different kind, size, elevation, or rotation at the same spot", () => {
+    const base = box("base", 10, 20, 0, 20, 20, 10);
+    const cylinder: WorkplaneShape = { ...base, id: "cyl", kind: "cylinder" };
+    const smaller: WorkplaneShape = { ...base, id: "small", width: 10 };
+    const higher: WorkplaneShape = { ...base, id: "high", elevation: 10 };
+    const turned: WorkplaneShape = { ...base, id: "rot", rotation: 45 };
+    const tilted: WorkplaneShape = { ...base, id: "tilt", rotationX: 15 };
+
+    expect(pasteNudged([cylinder], [base])[0]).toMatchObject({ x: 10, z: 20 });
+    expect(pasteNudged([smaller], [base])[0]).toMatchObject({ x: 10, z: 20 });
+    expect(pasteNudged([higher], [base])[0]).toMatchObject({ x: 10, z: 20 });
+    expect(pasteNudged([turned], [base])[0]).toMatchObject({ x: 10, z: 20 });
+    expect(pasteNudged([tilted], [base])[0]).toMatchObject({ x: 10, z: 20 });
+  });
+
+  it("counts hidden bodies and matches within tolerance (including 0 / 360 degree wrap)", () => {
+    const hidden: WorkplaneShape = { ...box("h", 10, 20, 0, 20, 20, 10), hidden: true, rotation: 360 };
+    const copy: WorkplaneShape = { ...box("c", 10.0005, 19.9996, 0.0004, 20, 20, 10), rotation: 0 };
+    const [pasted] = pasteNudged([copy], [hidden]);
+    expect(pasted.x).toBeCloseTo(20.0005, 4);
+    expect(pasted.z).toBeCloseTo(29.9996, 4);
+  });
+
+  it("compares in final plate coordinates so pasting onto another build plate lands in place", () => {
+    const twoPlates = { ...DEFAULT_WORKPLANE_WORKSPACE, plates: ["", ""] };
+    const onPlate1 = box("a", 15, -10, 0, 20, 20, 10);
+    const clipboard = shapesOntoFirstPlate(twoPlates, [onPlate1]);
+    const dx = plateCenterX(twoPlates, 1);
+    const dz = plateCenterZ(twoPlates, 1);
+    const ontoPlate2 = clipboard.map((shape) => shapeMovedBy(shape, dx, dz));
+
+    // Plate 2 is empty even though plate 1 has the original: lands in place on plate 2.
+    const [firstOnPlate2] = pasteNudged(ontoPlate2, [onPlate1]);
+    expect([firstOnPlate2.x, firstOnPlate2.z]).toEqual([15 + dx, -10 + dz]);
+
+    // A second paste on plate 2 sees the first one there and nudges.
+    const [secondOnPlate2] = pasteNudged(ontoPlate2, [onPlate1, firstOnPlate2]);
+    expect([secondOnPlate2.x, secondOnPlate2.z]).toEqual([25 + dx, dz]);
+  });
+
+  it("resolves quickly and stays bounded in scenes with thousands of bodies", () => {
+    const existing: WorkplaneShape[] = [];
+    for (let i = 0; i < 2000; i += 1) {
+      existing.push(box(`b${i}`, (i % 50) * 10, Math.floor(i / 50) * 10, 0, 20, 20, 10));
+    }
+    const copy = box("c", 0, 0, 0, 20, 20, 10);
+    const [pasted] = pasteNudged([copy], existing);
+    // Diagonal (0,0), (10,10), ..., (390,390) is occupied (40 rows); (400,400) is the first free spot.
+    expect([pasted.x, pasted.z]).toEqual([400, 400]);
   });
 });
