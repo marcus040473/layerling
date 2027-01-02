@@ -11454,8 +11454,9 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       const zFrom = zMin + (s.zoneFrom / 100) * zH;
       const zTo = zMin + (s.zoneTo / 100) * zH;
       // Cut along the band's ends (see bandCut), the points on them belong to what stays smooth: they are its border.
-      // A roll laid on a ball comes down there by itself, and the band's height is not quite where its foot is all round.
-      const onEnd = endsUnderWall(s) ? SURFACE_MIN_EDGE : layout.tuftBall && s.tuftRim !== "plain" ? -ROLL_BEYOND : -1e-9;
+      // A roll laid on a ball comes down there by itself, and the band's height is not quite where its foot is all round
+      // (only when fitTuftBall actually ends the ball at the height band: axis z and no picked faces or region).
+      const onEnd = endsUnderWall(s) ? SURFACE_MIN_EDGE : layout.tuftBall && s.tuftRim !== "plain" && AXIS_INDEX[s.axis] === 2 && !placePicked(s) ? -ROLL_BEYOND : -1e-9;
       const cosBottom = Math.cos((s.bottomFree * Math.PI) / 180);
       const cosTop = Math.cos((s.topFree * Math.PI) / 180);
       const [i1, i2] = acrossAxes(s.axis);
