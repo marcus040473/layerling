@@ -4,11 +4,16 @@ import { resolve } from "node:path";
 import type { WorkplaneShape } from "@/types/layerling";
 import {
   clipboardTextCouldBeNewer,
+  decodeClipboardPayload,
   encodeClipboardPayload,
+  encodeTooLargeClipboardMarker,
   exceedsClipboardTextLimit,
   LOCAL_CLIPBOARD_LIMIT,
+  newestClipboard,
   nextClipboardCopiedAt,
   peekClipboardCopiedAt,
+  SYSTEM_CLIPBOARD_LIMIT,
+  SYSTEM_CLIPBOARD_PREFIX,
 } from "@/lib/clipboardPayload";
 import {
   CLIPBOARD_META_STORAGE_KEY,
@@ -18,7 +23,11 @@ import {
   packMeshFloatArray,
   unpackMeshFloatArray,
 } from "@/lib/clipboardStore";
-import { canonicalizeShape, cloneWorkplaneShapesWithFreshIds } from "@/lib/workplaneShapes";
+import {
+  createSystemClipboardController,
+  serializeLargeClipboardInSlices,
+} from "@/lib/clipboardSystem";
+import { canonicalizeShape, cloneWorkplaneShapesWithFreshIds, serializeShapesForSync } from "@/lib/workplaneShapes";
 import { forEachShapeWorldPoint, meshForShape } from "@/lib/editorMeshCore";
 import { pasteAtShift, pasteCenteringShift } from "@/lib/pasteCentering";
 import { horizontalPlacementWorkplane, type PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -581,8 +590,240 @@ describe("GP58-26: exact pasteCenteringShift / pasteAtShift fast-paths", () => {
   });
 });
 
-describe("GP58-26: LayerlingEditor clipboard wiring keeps external text/images untouched for large copies", () => {
-  it("routes copies above LOCAL_CLIPBOARD_LIMIT to binary IndexedDB without writing huge JSON to navigator.clipboard", () => {
+describe("GP58-26 Runde 2: async system clipboard, race guards, fast-skip, and tombstone markers", () => {
+  it("produces byte-for-byte identical LAYERLING/1 JSON to serializeShapesForSync for Float32, Float64, groups, fonts, and shape batches", async () => {
+    const f32Mesh = makeMesh(1_400, true, true, 1); // 12,600 floats (> EXTRACT_ARRAY_MIN_LENGTH)
+    const f64Mesh = makeMesh(1_400, false, false, 2); // Float64 precision
+    const s1 = makeImportedShape("s1", f32Mesh, { x: 12.5, z: -4.25, rotation: 45 });
+    const s2 = makeImportedShape("s2", f64Mesh, { x: -8, z: 14 });
+    const grouped: WorkplaneShape = {
+      ...s1,
+      id: "grp-1",
+      name: "Bundle",
+      importedMesh: undefined,
+      groupedShapes: [s1, s2],
+    };
+    const fonts = [{ name: "TestFont", dataUrl: "data:font/woff2;base64,AAAA" }];
+    const fontsJson = JSON.stringify(fonts);
+
+    const sliced = await serializeLargeClipboardInSlices([grouped, s1], 7777, {
+      fontsJson,
+      isCancelled: () => false,
+      yieldSlice: () => Promise.resolve(),
+    });
+    expect(sliced.kind).toBe("blob");
+    if (sliced.kind !== "blob") return;
+    const expected = `${SYSTEM_CLIPBOARD_PREFIX}${encodeClipboardPayload(serializeShapesForSync([grouped, s1]), 7777, fontsJson)}`;
+    expect(await sliced.blob.text()).toBe(expected);
+
+    // Large batch of small shapes (no importedMesh arrays)
+    const manyBoxes = Array.from({ length: 95 }, (_, idx) => ({
+      ...makeImportedShape(`b-${idx}`, makeMesh(1, false, true, idx)),
+      importedMesh: undefined,
+      kind: "box" as const,
+    }));
+    const batchSliced = await serializeLargeClipboardInSlices(manyBoxes, 8888, {
+      isCancelled: () => false,
+      yieldSlice: () => Promise.resolve(),
+    });
+    expect(batchSliced.kind).toBe("blob");
+    if (batchSliced.kind !== "blob") return;
+    const expectedBatch = `${SYSTEM_CLIPBOARD_PREFIX}${encodeClipboardPayload(serializeShapesForSync(manyBoxes), 8888)}`;
+    expect(await batchSliced.blob.text()).toBe(expectedBatch);
+  });
+
+  it("calls navigator.clipboard.write synchronously inside the user gesture with a ClipboardItem Promise and resolves to valid text", async () => {
+    const mesh = makeMesh(1_500, false, true, 3); // 13,500 floats
+    const shape = makeImportedShape("large-1", mesh);
+    const writes: Array<Promise<Blob>> = [];
+    let syncCalled = false;
+
+    const controller = createSystemClipboardController({
+      attachGlobalListeners: false,
+      createWorker: null,
+      localStorage: makeMemoryStorage(),
+      createClipboardItem: (blobPromise) => ({ blobPromise } as unknown as ClipboardItem),
+      writeClipboardItems: (items) => {
+        syncCalled = true;
+        const p = (items[0] as unknown as { blobPromise: Promise<Blob> }).blobPromise;
+        writes.push(p);
+        return p.then(() => undefined);
+      },
+      writeClipboardText: async () => undefined,
+    });
+
+    const done = controller.writeLargeCopy([shape], 5000);
+    // Must be called synchronously inside the gesture before any await
+    expect(syncCalled).toBe(true);
+    expect(writes).toHaveLength(1);
+    expect(controller.canSkipSystemClipboardRead(5000)).toBe(true);
+
+    expect(await done).toBe("written");
+    const blob = await writes[0];
+    const text = await blob.text();
+    expect(text).toBe(`${SYSTEM_CLIPBOARD_PREFIX}${encodeClipboardPayload(serializeShapesForSync([shape]), 5000)}`);
+    expect(controller.canSkipSystemClipboardRead(5000)).toBe(true);
+    controller.dispose();
+  });
+
+  it("aborts a late-finishing older large copy when superseded by a newer small copy, newer large copy, document copy, other tab, or external clipboardchange", async () => {
+    const mesh = makeMesh(1_500, false, true, 4);
+    const shape = makeImportedShape("slow-1", mesh);
+
+    const runAbortScenario = async (trigger: (ctrl: ReturnType<typeof createSystemClipboardController>, storage: Storage) => void) => {
+      const storage = makeMemoryStorage();
+      let releaseSlice!: () => void;
+      const sliceGate = new Promise<void>((r) => { releaseSlice = r; });
+      let blobResolved = false;
+      let blobRejected = false;
+      const tombstones: string[] = [];
+
+      const ctrl = createSystemClipboardController({
+        attachGlobalListeners: false,
+        createWorker: null,
+        localStorage: storage,
+        yieldSlice: () => sliceGate,
+        createClipboardItem: (blobPromise) => ({ blobPromise } as unknown as ClipboardItem),
+        writeClipboardItems: (items) => {
+          const p = (items[0] as unknown as { blobPromise: Promise<Blob> }).blobPromise;
+          return p.then(
+            () => { blobResolved = true; },
+            (err) => { blobRejected = true; throw err; },
+          );
+        },
+        writeClipboardText: async (text) => { tombstones.push(text); },
+      });
+
+      const outcome = ctrl.writeLargeCopy([shape], 1000);
+      trigger(ctrl, storage);
+      releaseSlice();
+      expect(await outcome).toBe("aborted");
+      expect(blobResolved).toBe(false);
+      expect(blobRejected).toBe(true);
+      expect(tombstones).toHaveLength(0);
+      ctrl.dispose();
+    };
+
+    // 1. Newer small copy in same tab
+    await runAbortScenario((ctrl) => ctrl.onSmallCopy(1001));
+    // 2. Newer large copy in same tab
+    await runAbortScenario((ctrl) => { void ctrl.writeLargeCopy([shape], 1002); });
+    // 3. Non-shape copy/cut in document (e.g. input field)
+    await runAbortScenario((ctrl) => ctrl.notifyDocumentCopyOrCut());
+    // 4. External program changed OS clipboard (clipboardchange while building)
+    await runAbortScenario((ctrl) => ctrl.notifyClipboardChange());
+    // 5. Another tab announced a newer copy via BroadcastChannel
+    await runAbortScenario((ctrl) => ctrl.notifyExternalCopy(1005));
+    // 6. Another tab wrote a newer copy to localStorage before ours finished
+    await runAbortScenario((_ctrl, storage) => {
+      storage.setItem(CLIPBOARD_META_STORAGE_KEY, JSON.stringify({ copiedAt: 1009, large: true }));
+    });
+  });
+
+  it("ignores self-triggered copy during selection fallback and self clipboardchange during commit, but invalidates fast-skip on blur or external change", async () => {
+    const mesh = makeMesh(1_500, false, true, 5);
+    const shape = makeImportedShape("fast-skip", mesh);
+    let nowMs = 10_000;
+    let focused = true;
+
+    const ctrl = createSystemClipboardController({
+      attachGlobalListeners: false,
+      createWorker: null,
+      localStorage: makeMemoryStorage(),
+      now: () => nowMs,
+      hasFocus: () => focused,
+      createClipboardItem: (blobPromise) => ({ blobPromise } as unknown as ClipboardItem),
+      writeClipboardItems: (items) => (items[0] as unknown as { blobPromise: Promise<Blob> }).blobPromise.then(() => undefined),
+      writeClipboardText: async () => undefined,
+    });
+
+    const outcome = ctrl.writeLargeCopy([shape], 2000);
+    // Selection fallback guard must not abort or invalidate
+    ctrl.setRunningSelectionFallback(true);
+    ctrl.notifyDocumentCopyOrCut();
+    ctrl.setRunningSelectionFallback(false);
+    expect(ctrl.canSkipSystemClipboardRead(2000)).toBe(true);
+
+    expect(await outcome).toBe("written");
+    // Self-triggered clipboardchange right after commit while focused keeps fast-skip armed
+    nowMs += 50;
+    ctrl.notifyClipboardChange();
+    expect(ctrl.canSkipSystemClipboardRead(2000)).toBe(true);
+
+    // After grace period, an external clipboardchange disables fast-skip
+    nowMs += 1_000;
+    ctrl.notifyClipboardChange();
+    expect(ctrl.canSkipSystemClipboardRead(2000)).toBe(false);
+
+    // After checking system clipboard while focused and finding no newer copy, fast-skip re-arms
+    ctrl.markSystemClipboardChecked(2000, false);
+    expect(ctrl.canSkipSystemClipboardRead(2000)).toBe(true);
+
+    // Losing focus (switching to another browser/app) disables fast-skip
+    focused = false;
+    ctrl.notifyFocusLoss();
+    expect(ctrl.canSkipSystemClipboardRead(2000)).toBe(false);
+
+    // Returning focus and verifying system clipboard has nothing newer re-arms fast-skip
+    focused = true;
+    ctrl.markSystemClipboardChecked(2000, false);
+    expect(ctrl.canSkipSystemClipboardRead(2000)).toBe(true);
+    ctrl.dispose();
+  });
+
+  it("writes a tiny tooLarge tombstone marker above SYSTEM_CLIPBOARD_LIMIT or when ClipboardItem is unsupported, preventing stale cross-browser paste", async () => {
+    const mesh = makeMesh(1_500, false, true, 6);
+    const shape = makeImportedShape("huge-over-limit", mesh);
+    const writtenTexts: string[] = [];
+    const selectionTexts: string[] = [];
+
+    // Case 1: exceeds maxBytes ceiling
+    const overLimitCtrl = createSystemClipboardController({
+      attachGlobalListeners: false,
+      createWorker: null,
+      maxBytes: 1_000, // small ceiling for test
+      localStorage: makeMemoryStorage(),
+      createClipboardItem: (blobPromise) => ({ blobPromise } as unknown as ClipboardItem),
+      writeClipboardItems: async () => undefined,
+      writeClipboardText: async (text) => { writtenTexts.push(text); },
+    });
+    expect(await overLimitCtrl.writeLargeCopy([shape], 3000)).toBe("tombstone");
+    expect(writtenTexts).toHaveLength(1);
+    expect(writtenTexts[0]).toBe(`${SYSTEM_CLIPBOARD_PREFIX}${encodeTooLargeClipboardMarker(3000)}`);
+    overLimitCtrl.dispose();
+
+    // Case 2: browser lacks ClipboardItem & navigator.clipboard.writeText -> falls back to tiny selection-field tombstone
+    const noApiCtrl = createSystemClipboardController({
+      attachGlobalListeners: false,
+      createWorker: null,
+      localStorage: makeMemoryStorage(),
+      createClipboardItem: null,
+      writeClipboardItems: null,
+      writeClipboardText: null,
+      writeSelectionFallback: (text) => { selectionTexts.push(text); },
+    });
+    expect(await noApiCtrl.writeLargeCopy([shape], 3001)).toBe("tombstone");
+    expect(selectionTexts).toHaveLength(1);
+    expect(selectionTexts[0]).toBe(`${SYSTEM_CLIPBOARD_PREFIX}${encodeTooLargeClipboardMarker(3001)}`);
+    noApiCtrl.dispose();
+
+    // Decoding the tombstone:
+    const decoded = decodeClipboardPayload(encodeTooLargeClipboardMarker(3000));
+    expect(decoded).toEqual({ copiedAt: 3000, shapes: [], tooLarge: true });
+    // Same-browser tab (has IndexedDB payload at copiedAt=3000) still picks its IndexedDB shapes
+    const sameBrowserIdb = { copiedAt: 3000, shapes: [shape] };
+    expect(decoded!.tooLarge && decoded!.copiedAt > sameBrowserIdb.copiedAt).toBe(false);
+    expect(newestClipboard([sameBrowserIdb, decoded])?.shapes).toEqual([shape]);
+    // Other browser (only had older copiedAt=1000) sees tooLarge with 3000 > 1000 -> refuses stale paste
+    const otherBrowserOld = { copiedAt: 1000, shapes: [{ id: "old-box" }] };
+    expect(decoded!.tooLarge && decoded!.copiedAt > otherBrowserOld.copiedAt).toBe(true);
+    // And an older Layerling build (ignoring `tooLarge`) sees `shapes: []` so fresh browser pastes nothing
+    expect(newestClipboard([decoded])).toBeNull();
+    // SYSTEM_CLIPBOARD_LIMIT covers 300k tris (~48 MB) and 300k+normals (~96 MB)
+    expect(SYSTEM_CLIPBOARD_LIMIT).toBeGreaterThanOrEqual(120_000_000);
+  });
+
+  it("wires async system clipboard, small-copy abort, fast-skip, and tombstone blocking into LayerlingEditor", () => {
     const src = readFileSync(resolve("apps/web/src/components/LayerlingEditor.tsx"), "utf8");
     const writeStart = src.indexOf("function writeSharedClipboard(");
     const writeEnd = src.indexOf("/** A key ring hole", writeStart);
@@ -591,9 +832,14 @@ describe("GP58-26: LayerlingEditor clipboard wiring keeps external text/images u
     const body = src.slice(writeStart, writeEnd);
     expect(body).toContain("exceedsClipboardTextLimit(shapes, LOCAL_CLIPBOARD_LIMIT)");
     expect(body).toContain("defaultLargeClipboard.scheduleWrite(");
+    expect(body).toContain("defaultSystemClipboard.writeLargeCopy(");
+    expect(body).toContain("defaultSystemClipboard.onSmallCopy(");
     expect(body).toContain("defaultLargeClipboard.clearForSmallCopy(");
-    // Large path returns before serializeShapesForSync and navigator.clipboard.writeText
+    // Large path returns before synchronous serializeShapesForSync and navigator.clipboard.writeText
     expect(body.indexOf("exceedsClipboardTextLimit")).toBeLessThan(body.indexOf("serializeShapesForSync"));
     expect(body.indexOf("persistLarge();")).toBeLessThan(body.indexOf("navigator.clipboard?.writeText"));
+    // Fast-skip and tombstone handling in paste paths
+    expect(src).toContain("defaultSystemClipboard.canSkipSystemClipboardRead(");
+    expect(src).toContain("system?.tooLarge && system.copiedAt > afterShared");
   });
 });

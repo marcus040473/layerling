@@ -11,6 +11,27 @@
 export const LOCAL_CLIPBOARD_LIMIT = 1_000_000;
 
 /**
+ * Prefix written ahead of the JSON payload on the system clipboard so Layerling recognises its own
+ * text across browsers, localhost/website origins, and the desktop app.
+ */
+export const SYSTEM_CLIPBOARD_PREFIX = "LAYERLING/1\n";
+
+/**
+ * Upper UTF-8 byte ceiling for writing a large copy's JSON text onto the OS system clipboard.
+ * Chosen from headless Edge 159 measurements:
+ * - 7,000 tris (~1.1 MB): ~1.2 ms main-thread pack, ~11 ms worker
+ * - 100,000 tris (~15.9 MB): ~2.1 ms main-thread pack, ~100 ms worker
+ * - 300,000 tris (~47.7 MB): ~6.1 ms main-thread pack, ~300 ms worker
+ * - 300,000 tris + normals (~96 MB) / 500,000 tris (~79.5 MB): <= ~600 ms worker
+ * - 1,000,000 tris (~159 MB): > 2.1 s worker, ~320 MB Win32 UTF-16 CF_UNICODETEXT + ~1 GB peak RAM
+ * Capping at 128 MB keeps 300k-triangle (even with normals) and 500k-triangle copies working across
+ * browsers and the desktop app while staying well under V8's 512 MiB string limit and sub-second
+ * background latency. Larger copies stay in-tab + binary IndexedDB and write a tiny tombstone marker
+ * to the system clipboard so an older Layerling copy is never pasted silently in another browser.
+ */
+export const SYSTEM_CLIPBOARD_LIMIT = 128_000_000;
+
+/**
  * Whether a copy is also put through a hidden text field and the browser's copy command. That is
  * the way in for a page without the clipboard API, but selecting a huge text in a field takes
  * seconds and grows faster than the text: a copy of a mesh of 125,000 triangles froze the page for
@@ -25,13 +46,25 @@ export function copyViaSelectionField(length: number, hasClipboardApi: boolean) 
  * `fonts`: the own fonts the copied text uses that another tab may not have (one embedded in an opened .lyl and never
  * stored in the browser), as the .lyl file carries them; without them a text pasted in another tab fell back to the
  * standard font.
+ * `tooLarge`: set on a tiny tombstone marker written to the system clipboard when a newer copy exceeded
+ * `SYSTEM_CLIPBOARD_LIMIT` (or the browser could not write it), so another browser does not silently paste an older
+ * Layerling copy instead.
  */
-export type ClipboardPayload<T> = { copiedAt: number; shapes: T[]; fonts?: unknown[] };
+export type ClipboardPayload<T> = { copiedAt: number; shapes: T[]; fonts?: unknown[]; tooLarge?: true };
 
 /** The text for local storage and the system clipboard; `shapesJson` (and `fontsJson`) the already serialised arrays. */
 export function encodeClipboardPayload(shapesJson: string, copiedAt: number, fontsJson?: string) {
   const fonts = fontsJson && fontsJson !== "[]" ? `,"fonts":${fontsJson}` : "";
   return `{"copiedAt":${Math.max(0, Math.floor(copiedAt))},"shapes":${shapesJson}${fonts}}`;
+}
+
+/**
+ * Tiny system-clipboard tombstone written when a large copy cannot be placed on the OS clipboard.
+ * Older Layerling builds see `shapes: []` (nothing to paste); current builds also recognise `tooLarge: true`
+ * and refuse to fall back to an older in-tab copy in another browser.
+ */
+export function encodeTooLargeClipboardMarker(copiedAt: number): string {
+  return `{"copiedAt":${Math.max(0, Math.floor(copiedAt))},"shapes":[],"tooLarge":true}`;
 }
 
 /** Reads what an earlier or current layerling wrote; a bare array (before stamps) counts as oldest. */
@@ -40,10 +73,12 @@ export function decodeClipboardPayload(text: string): ClipboardPayload<unknown> 
     const parsed = JSON.parse(text) as unknown;
     if (Array.isArray(parsed)) return { copiedAt: 0, shapes: parsed };
     if (parsed && typeof parsed === "object") {
-      const { copiedAt, shapes, fonts } = parsed as { copiedAt?: unknown; shapes?: unknown; fonts?: unknown };
+      const { copiedAt, shapes, fonts, tooLarge } = parsed as { copiedAt?: unknown; shapes?: unknown; fonts?: unknown; tooLarge?: unknown };
       if (Array.isArray(shapes)) {
         const stamp = typeof copiedAt === "number" && Number.isFinite(copiedAt) ? copiedAt : 0;
-        return Array.isArray(fonts) && fonts.length ? { copiedAt: stamp, shapes, fonts } : { copiedAt: stamp, shapes };
+        const result: ClipboardPayload<unknown> = Array.isArray(fonts) && fonts.length ? { copiedAt: stamp, shapes, fonts } : { copiedAt: stamp, shapes };
+        if (tooLarge === true && shapes.length === 0) result.tooLarge = true;
+        return result;
       }
     }
   } catch {
