@@ -1676,6 +1676,12 @@ function lowestY(positions: ArrayLike<number>) {
  * das waeren Zehntausende Koerper (#1867); wie bei der OBJ (#351).
  */
 export const MAX_3MF_COLOR_PARTS = 64;
+/**
+ * Separate bodies a single 3MF may split into at most, matching OBJ (MAX_OBJ_OBJECT_PARTS = 1000).
+ * A file with thousands of tiny <item> parts would otherwise stall the scene, object list and history;
+ * above this limit the file comes in as one combined body.
+ */
+export const MAX_3MF_OBJECT_PARTS = 1000;
 
 /** Ein Name aus dem Slicer ohne die Endung der Quelldatei ("tray.step" -> "tray"). */
 function itemLabel(name: string | undefined) {
@@ -1786,6 +1792,13 @@ function shapesOfTriangles(fileName: string, triangles: ReturnType<typeof readPa
     groupOf[index] = group;
     sizes[group] += 1;
   });
+  // Too many separate objects/colour parts to add individually: combine into one body, matching OBJ's 1,000-part cap.
+  if (order.length > MAX_3MF_OBJECT_PARTS) {
+    const distinctKeys = new Set(order.map((entry) => entry.key).filter(Boolean));
+    const singleKey = distinctKeys.size === 1 && order.every((entry) => entry.key === firstKey) ? firstKey : "";
+    const lostColors = droppedColors || (distinctKeys.size > 0 && !singleKey) || Boolean(paints);
+    return oneBody(triangles.positions, null, firstItem, singleKey, true, lostColors);
+  }
   // A file of one body in one colour is taken as it was read: its triangles are not copied into a group first
   // (36 MB for half a million triangles, thrown away at once). The paint of a group's triangles goes with them.
   if (order.length > 1) {
