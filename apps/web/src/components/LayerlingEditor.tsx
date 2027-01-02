@@ -535,7 +535,7 @@ import { bodyWithLooseBricks } from "@/lib/editorLooseBricks";
 import { hasLooseBricks, openedRuinHouse, punchSelectionStillMatches, ruinedHouse, ruinPair, ruinPreview, ruinResult, ruinTargetsStillValid } from "@/lib/editorBrickRuin";
 import { normalizeRuinSettings, RUIN_DEFAULTS, type RuinSettings } from "@/lib/brickRuin";
 import { LOOSE_BRICKS_MAX } from "@/lib/surfaceTextureLooseBricks";
-import { canChangeSurfaceTexture, canTextureSurface, isSurfacePatternBundle, laysLooseBricks, looseBricksChanged, offersSurfaceTexture, offersSurfaceTextureMask, rememberPatternColor, reopenedLooseBricks, sceneWithSurfaceBody, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureGoldShape, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, surfaceTextureResultShape, SurfaceTextureMaskTooDenseError, surfaceTextureInput, surfaceTextureInputAsync, surfaceTextureInputReady, surfaceTextureMaskOf, surfaceTextureMasksFor, surfaceTextureLayersToMake, surfaceTextureLayerPlaced, mergedSurfaceTextureOutcome, releaseIdleSurfaceTextureWorker, textureSurfaceOffThread } from "@/lib/surfaceTextureShape";
+import { canChangeSurfaceTexture, canTextureSurface, isSurfacePatternBundle, laysLooseBricks, looseBricksChanged, offersSurfaceTexture, offersSurfaceTextureMask, rememberPatternColor, reopenedLooseBricks, sceneWithSurfaceBody, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureGoldShape, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, surfaceTextureResultShape, SurfaceTextureMaskTooDenseError, surfaceTextureInput, surfaceTextureInputAsync, surfaceTextureInputReady, surfaceTextureMaskOf, surfaceTextureMasksFor, surfaceTextureLayersToMake, surfaceTextureLayerPlaced, mergedSurfaceTextureOutcome, releaseIdleSurfaceTextureWorker, textureSurfaceOffThread, updatedSurfaceFillForRebuild } from "@/lib/surfaceTextureShape";
 import { vaseSettingsFromRequest } from "@/lib/vaseRelief";
 import { floorLayout } from "@/lib/vase/vase-geometry.mjs";
 import { normalizeVaseSettings, parseVaseSettingsInput, vaseSettingsInFrame } from "@/lib/vaseSettings";
@@ -15887,10 +15887,10 @@ export function LayerlingEditor({
       if (!options.centreOnPlate || targets.some((shape) => bodyLocked(shape))) return list;
       const boxIds = new Set(box.map((shape) => shape.id));
       const ids = new Set([...boxIds, ...made.map((shape) => shape.id)]);
-      // The box's loose insert goes with it, unless it is locked (PR #2340): then nothing moves, as for a locked box.
-      const inserts = list.filter((shape) => shape.insertFor && boxIds.has(shape.insertFor.body));
-      if (inserts.some((shape) => bodyLocked(shape))) return list;
-      inserts.forEach((shape) => ids.add(shape.id));
+      // The box's loose insert and crack gold go with it, unless locked (PR #2340): then nothing moves, as for a locked box.
+      const followers = list.filter((shape) => (shape.insertFor && boxIds.has(shape.insertFor.body)) || (shape.surfaceFillOf && boxIds.has(shape.surfaceFillOf)));
+      if (followers.some((shape) => bodyLocked(shape))) return list;
+      followers.forEach((shape) => ids.add(shape.id));
       centred = lidSetToPlateMiddle(workspaceSettingsRef.current, list.filter((shape) => boxIds.has(shape.id)), list.filter((shape) => ids.has(shape.id)));
       return lidSetMoved(list, ids, centred);
     };
@@ -16208,8 +16208,15 @@ export function LayerlingEditor({
     lid = linked(lid, body, loose);
     if (into) into({ body, lid, loose, onBox: [...onBox], message: withClosedHolesNote(withExtras(message), grouped.closedHoles) });
     else {
-      // The box now stands in the design as this group: what belonged to the box - its loose insert - belongs to the group.
-      const moved = targets.length === 1 ? remaining.map((shape) => shape.insertFor?.body === targets[0].id ? { ...shape, insertFor: { ...shape.insertFor, body: body.id } } : shape) : remaining;
+      // The box now stands in the design as this group: what belonged to the box - its loose insert and crack gold - belongs to the group.
+      const moved = targets.length === 1
+        ? remaining.map((shape) => {
+            let next = shape;
+            if (next.insertFor?.body === targets[0].id) next = { ...next, insertFor: { ...next.insertFor, body: body.id } };
+            if (next.surfaceFillOf === targets[0].id) next = { ...next, surfaceFillOf: body.id };
+            return next;
+          })
+        : remaining;
       let list = [...moved, body, lid, ...loose];
       let said = withClosedHolesNote(withExtras(message), grouped.closedHoles);
       // Posts for the magnets now stand in the box's corners, or the lid's lip goes deeper than an ordinary one: the box's
@@ -16478,7 +16485,7 @@ export function LayerlingEditor({
     if (plain !== body) {
       const remade = shapes.find((shape) => shape.id === body.id);
       const combined = combineAbortSignals(surfaceTextureAbortRef.current?.signal, signal);
-      let textured: WorkplaneShape | null;
+      let textured: SurfaceTextureRebuildResult | null;
       try {
         textured = remade ? await surfaceTexturedAgain(remade, body, shapes, combined.signal) : null;
       } catch (error) {
@@ -16492,7 +16499,12 @@ export function LayerlingEditor({
         if (stillWanted() && projectInfoRef.current.projectId === sourceProjectId) setNotice(t("lid.error.textureAgain"));
         return { ok: false as const, message: t("lid.error.textureAgain") };
       }
-      shapes = shapes.map((shape) => shape.id === body.id ? textured : shape);
+      const fillUpdate = updatedSurfaceFillForRebuild(shapes, body.id, textured.body, textured.fill, `${displayShapeName(textured.body)} – ${t("surfaceTexture.goldPart")}`);
+      shapes = fillUpdate.mode === "update"
+        ? sceneWithSurfaceBody(shapes, body.id, textured.body, fillUpdate.gold)
+        : fillUpdate.mode === "remove"
+          ? sceneWithSurfaceBody(shapes, body.id, textured.body, null)
+          : shapes.map((shape) => shape.id === body.id ? textured.body : shape);
     }
     // Another design opened meanwhile, or the panel closed (Antigravity round 38).
     if (!stillWanted()) return { ok: false as const, message: t("lid.error.changed") };
@@ -18007,7 +18019,13 @@ export function LayerlingEditor({
         const textured = await surfaceTexturedAgain(remadeBox, stale, parts?.shapes ?? shapesRef.current, surfaceTextureAbortRef.current?.signal);
         if (!textured) throw new Error("no texture");
         if (editorClosedRef.current || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump) return;
-        if (replaceRebuiltShape(stale.id, fingerprint, textured, partsOverlayKeepingBody(stale.id, box, before, parts))) {
+        const fillUpdate = updatedSurfaceFillForRebuild(shapesRef.current, stale.id, textured.body, textured.fill, `${displayShapeName(textured.body)} – ${t("surfaceTexture.goldPart")}`);
+        const surfaceFill = fillUpdate.mode === "update"
+          ? { existing: fillUpdate.existing, next: fillUpdate.gold }
+          : fillUpdate.mode === "remove"
+            ? { existing: fillUpdate.existing, next: null }
+            : null;
+        if (replaceRebuiltShape(stale.id, fingerprint, textured.body, partsOverlayKeepingBody(stale.id, box, before, parts, surfaceFill))) {
           const said = drawerRebuildEditorRef.current.rebuiltNote(rebuilt);
           setNotice(parts ? partsRemadeNote(said, parts) : said, Boolean(parts?.insertFailed || parts?.failed !== null));
         }
@@ -24946,7 +24964,8 @@ export function LayerlingEditor({
     if (stats.image && !stats.image.placed) {
       return t("status.surfaceImageMissed");
     }
-    const gold = outcome.fill ? surfaceTextureGoldShape(textured, outcome.fill, `${displayShapeName(textured)} – ${t("surfaceTexture.goldPart")}`) : null;
+    const existingGold = shapesRef.current.find((shape) => shape.surfaceFillOf === current.id);
+    const gold = outcome.fill ? surfaceTextureGoldShape(textured, outcome.fill, `${displayShapeName(textured)} – ${t("surfaceTexture.goldPart")}`, existingGold) : null;
     // Several layers are named together: "Bricks + Knurling".
     const pattern = [textured.surfaceTexture?.pattern ?? settings.pattern, ...(textured.surfaceTextureLayers ?? []).map((layer) => layer.pattern)].map(surfacePatternLabel).join(" + ");
     const triangles = formatTriangleCount(stats.triangles);
@@ -32492,6 +32511,8 @@ export function LayerlingEditor({
         const target = mcpTargetShape(params.id);
         if (!target) throw new Error("Select one object to texture, or pass its id");
         if (bodyLocked(target)) throw new Error("Unlock the object before texturing it");
+        const lockedGold = currentShapes().find((shape) => shape.surfaceFillOf === target.id && bodyLocked(shape));
+        if (lockedGold) throw new Error(bodyLockRefusalMessage([lockedGold]));
         // A textured body is textured again from the body under its texture, or that body comes back.
         const under = target.surfaceTexture ? shapeUnderSurfaceTexture(target) : null;
         if (target.surfaceTexture && !under) throw new Error("This object's texture keeps no body under it (other steps came after it, or it was made by an older version): undo it first, then texture the plain body again");
@@ -32572,7 +32593,8 @@ export function LayerlingEditor({
         } else masks = madeToKeep(() => surfaceTextureMasksFor(source, currentShapes()));
         // A change keeps the settings it does not name - faces named anew without a region take the region's place, and a
         // scale named anew sets the sizes not named.
-        const settings = { ...surfaceTextureToChange({ roofPerCourse: true, ...(under ? { ...roofAsSaved(target.surfaceTexture), ...surfaceTextureSizesToRefill(target.surfaceTexture ?? {}, params) } : {}), ...(params.faces !== undefined && params.region === undefined ? { region: null } : {}), ...params }), masks };
+        const hadGold = currentShapes().some((shape) => shape.surfaceFillOf === target.id);
+        const settings = { ...surfaceTextureToChange({ roofPerCourse: true, ...(under ? { ...roofAsSaved(target.surfaceTexture), ...surfaceTextureSizesToRefill(target.surfaceTexture ?? {}, params), ...(!hadGold && params.crackGold === undefined ? { crackGold: false } : {}) } : {}), ...(params.faces !== undefined && params.region === undefined ? { region: null } : {}), ...params }), masks };
         if (settings.pattern === "text") {
           // A font of one's own may be named by its name as well as by its id; a name nobody knows is refused.
           const font = mcpTextFont(settings.textFont) ?? settings.textFont;
@@ -32637,12 +32659,15 @@ export function LayerlingEditor({
         }
         const outcome = mergedSurfaceTextureOutcome(outcomes);
         if (findShape(target.id) !== target) throw new Error("The object changed while the texture was computed; texture it again");
+        const lockedGoldNow = currentShapes().find((shape) => shape.surfaceFillOf === target.id && bodyLocked(shape));
+        if (lockedGoldNow) throw new Error(bodyLockRefusalMessage([lockedGoldNow]));
         const textured = surfaceTextureResultShape(source, target, outcome, settings, layerSettings, `${displayShapeName(source)} – ${t("surfaceTexture.patternPart")}`);
         if (!textured) throw new Error("No part of this body gets the pattern: check faces, outside and inside, bottomFree and topFree, and zoneFrom and zoneTo");
         if (outcome.stats.cracks && outcome.stats.cracks.lines === 0) throw new Error("No crack found a way across this body: try another crackStart (anywhere goes on any body), more crackLength, or let the pattern reach more faces");
         if (outcome.stats.text && !outcome.stats.text.placed) throw new Error("The text came onto no face that may get it (a mask lies over it): move it with textAround and textHeight, or change the masks");
         if (outcome.stats.image && !outcome.stats.image.placed) throw new Error("The image once came onto no face that may get it (a mask lies over it): move it with textAround and textHeight, or change the masks");
-        const gold = outcome.fill ? surfaceTextureGoldShape(textured, outcome.fill, `${displayShapeName(textured)} – ${t("surfaceTexture.goldPart")}`) : null;
+        const existingGold = currentShapes().find((shape) => shape.surfaceFillOf === target.id);
+        const gold = outcome.fill ? surfaceTextureGoldShape(textured, outcome.fill, `${displayShapeName(textured)} – ${t("surfaceTexture.goldPart")}`, existingGold) : null;
         const patternPart = surfacePatternPartOf(textured);
         if (patternPart && settings.patternColor) rememberPatternColor(patternPart.color);
         commitShapes(
@@ -39785,6 +39810,7 @@ export function LayerlingEditor({
           onDeformKeepingZones={deformZoneCount > 0 ? deformSelectionKeepingZones : undefined}
           onSurfaceTexture={selectedShapes.length === 1 && offersSurfaceTexture(selectedShape) ? textureSelectedSurface : undefined}
           onRemoveSurfaceTexture={selectedShapes.length === 1 && surfaceTextureEntry(selectedShape) ? removeSelectedSurfaceTexture : undefined}
+          hasSurfaceFill={selectedShapes.length === 1 && selectedShape ? shapes.some((shape) => shape.surfaceFillOf === selectedShape.id) : false}
           surfaceTextureOpen={surfaceTextureOpen}
           onSurfaceTextureOpenChange={setSurfaceTextureOpen}
           surfaceFacePicking={Boolean(surfaceFacePick && !surfaceFacePick.review)}
@@ -41327,17 +41353,22 @@ export function LayerlingEditor({
 }
 
 
+type SurfaceTextureRebuildResult = { body: WorkplaneShape; fill?: Float64Array };
+
 /**
  * `rebuilt` with the texture `stale` carries laid on it again, the same settings and layers; null where none comes out.
  * The building parts among `shapes` keep the texture away from where they sit, as when it was first laid.
  */
-async function surfaceTexturedAgain(rebuilt: WorkplaneShape, stale: WorkplaneShape, shapes: readonly WorkplaneShape[], signal?: AbortSignal): Promise<WorkplaneShape | null> {
-  if (!stale.surfaceTexture) return rebuilt;
+async function surfaceTexturedAgain(rebuilt: WorkplaneShape, stale: WorkplaneShape, shapes: readonly WorkplaneShape[], signal?: AbortSignal): Promise<SurfaceTextureRebuildResult | null> {
+  if (!stale.surfaceTexture) return { body: rebuilt };
   const settings = surfaceTextureAsMade(stale.surfaceTexture);
   const layers = (stale.surfaceTextureLayers ?? []).map(surfaceTextureAsMade);
   // Bricks someone worked on are not laid anew unasked.
   if (looseBricksChanged(stale)) return null;
-  if (laysLooseBricks(settings, layers) && !rebuilt.hole) return (await bodyWithLooseBricks(rebuilt, stale, settings, shapes, signal)).made;
+  if (laysLooseBricks(settings, layers) && !rebuilt.hole) {
+    const made = (await bodyWithLooseBricks(rebuilt, stale, settings, shapes, signal)).made;
+    return made ? { body: made } : null;
+  }
   const outcomes: Awaited<ReturnType<typeof textureSurfaceOffThread>>[] = [];
   let positions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(rebuilt), signal);
   for (const layer of surfaceTextureLayersToMake(settings, layers)) {
@@ -41345,5 +41376,7 @@ async function surfaceTexturedAgain(rebuilt: WorkplaneShape, stale: WorkplaneSha
     outcomes.push(made);
     positions = made.positions;
   }
-  return surfaceTextureResultShape(rebuilt, stale, mergedSurfaceTextureOutcome(outcomes), settings, [...layers], `${displayShapeName(rebuilt)} – ${t("surfaceTexture.patternPart")}`);
+  const outcome = mergedSurfaceTextureOutcome(outcomes);
+  const body = surfaceTextureResultShape(rebuilt, stale, outcome, settings, [...layers], `${displayShapeName(rebuilt)} – ${t("surfaceTexture.patternPart")}`);
+  return body ? { body, ...(outcome.fill ? { fill: outcome.fill } : {}) } : null;
 }

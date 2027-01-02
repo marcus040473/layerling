@@ -38,12 +38,19 @@ export function partsOverlayKeepingBody(
   beforeBody: WorkplaneShape,
   before: WorkplaneShape[],
   parts: PartsRemade | null,
+  surfaceFill?: { existing: WorkplaneShape; next: WorkplaneShape | null } | null,
 ): { before: WorkplaneShape[]; after: WorkplaneShape[] } | undefined {
-  if (!parts || (!parts.remade && !parts.insert)) return undefined;
-  return {
-    before,
-    after: parts.shapes.map((shape) => (shape.id === bodyId ? beforeBody : shape)),
-  };
+  const hasParts = Boolean(parts && (parts.remade || parts.insert));
+  if (!hasParts && !surfaceFill) return undefined;
+  let after = hasParts
+    ? parts!.shapes.map((shape) => (shape.id === bodyId ? beforeBody : shape))
+    : before.slice();
+  if (surfaceFill) {
+    after = surfaceFill.next
+      ? after.map((shape) => (shape.id === surfaceFill.existing.id ? surfaceFill.next! : shape))
+      : after.filter((shape) => shape.id !== surfaceFill.existing.id);
+  }
+  return { before, after };
 }
 
 /**

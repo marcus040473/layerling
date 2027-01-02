@@ -12941,6 +12941,7 @@ export function ShapeInspector({
   wrapBodyShape,
   onSurfaceTexture,
   onRemoveSurfaceTexture,
+  hasSurfaceFill,
   surfaceTextureOpen,
   onSurfaceTextureOpenChange,
   surfaceFacePicking,
@@ -13057,6 +13058,8 @@ export function ShapeInspector({
   /** Lays a surface texture onto this body; resolves when it is on (or could not be made). */
   onSurfaceTexture?: (settings: SurfaceTextureSettings) => Promise<void> | void;
   onRemoveSurfaceTexture?: () => void;
+  /** Whether a separate crack-gold filler (`surfaceFillOf`) still exists in the scene for this body. */
+  hasSurfaceFill?: boolean;
   /** Whether the surface texture card is open, when the editor holds it (the toolbar opens it too). */
   surfaceTextureOpen?: boolean;
   onSurfaceTextureOpenChange?: (open: boolean) => void;
@@ -15020,6 +15023,7 @@ export function ShapeInspector({
           disabled={frozen}
           onApply={onSurfaceTexture}
           onRemove={onRemoveSurfaceTexture}
+          hasSurfaceFill={hasSurfaceFill}
           open={surfaceTextureOpen}
           onOpenChange={onSurfaceTextureOpenChange}
           onInteractionActiveChange={onInteractionActiveChange}
@@ -18366,6 +18370,7 @@ export function SurfaceTextureCard({
   disabled,
   onApply,
   onRemove,
+  hasSurfaceFill,
   open: openProp,
   onOpenChange,
   onInteractionActiveChange,
@@ -18388,6 +18393,8 @@ export function SurfaceTextureCard({
   onApply: (settings: SurfaceTextureSettings, layers?: SurfaceTextureSettings[]) => Promise<void> | void;
   /** Takes the texture off; given while the body keeps what was under it. */
   onRemove?: () => void;
+  /** Whether a separate crack-gold filler (`surfaceFillOf`) still exists in the scene for this body. */
+  hasSurfaceFill?: boolean;
   /** Open or closed as the editor holds it, so the button under "Modify" shows and changes the same; else the card's own. */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -18426,7 +18433,12 @@ export function SurfaceTextureCard({
   // The layers of the texture (see WorkplaneShape.surfaceTextureLayers): the first, and more patterns on faces of their
   // own. The card shows one of them at a time; its fields and the faces picked belong to that one.
   // A body without a texture starts with the settings of the texture made last (Discussion #2281), else the defaults.
-  const layersOf = (body: WorkplaneShape) => [body.surfaceTexture ? surfaceTextureToChange(body.surfaceTexture) : surfaceTextureStart(), ...(body.surfaceTextureLayers ?? []).map(surfaceTextureToChange)];
+  const layersOf = (body: WorkplaneShape) => [
+    body.surfaceTexture
+      ? surfaceTextureToChange(hasSurfaceFill === false && body.surfaceTexture.crackGold ? { ...body.surfaceTexture, crackGold: false } : body.surfaceTexture)
+      : surfaceTextureStart(),
+    ...(body.surfaceTextureLayers ?? []).map(surfaceTextureToChange),
+  ];
   const [layers, setLayers] = useState(() => layersOf(shape));
   const [layerIndex, setLayerIndex] = useState(0);
   const shownLayer = Math.min(layerIndex, layers.length - 1);
