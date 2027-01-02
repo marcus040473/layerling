@@ -1,4 +1,4 @@
-import { meshForShape } from "@/lib/editorMeshCore";
+import { forEachShapeWorldPoint, importedMeshWorldAabb } from "@/lib/editorMeshCore";
 import type { PlacementWorkplane } from "@/lib/placementWorkplaneFrame";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -17,23 +17,54 @@ export function pasteCenteringShift(shapes: WorkplaneShape[], workplane: Placeme
   const yAxis = unit(workplane.normal);
   const zAxis = unit(workplane.zAxis);
   const origin = workplane.origin;
+  const axisAlignedBase =
+    xAxis.x === 1 && xAxis.y === 0 && xAxis.z === 0
+    && yAxis.x === 0 && yAxis.y === 1 && yAxis.z === 0
+    && zAxis.x === 0 && zAxis.y === 0 && zAxis.z === 1;
   let minX = Infinity;
   let maxX = -Infinity;
   let minY = Infinity;
   let minZ = Infinity;
   let maxZ = -Infinity;
-  shapes.forEach((shape) => {
-    meshForShape(shape).vertices.forEach(([x, y, z]) => {
-      const [dx, dy, dz] = [x - origin.x, y - origin.y, z - origin.z];
-      const along = (axis: { x: number; y: number; z: number }) => dx * axis.x + dy * axis.y + dz * axis.z;
-      const [px, py, pz] = [along(xAxis), along(yAxis), along(zAxis)];
-      minX = Math.min(minX, px);
-      maxX = Math.max(maxX, px);
-      minY = Math.min(minY, py);
-      minZ = Math.min(minZ, pz);
-      maxZ = Math.max(maxZ, pz);
-    });
-  });
+  const ox = origin.x;
+  const oy = origin.y;
+  const oz = origin.z;
+  const xx = xAxis.x, xy = xAxis.y, xz = xAxis.z;
+  const yx = yAxis.x, yy = yAxis.y, yz = yAxis.z;
+  const zx = zAxis.x, zy = zAxis.y, zz = zAxis.z;
+  const visit = (x: number, y: number, z: number) => {
+    const dx = x - ox;
+    const dy = y - oy;
+    const dz = z - oz;
+    const px = dx * xx + dy * xy + dz * xz;
+    const py = dx * yx + dy * yy + dz * yz;
+    const pz = dx * zx + dy * zy + dz * zz;
+    if (px < minX) minX = px;
+    if (px > maxX) maxX = px;
+    if (py < minY) minY = py;
+    if (pz < minZ) minZ = pz;
+    if (pz > maxZ) maxZ = pz;
+  };
+  for (let i = 0; i < shapes.length; i += 1) {
+    const shape = shapes[i];
+    if (axisAlignedBase) {
+      const box = importedMeshWorldAabb(shape);
+      if (box) {
+        const bx0 = box.minX - ox;
+        const bx1 = box.maxX - ox;
+        const by0 = box.minY - oy;
+        const bz0 = box.minZ - oz;
+        const bz1 = box.maxZ - oz;
+        if (bx0 < minX) minX = bx0;
+        if (bx1 > maxX) maxX = bx1;
+        if (by0 < minY) minY = by0;
+        if (bz0 < minZ) minZ = bz0;
+        if (bz1 > maxZ) maxZ = bz1;
+        continue;
+      }
+    }
+    forEachShapeWorldPoint(shape, visit);
+  }
   if (![minX, maxX, minY, minZ, maxZ].every(Number.isFinite)) return null;
   const [moveX, moveY, moveZ] = [-(minX + maxX) / 2, -minY, -(minZ + maxZ) / 2];
   return {
