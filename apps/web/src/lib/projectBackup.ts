@@ -8,6 +8,7 @@ import {
   DESIGN_FOLDERS_BACKUP_ROOT,
   designPlace,
   inCustomShapesFolder,
+  isSafeBackupFolderPath,
   SETTINGS_BACKUP_FILE,
   type BackupDesign,
   type BackupDesignEntry,
@@ -29,7 +30,7 @@ export function unpackBackupFolders(bytes: Uint8Array): string[][] {
       filter: (file) => {
         if (file.name.endsWith("/") && file.name.startsWith(`${DESIGN_FOLDERS_BACKUP_ROOT}/`)) {
           const parts = file.name.split("/").filter(Boolean).slice(1);
-          if (parts.length) found.push(parts);
+          if (parts.length && isSafeBackupFolderPath(parts)) found.push(parts);
         }
         return false;
       },
