@@ -11791,7 +11791,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "prop.vaseLampNotchHint": "底部边缘为电源线预留的走线缺口宽度；设为 0 表示无。",
   "prop.vaseWaveStyleHint": "截面四周波浪的轮廓样式：柔和、尖形、拱形或鳍状。",
   "prop.vaseTwistAlongHint": "按高度均匀扭转截面，或跟随弯曲的外壁轮廓扭转。",
-  "prop.vaseInnerShapeHint": "让内壁跟随外壁轮廓，或简化为圆形。",
+  "prop.vaseInnerShapeHint": "让内壁跟随外壁轮廓，或简化为圆形。图案只保留在外侧。",
   "prop.vaseCutoutEdgeHint": "在上下边界处将孔整齐切齐，或只保留完整的孔。",
   "prop.vasePatternFitHint": "让图案平铺重复覆盖整个花瓶，或作为一条环带绕瓶身一周。",
   "prop.vasePatternInvertHint": "互换图案中凸起与凹陷的部分。",

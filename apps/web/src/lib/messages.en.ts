@@ -11810,7 +11810,7 @@ export const MESSAGES_EN = {
   "prop.vaseLampNotchHint": "Width of the slot at the bottom rim for the power cable; 0 for none.",
   "prop.vaseWaveStyleHint": "Profile of the waves around the cross-section: soft, pointed, arches or fins.",
   "prop.vaseTwistAlongHint": "Turns the cross-section evenly with height, or following the curved outer wall.",
-  "prop.vaseInnerShapeHint": "Keeps the inner wall shaped like the outside, or makes it round.",
+  "prop.vaseInnerShapeHint": "Keeps the inner wall shaped like the outside, or makes it round. Patterns stay on the outside only.",
   "prop.vaseCutoutEdgeHint": "Cuts holes cleanly at the top and bottom borders, or keeps only whole holes.",
   "prop.vasePatternFitHint": "Repeats the picture all over the vase, or wraps it once as a band all round.",
   "prop.vasePatternInvertHint": "Swaps raised and sunken parts of the pattern.",

@@ -30,6 +30,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **AI tools, small corrections:** New number settings of 2.1 refuse text instead of ignoring it, an object named twice counts once, a light sign changed from an outline to text takes the middle of the strokes again, settings that do not fit the kind of sign are named in the answer, and a cancelled thread match says so.
 
+- **Lampshade, vase and plant pot: the help of Inner wall is clearer (Discussion #3246, asked by btTeddy):** It now says that the inner wall follows the outline, while patterns such as grooves stay on the outside only.
+
 ## 2.1.0
 
 - **Printable PDFs in 28 languages, on a page of their own:** Six new PDFs join the shape catalogue: **Tools, Settings & Shortcuts**, a two-page shortcut and mouse card, 3D printing and clearances, sketch mode, a quick start for beginners and schools, and standard parts with their sizes. They are written from the program's own texts and values, so they match the version in use. The page is linked as **PDFs** in the footer of the start page and of the user guide and found by the command search; the settings and the keyboard shortcuts have a button for theirs. Every PDF opens in a new tab, from the user guide as well.

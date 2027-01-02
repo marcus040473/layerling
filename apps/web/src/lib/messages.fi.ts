@@ -11775,7 +11775,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.vaseLampNotchHint": "Alareunan virtajohtoloven leveys; 0 poistaa loven.",
   "prop.vaseWaveStyleHint": "Poikkileikkauksen aaltojen muoto: pehmeä, terävä, kaaret tai siivekkeet.",
   "prop.vaseTwistAlongHint": "Kiertää poikkileikkausta tasaisesti korkeuden mukaan tai kaarevaa ulkoseinämää pitkin.",
-  "prop.vaseInnerShapeHint": "Pitää sisäseinämän ulkomuodon mukaisena tai tekee siitä pyöreän.",
+  "prop.vaseInnerShapeHint": "Pitää sisäseinämän ulkomuodon mukaisena tai tekee siitä pyöreän. Kuviot jäävät vain ulkopuolelle.",
   "prop.vaseCutoutEdgeHint": "Katkaisee reiät siististi ylä- ja alarajalla tai jättää vain kokonaiset reiät.",
   "prop.vasePatternFitHint": "Toistaa kuvan koko maljakon pinnalla tai kiertää sen kerran nauhana ympäri.",
   "prop.vasePatternInvertHint": "Vaihtaa kuvion koholla olevat ja upotetut osat päittäin.",
