@@ -1695,16 +1695,34 @@ function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
         // The same checks as unzipBounded (Antigravity round 32): a local header where the directory points, the packed
         // bytes inside the file, a stored entry as long as the directory says (its limits were checked on that size),
         // and no name twice (inspectZipBeforeExpansion reads names as UTF-8, here a name without the flag is Latin-1).
-        if (local + 30 > bytes.byteLength || view.getUint32(local, true) !== 0x04034b50) throw new Error(`'${name}' is damaged`);
-        const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
-        if (start + packedSize > bytes.byteLength) throw new Error(`'${name}' is damaged`);
-        if (method === 0 && packedSize !== expanded) throw new Error(`'${name}' holds more than its directory says`);
         if (seen.has(name)) throw new Error(".lyl package contains an unsafe or duplicate file path");
         seen.add(name);
+        // The preview image (thumbnail.png) is optional: if it is damaged, skip it and still open the design.
+        const optional = name === LYL_THUMBNAIL_FILE;
+        if (local + 30 > bytes.byteLength || view.getUint32(local, true) !== 0x04034b50) {
+          if (optional) continue;
+          throw new Error(`'${name}' is damaged`);
+        }
+        const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+        if (start + packedSize > bytes.byteLength) {
+          if (optional) continue;
+          throw new Error(`'${name}' is damaged`);
+        }
+        if (method === 0 && packedSize !== expanded) {
+          if (optional) continue;
+          throw new Error(`'${name}' holds more than its directory says`);
+        }
         if (method === 0) files[name] = bytes.slice(start, start + packedSize);
-        else if (method !== 8) throw new Error(`unknown compression type ${method}`);
-        else if (expanded < 524_288 || packedSize > 0.8 * expanded) files[name] = inflateBounded(bytes.subarray(start, start + packedSize), expanded, name);
-        else large.push({ name, packed: bytes.slice(start, start + packedSize), expanded });
+        else if (method !== 8) {
+          if (optional) continue;
+          throw new Error(`unknown compression type ${method}`);
+        } else if (expanded < 524_288 || packedSize > 0.8 * expanded) {
+          try {
+            files[name] = inflateBounded(bytes.subarray(start, start + packedSize), expanded, name);
+          } catch (error) {
+            if (!optional) throw error;
+          }
+        } else large.push({ name, packed: bytes.slice(start, start + packedSize), expanded });
       }
     } catch (error) {
       fail(error);
@@ -1718,9 +1736,16 @@ function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
         return;
       }
       const entry = large[next++];
+      const failEntry = (error: unknown) => {
+        if (entry.name === LYL_THUMBNAIL_FILE) {
+          startNext();
+          return;
+        }
+        fail(error);
+      };
       if (entry.packed.byteLength === 0) {
         if (entry.expanded > 0) {
-          fail(new Error(`'${entry.name}' is damaged`));
+          failEntry(new Error(`'${entry.name}' is damaged`));
           return;
         }
         files[entry.name] = new Uint8Array(0);
@@ -1760,7 +1785,7 @@ function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
             files[entry.name] = inflateBounded(entry.packed, entry.expanded, entry.name);
             startNext();
           } catch (error) {
-            fail(error);
+            failEntry(error);
           }
         }, workerTimeoutMs);
       };
@@ -1772,7 +1797,7 @@ function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
             done = true;
             running.delete(terminate);
             inflater.terminate();
-            fail(error);
+            failEntry(error);
             return;
           }
           if (chunk && chunk.byteLength > 0) {
@@ -1781,7 +1806,7 @@ function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
               done = true;
               running.delete(terminate);
               inflater.terminate();
-              fail(new Error(`'${entry.name}' holds more than its directory says`));
+              failEntry(new Error(`'${entry.name}' holds more than its directory says`));
               return;
             }
             chunks.push(chunk);
@@ -1810,7 +1835,7 @@ function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
           }
         });
       } catch (error) {
-        fail(error);
+        failEntry(error);
         return;
       }
       let at = 0;
@@ -1828,7 +1853,7 @@ function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
           done = true;
           running.delete(terminate);
           inflater.terminate();
-          fail(error);
+          failEntry(error);
         }
       };
       inflater.ondrain = () => {
@@ -2340,18 +2365,34 @@ function unzipBounded(bytes: Uint8Array): ArchiveFiles {
     const marked = Boolean(view.getUint16(offset + 8, true) & 2048);
     const readAs = marked ? name : strFromU8(nameBytes, true);
     offset += 46 + nameLength + view.getUint16(offset + 30, true) + view.getUint16(offset + 32, true);
-    if (local + 30 > bytes.byteLength || view.getUint32(local, true) !== 0x04034b50) throw new Error(`'${name}' is damaged`);
+    // The preview image (thumbnail.png) is optional: skip it if damaged so the design still opens.
+    const optional = name === LYL_THUMBNAIL_FILE || readAs === LYL_THUMBNAIL_FILE;
+    if (local + 30 > bytes.byteLength || view.getUint32(local, true) !== 0x04034b50) {
+      if (optional) continue;
+      throw new Error(`'${name}' is damaged`);
+    }
     const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
-    if (start + packed > bytes.byteLength) throw new Error(`'${name}' is damaged`);
+    if (start + packed > bytes.byteLength) {
+      if (optional) continue;
+      throw new Error(`'${name}' is damaged`);
+    }
     const data = bytes.subarray(start, start + packed);
     let content: Uint8Array;
     if (method === 0) {
       // Stored as it is: it must be as long as the directory says, or its limits would be checked on a size it is not
       // (Antigravity, round 21, review round 1).
-      if (packed !== expanded) throw new Error(`'${name}' holds more than its directory says`);
+      if (packed !== expanded) {
+        if (optional) continue;
+        throw new Error(`'${name}' holds more than its directory says`);
+      }
       content = data.slice();
     } else {
-      content = inflateBounded(data, expanded, name);
+      try {
+        content = inflateBounded(data, expanded, name);
+      } catch (error) {
+        if (optional) continue;
+        throw error;
+      }
     }
     if (marked || !certain.has(readAs)) files[readAs] = content;
     certain.add(readAs);
@@ -5158,14 +5199,33 @@ export async function lylPackageFitsItsDirectory(bytes: Uint8Array): Promise<boo
       // As unzipArchive reads it: UTF-8 only where the entry says so.
       const name = strFromU8(bytes.subarray(offset + 46, offset + 46 + nameLength), !(flags & 2048));
       offset += 46 + nameLength + view.getUint16(offset + 30, true) + view.getUint16(offset + 32, true);
-      if (local + 30 > bytes.byteLength || view.getUint32(local, true) !== 0x04034b50) return false;
+      const optional = name === LYL_THUMBNAIL_FILE;
+      if (local + 30 > bytes.byteLength || view.getUint32(local, true) !== 0x04034b50) {
+        if (optional) {
+          sizes.delete(name);
+          continue;
+        }
+        return false;
+      }
       const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
-      if (start + packed > bytes.byteLength || (method === 0 && packed !== expanded)) return false;
+      if (start + packed > bytes.byteLength || (method === 0 && packed !== expanded)) {
+        if (optional) {
+          sizes.delete(name);
+          continue;
+        }
+        return false;
+      }
       const data = bytes.subarray(start, start + packed);
       if (name === "project.json") project = method === 0 ? data : inflateBounded(data, expanded, name);
       else if (method === 0) kept[name] = data;
       // Deflate makes no more than this of so many bytes: the size given cannot be true.
-      else if (expanded > packed * MAX_DEFLATE_RATIO) return false;
+      else if (expanded > packed * MAX_DEFLATE_RATIO) {
+        if (optional) {
+          sizes.delete(name);
+          continue;
+        }
+        return false;
+      }
     }
     if (!project) return false;
     await validateDocumentAndAssets(parseProjectJson(project), kept, sizes);

@@ -400,6 +400,7 @@ describe("the parts of a sketch that move together", () => {
 
   it("is what the editor commits, in one change", () => {
     const editor = readFileSync(join(__dirname, "../../apps/web/src/components/LayerlingEditor.tsx"), "utf8");
-    expect(editor).toContain("commitSketchProfile(withMovedSketchParts(sketchProfile, points, images), message, keyRunKey);");
+    expect(editor).toContain("withMovedSketchPartsAndJoinedOpenEnds(sketchProfile, points, images)");
+    expect(editor).toContain("commitSketchProfile(next, message,");
   });
 });

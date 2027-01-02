@@ -1,4 +1,5 @@
 import { preserveOpenPathDirections } from "@/lib/sketchCadProfile";
+import { ensureFreeCurveDirection, oneSidedStrokeAnchorIds } from "@/lib/sketchCurveChain";
 import { cloneSketchProfile, tidyFreedSketchPoints, withoutSmoothSidesAt } from "@/lib/sketchSmoothHandles";
 import type { SketchProfile, SketchSegment } from "@/types/layerling";
 
@@ -59,12 +60,15 @@ export function curveSketchSegment(profile: SketchProfile, segmentId: string, bu
   const push = length * bulge;
   // A point has one handleOut, for the curve that starts there, and one handleIn, for the curve that ends there.
   // Where another curve already bends by one of them, the side is laid the other way round; where both ways are
-  // taken (a third curve at a point), it stays straight instead of bending another curve along with it.
-  const slotHeld = (pointId: string, slot: "handleOut" | "handleIn") => next.segments.some((entry) =>
-    entry.id !== segment.id && (entry.kind ?? "line") !== "line" && (slot === "handleOut" ? entry.startId === pointId : entry.endId === pointId));
-  const forwardFree = !slotHeld(start.id, "handleOut") && !slotHeld(end.id, "handleIn");
-  const reverseFree = !slotHeld(end.id, "handleOut") && !slotHeld(start.id, "handleIn");
-  if (!forwardFree && !reverseFree) return null;
+  // blocked, the connected curve chain on one side is reversed (keeping its exact shape, #3360). Only where that
+  // is not possible (branching, locked, or would mirror a one-sided stroke) does it stay straight.
+  const anchors = oneSidedStrokeAnchorIds(next);
+  const direction = ensureFreeCurveDirection(next, start.id, end.id, new Set([segment.id]), {
+    allowReverse: !anchors.has(segment.id),
+    protectedSegmentIds: anchors,
+  });
+  if (!direction) return null;
+  const forwardFree = direction === "forward";
   const from = forwardFree ? start : end;
   const to = forwardFree ? end : start;
   const sign = forwardFree ? 1 : -1;

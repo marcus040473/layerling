@@ -448,7 +448,7 @@ export const MCP_LID_SWITCH_KEYS = [
 
 /** The optional fields for which an empty text counts as left out: some assistants fill what they do not use with one. */
 const MCP_BLANK_LEFT_OUT: Record<string, readonly string[]> = {
-  flexi_joints: ["axis", "bend", "joints", "clearance", "swing", "size", "start", "end"],
+  flexi_joints: ["axis", "bend", "joints", "clearance", "swing", "size", "start", "end", "positions"],
   cookie_cutter: ["wall", "height", "rim", "rimHeight", "edge", "imprint", "bridgeCount", "bridge", "bridgeHeight", "plate", "fillet", "mirror", "inner", "innerEdge", "stamp", "stampClearance", "stampThickness", "stampRelief", "stampPattern", "stampHandle", "stampPocketFit"],
   push_face: ["inset", "radius", "depth", "separate"],
   make_cable_channel: ["shape", "diameter", "width", "minBend", "minWall", "upright", "level", "apply"],

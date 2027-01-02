@@ -1,4 +1,5 @@
 import { isDegenerateHandle, thirdToward } from "@/lib/sketchBezierHandles";
+import { ensureFreeCurveDirection, oneSidedStrokeAnchorIds } from "@/lib/sketchCurveChain";
 import { closestPointOnSketchSegment } from "@/lib/sketchPointRefinement";
 import { isSegmentCurved } from "@/lib/sketchSegmentCurve";
 import { cloneSketchProfile, withoutSmoothSidesAt } from "@/lib/sketchSmoothHandles";
@@ -24,11 +25,6 @@ function cubicAt(p0: Pt, p1: Pt, p2: Pt, p3: Pt, t: number): Pt {
     x: u ** 3 * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t ** 3 * p3.x,
     z: u ** 3 * p0.z + 3 * u * u * t * p1.z + 3 * u * t * t * p2.z + t ** 3 * p3.z,
   };
-}
-
-function slotHeld(profile: SketchProfile, segmentId: string, pointId: string, slot: "handleOut" | "handleIn"): boolean {
-  return profile.segments.some((entry) =>
-    entry.id !== segmentId && (entry.kind ?? "line") !== "line" && (slot === "handleOut" ? entry.startId === pointId : entry.endId === pointId));
 }
 
 function hasUsableCurveHandles(start: Pt, end: Pt, handleOut?: Pt, handleIn?: Pt): handleOut is Pt {
@@ -121,9 +117,12 @@ export function canBendSketchSegment(profile: SketchProfile, segmentId: string):
   if (Math.hypot(end.x - start.x, end.z - start.z) < 1e-6) return false;
   if (start.locked || end.locked) return false;
   if (isSegmentCurved(profile, segment)) return true;
-  const forwardFree = !slotHeld(profile, segment.id, start.id, "handleOut") && !slotHeld(profile, segment.id, end.id, "handleIn");
-  const reverseFree = !slotHeld(profile, segment.id, end.id, "handleOut") && !slotHeld(profile, segment.id, start.id, "handleIn");
-  return forwardFree || reverseFree;
+  const anchors = oneSidedStrokeAnchorIds(profile);
+  return ensureFreeCurveDirection(profile, start.id, end.id, new Set([segment.id]), {
+    allowReverse: !anchors.has(segment.id),
+    protectedSegmentIds: anchors,
+    mutate: false,
+  }) !== null;
 }
 
 function oppositeSegmentAt(
@@ -185,10 +184,13 @@ export function bendSketchSegment(profile: SketchProfile, segmentId: string, tar
   let effectiveT = clamp01(t);
 
   if (!alreadyCurved) {
-    const forwardFree = !slotHeld(next, segment.id, start.id, "handleOut") && !slotHeld(next, segment.id, end.id, "handleIn");
-    const reverseFree = !slotHeld(next, segment.id, end.id, "handleOut") && !slotHeld(next, segment.id, start.id, "handleIn");
-    if (!forwardFree && !reverseFree) return null;
-    if (!forwardFree) {
+    const anchors = oneSidedStrokeAnchorIds(next);
+    const direction = ensureFreeCurveDirection(next, start.id, end.id, new Set([segment.id]), {
+      allowReverse: !anchors.has(segment.id),
+      protectedSegmentIds: anchors,
+    });
+    if (!direction) return null;
+    if (direction === "reverse") {
       segment.startId = end.id;
       segment.endId = start.id;
       from = end;
@@ -298,7 +300,14 @@ export function pickBendSegment(
       ensureSlotMaps();
       const forwardFree = !isSlotHeld(heldOut!, segment.id, start.id) && !isSlotHeld(heldIn!, segment.id, end.id);
       const reverseFree = !isSlotHeld(heldOut!, segment.id, end.id) && !isSlotHeld(heldIn!, segment.id, start.id);
-      if (!forwardFree && !reverseFree) continue;
+      if (!forwardFree && !reverseFree) {
+        const anchors = oneSidedStrokeAnchorIds(profile);
+        if (!ensureFreeCurveDirection(profile, start.id, end.id, new Set([segment.id]), {
+          allowReverse: !anchors.has(segment.id),
+          protectedSegmentIds: anchors,
+          mutate: false,
+        })) continue;
+      }
     }
     const hit = bendPointOnSegment(segment, start, end, at);
     const distance = Math.hypot(hit.point.x - at.x, hit.point.z - at.z);
