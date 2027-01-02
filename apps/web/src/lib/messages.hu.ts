@@ -1563,6 +1563,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "shell.errorRailsFailed": "A síneket nem sikerült megépíteni ezen a testen. Kapcsold ki őket.",
   "shell.insertError.frontClosed": "az előlaphoz olyan doboz kell, amely egyik oldalán nyitott",
   "status.lidGroupResized": "A doboz újraépült az új méretben. A falai ugyanolyan vastagok maradtak, a fedél és a részei pedig hozzáigazítva újra elkészültek.",
+  "status.texturedLidGroupNotRebuilt": "Ez a textúrázott, fedeles doboz az új méretben nem volt automatikusan újraépíthető, ezért egyszerűen átméreteződött, a fedél és az esetleges aranykitöltés pedig változatlan maradt. Vedd le a textúrát, méretezd át a dobozt, majd tedd vissza a textúrát.",
   "status.lidRemadeOne": "A fedele az új mérethez igazítva újra elkészült.",
   "status.lidRemadeMany": "A(z) {count} fedele az új méretekhez igazítva újra elkészült.",
   "status.lidNotRemade": "A fedele nem volt újra elkészíthető, így változatlan maradt: {reason}",

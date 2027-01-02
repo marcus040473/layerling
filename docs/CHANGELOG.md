@@ -40,6 +40,7 @@ code still carries it - so a lower number further down is older, not newer.
 - **Undo while a tool window is at work:** Undo and redo now call off a running flexi, lid, mold or hole pattern calculation, so the window is free again at once, and an old error in it goes away.
 - **Leaving a design while a surface texture or lid is being made:** The work stops cleanly, resizing hollow textured boxes is not blocked afterwards, and the unfinished settings are not taken into the next design.
 - **Colored bundles that are tapered or bent:** Parts lying flush in another one keep their color in 3MF and OBJ files when a loose hole cuts the bundle.
+- **Textured hollow boxes with a lid:** Resized, the box is hollowed again, and its lid, hinge, magnets, loose insert and gold filling follow, in one undo step. Where that cannot be done safely, a message says so. A first lid on such a box also gives its loose insert the room it needs.
 - **Keyboard focus:** With folded toolbar groups, or the library opened from the favourites, closing a window puts the focus back on the button you can see.
 
 - **Favourites: magnet pocket, thread insert and drilling jig too (Discussion #2963, reported by uggyuggy):** These three cards of the shape library open a tool instead of adding a shape and could not be favourites. Right click or a long press now adds them like any shape, also while the selection does not fit; they stand in the favourites bar and in the library's Favourites section, greyed out with the reason when the tool needs another selection.

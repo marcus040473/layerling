@@ -755,6 +755,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "shell.errorRailsFailed": "Skinnerne kunne ikke laves på dette legeme. Slå dem fra.",
   "shell.insertError.frontClosed": "en front kræver en kasse, der er åben i en side",
   "status.lidGroupResized": "Kassen er bygget igen i den nye størrelse. Væggene er lige så tykke som før, og låget og dets dele er lavet om, så de passer.",
+  "status.texturedLidGroupNotRebuilt": "Denne strukturerede kasse med låg kunne ikke bygges automatisk i den nye størrelse, så den blev blot skaleret, og låget samt eventuelt guld i revnerne forblev uændret. Fjern strukturen, ændr kassens størrelse, og læg strukturen på igen.",
   "status.lidRemadeOne": "Låget dertil er lavet om, så det passer.",
   "status.lidRemadeMany": "De {count} låg dertil er lavet om, så de passer.",
   "status.lidNotRemade": "Låget dertil kunne ikke laves om og bliver, som det var: {reason}",

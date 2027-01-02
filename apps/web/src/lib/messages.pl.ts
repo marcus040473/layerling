@@ -1567,6 +1567,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.errorRailsFailed": "Nie udało się zbudować prowadnic na tej bryle. Wyłącz je.",
   "shell.insertError.frontClosed": "front wymaga pudełka otwartego z jednego boku",
   "status.lidGroupResized": "Pudełko zostało zbudowane od nowa w nowym rozmiarze. Ścianki mają grubość jak przedtem, a pokrywka i jej części zostały zrobione od nowa.",
+  "status.texturedLidGroupNotRebuilt": "Tego pudełka z teksturą i pokrywką nie udało się automatycznie przebudować w nowym rozmiarze, więc zostało jedynie przeskalowane, a pokrywka i ewentualne złote wypełnienie pozostały bez zmian. Zdejmij teksturę, zmień rozmiar pudełka i nałóż teksturę ponownie.",
   "status.lidRemadeOne": "Pasująca pokrywka została zrobiona od nowa.",
   "status.lidRemadeMany": "Pasujące pokrywki ({count}) zostały zrobione od nowa.",
   "status.lidRemadeMany.few": "{count} pasujące pokrywki zostały zrobione od nowa.",

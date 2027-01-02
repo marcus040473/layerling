@@ -1563,6 +1563,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "shell.errorRailsFailed": "Não foi possível construir os trilhos neste corpo. Desative-os.",
   "shell.insertError.frontClosed": "uma frente precisa de uma caixa aberta em um lado",
   "status.lidGroupResized": "A caixa foi reconstruída no novo tamanho. As paredes continuam com a mesma espessura de antes, e a tampa e suas peças foram refeitas para combinar.",
+  "status.texturedLidGroupNotRebuilt": "Esta caixa com textura e tampa não pôde ser reconstruída automaticamente no novo tamanho, por isso foi apenas escalada e a tampa e qualquer preenchimento dourado permaneceram inalterados. Remova a textura, redimensione a caixa e aplique a textura novamente.",
   "status.lidRemadeOne": "A tampa dela foi refeita para combinar.",
   "status.lidRemadeMany": "As {count} tampas dela foram refeitas para combinar.",
   "status.lidNotRemade": "A tampa dela não pôde ser refeita e ficou como estava: {reason}",

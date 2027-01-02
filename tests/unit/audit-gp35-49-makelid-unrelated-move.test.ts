@@ -93,6 +93,7 @@ describe("audit gp35-49: makeLid with into ignores unrelated moves and hollow re
         formatLengthWithUnit: (v: number) => `${v} mm`,
         numberLocale: () => "en-US",
         lidBodyUp: () => "top",
+        lidBodyUnderTexture: (shape: WorkplaneShape) => shape,
         LID_DEFAULTS: { depth: 3 },
         withInsertRemade: async (list: WorkplaneShape[]) => ({ shapes: list, insert: null, insertFailed: null }),
         partsRemadeNote: (m: string) => m,

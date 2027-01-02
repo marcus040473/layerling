@@ -1668,6 +1668,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "shell.errorRailsFailed": "No se pudieron construir las guías en este cuerpo. Desactívalas.",
   "shell.insertError.frontClosed": "un frente necesita una caja abierta por un lado",
   "status.lidGroupResized": "La caja se ha vuelto a construir con su nuevo tamaño. Sus paredes tienen el mismo grosor que antes, y la tapa y sus piezas se han vuelto a hacer para que encajen.",
+  "status.texturedLidGroupNotRebuilt": "Esta caja con textura y tapa no se pudo reconstruir automáticamente con el nuevo tamaño, así que se escaló tal cual y la tapa y cualquier relleno dorado quedaron sin cambios. Quita la textura, cambia el tamaño de la caja y vuelve a aplicar la textura.",
   "status.lidRemadeOne": "Su tapa se ha vuelto a hacer para que encaje.",
   "status.lidRemadeMany": "Sus {count} tapas se han vuelto a hacer para que encajen.",
   "status.lidNotRemade": "Su tapa no se ha podido volver a hacer y queda como estaba: {reason}",

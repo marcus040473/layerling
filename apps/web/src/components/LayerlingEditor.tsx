@@ -69,7 +69,7 @@ import { automaticJigsawCounts, JIGSAW_DEFAULTS, jigsawLayoutMessage, jigsawOpen
 import { automaticAnyJoints, automaticFlexiJoints, automaticFoldJoints, buildFlexiPreview, DEFAULT_FLEXI_ANY_SWING, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, flexiAnySizeRange, flexiDragJointPosition, flexiFitCustomPositions, flexiSpreadPositions, normalizeFlexiOptions, type FlexiExtent, type FlexiOptions } from "@/lib/flexiJoints";
 import { dragFlexiLineHinge, evaluateFlexiLines, MAX_FLEXI_LINES, moveFlexiLineEndpoint, snapFlexiLineAngle15, type FlexiLineDraft, type FlexiOutline, type FlexiPoint2, type ResolvedFlexiLine } from "@/lib/flexiLines";
 import type { FlexiLinesOverlayData } from "@/components/workplane/FlexiLinesOverlay";
-import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, hollowBoxHasFollowingParts, leaveBody, partsLaidOver, partsOverlayKeepingBody, partsRemadeNote, rebuildResizedBox, resizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, workerStopped, type DrawerRebuildEditor } from "@/lib/drawerRebuild";
+import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, hollowBoxHasFollowingParts, leaveBody, partsLaidOver, partsOverlayKeepingBody, partsRemadeNote, rebuildResizedBox, resizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, workerStopped, type DrawerRebuildEditor, texturedResizePlan, type TexturedResizePlan } from "@/lib/drawerRebuild";
 import { drawerLidFacts, isLidBox, lidBodyUp, lidChangePlan, lidClosedOnBox, lidGroupBoxChanged, lidGroupColours, lidGroupFlattened, lidGroupForHollow, lidGroupOwnParts, lidGroupWithBoxMetadata, lidLatchOnBox, lidOnOtherEndOnly, lidOnTop, lidOwner, lidPartsOnBox, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetOnBox, lidSetToPlateMiddle, lidsAllOnTop, lidsOf, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid, shellInsertRule } from "@/lib/shellInsertShapes";
 import { SHELL_INSERT_FRONT_KINDS, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_LID_ROOM, SHELL_INSERT_ROOF_ROOM } from "@/lib/shellInsert";
@@ -11811,6 +11811,8 @@ export function LayerlingEditor({
     // Cancel any in-flight tool window apply (Flexi, Lid, Mold, Hole Pattern, etc.) so Undo/Redo never leaves a
     // panel stuck busy on an obsolete worker run or leaves a stale Flexi/Lid/Mold error standing after body changes.
     callOffToolWorkForHistoryRef.current?.();
+    textureRebuildAbortRef.current?.abort();
+    textureRebuildAbortRef.current = null;
     setFlexiTool((current) => (current && (current.error || current.errorJoint !== null) ? { ...current, error: null, errorJoint: null } : current));
     setLidTool((current) => (current && current.error ? { ...current, error: null } : current));
     setMoldTool((current) => (current && current.error ? { ...current, error: null } : current));
@@ -15911,7 +15913,8 @@ export function LayerlingEditor({
   /** What a lid is worked out from: the bodies themselves, or `dividedTwin` of a box whose dividers are a loose insert. */
   const lidGeometryTargets = useCallback(async (targets: readonly WorkplaneShape[], signal?: AbortSignal): Promise<WorkplaneShape[]> => {
     if (targets.length !== 1 || targets[0].hole) return [...targets];
-    const twin = await dividedTwin(targets[0], signal);
+    const shellBody = targets[0].surfaceTexture ? shapeUnderSurfaceTexture(targets[0]) ?? targets[0] : targets[0];
+    const twin = await dividedTwin(shellBody, signal);
     return twin ? [twin] : [...targets];
   }, [dividedTwin]);
 
@@ -15924,7 +15927,8 @@ export function LayerlingEditor({
   const withInsertRemade = useCallback(async (list: WorkplaneShape[], body: WorkplaneShape, how: { clear?: boolean; stillWanted?: () => boolean; signal?: AbortSignal } = {}) => {
     let shapes = list;
     const olds = shapes.filter((shape) => shape.insertFor?.body === body.id && shape.id !== body.id);
-    const dividers = shellRebuildEntry(body)?.feature.shellDividers;
+    const shellBody = body.surfaceTexture ? shapeUnderSurfaceTexture(body) ?? body : body;
+    const dividers = shellRebuildEntry(shellBody)?.feature.shellDividers;
     let insert: "made" | "remade" | "removed" | null = null;
     let insertFailed: string | null = null;
     // No dividers: a tray, and none to go back into the box when it is taken away.
@@ -15939,11 +15943,11 @@ export function LayerlingEditor({
     }
     if (dividers?.insert) {
       const standing = shapes.find((shape) => shape.id === body.id) ?? body;
-      const feature = shellRebuildEntry(body)?.feature;
-      const twin = plain ? body : await dividedTwin(body, how.signal);
+      const feature = shellRebuildEntry(shellBody)?.feature;
+      const twin = plain ? shellBody : await dividedTwin(shellBody, how.signal);
       if (!wanted()) return { shapes, insert, insertFailed, insertPlain: plain, insertHeld: false };
       const made = twin
-        ? await shellInsertForShapes(twin, body, {
+        ? await shellInsertForShapes(twin, shellBody, {
           rule: shellInsertRule(olds[0]), play: dividers.insertPlay, name: t(plain ? "shell.trayName" : "shell.insertName", { name: displayShapeName(body) }), ...(standing.groupedShapes?.length ? { also: standing } : {}),
           // A tray stands as high as the dividers would, and rests on the lowest shelf ledge, whose top is that high over the floor.
           ...(plain ? { plain: true, height: dividers.height, seat: feature?.shellShelf ? feature.shellShelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT : 0 } : {}),
@@ -16223,7 +16227,7 @@ export function LayerlingEditor({
         let said = message;
         // A lip deeper than an ordinary one: the box's loose insert gives it room.
         if (options.depth > LID_DEFAULTS.depth && targets.length === 1 && list.some((shape) => shape.insertFor?.body === targets[0].id)) {
-          const again = await withInsertRemade(list, targets[0]);
+          const again = await withLidSignal((active) => withInsertRemade(list, lidBodyUnderTexture(targets[0]), { stillWanted: () => !changed(), signal: active }));
           if (changed()) return fail(t("lid.error.changed"));
           if (again.insert === "remade") list = again.shapes;
           insertNotMade = again.insertFailed;
@@ -16371,9 +16375,10 @@ export function LayerlingEditor({
       let said = withClosedHolesNote(withExtras(message), grouped.closedHoles);
       // Posts for the magnets now stand in the box's corners, or the lid's lip goes deeper than an ordinary one: the box's
       // loose insert is cut again, clear of them. A drawer on rails or with a front is cut clear of a latch before it as well.
-      const beforeDrawer = Boolean(hinge || latch) && shellDrawerMustFit(shellRebuildEntry(targets[0])?.feature.shellDividers);
+      const insertBody = targets.length === 1 && !targets[0].hole ? lidBodyUnderTexture(targets[0]) : targets[0];
+      const beforeDrawer = Boolean(hinge || latch) && shellDrawerMustFit(shellRebuildEntry(insertBody)?.feature.shellDividers);
       if ((posts.length || gasket?.rim || options.depth > LID_DEFAULTS.depth || options.type === "bayonetIn" || beforeDrawer) && targets.length === 1 && moved.some((shape) => shape.insertFor?.body === body.id)) {
-        const again = await withInsertRemade(list, { ...targets[0], id: body.id });
+        const again = await withLidSignal((active) => withInsertRemade(list, { ...insertBody, id: body.id }, { stillWanted: () => !changed(), signal: active }));
         if (changed()) return fail(t("lid.error.changed"));
         if (again.insert === "remade") list = again.shapes;
         insertNotMade = again.insertFailed;
@@ -18092,6 +18097,7 @@ export function LayerlingEditor({
   };
   const [shellRebuildRound, setShellRebuildRound] = useState(0);
   const textureRebuildBusyRef = useRef(false);
+  const textureRebuildAbortRef = useRef<AbortController | null>(null);
   const [textureRebuildRound, setTextureRebuildRound] = useState(0);
   const rebuildResized = useCallback((stale: WorkplaneShape) => {
     // One rebuild at a time, or the second would stop the first one's kernel; its end starts the next round.
@@ -18139,74 +18145,188 @@ export function LayerlingEditor({
 
   /**
    * A textured hollow body that has been resized: its hollowing is made again at the new size (a Gridfinity floor takes
-   * more or fewer sockets, as the body grew or shrank) and the texture is laid on it again with the same settings. Only for a
-   * body whose hollowing is the step under the texture; any other textured body keeps stretching, as it did.
+   * more or fewer sockets, as the body grew or shrank) and the texture is laid on it again with the same settings. Also
+   * handles textured lid-groups (either texture over lid-group, or lid-group around a textured box) and notifies once
+   * when an unsafe textured lid-group combination stays scaled.
    */
   useEffect(() => {
     if (historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || shellRebuildBusyRef.current || textureRebuildBusyRef.current) return;
-    const stale = shapes.find((shape) => {
-      // Loose bricks someone worked on are not laid anew unasked: the bundle stretches instead.
-      if (bodyLocked(shape) || !shape.surfaceTexture || !canChangeSurfaceTexture(shape) || looseBricksChanged(shape)) return false;
-      const under = shapeUnderSurfaceTexture(shape);
-      return Boolean(under && shellNeedingRebuild(under)) && !bodyIsLeft(rebuildLeftRef.current, shape, shapes);
-    });
-    if (!stale) return;
+    let match: { stale: WorkplaneShape; plan: TexturedResizePlan } | null = null;
+    for (const shape of shapes) {
+      if (bodyLocked(shape) || bodyIsLeft(rebuildLeftRef.current, shape, shapes)) continue;
+      const plan = madeToKeepOrNull(shape, () => texturedResizePlan(shape, shapes));
+      if (!plan) continue;
+      if (plan.kind !== "hollow" && (lidTool || openGroups.length)) continue;
+      match = { stale: shape, plan };
+      break;
+    }
+    if (!match) return;
+    const { stale, plan } = match;
     const timer = window.setTimeout(() => {
       if (shellRebuildBusyRef.current || textureRebuildBusyRef.current) return;
+      if (plan.kind === "unsafe") {
+        leaveBody(rebuildLeftRef.current, stale, shapesRef.current, null);
+        setNotice(t("status.texturedLidGroupNotRebuilt"), true);
+        return;
+      }
       const sourceProjectId = projectInfoRef.current.projectId;
       const sourceHistoryJump = historyJumpRef.current;
       const fingerprint = projectShapesFingerprint([stale]);
-      const under = shapeUnderSurfaceTexture(stale);
-      const settings = stale.surfaceTexture;
-      if (!under || !settings) return;
-      const mustFit = shellDrawerMustFit(shellRebuildEntry(under)?.feature.shellDividers);
+      const mustFit = plan.mustFit;
+      const isLidGroup = plan.kind !== "hollow";
+      const runAbort = new AbortController();
+      textureRebuildAbortRef.current = runAbort;
+      const outerAbort = combineAbortSignals(surfaceTextureAbortRef.current?.signal, geometryAbortRef.current?.signal);
+      const runSignals = combineAbortSignals(outerAbort.signal, runAbort.signal);
+      const aborted = () => Boolean(runSignals.signal?.aborted || surfaceTextureAbortRef.current?.signal.aborted || runAbort.signal.aborted);
+      const gone = () => editorClosedRef.current || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || aborted();
+      const leaveStale = (said: string, reason = said, keep = false) => {
+        if (gone()) return;
+        if (mustFit) {
+          settleRefusedDrawer(drawerRebuildEditorRef.current, stale.id, fingerprint, reason, keep);
+          return;
+        }
+        const live = shapesRef.current.find((shape) => shape.id === stale.id);
+        if (!live || projectShapesFingerprint([live]) !== fingerprint) return;
+        leaveBody(rebuildLeftRef.current, stale, shapesRef.current, null);
+        setNotice(said, true);
+      };
+      const fillChange = (rebuiltBody: WorkplaneShape, fill: Float64Array | undefined) => {
+        const fillUpdate = updatedSurfaceFillForRebuild(shapesRef.current, stale.id, rebuiltBody, fill, `${displayShapeName(rebuiltBody)} – ${t("surfaceTexture.goldPart")}`);
+        return fillUpdate.mode === "update"
+          ? { existing: fillUpdate.existing, next: fillUpdate.gold }
+          : fillUpdate.mode === "remove"
+            ? { existing: fillUpdate.existing, next: null }
+            : null;
+      };
+      const lidGroupSaid = (hollows: boolean, parts: NonNullable<Awaited<ReturnType<typeof withPartsRemade>>>) => {
+        const base = hollows ? t("status.lidGroupResized") : tPlural(parts.remade, "status.lidRemadeOne", "status.lidRemadeMany");
+        return parts.insert || parts.insertFailed
+          ? partsRemadeNote(base, { remade: 0, failed: null, insert: parts.insert, insertFailed: parts.insertFailed, insertPlain: parts.insertPlain })
+          : base;
+      };
       textureRebuildBusyRef.current = true;
       void (async () => {
-        const rebuilt = await rehollowedShape(under, stale);
-        if (!rebuilt) throw new Error("not rebuilt");
-        // Its lids and loose insert go by the box under the texture, before the texture is laid on it again (as changeLid does).
-        const box = canonicalizeShape(rebuilt);
-        const before = shapesRef.current.map((shape) => shape.id === stale.id ? box : shape);
-        const follows = hollowBoxHasFollowingParts(shapesRef.current, box, stale);
-        const parts = follows ? await withPartsRemade(before, box, { clear: true }) : null;
-        if (editorClosedRef.current || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump) return;
+        let box: WorkplaneShape;
+        let before: WorkplaneShape[];
+        let parts: Awaited<ReturnType<typeof withPartsRemade>> | null;
+        let finalBody: WorkplaneShape;
+        let fill: Float64Array | undefined;
+        let beforeBody: WorkplaneShape;
+        let said: string;
+        let lasting: boolean;
+        if (plan.kind === "hollow") {
+          const rebuilt = await rehollowedShape(plan.under, stale);
+          if (gone()) return;
+          if (!rebuilt) throw new Error("not rebuilt");
+          // Its lids and loose insert go by the box under the texture, before the texture is laid on it again (as changeLid does).
+          box = canonicalizeShape(rebuilt);
+          beforeBody = box;
+          before = shapesRef.current.map((shape) => shape.id === stale.id ? box : shape);
+          const follows = hollowBoxHasFollowingParts(shapesRef.current, box, stale);
+          parts = follows ? await withPartsRemade(before, box, { clear: true, signal: runSignals.signal }) : null;
+          if (gone()) return;
+          const remadeBox = parts?.shapes.find((shape) => shape.id === stale.id) ?? box;
+          const textured = parts && drawerRefusal(box, parts) ? null : await surfaceTexturedAgain(remadeBox, stale, parts?.shapes ?? shapesRef.current, runSignals.signal);
+          if (gone()) return;
+          if (!textured && !(parts && drawerRefusal(box, parts))) throw new Error("no texture");
+          finalBody = textured?.body ?? remadeBox;
+          fill = textured?.fill;
+          const note = drawerRebuildEditorRef.current.rebuiltNote(rebuilt);
+          said = parts ? partsRemadeNote(note, parts) : note;
+          lasting = Boolean(parts?.insertFailed || parts?.failed !== null);
+        } else if (plan.kind === "lidGroupUnderTexture") {
+          if (!plan.box) {
+            leaveStale(t("status.texturedLidGroupNotRebuilt"), t("status.shellRebuildFailed"));
+            return;
+          }
+          const rebuilt = plan.hollows ? await rehollowedShape(plan.box, stale) : plan.box;
+          if (gone()) return;
+          if (!rebuilt) {
+            leaveStale(t("status.lidNotRemade", { reason: t("status.shellRebuildFailed") }), t("status.shellRebuildFailed"));
+            return;
+          }
+          box = canonicalizeShape(rebuilt);
+          beforeBody = box;
+          before = shapesRef.current.map((shape) => shape.id === stale.id ? box : shape);
+          parts = await withPartsRemade(before, box, { clear: true, from: plan.under, signal: runSignals.signal });
+          if (gone()) return;
+          // Without its lid made again the box would stand there without its knuckles/dimples/magnets: leave it as it is.
+          if (!parts.remade || parts.failed !== null) {
+            leaveStale(t("status.lidNotRemade", { reason: parts.failed ?? "" }));
+            return;
+          }
+          const remadeBox = parts.shapes.find((shape) => shape.id === stale.id) ?? box;
+          const textured = drawerRefusal(box, parts) ? null : await surfaceTexturedAgain(remadeBox, stale, parts.shapes, runSignals.signal);
+          if (gone()) return;
+          if (!textured && !drawerRefusal(box, parts)) throw new Error("no texture");
+          finalBody = textured?.body ?? remadeBox;
+          fill = textured?.fill;
+          said = lidGroupSaid(plan.hollows, parts);
+          lasting = Boolean(parts.insertFailed);
+        } else {
+          // plan.kind === "texturedInLidGroup": lid-group wrapping a textured box (Hollow -> Texture -> Lid(changesBody)).
+          if (!plan.box || !plan.under) {
+            leaveStale(t("status.texturedLidGroupNotRebuilt"), t("status.shellRebuildFailed"));
+            return;
+          }
+          const rebuilt = plan.hollows ? await rehollowedShape(plan.under, stale) : plan.under;
+          if (gone()) return;
+          if (!rebuilt) {
+            leaveStale(t("status.lidNotRemade", { reason: t("status.shellRebuildFailed") }), t("status.shellRebuildFailed"));
+            return;
+          }
+          box = canonicalizeShape(rebuilt);
+          const textured = await surfaceTexturedAgain(box, plan.box, shapesRef.current, runSignals.signal);
+          if (gone()) return;
+          if (!textured) throw new Error("no texture");
+          beforeBody = textured.body;
+          before = shapesRef.current.map((shape) => shape.id === stale.id ? textured.body : shape);
+          parts = await withPartsRemade(before, textured.body, { clear: true, from: stale, isBox: plan.isBox, signal: runSignals.signal });
+          if (gone()) return;
+          if (!parts.remade || parts.failed !== null) {
+            leaveStale(t("status.lidNotRemade", { reason: parts.failed ?? "" }));
+            return;
+          }
+          finalBody = parts.shapes.find((shape) => shape.id === stale.id) ?? textured.body;
+          fill = textured.fill;
+          said = lidGroupSaid(plan.hollows, parts);
+          lasting = Boolean(parts.insertFailed);
+        }
         const refusal = parts ? drawerRefusal(box, parts) : null;
         if (refusal) {
           settleRefusedDrawer(drawerRebuildEditorRef.current, stale.id, fingerprint, refusal);
           return;
         }
-        const remadeBox = parts?.shapes.find((shape) => shape.id === stale.id) ?? box;
-        const textured = await surfaceTexturedAgain(remadeBox, stale, parts?.shapes ?? shapesRef.current, surfaceTextureAbortRef.current?.signal);
-        if (!textured) throw new Error("no texture");
-        if (editorClosedRef.current || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump) return;
-        const fillUpdate = updatedSurfaceFillForRebuild(shapesRef.current, stale.id, textured.body, textured.fill, `${displayShapeName(textured.body)} – ${t("surfaceTexture.goldPart")}`);
-        const surfaceFill = fillUpdate.mode === "update"
-          ? { existing: fillUpdate.existing, next: fillUpdate.gold }
-          : fillUpdate.mode === "remove"
-            ? { existing: fillUpdate.existing, next: null }
-            : null;
-        if (replaceRebuiltShape(stale.id, fingerprint, textured.body, partsOverlayKeepingBody(stale.id, box, before, parts, surfaceFill))) {
-          const said = drawerRebuildEditorRef.current.rebuiltNote(rebuilt);
-          setNotice(parts ? partsRemadeNote(said, parts) : said, Boolean(parts?.insertFailed || parts?.failed !== null));
+        const surfaceFill = fillChange(finalBody, fill);
+        if (replaceRebuiltShape(stale.id, fingerprint, finalBody, partsOverlayKeepingBody(stale.id, beforeBody, before, parts, surfaceFill))) {
+          setNotice(said, lasting);
         }
       })()
         .catch((error: unknown) => {
           const message = error instanceof Error ? error.message : String(error);
-          if (editorClosedRef.current || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || changedMeanwhile(error) || (error instanceof Error && error.name === "AbortError") || Boolean(surfaceTextureAbortRef.current?.signal.aborted)) return;
+          if (gone() || changedMeanwhile(error) || (error instanceof Error && error.name === "AbortError")) return;
           if (mustFit) {
             settleRefusedDrawer(drawerRebuildEditorRef.current, stale.id, fingerprint, message === "not rebuilt" || message === "no texture" ? t("status.shellRebuildFailed") : localizedError(message), workerStopped(error));
             return;
           }
           leaveBody(rebuildLeftRef.current, stale, shapesRef.current, null);
-          setNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("status.shellRebuildFailed"), true);
+          if (isLidGroup) {
+            setNotice(isProgramLoadError(error) ? localizedThrownError(error) : message === "no texture" ? t("status.texturedLidGroupNotRebuilt") : t("status.lidNotRemade", { reason: message === "not rebuilt" ? t("status.shellRebuildFailed") : localizedError(message) }), true);
+          } else {
+            setNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("status.shellRebuildFailed"), true);
+          }
         })
         .finally(() => {
+          runSignals.dispose();
+          outerAbort.dispose();
+          if (textureRebuildAbortRef.current === runAbort) textureRebuildAbortRef.current = null;
           textureRebuildBusyRef.current = false;
           setTextureRebuildRound((round) => round + 1);
         });
     }, 400);
     return () => window.clearTimeout(timer);
-  }, [deleteFaceTool, edgeModifier, historyViewState, projectInteractionActive, rehollowedShape, replaceRebuiltShape, shapes, shellRebuildRound, shellTool, textureRebuildRound, withPartsRemade]);
+  }, [deleteFaceTool, edgeModifier, historyViewState, lidTool, openGroups.length, projectInteractionActive, rehollowedShape, replaceRebuiltShape, shapes, shellRebuildRound, shellTool, textureRebuildRound, withPartsRemade]);
 
   /**
    * "Fit the body to the neck" (issue #1482): the body's top made as wide as a standard's neck under the thread
@@ -18257,7 +18377,7 @@ export function LayerlingEditor({
   useEffect(() => {
     if (historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || lidTool || openGroups.length || shellRebuildBusyRef.current || textureRebuildBusyRef.current) return;
     const stale = shapes.find((shape) => !bodyLocked(shape) && Boolean(shape.groupedShapes?.length) && lidsAllOnTop(shapes, shape)
-      && madeToKeepOrNull(shape, () => resizedBox(shape, shapes) !== null) && !bodyIsLeft(rebuildLeftRef.current, shape, shapes));
+      && madeToKeepOrNull(shape, () => texturedResizePlan(shape, shapes) === null && resizedBox(shape, shapes) !== null) && !bodyIsLeft(rebuildLeftRef.current, shape, shapes));
     if (!stale) return;
     const timer = window.setTimeout(() => rebuildResized(stale), 450);
     return () => window.clearTimeout(timer);

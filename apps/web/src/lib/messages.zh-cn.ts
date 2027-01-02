@@ -1525,6 +1525,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "shell.errorRailsFailed": "无法在这个实体上生成滑轨。请关闭滑轨。",
   "shell.insertError.frontClosed": "面板需要盒子有一个侧面敞开",
   "status.lidGroupResized": "盒子已按新尺寸重新生成。壁厚与之前相同，盖子及其零件也已重新制作。",
+  "status.texturedLidGroupNotRebuilt": "这个带纹理和盖子的盒子无法按新尺寸自动重新生成，因此仅按原样进行了缩放，盖子及可能存在的裂纹金填料均保持不变。请先去掉纹理，调整盒子尺寸，再重新加上纹理。",
   "status.lidRemadeOne": "它的盖子已按新的样子重新制作。",
   "status.lidRemadeMany": "它的 {count} 个盖子已按新的样子重新制作。",
   "status.lidNotRemade": "它的盖子无法重新制作，保持原样：{reason}",

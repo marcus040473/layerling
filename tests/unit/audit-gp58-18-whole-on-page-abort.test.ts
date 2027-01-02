@@ -3,6 +3,7 @@ import path from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { rejectOnAbort, wholeOnThePage } from "@/lib/geometryWorker";
+import { combineAbortSignals } from "@/lib/hollowCallOff";
 
 const editorSource = () => readFileSync(path.resolve("apps/web/src/components/LayerlingEditor.tsx"), "utf8");
 
@@ -96,22 +97,23 @@ describe("Audit gp58-18: wholeOnThePage aborts reject cleanly in surfaceTextured
     const timers: Array<() => void> = [];
 
     const run = new Function(
-      "window", "historyViewState", "projectInteractionActive", "edgeModifier", "shellTool", "deleteFaceTool",
-      "shellRebuildBusyRef", "textureRebuildBusyRef", "shapes", "shapesRef", "bodyLocked", "canChangeSurfaceTexture",
-      "looseBricksChanged", "shapeUnderSurfaceTexture", "shellNeedingRebuild", "bodyIsLeft", "rebuildLeftRef",
-      "projectInfoRef", "historyJumpRef", "projectShapesFingerprint", "shellDrawerMustFit", "shellRebuildEntry",
+      "window", "historyViewState", "projectInteractionActive", "edgeModifier", "shellTool", "deleteFaceTool", "lidTool", "openGroups",
+      "shellRebuildBusyRef", "textureRebuildBusyRef", "textureRebuildAbortRef", "geometryAbortRef", "combineAbortSignals",
+      "shapes", "shapesRef", "bodyLocked", "madeToKeepOrNull", "texturedResizePlan", "bodyIsLeft", "rebuildLeftRef",
+      "projectInfoRef", "historyJumpRef", "projectShapesFingerprint",
       "rehollowedShape", "surfaceTexturedAgain", "updatedSurfaceFillForRebuild", "displayShapeName", "canonicalizeShape",
       "hollowBoxHasFollowingParts", "partsOverlayKeepingBody", "withPartsRemade", "editorClosedRef",
       "drawerRefusal", "settleRefusedDrawer", "drawerRebuildEditorRef", "replaceRebuiltShape",
-      "setNotice", "partsRemadeNote", "changedMeanwhile", "workerStopped", "t", "localizedError", "leaveBody",
+      "setNotice", "partsRemadeNote", "changedMeanwhile", "workerStopped", "t", "tPlural", "localizedError", "leaveBody",
       "setTextureRebuildRound", "shellRebuildRound", "textureRebuildRound", "surfaceTextureAbortRef", "isProgramLoadError", "localizedThrownError",
       code,
     )(
       { setTimeout: (fn: () => void) => { timers.push(fn); return timers.length; }, clearTimeout: () => undefined },
-      null, false, null, null, null,
-      { current: false }, textureRebuildBusyRef, shapesRef.current, shapesRef, () => false, () => true,
-      () => false, (s: typeof staleShape) => s, (s: typeof staleShape) => s.stale, () => false, { current: new Map() },
-      { current: { projectId: "p1" } }, { current: 0 }, (s: unknown) => JSON.stringify(s), () => true, () => null,
+      null, false, null, null, null, null, [],
+      { current: false }, textureRebuildBusyRef, { current: null }, { current: null }, combineAbortSignals,
+      shapesRef.current, shapesRef, () => false, (_s: unknown, fn: () => unknown) => fn(),
+      (s: typeof staleShape) => (s.stale ? { kind: "hollow", under: s, mustFit: true } : null), () => false, { current: new Map() },
+      { current: { projectId: "p1" } }, { current: 0 }, (s: unknown) => JSON.stringify(s),
       async (under: typeof staleShape) => ({ ...under, stale: false }),
       async (_rebuilt: unknown, _stale: unknown, _shapes: unknown, signal?: AbortSignal) => {
         // Simulate going to Dashboard (editor stays mounted so editorClosedRef stays false, while surfaceTextureAbortRef aborts)
@@ -135,6 +137,7 @@ describe("Audit gp58-18: wholeOnThePage aborts reject cleanly in surfaceTextured
       (err: unknown) => /changed while/.test(err instanceof Error ? err.message : String(err)),
       () => false,
       (k: string) => k,
+      (_n: number, k: string) => k,
       (m: string) => m,
       () => { leftCalls += 1; },
       (updater: (r: number) => number) => { round = updater(round); },

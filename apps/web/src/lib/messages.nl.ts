@@ -1568,6 +1568,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "shell.errorRailsFailed": "De rails konden op dit lichaam niet worden gemaakt. Schakel ze uit.",
   "shell.insertError.frontClosed": "een front vraagt om een doos die aan één zijde open is",
   "status.lidGroupResized": "De doos is op de nieuwe maat opnieuw opgebouwd. De wanden zijn even dik als voorheen, het deksel en de onderdelen zijn passend opnieuw gemaakt.",
+  "status.texturedLidGroupNotRebuilt": "Deze doos met textuur en deksel kon niet automatisch opnieuw worden opgebouwd op het nieuwe formaat, dus is hij zo geschaald en bleven het deksel en eventueel scheurgoud ongewijzigd. Verwijder de textuur, wijzig het formaat van de doos en breng de textuur opnieuw aan.",
   "status.lidRemadeOne": "Het bijbehorende deksel is passend opnieuw gemaakt.",
   "status.lidRemadeMany": "De {count} bijbehorende deksels zijn passend opnieuw gemaakt.",
   "status.lidNotRemade": "Het bijbehorende deksel kon niet opnieuw worden gemaakt en blijft zoals het was: {reason}",

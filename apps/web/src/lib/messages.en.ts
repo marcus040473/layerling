@@ -1569,6 +1569,7 @@ export const MESSAGES_EN = {
   "shell.errorRailsFailed": "The rails could not be built on this body. Switch them off.",
   "shell.insertError.frontClosed": "a drawer front needs a box that is open at one side",
   "status.lidGroupResized": "The box was built again at its new size. Its walls are as thick as before, and the lid and its parts were made again to match.",
+  "status.texturedLidGroupNotRebuilt": "This textured box with a lid could not be rebuilt automatically at its new size, so it was scaled as it is and its lid and any crack gold were left unchanged. Take the texture off, resize the box, and lay the texture on again.",
   "status.lidRemadeOne": "Its lid was made again to match.",
   "status.lidRemadeMany": "Its {count} lids were made again to match.",
   "status.lidNotRemade": "Its lid could not be made again and stays as it was: {reason}",

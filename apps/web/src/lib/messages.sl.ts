@@ -1431,6 +1431,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.errorRailsFailed": "Vodil na tem telesu ni bilo mogoče narediti. Izklopi jih.",
   "shell.insertError.frontClosed": "čelo potrebuje škatlo, ki je odprta na eni strani",
   "status.lidGroupResized": "Škatla je bila na novo zgrajena v novi velikosti. Stene so enako debele kot prej, pokrov in njegovi deli pa so bili narejeni na novo.",
+  "status.texturedLidGroupNotRebuilt": "Te škatle s teksturo in pokrovom pri novi velikosti ni bilo mogoče samodejno znova zgraditi, zato je bila samo skalirana, pokrov in morebitno zlato polnilo pa sta ostala nespremenjena. Odstrani teksturo, spremeni velikost škatle in teksturo položi znova.",
   "status.lidRemadeOne": "Pripadajoči pokrov je bil narejen na novo, da se prilega.",
   "status.lidRemadeMany": "Pripadajoči pokrovi ({count}) so bili narejeni na novo, da se prilegajo.",
   "status.lidRemadeMany.one": "{count} pripadajoči pokrov je bil narejen na novo, da se prilega.",

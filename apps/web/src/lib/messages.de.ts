@@ -1568,6 +1568,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "shell.errorRailsFailed": "Die Schienen ließen sich an diesem Körper nicht bauen. Schalte sie aus.",
   "shell.insertError.frontClosed": "eine Front braucht eine Kiste, die an einer Seite offen ist",
   "status.lidGroupResized": "Die Kiste wurde in der neuen Größe neu gebaut. Die Wände sind so dick wie vorher, Deckel und Anbauteile wurden passend neu gemacht.",
+  "status.texturedLidGroupNotRebuilt": "Diese strukturierte Kiste mit Deckel ließ sich in der neuen Größe nicht automatisch neu bauen und wurde deshalb skaliert; Deckel und eine eventuelle Goldfüllung blieben unverändert. Nimm die Textur ab, ändere die Größe und lege die Textur wieder auf.",
   "status.lidRemadeOne": "Der Deckel dazu wurde passend neu gemacht.",
   "status.lidRemadeMany": "Die {count} Deckel dazu wurden passend neu gemacht.",
   "status.lidNotRemade": "Der Deckel dazu konnte nicht neu gemacht werden und bleibt, wie er war: {reason}",

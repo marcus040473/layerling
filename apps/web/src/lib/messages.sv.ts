@@ -1660,6 +1660,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "shell.errorRailsFailed": "Skenorna kunde inte byggas på den här kroppen. Stäng av dem.",
   "shell.insertError.frontClosed": "en front kräver en ask som är öppen på en sida",
   "status.lidGroupResized": "Lådan har byggts om i sin nya storlek. Väggarna är lika tjocka som förut, och locket och dess delar har gjorts om så att de passar.",
+  "status.texturedLidGroupNotRebuilt": "Den här strukturerade lådan med lock kunde inte byggas om automatiskt i sin nya storlek, så den skalades som den är och locket samt eventuellt guld i sprickor lämnades oförändrat. Ta bort strukturen, ändra lådans storlek och lägg på strukturen igen.",
   "status.lidRemadeOne": "Locket till den har gjorts om så att det passar.",
   "status.lidRemadeMany": "De {count} locken till den har gjorts om så att de passar.",
   "status.lidNotRemade": "Locket till den kunde inte göras om och är kvar som det var: {reason}",

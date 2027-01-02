@@ -1557,6 +1557,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "shell.errorRailsFailed": "Rel tidak dapat dibina pada jasad ini. Matikannya.",
   "shell.insertError.frontClosed": "muka laci memerlukan kotak yang terbuka pada satu sisi",
   "status.lidGroupResized": "Kotak dibina semula pada saiz baharunya. Dinding kekal setebal sebelumnya, dan penutup serta bahagiannya dibuat semula supaya sepadan.",
+  "status.texturedLidGroupNotRebuilt": "Kotak bertekstur dengan penutup ini tidak dapat dibina semula secara automatik pada saiz baharu, jadi ia hanya diskalakan seperti sedia ada manakala penutup dan sebarang isian emas dibiarkan tidak berubah. Tanggalkan tekstur, ubah saiz kotak, dan letakkan tekstur semula.",
   "status.lidRemadeOne": "Penutupnya dibuat semula supaya sepadan.",
   "status.lidRemadeMany": "{count} penutupnya dibuat semula supaya sepadan.",
   "status.lidNotRemade": "Penutupnya tidak dapat dibuat semula dan kekal seperti asal: {reason}",
