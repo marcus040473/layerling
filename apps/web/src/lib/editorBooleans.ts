@@ -2782,9 +2782,15 @@ export async function stretchShapeByPlane(
       // Never past the body's end, where a part beyond thinner than the overlap would leave it sticking out.
       const reach = beyondPart ? Math.min(over + 2 * STRETCH_OVERLAP, top - plane.position + STRETCH_OVERLAP) : top - plane.position + STRETCH_OVERLAP;
       const filler = drawnOut(plane.position - 2e-3, plane.position - STRETCH_OVERLAP, reach);
-      if (!filler) return { parts: null, error: t("split.error.emptyHalf") };
-      const pieces: ManifoldSolid[] = beyondPart ? [negative, filler, beyondPart] : [negative, filler];
-      joined = keep(runtime.Manifold.union(pieces));
+      // A plane in a gap between loose pieces (such as tufted upholstery buttons) has no cross-section to draw out:
+      // replacing the band drops pieces inside it and keeps what lies before and beyond it.
+      const pieces: ManifoldSolid[] = [
+        ...(negative.numTri() > 0 ? [negative] : []),
+        ...(filler ? [filler] : []),
+        ...(beyondPart ? [beyondPart] : []),
+      ];
+      if (pieces.length === 0) return { parts: null, error: t("split.error.emptyHalf") };
+      joined = pieces.length === 1 ? pieces[0] : keep(runtime.Manifold.union(pieces));
     } else if (length > 0) {
       // A plain stretch, also for a hole or a part with no pattern when a pattern was asked for.
       // A plane through a gap between loose pieces (the dimples of a lid's hole, one on either side) cuts no material: both
