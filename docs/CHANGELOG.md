@@ -50,6 +50,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Cut out: a building of many walls leaves clean slots in a plate (comment on PR #2758, Tournesol01):** Cutting a group of touching walls out of a plate could leave thin triangular skins across the slots, and whole walls looked as if they had not been cut. The slots are now open and clean, in the view and in STL files, also with the plate or the building turned.
 
+- **Section view: its button puts the panel away and keeps the cut (quadcom):** Pressing **Section view** again closed the panel and turned the cut off as well. Now it only closes the panel, as the X and Esc do, so you can work on the cut model without the panel in the way. The button stays lit while the cut is on, and the switch in the panel's title bar turns it off.
+
 - **Cookie cutter with many outlines: several times faster:** A cutter around dozens of outlines, such as a whole line of text or a pattern, had become slower since 2.0. It is now built several times faster, with the same walls and rim.
 
 - **STEP export: sketched domes and vases in about a second:** A free curve revolved into a body and cut by a hole or another part could take minutes to write, and now takes about a second. Lost or doubled pieces in such a cut are found more reliably.
