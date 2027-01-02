@@ -83,6 +83,9 @@ export function torusSectionPoints(majorRadius: number, tubeRadius: number, step
 export const DEFAULT_TORUS_ANGLE = 360;
 export const MIN_TORUS_ANGLE = 1;
 export const MAX_TORUS_ANGLE = 360;
+/** Smallest sensible outer size (mm, matching the 0.2 mm minimum tube diameter) and tube section angle (degrees) for editing/MCP; saved designs below these still load unchanged. */
+export const MIN_TORUS_EDIT_SIZE = 0.2;
+export const MIN_TORUS_EDIT_ANGLE = 15;
 /** Die Wand, die ein Wulst bekommt, sobald er hohl wird. */
 export const DEFAULT_TORUS_WALL = 1;
 

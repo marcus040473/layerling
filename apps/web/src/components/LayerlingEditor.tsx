@@ -456,7 +456,7 @@ import {
   validateBellEndMcpParams,
 } from "@/lib/tubeBell";
 import { assertMcpChannelBranchResult, assertMcpChannelDovetailResult, CHANNEL_BRANCH_FIELDS, channelBranchFields, channelBranchHasSocket, channelBranchPlan, channelBranchSocket, channelDovetailPlan, normalizeChannelBranch, validateChannelBranchMcpParams, validateChannelDovetailMcpParams } from "@/lib/uChannelDovetail";
-import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpGemstonePatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeOpenWidthPatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpLatchSizePatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisCupRowSize, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
+import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpGemstonePatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGearMinSizePatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeOpenWidthPatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpLatchSizePatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisCupRowSize, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpTorusLimitsPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, notesWithTyped, referencePoints } from "@/lib/workplaneNotes";
 import { activePlateSpan, GUIDE_LINE_EDGES, guideLinesForBox, type GuideLineEdge, type GuideLineSegment } from "@/lib/guideLines";
@@ -28995,6 +28995,12 @@ export function LayerlingEditor({
           if (shape.kind === "hinge" && (params.height !== undefined || params.depth !== undefined || params.size !== undefined)) {
             shape = { ...shape, ...mcpHingeOpenWidthPatch(shape) };
           }
+          if (shape.kind === "gear" && (params.width !== undefined || params.depth !== undefined || params.size !== undefined)) {
+            shape = { ...shape, ...mcpGearMinSizePatch(shape) };
+          }
+          if (shape.kind === "torus") {
+            shape = { ...shape, ...mcpTorusLimitsPatch(shape, {}, params) };
+          }
           if (shape.kind === "snapFit") {
             shape = { ...shape, ...mcpSnapFitPatch(shape, {}, params, true) };
           }
@@ -29671,6 +29677,7 @@ export function LayerlingEditor({
         if (target.kind === "spring") Object.assign(patch, mcpSpringFormPatch(target, patch, params));
         if (target.kind === "finishingWasher") Object.assign(patch, mcpFinishingWasherPatch(target, patch, params));
         if (target.kind === "gear" || target.kind === "hirth") Object.assign(patch, mcpGearHirthPatch(target, patch, params));
+        if (target.kind === "torus") Object.assign(patch, mcpTorusLimitsPatch(target, patch, params));
         if (target.kind === "loft") {
           // The stored ends were set above as they came; the frame and the place follow from them here - but an x, z
           // or elevation given in the same call stays the place.

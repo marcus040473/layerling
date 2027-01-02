@@ -901,7 +901,7 @@ import { torusTessellation } from "@/lib/torusTessellation";
 import { twistUnseen } from "@/lib/twistUnseen";
 import { boxFrameEvenFootprintPatch, boxFrameEvenInnerRadii, boxFrameEvenLeastSize, boxFrameHasEvenWall, boxFrameOpeningRadius, boxFrameOwnOpeningRadius, boxFrameTakesEvenWall, maxBoxFrameOpening, maxBoxFrameOpeningCornerRadius, normalizeBoxFrameOpening, shapeBoxFrame, shapeTakesBoxFrame } from "@/lib/boxFrame";
 import { MAX_CYLINDER_ANGLE, MIN_CYLINDER_ANGLE, normalizeCylinderAngle, shapeCylinderSlice } from "@/lib/cylinderAngle";
-import { MAX_TORUS_ANGLE, MIN_TORUS_ANGLE, TORUS_MAX_TUBE_RATIO, TORUS_MIN_TUBE_RATIO, maxTorusWall, normalizeTorusAngle, normalizeTorusWall, torusTubeRatio, torusTubeThickness } from "@/lib/torusShape";
+import { MAX_TORUS_ANGLE, MIN_TORUS_ANGLE, MIN_TORUS_EDIT_ANGLE, MIN_TORUS_EDIT_SIZE, TORUS_MAX_TUBE_RATIO, TORUS_MIN_TUBE_RATIO, maxTorusWall, normalizeTorusAngle, normalizeTorusWall, torusTubeRatio, torusTubeThickness } from "@/lib/torusShape";
 import { normalizePyramidTop, pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import {
   DEFAULT_SPRING_TURNS,
@@ -9534,9 +9534,9 @@ function getShapePropertiesWithAppLimits(
     const torusTubeHalf = torusTubeThickness(width, depth, torusTubeRatio(shape)) / 2;
     return [
       ...torusSideProperties(shape, width, depth, onUpdate),
-      { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setDepth },
-      { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setWidth },
-      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
+      { id: "length", label: t("prop.length"), value: depth, min: MIN_TORUS_EDIT_SIZE, max: 160, onChange: (value) => setDepth(Math.max(MIN_TORUS_EDIT_SIZE, value)) },
+      { id: "width", label: t("prop.width"), value: width, min: MIN_TORUS_EDIT_SIZE, max: 160, onChange: (value) => setWidth(Math.max(MIN_TORUS_EDIT_SIZE, value)) },
+      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_TORUS_EDIT_SIZE, max: 160, onChange: (value) => setHeight(Math.max(MIN_TORUS_EDIT_SIZE, value)) },
       {
         // Typed in mm, kept as a share of the outer size, so the handles scale the tube along (#981).
         id: "torusTube",
@@ -9554,11 +9554,11 @@ function getShapePropertiesWithAppLimits(
         id: "torusAngle",
         label: t("prop.torusAngle"),
         value: normalizeTorusAngle(shape.torusAngle),
-        min: MIN_TORUS_ANGLE,
+        min: MIN_TORUS_EDIT_ANGLE,
         max: MAX_TORUS_ANGLE,
         step: 1,
         onChange: (value) => {
-          const angle = normalizeTorusAngle(Math.round(value));
+          const angle = Math.max(MIN_TORUS_EDIT_ANGLE, normalizeTorusAngle(Math.round(value)));
           onUpdate({ torusAngle: angle < MAX_TORUS_ANGLE ? angle : undefined });
         },
       },
@@ -12179,8 +12179,8 @@ function getShapePropertiesWithAppLimits(
       }, nextModule === module ? { resizeAxis: "width", angle: true } : { resizeAxis: "width" });
     };
     const setGearWidth = (value: number) => {
-      if (gearType === "rack") return setInvoluteSize(rackModule(value, teeth));
-      if (involute) return setInvoluteSize(gearModuleOf({ ...shape, width: value, depth: value }));
+      if (gearType === "rack") return setInvoluteSize(Math.max(gearModuleMin, rackModule(value, teeth)));
+      if (involute) return setInvoluteSize(Math.max(gearModuleMin, gearModuleOf({ ...shape, width: value, depth: value })));
       if (isRatchet) {
         const centerHoleSize = normalizeGearCenterHoleSize(shape.centerHoleSize, value, depth, shape.toothSize, shape);
         return onUpdate({ width: value, size: resizedShapeSize(value, depth), centerHoleSize }, { resizeAxis: "width" });
@@ -12196,7 +12196,7 @@ function getShapePropertiesWithAppLimits(
         const nextDepth = Math.max(rackMinDepth(module, gearProfile), value);
         return onUpdate({ depth: nextDepth, size: Math.max(width, nextDepth) }, { resizeAxis: "depth" });
       }
-      if (involute) return setInvoluteSize(gearModuleOf({ ...shape, width: value, depth: value }));
+      if (involute) return setInvoluteSize(Math.max(gearModuleMin, gearModuleOf({ ...shape, width: value, depth: value })));
       if (isRatchet) {
         const centerHoleSize = normalizeGearCenterHoleSize(shape.centerHoleSize, width, value, shape.toothSize, shape);
         return onUpdate({ depth: value, size: resizedShapeSize(width, value), centerHoleSize }, { resizeAxis: "depth" });
@@ -12505,9 +12505,10 @@ function getShapePropertiesWithAppLimits(
         onChange: (centerHoleSize) => onUpdate({ centerHoleSize: normalizeGearCenterHoleSize(centerHoleSize, width, depth, toothSize, shape) }),
       }, ...shaftBoreProperties(shape, centerHoleSize, centerHoleLimits.max, (patch) => onUpdate(patch.centerHoleSize === undefined ? patch : { ...patch, centerHoleSize: normalizeGearCenterHoleSize(patch.centerHoleSize, width, depth, toothSize, shape) }), workspace, gearType !== "worm" ? teeth : undefined));
     }
+    const minGearSize = involute ? gearSizeForModule(gearModuleMin, { ...shape, width, depth }, teeth) : null;
     properties.push(
-      { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setGearDepth },
-      { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setGearWidth },
+      { id: "length", label: t("prop.length"), value: depth, min: minGearSize ? (gearType === "rack" ? rackMinDepth(gearModuleMin, gearProfile) : minGearSize.depth) : MIN_SHAPE_SIZE, max: 160, onChange: setGearDepth },
+      { id: "width", label: t("prop.width"), value: width, min: minGearSize ? minGearSize.width : MIN_SHAPE_SIZE, max: 160, onChange: setGearWidth },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
     );
     return properties;

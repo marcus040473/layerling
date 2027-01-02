@@ -28,8 +28,10 @@ export const MAX_GEAR_PRESSURE_ANGLE = 30;
 export const DEFAULT_GEAR_BACKLASH = 0.2;
 /** New involute gears start at this module. */
 export const DEFAULT_GEAR_MODULE = 2;
-/** Smallest module the generator builds without clamping up. */
+/** Smallest module the generator builds without clamping up (kept low so saved tiny gears load unchanged). */
 export const MIN_GEAR_MODULE = 0.001;
+/** Smallest sensible module for editing and creating modular gears in the inspector and via MCP. */
+export const MIN_GEAR_MODULE_INPUT = 0.1;
 export const MAX_GEAR_BACKLASH = 2;
 /** Ring gear (#201): the rim outside its teeth, in mm. */
 export const DEFAULT_GEAR_RIM = 3;
@@ -318,9 +320,9 @@ export function gearModuleOf(shape: GearModuleShape) {
   }
 }
 
-/** Smallest module this gear builds without clamping back up (both the 0.001 module floor and the 0.01 mm size floor). */
+/** Smallest module this gear accepts in the inspector and MCP (0.1 mm floor, or higher if 0.01 mm size requires it). */
 export function minGearModule(shape: GearModuleShape) {
-  return Math.max(MIN_GEAR_MODULE, gearModuleOf({ ...shape, width: 0.01, depth: 0.01 }));
+  return Math.max(MIN_GEAR_MODULE_INPUT, gearModuleOf({ ...shape, width: 0.01, depth: 0.01 }));
 }
 
 /**

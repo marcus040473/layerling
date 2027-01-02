@@ -30,7 +30,8 @@ import { DEFAULT_FLAT_SPRING_TURNS, DEFAULT_FLAT_SPRING_WIRE, FLAT_SPRING_DIMENS
 import { DEFAULT_SPIRAL_SPRING_INNER, DEFAULT_SPIRAL_SPRING_TURNS, DEFAULT_SPIRAL_SPRING_WIRE, spiralSpringDimensions } from "@/lib/spiralSpringGeometry";
 import { finishingWasherLimits, finishingWasherMeasures, finishingWasherSeatDepthFor } from "@/lib/finishingWasherGeometry";
 import { normalizeScrewHoleAngle } from "@/lib/screwHoleGeometry";
-import { DEFAULT_GEAR_RIM, DEFAULT_GEAR_TEETH, gearModuleOf, gearSizeForModule, gearToothProfile, gearTypeIsRingOrRack, gearTypeIsWorm, gearUsesModule, involuteGearModule, normalizeGearCenterHoleSize, normalizeGearRim, normalizeGearTeeth, normalizeGearType, normalizeWormDiameterFactor, normalizeWormStarts, normalizeWormThroated, rackToothHeight } from "@/lib/gearGeometry";
+import { DEFAULT_GEAR_RIM, DEFAULT_GEAR_TEETH, gearModuleOf, gearSizeForModule, gearToothProfile, gearTypeIsRingOrRack, gearTypeIsWorm, gearUsesModule, involuteGearModule, minGearModule, normalizeGearCenterHoleSize, normalizeGearRim, normalizeGearTeeth, normalizeGearType, normalizeWormDiameterFactor, normalizeWormStarts, normalizeWormThroated, rackToothHeight } from "@/lib/gearGeometry";
+import { MAX_TORUS_ANGLE, MIN_TORUS_EDIT_ANGLE, MIN_TORUS_EDIT_SIZE, normalizeTorusAngle } from "@/lib/torusShape";
 import { normalizeHirthTeeth, normalizeHirthToothHeight } from "@/lib/hirthGeometry";
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
 import { normalizeKeyholeLip, normalizeKeyholeShank } from "@/lib/keyholeShape";
@@ -969,7 +970,11 @@ export function mcpGearHirthPatch(target: WorkplaneShape, patch: Partial<Workpla
     if (sizeGiven) {
       const nextW = patch.width ?? oldWidth;
       const nextD = patch.depth ?? oldDepth;
-      return { ...cleanup, ...clampHoleIfOversized(nextW, nextD) };
+      const sizedShape = { ...nextShape, ...cleanup, width: nextW, depth: nextD, teeth: nextTeeth } as WorkplaneShape;
+      const floored = mcpGearMinSizePatch(sizedShape);
+      const finalW = floored.width ?? nextW;
+      const finalD = floored.depth ?? nextD;
+      return { ...cleanup, ...floored, ...clampHoleIfOversized(finalW, finalD) };
     }
     const changed = params.gearType !== undefined || params.gearProfile !== undefined || params.teeth !== undefined
       || params.wormDiameterFactor !== undefined || params.wormStarts !== undefined || params.wormThroated !== undefined || params.gearRim !== undefined;
@@ -1017,6 +1022,52 @@ export function mcpGearHirthPatch(target: WorkplaneShape, patch: Partial<Workpla
     return { toothSize: normalizeHirthToothHeight(oldTooth * scale, nextW, nextD, nextH, nextTeeth) };
   }
   return {};
+}
+
+/** Clamps a modular gear created or resized via MCP so its module never drops below `minGearModule` (0.1 mm). */
+export function mcpGearMinSizePatch(shape: WorkplaneShape): Partial<WorkplaneShape> {
+  if (shape.kind !== "gear") return {};
+  const gearType = normalizeGearType(shape.gearType);
+  const profile = gearToothProfile(shape);
+  if (gearType === "ratchet" || !gearUsesModule(profile)) return {};
+  const width = shapeWidth(shape);
+  const depth = shapeDepth(shape);
+  const minMod = minGearModule({ ...shape, width, depth });
+  const currentMod = gearModuleOf({ ...shape, width, depth });
+  if (currentMod >= minMod - 1e-9) return {};
+  const next = gearSizeForModule(minMod, { ...shape, width, depth }, shape.teeth);
+  return {
+    width: next.width,
+    depth: next.depth,
+    size: Math.max(next.width, next.depth),
+    ...(shape.centerHoleSize !== undefined
+      ? { centerHoleSize: normalizeGearCenterHoleSize(shape.centerHoleSize, next.width, next.depth, shape.toothSize, shape) }
+      : {}),
+  };
+}
+
+/** Enforces minimum outer size (0.2 mm) and tube section angle (15°) on torus create_shape / update_object via MCP. */
+export function mcpTorusLimitsPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  if (target.kind !== "torus") return {};
+  const out: Partial<WorkplaneShape> = {};
+  const widthAsked = params.width !== undefined || params.size !== undefined;
+  const depthAsked = params.depth !== undefined || params.size !== undefined;
+  const heightAsked = params.height !== undefined;
+  const nextW = widthAsked ? Math.max(MIN_TORUS_EDIT_SIZE, patch.width ?? shapeWidth(target)) : (patch.width ?? shapeWidth(target));
+  const nextD = depthAsked ? Math.max(MIN_TORUS_EDIT_SIZE, patch.depth ?? shapeDepth(target)) : (patch.depth ?? shapeDepth(target));
+  if (widthAsked && nextW > (patch.width ?? shapeWidth(target)) + 1e-9) out.width = nextW;
+  if (depthAsked && nextD > (patch.depth ?? shapeDepth(target)) + 1e-9) out.depth = nextD;
+  if (out.width !== undefined || out.depth !== undefined) out.size = Math.max(nextW, nextD);
+  if (heightAsked) {
+    const curH = patch.height ?? target.height;
+    if (curH < MIN_TORUS_EDIT_SIZE - 1e-9) out.height = MIN_TORUS_EDIT_SIZE;
+  }
+  if (params.torusAngle !== undefined) {
+    const raw = patch.torusAngle ?? target.torusAngle;
+    const clamped = Math.max(MIN_TORUS_EDIT_ANGLE, normalizeTorusAngle(raw));
+    out.torusAngle = clamped < MAX_TORUS_ANGLE ? clamped : undefined;
+  }
+  return out;
 }
 
 /**
