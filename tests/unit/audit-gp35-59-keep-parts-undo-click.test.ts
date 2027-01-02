@@ -21,7 +21,7 @@ describe("audit gp35-59: keep-parts baseline survives a mere click after Undo ov
         shapeDepth,
         openGroupsRef: { current: [] },
         gridfinityLabelsToFollow: () => [],
-        rebuildGroupFromParts: () => undefined,
+        rebuildGroupFromParts: () => undefined, rebuildSketchSmoothnessBody: async () => null, setSketchSmoothnessRef: { current: null },
       },
       platedGroup(20, { groupResize: "keepParts" }),
     );

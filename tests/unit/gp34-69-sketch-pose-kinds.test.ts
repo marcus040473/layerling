@@ -138,7 +138,7 @@ describe("a sketch body baked by an edge treatment stands where it stood once it
   it("a body built anew from its sketch keeps no pose of the one before", () => {
     const source = readFileSync(path.resolve("apps/web/src/lib/editorSketchCad.ts"), "utf8");
     const sweep = source.indexOf("export async function cadShapeFromSketchSweep");
-    expect(source.slice(sweep, source.indexOf("\n}\n", sweep))).toContain('sketchOperation: "sweep" as const, sketchPose: undefined }');
+    expect(source.slice(sweep, source.indexOf("\n}\n", sweep))).toContain('sketchOperation: "sweep" as const, sketchSmoothness: resolvedSmoothness, sketchPose: undefined }');
     const turned = source.indexOf("async function cadShapeFromSketchRevolve");
     expect(source.slice(turned, source.indexOf("\n}\n", turned))).toContain("sketchPose: undefined");
   });

@@ -48,7 +48,7 @@ describe("audit gp35-49: Undo over an overtaken cut/rebuild followed by a new ed
         shapeDepth,
         openGroupsRef: { current: [] },
         gridfinityLabelsToFollow: () => [],
-        rebuildGroupFromParts: () => undefined,
+        rebuildGroupFromParts: () => undefined, rebuildSketchSmoothnessBody: async () => null, setSketchSmoothnessRef: { current: null },
         interactionHistoryTimerRef,
       },
       platedGroup(20, { groupResize: "keepParts" }),
