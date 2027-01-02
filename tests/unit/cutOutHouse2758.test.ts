@@ -7,11 +7,12 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import {
   buildGroupedShapeFromSelection,
   exportBodiesWithLooseHoles,
-  groupPartColorSolids,
+  multicolorExportSolids,
 } from "@/lib/editorBooleans";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { foldedFaceOverlapAreaFromPositions } from "@/lib/foldedCutFaces";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { knownExportFaceColors } from "@/lib/paintMesh";
 import { analyzeTriangleSoup } from "@/lib/svgImport";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -273,10 +274,11 @@ describe("Cut out a group of walls leaves no folded skins (#2758)", () => {
     const leftHalf = makePlate({ id: "left", x: -22.5, width: 51, color: "#3b82f6" });
     const rightHalf = makePlate({ id: "right", x: 26.5, width: 51, color: "#22c55e" });
     const twoColorPlate = (await buildGroupedShapeFromSelection([leftHalf, rightHalf], 2_000_000)).group!;
-    const coloredPlate: WorkplaneShape = { ...twoColorPlate, showPartColors: true };
+    const coloredPlate: WorkplaneShape = { ...twoColorPlate, multicolor: true };
+    const partsOf = (shape: WorkplaneShape, drawn = false) => multicolorExportSolids(shape, true, drawn);
     const coloredLoose = await exportBodiesWithLooseHoles([coloredPlate, makeHouse(-33)], {
       painted: true,
-      partsOf: (shape, onlySolids) => groupPartColorSolids(shape, onlySolids),
+      partsOf,
     });
     expect(coloredLoose.holeCutsFailed).toBe(0);
     expect(coloredLoose.meshes).toHaveLength(1);
@@ -285,6 +287,28 @@ describe("Cut out a group of walls leaves no folded skins (#2758)", () => {
     expect(coloredFaces.topGross - coloredFaces.topNet).toBeLessThan(0.05);
     expect(coloredFaces.botGross - coloredFaces.botNet).toBeLessThan(0.05);
     expect(foldedFaceOverlapAreaFromPositions(coloredPos)).toBeLessThan(15);
+
+    // 3MF / OBJ loose-hole export (painted: true) at e=-1: door sill slot must be open on both plain and multicolor plates.
+    const plain3mf = await exportBodiesWithLooseHoles([makePlate(), makeHouse(-1)], { painted: true });
+    expect(plain3mf.holeCutsFailed).toBe(0);
+    expect(plain3mf.meshes).toHaveLength(1);
+    const plain3mfPos = plain3mf.meshes[0].faces.flatMap((f) => f.flatMap((idx) => plain3mf.meshes[0].vertices[idx]));
+    const plain3mfFaces = plateFaceAreas(plain3mfPos, up, pivot);
+    expect(plain3mfFaces.topGross - plain3mfFaces.topNet).toBeLessThan(0.05);
+    expect(plain3mfFaces.topNet, "3MF plain plate: slot under door sill is open").toBeLessThan(9390);
+
+    const colored3mf = await exportBodiesWithLooseHoles([coloredPlate, makeHouse(-1)], {
+      painted: true,
+      partsOf,
+    });
+    expect(colored3mf.holeCutsFailed).toBe(0);
+    expect(colored3mf.meshes).toHaveLength(1);
+    const colored3mfPos = colored3mf.meshes[0].faces.flatMap((f) => f.flatMap((idx) => colored3mf.meshes[0].vertices[idx]));
+    const colored3mfFaces = plateFaceAreas(colored3mfPos, up, pivot);
+    expect(colored3mfFaces.topGross - colored3mfFaces.topNet).toBeLessThan(0.05);
+    expect(colored3mfFaces.topNet, "3MF multicolor plate: slot under door sill is open").toBeLessThan(9390);
+    const exportColors = new Set((knownExportFaceColors(colored3mf.meshes[0]) ?? []).map((c) => c.toLowerCase()));
+    expect(exportColors).toEqual(new Set(["#3b82f6", "#22c55e"]));
   });
 
   it("distinguishes disjoint coplanar opposite-facing ledges from overlapping folded skins at arbitrary orientation", () => {

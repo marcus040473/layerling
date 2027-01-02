@@ -1,6 +1,66 @@
 [
   {
     "title": {
+      "en": "Drawer cabinet: printed flat, slotted together",
+      "de": "Schubladenschrank: flach gedruckt, zusammengesteckt",
+      "da": "Skuffeskab: printet fladt og samlet i riller"
+    },
+    "body": {
+      "en": "A new shape under Systems: a small cabinet for screws and electronic parts. Its walls are printed flat and slotted together, and the drawers fit it.\n\nYou choose the outside size and how many drawers sit side by side and above each other. The walls, their grooves and the drawers follow from that, and the card says how many drawers to print and how much room each one has.\n\nMake all walls with one drawer, only the walls, only a drawer, or the finished cabinet to look at. The drawers get a pull, a notch or no handle. Ungroup the result to get the parts one by one.",
+      "de": "Eine neue Form unter Systeme: ein kleiner Schrank für Schrauben und Elektronikteile. Seine Wände werden flach gedruckt und zusammengesteckt, die Schubladen passen dazu.\n\nDu wählst die Außenmaße und wie viele Schubladen neben- und übereinander sitzen. Wände, Nuten und Schubladen ergeben sich daraus, und die Karte der Form sagt, wie oft die Schublade zu drucken ist und wie viel Platz jede hat.\n\nErzeugt werden alle Wände mit einer Schublade, nur die Wände, nur eine Schublade oder der fertige Schrank zum Ansehen. Die Schubladen bekommen einen Griff, eine Griffmulde oder keins von beidem. Aufgelöst gibt die Gruppe die Teile einzeln her.",
+      "da": "En ny form under Systemer: et lille skab til skruer og elektronikdele. Væggene printes fladt og samles i riller, og skufferne passer til.\n\nDu vælger de udvendige mål og antallet af skuffer ved siden af og over hinanden. Vægge, riller og skuffer følger af det, og formens kort viser, hvor mange skuffer der skal printes, og hvor meget plads hver har.\n\nLav alle vægge med én skuffe, kun væggene, kun en skuffe eller det færdige skab til at se på. Skufferne får et greb, et indhak eller intet håndtag. Opløs gruppen for at få delene enkeltvis."
+    },
+    "image": {
+      "file": "drawer-cabinet.jpg",
+      "width": 1200,
+      "height": 1001
+    },
+    "guide": {
+      "section": "drawerCabinet"
+    }
+  },
+  {
+    "title": {
+      "en": "Flexi joints: links that bend in all directions",
+      "de": "Flexi-Gelenke: Glieder, die sich in alle Richtungen biegen",
+      "da": "Flexi-led: led, der bøjer i alle retninger"
+    },
+    "body": {
+      "en": "Until now the links of a flexi figure moved either to the sides or up and down. With the new choice “In all directions” they do both. Each link ends in a ball with a small bar inside, and a ring on the next link runs round that bar, so the links hold together. The body should be about 6 mm high and 7.5 mm wide where a joint goes.",
+      "de": "Bisher bewegten sich die Glieder einer Flexi-Figur entweder zur Seite oder auf und ab. Mit der neuen Auswahl „In alle Richtungen“ geht beides. Jedes Glied endet in einer Kugel mit einem kleinen Steg darin, und ein Ring am nächsten Glied läuft um diesen Steg, so halten die Glieder zusammen. Am Gelenk sollte der Körper etwa 6 mm hoch und 7,5 mm breit sein.",
+      "da": "Hidtil bevægede leddene i en flexi-figur sig enten til siderne eller op og ned. Med det nye valg “I alle retninger” kan de begge dele. Hvert led ender i en kugle med en lille stang indeni, og en ring på det næste led løber rundt om stangen, så leddene holder sammen. Emnet bør være cirka 6 mm højt og 7,5 mm bredt, hvor et led sidder."
+    },
+    "guide": {
+      "section": "flexi"
+    },
+    "image": {
+      "file": "flexi-any.jpg",
+      "width": 1200,
+      "height": 750
+    }
+  },
+  {
+    "title": {
+      "en": "Flexi joints: put every joint where you want it",
+      "de": "Flexi-Gelenke: jedes Gelenk dorthin, wo du es willst",
+      "da": "Flexi-led: sæt hvert led, hvor du vil have det"
+    },
+    "body": {
+      "en": "While the Flexi joints window is open, numbered marks on the body now show where each joint will sit. Drag a mark along the body to move its joint, or choose “One by one” and type the distances. You can add joints, remove them or spread them evenly again. If a joint does not fit, its mark turns red.",
+      "de": "Solange das Fenster der Flexi-Gelenke offen ist, zeigen jetzt nummerierte Marken am Körper, wo jedes Gelenk sitzen wird. Ziehe eine Marke am Körper entlang, um ihr Gelenk zu verschieben, oder wähle „Einzeln“ und gib die Abstände ein. Du kannst Gelenke hinzufügen, entfernen oder wieder gleichmäßig verteilen. Passt ein Gelenk nicht, wird seine Marke rot.",
+      "da": "Mens vinduet Flexi-led er åbent, viser nummererede mærker på emnet nu, hvor hvert led kommer til at sidde. Træk et mærke langs emnet for at flytte leddet, eller vælg “Ét ad gangen” og skriv afstandene. Du kan tilføje led, fjerne dem eller fordele dem jævnt igen. Passer et led ikke, bliver dets mærke rødt."
+    },
+    "guide": {
+      "section": "flexi"
+    },
+    "image": {
+      "file": "flexi-positions.jpg",
+      "width": 1200,
+      "height": 750
+    }
+  },
+  {
+    "title": {
       "en": "Favourites: now also magnet pocket, thread insert and drilling jig",
       "de": "Favoriten: jetzt auch Magnet-Tasche, Gewindeeinsatz und Bohrschablone",
       "da": "Favoritter: nu også magnetlomme, gevindindsats og boreskabelon"
@@ -27,6 +87,66 @@
     },
     "guide": {
       "chapter": "sketches"
+    }
+  },
+  {
+    "title": {
+      "en": "Nordic Cup: several round cups on one mount",
+      "de": "Nordic Cup: mehrere runde Becher an einer Halterung",
+      "da": "Nordic Cup: flere runde bægre på ét beslag"
+    },
+    "body": {
+      "en": "Type one number for each cup into the new field “Cup diameters”, for example 60 90 30. Each number is the diameter inside, so you can simply measure what should go in. Width and depth set themselves, and all cups hang on one back with the hooks.",
+      "de": "Gib in das neue Feld „Becherdurchmesser“ für jeden Becher eine Zahl ein, zum Beispiel 60 90 30. Jede Zahl ist der Durchmesser innen, du kannst also einfach messen, was hinein soll. Breite und Tiefe stellen sich von selbst ein, und alle Becher hängen an einer Rückwand mit den Haken.",
+      "da": "Skriv ét tal for hvert bæger i det nye felt “Bægrenes diametre”, for eksempel 60 90 30. Hvert tal er diameteren indvendigt, så du kan bare måle det, der skal stå i. Bredde og dybde indstiller sig selv, og alle bægre hænger på én bagplade med krogene."
+    },
+    "guide": {
+      "section": "skadis"
+    },
+    "image": {
+      "file": "nordic-cup-row.jpg",
+      "width": 1200,
+      "height": 750
+    }
+  },
+  {
+    "title": {
+      "en": "Nordic Box: a loose insert to lift out",
+      "de": "Nordic Box: ein loser Einsatz zum Herausnehmen",
+      "da": "Nordic Box: en løs indsats til at løfte ud"
+    },
+    "body": {
+      "en": "The loose insert no longer needs a divider. The box stays on the board and you lift out only the insert. With “Notch in the box only” the insert keeps its whole wall behind the grip notch, so you can take hold of it.",
+      "de": "Der lose Einsatz braucht keine Trennwand mehr. Die Box bleibt an der Wand, und du nimmst nur den Einsatz heraus. Mit „Mulde nur in der Kiste“ behält der Einsatz hinter der Griffmulde seine ganze Wand, so kannst du ihn gut greifen.",
+      "da": "Den løse indsats behøver ikke længere en skillevæg. Boksen bliver på tavlen, og du løfter kun indsatsen ud. Med “Kun fordybning i boksen” beholder indsatsen hele sin væg bag gribefordybningen, så du kan få fat i den."
+    },
+    "guide": {
+      "section": "skadis"
+    },
+    "image": {
+      "file": "nordic-box-insert.jpg",
+      "width": 1200,
+      "height": 750
+    }
+  },
+  {
+    "title": {
+      "en": "Lid: choose the number of click bumps",
+      "de": "Deckel: Zahl der Rastnoppen wählen",
+      "da": "Låg: vælg antallet af klikknopper"
+    },
+    "body": {
+      "en": "A long lid holds better with more click bumps. In the “Lid” window you can now set how many the longest side gets, up to 20. Shorter sides get fewer to match, at least one each. At 0 the number is picked for you, as before.",
+      "de": "Ein langer Deckel hält mit mehr Rastnoppen besser. Im Fenster „Deckel“ stellst du jetzt ein, wie viele die längste Seite bekommt, bis zu 20. Kürzere Seiten bekommen passend weniger, mindestens eine. Bei 0 wird die Zahl wie bisher für dich gewählt.",
+      "da": "Et langt låg holder bedre med flere klikknopper. I vinduet “Låg” kan du nu indstille, hvor mange den længste side får, op til 20. Kortere sider får færre i forhold, mindst én hver. Ved 0 vælges antallet for dig som hidtil."
+    },
+    "guide": {
+      "section": "lid"
+    },
+    "image": {
+      "file": "lid-bump-count.jpg",
+      "width": 1200,
+      "height": 750
     }
   }
 ]

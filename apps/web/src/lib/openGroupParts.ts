@@ -1,5 +1,6 @@
 import type { NewPartPaint } from "@/lib/groupPaint";
 import { displayShapeName } from "@/lib/shapeCatalog";
+import { relinkCrossBodyLinks } from "@/lib/workplaneShapes";
 import type { WorkplaneNote, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -114,4 +115,17 @@ export function openGroupLevelsStillOpen(
 export function canEditGroupAtLevel(levels: readonly { partIds: readonly string[] }[], groupId: string): boolean {
   const innermost = levels.at(-1);
   return !innermost || innermost.partIds.includes(groupId);
+}
+
+/**
+ * The design after an opened group is put back (`Cancel` or `Done`): its loose parts come out, `group` goes back in
+ * under its own id, and cross-body links that `openGroupForEditing` pointed at the loose part ids (`-ungroup-`) are
+ * pointed back at `group`.
+ */
+export function shapesAfterOpenGroupReturn(
+  shapes: readonly WorkplaneShape[],
+  removedPartIds: ReadonlySet<string>,
+  group: WorkplaneShape,
+): WorkplaneShape[] {
+  return relinkCrossBodyLinks([...shapes.filter((shape) => !removedPartIds.has(shape.id)), group]);
 }

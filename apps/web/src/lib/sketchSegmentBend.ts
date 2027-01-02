@@ -249,6 +249,8 @@ export function pickBendSegment(
   // Build handle-slot occupancy lazily once a straight segment passes bounds culling: O(N) total instead of O(N^2).
   let heldOut: Map<string, string | null> | null = null;
   let heldIn: Map<string, string | null> | null = null;
+  let anchors: ReadonlySet<string> | null = null;
+  const getAnchors = () => (anchors ??= oneSidedStrokeAnchorIds(profile));
   const ensureSlotMaps = () => {
     if (heldOut && heldIn) return;
     heldOut = new Map();
@@ -298,13 +300,14 @@ export function pickBendSegment(
     const curved = (segment.kind ?? "line") !== "line" && Boolean(start.handleOut && end.handleIn);
     if (!curved) {
       ensureSlotMaps();
+      const allowReverse = !(profile.stroke?.side && getAnchors().has(segment.id));
       const forwardFree = !isSlotHeld(heldOut!, segment.id, start.id) && !isSlotHeld(heldIn!, segment.id, end.id);
-      const reverseFree = !isSlotHeld(heldOut!, segment.id, end.id) && !isSlotHeld(heldIn!, segment.id, start.id);
+      const reverseFree = allowReverse && !isSlotHeld(heldOut!, segment.id, end.id) && !isSlotHeld(heldIn!, segment.id, start.id);
       if (!forwardFree && !reverseFree) {
-        const anchors = oneSidedStrokeAnchorIds(profile);
+        const protectedIds = getAnchors();
         if (!ensureFreeCurveDirection(profile, start.id, end.id, new Set([segment.id]), {
-          allowReverse: !anchors.has(segment.id),
-          protectedSegmentIds: anchors,
+          allowReverse,
+          protectedSegmentIds: protectedIds,
           mutate: false,
         })) continue;
       }

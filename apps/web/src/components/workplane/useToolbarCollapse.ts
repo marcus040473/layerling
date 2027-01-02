@@ -127,7 +127,12 @@ export function useToolbarCollapse(contentRef: RefObject<HTMLElement | null>, en
     function close(section: HTMLElement) {
       window.clearTimeout(timers.get(section));
       openedByHover.delete(section);
-      if (document.activeElement instanceof Element && section.contains(document.activeElement) && !document.activeElement.closest("[data-collapse-trigger]")) {
+      if (
+        section.hasAttribute("data-open")
+        && document.activeElement instanceof Element
+        && section.contains(document.activeElement)
+        && !document.activeElement.closest("[data-collapse-trigger], [data-collapse-action]")
+      ) {
         section.querySelector<HTMLElement>("[data-collapse-trigger]")?.focus({ preventScroll: true });
       }
       closeMore(section);

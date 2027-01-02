@@ -76,14 +76,14 @@ export function onPanelKeyDown(event: ReactKeyboardEvent<HTMLElement>, arrowKeys
 export function resolveReturnFocus(element: Element | null): HTMLElement | null {
   if (!(element instanceof HTMLElement) || element === element.ownerDocument.body) return null;
   if (element.closest(".shape-menu-panel")) {
-    return element.ownerDocument.querySelector<HTMLElement>(".shape-menu-trigger");
+    return element.ownerDocument.querySelector<HTMLElement>(".shape-menu-trigger, [data-favorite-id='shapes-panel']");
+  }
+  const collapsed = element.closest<HTMLElement>(".toolbar-section[data-collapsed]");
+  if (collapsed && !element.closest("[data-collapse-trigger], [data-collapse-action]")) {
+    return collapsed.querySelector<HTMLElement>("[data-collapse-trigger]") ?? element;
   }
   if (element.closest("[data-more-box]")) {
     return element.closest(".toolbar-section")?.querySelector<HTMLElement>("[data-more-trigger]") ?? element;
-  }
-  const collapsed = element.closest<HTMLElement>(".toolbar-section[data-collapsed]");
-  if (collapsed && !element.closest("[data-collapse-trigger]")) {
-    return collapsed.querySelector<HTMLElement>("[data-collapse-trigger]") ?? element;
   }
   return element;
 }

@@ -1,4 +1,6 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import { EdgeTable } from "@/lib/edgeTable";
+import { weldFlatScaled } from "@/lib/gridWeld";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 const ELEMENTARY_SURFACES: ReadonlySet<string> = new Set(["plane", "cylinder", "cone", "sphere", "torus"]);
@@ -59,36 +61,49 @@ function meshVolume(kernel: OcctKernel, body: ShapeHandle, linearDeflection = LI
     releaseHandles(kernel, [copy], failed);
   }
   if (indices.length < 12) return null;
-  const corners = new Map<string, number>();
-  const corner = new Uint32Array(positions.length / 3);
-  for (let i = 0; i < corner.length; i += 1) {
-    const key = `${Math.round(positions[i * 3] * 1e4)},${Math.round(positions[i * 3 + 1] * 1e4)},${Math.round(positions[i * 3 + 2] * 1e4)}`;
-    const known = corners.get(key);
-    corner[i] = known ?? corners.size;
-    if (known === undefined) corners.set(key, corners.size);
-  }
-  const stride = corners.size;
-  const edges = new Map<number, number>();
-  const [ox, oy, oz] = positions;
+  const { ids: corner } = weldFlatScaled(positions, 1e4);
+  const edges = new EdgeTable(indices.length);
+  const edgeCounts = new Int32Array(edges.capacity);
+  let edgeCount = 0;
+  const ox = positions[0];
+  const oy = positions[1];
+  const oz = positions[2];
   let sum = 0;
   let area = 0;
   for (let i = 0; i + 2 < indices.length; i += 3) {
-    const [ia, ib, ic] = [indices[i], indices[i + 1], indices[i + 2]];
-    const [ca, cb, cc] = [corner[ia], corner[ib], corner[ic]];
+    const ia = indices[i];
+    const ib = indices[i + 1];
+    const ic = indices[i + 2];
+    const ca = corner[ia];
+    const cb = corner[ib];
+    const cc = corner[ic];
     if (ca === cb || cb === cc || cc === ca) continue;
-    for (const [from, to] of [[ca, cb], [cb, cc], [cc, ca]] as const) {
-      const key = Math.min(from, to) * stride + Math.max(from, to);
-      edges.set(key, (edges.get(key) ?? 0) + (from < to ? 1 : -1));
-    }
-    const [a, b, c] = [ia * 3, ib * 3, ic * 3];
-    const [ax, ay, az] = [positions[a] - ox, positions[a + 1] - oy, positions[a + 2] - oz];
-    const [bx, by, bz] = [positions[b] - ox, positions[b + 1] - oy, positions[b + 2] - oz];
-    const [cx, cy, cz] = [positions[c] - ox, positions[c + 1] - oy, positions[c + 2] - oz];
+    const s0 = edges.slot(ca, cb);
+    if (edges.added) edgeCount += 1;
+    edgeCounts[s0] += ca < cb ? 1 : -1;
+    const s1 = edges.slot(cb, cc);
+    if (edges.added) edgeCount += 1;
+    edgeCounts[s1] += cb < cc ? 1 : -1;
+    const s2 = edges.slot(cc, ca);
+    if (edges.added) edgeCount += 1;
+    edgeCounts[s2] += cc < ca ? 1 : -1;
+    const a = ia * 3;
+    const b = ib * 3;
+    const c = ic * 3;
+    const ax = positions[a] - ox;
+    const ay = positions[a + 1] - oy;
+    const az = positions[a + 2] - oz;
+    const bx = positions[b] - ox;
+    const by = positions[b + 1] - oy;
+    const bz = positions[b + 2] - oz;
+    const cx = positions[c] - ox;
+    const cy = positions[c + 1] - oy;
+    const cz = positions[c + 2] - oz;
     area += Math.hypot((by - ay) * (cz - az) - (bz - az) * (cy - ay), (bz - az) * (cx - ax) - (bx - ax) * (cz - az), (bx - ax) * (cy - ay) - (by - ay) * (cx - ax));
     sum += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx);
   }
-  if (!edges.size) return null;
-  for (const count of edges.values()) if (count !== 0) return null;
+  if (edgeCount === 0) return null;
+  for (let s = 0; s < edgeCounts.length; s += 1) if (edgeCounts[s] !== 0) return null;
   const box: MeshBox = { xmin: Infinity, ymin: Infinity, zmin: Infinity, xmax: -Infinity, ymax: -Infinity, zmax: -Infinity };
   for (let i = 0; i + 2 < positions.length; i += 3) {
     box.xmin = Math.min(box.xmin, positions[i]);

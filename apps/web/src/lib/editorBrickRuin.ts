@@ -138,13 +138,13 @@ export function ruinPreview(opened: RuinHouse, result: RuinResult): WorkplaneSha
 }
 
 /** A straight-sided piece where it is on the wall: the exact body a sketch of its outline makes, pulled out of the wall. */
-async function pieceShape({ rings, u, v, n, from, to }: RuinCut): Promise<WorkplaneShape> {
+async function pieceShape({ rings, u, v, n, from, to }: RuinCut, signal?: AbortSignal): Promise<WorkplaneShape> {
   const points = rings.flat();
   const [left, low] = [0, 1].map((axis) => Math.min(...points.map((point) => point[axis])));
   const [right, high] = [0, 1].map((axis) => Math.max(...points.map((point) => point[axis])));
   const [x, y] = [(left + right) / 2, (low + high) / 2];
   // Its own y looks out of the wall, so its z runs down it (as looseBricksBundle lays a brick with an outline).
-  const built = await extrudedBrick(rings.map((ring) => ring.map(([a, b]): [number, number] => [a - x, y - b])), to - from);
+  const built = await extrudedBrick(rings.map((ring) => ring.map(([a, b]): [number, number] => [a - x, y - b])), to - from, signal);
   const [cx, cy, cz] = [0, 1, 2].map((axis) => u[axis] * x + v[axis] * y + n[axis] * ((from + to) / 2));
   const basis = new THREE.Matrix4().makeBasis(new THREE.Vector3(...u), new THREE.Vector3(...n), new THREE.Vector3(...v).negate());
   return canonicalizeShape({
@@ -157,14 +157,14 @@ async function pieceShape({ rings, u, v, n, from, to }: RuinCut): Promise<Workpl
 export async function ruinedHouse(opened: RuinHouse, result: RuinResult, triangleLimit: number, signal?: AbortSignal): Promise<WorkplaneShape> {
   let { wall } = opened;
   if (result.cuts.length) {
-    const holes = await Promise.all(result.cuts.map(async (cut) => ({ ...(await pieceShape(cut)), hole: true })));
+    const holes = await Promise.all(result.cuts.map(async (cut) => ({ ...(await pieceShape(cut, signal)), hole: true })));
     const { group, failureNotice } = await buildGroupedShapeOffThread([wall, ...holes], triangleLimit, signal);
     if (!group) throw new Error(failureNotice || RUIN_NOTHING_LEFT_MESSAGE);
     wall = canonicalizeShape({ ...group, name: wall.name, nameTyped: wall.nameTyped, color: wall.color, groupOperation: "group" });
   }
   const broken = new Map(await Promise.all(result.broken.map(async ({ brick, piece }) => {
     const { name, color } = opened.bricks[brick];
-    return [brick, { ...(await pieceShape(piece)), name, color }] as const;
+    return [brick, { ...(await pieceShape(piece, signal)), name, color }] as const;
   })));
   const ruin = ruinBundle(opened, wall, result.gone, broken);
   if (!ruin) throw new Error(RUIN_NOTHING_LEFT_MESSAGE);

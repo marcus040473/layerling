@@ -474,8 +474,15 @@ import {
   normalizeSkadisDividers,
   normalizeSkadisDividerThickness,
   skadisDividerPlan,
+  skadisHasInsert,
   skadisCompartmentShares,
   skadisCompartmentWidthsPatch,
+  MAX_SKADIS_CUP_ROW_DEPTH,
+  MAX_SKADIS_CUP_ROW_WIDTH,
+  skadisCupRowHolder,
+  skadisCupRowInside,
+  skadisCupRowIsRound,
+  skadisCupRowPatch,
   normalizeSkadisCompartmentWidths,
   DEFAULT_SKADIS_DIVIDER_THICKNESS,
   SKADIS_INSERT_PLATE,
@@ -624,6 +631,7 @@ import type { EnergyChainSettings, EnergyChainSize } from "@/types/layerling";
 import type { LightLettersSettings } from "@/lib/lightLetters";
 import type { ToolInsertSettings } from "@/lib/toolInsert";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, foldingHandleMaxPin, foldingHandleMinReach, foldingHandleMinThickness, foldingHandleSize, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
+import { DRAWER_CABINET_HANDLES, DRAWER_CABINET_LIMITS, DRAWER_CABINET_PARTS, drawerCabinetMaxColumns, drawerCabinetMaxRows, drawerCabinetSizes, normalizeDrawerCabinetSettings, type DrawerCabinetNumber, type DrawerCabinetSettings } from "@/lib/drawerCabinet";
 import { FRENCH_CLEAT_LIMITS, FRENCH_CLEAT_PARTS, frenchCleatMaxHead, frenchCleatMaxScrews, frenchCleatMinHeight, frenchCleatSize, normalizeFrenchCleatSettings, type FrenchCleatSettings } from "@/lib/frenchCleat";
 import {
   LINEAR_CARRIAGE_TYPES, LINEAR_RAIL_LABELS, LINEAR_RAIL_LENGTH_STEP, LINEAR_RAIL_ORDER, linearCarriageLabel, linearFirstHoleRange, linearRailHoles, MAX_LINEAR_CLEARANCE, MAX_LINEAR_RAIL_LENGTH,
@@ -2816,7 +2824,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
       const clearance = normalizeSkadisClearance(shape.skadisClearance ?? DEFAULT_SKADIS_CLEARANCE);
       if (next === "hook") {
         const hookDepth = skadisDepthForPlate(DEFAULT_SKADIS_PLATE, clearance, skadisArmReach({ skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm }));
-        onUpdate({ skadisPart: undefined, width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: hookDepth, size: resizedShapeSize(DEFAULT_SKADIS_WIDTH, hookDepth), skadisHookMarks: undefined, skadisHookCount: undefined, skadisSlotChamfer: undefined, skadisSplitBed: undefined, skadisScrewSpacing: undefined, skadisScrewSize: undefined, skadisPieceScrews: undefined, skadisBoardHooks: undefined, skadisOpenEdges: undefined, skadisRailSlot: undefined, skadisBoardPattern: undefined, skadisPatternRib: undefined, tubeBoreHole: undefined, tClipSeatWall: undefined });
+        onUpdate({ skadisPart: undefined, width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: hookDepth, size: resizedShapeSize(DEFAULT_SKADIS_WIDTH, hookDepth), skadisHookMarks: undefined, skadisHookCount: undefined, skadisCupDiameters: undefined, skadisSlotChamfer: undefined, skadisSplitBed: undefined, skadisScrewSpacing: undefined, skadisScrewSize: undefined, skadisPieceScrews: undefined, skadisBoardHooks: undefined, skadisOpenEdges: undefined, skadisRailSlot: undefined, skadisBoardPattern: undefined, skadisPatternRib: undefined, tubeBoreHole: undefined, tClipSeatWall: undefined });
         return;
       }
       const start = SKADIS_PART_START[next];
@@ -2869,7 +2877,11 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
         skadisDividerThickness: next === "bin" ? shape.skadisDividerThickness : undefined,
         skadisDividerHeight: next === "bin" ? shape.skadisDividerHeight : undefined,
         skadisDividerInsert: next === "bin" ? shape.skadisDividerInsert : undefined,
+        skadisInsert: next === "bin" ? shape.skadisInsert : undefined,
+        skadisNotchBoxOnly: next === "bin" ? shape.skadisNotchBoxOnly : undefined,
         skadisCompartmentWidths: next === "bin" ? shape.skadisCompartmentWidths : undefined,
+        // Several cups in a row are the cup's (Discussion #3303); a new cup starts as one.
+        skadisCupDiameters: undefined,
       });
     },
   };
@@ -3424,7 +3436,35 @@ function skadisPartProperties(
   const minHolder = snapLock ? skadisHolderDepth(skadisSnapLockBox({ ...shape, width, depth: 0 }).depth, clearance) : minimum.width;
   const setHolder = (value: number) => onUpdate({ depth: skadisDepthForHolder(Math.max(minHolder, value), clearance) }, { resizeAxis: "depth" });
   const rows: ShapePropertyConfig[] = [skadisPartChoice(shape, onUpdate, workspace)];
+  // Several cups in a row (Discussion #3303): the width is the row's, and round cups stay round and, with another wall,
+  // as wide inside. `angle`: the size follows from the cups, so "Keep proportions" must not scale the height with it.
+  const cups = skadisCupRowInside({ ...shape, width, depth });
+  const roundCups = skadisCupRowIsRound({ ...shape, width, depth });
+  const sizeCups = (patch: Partial<WorkplaneShape>, size: { width: number; depth: number }) => onUpdate({ ...patch, ...size, size: resizedShapeSize(size.width, size.depth) }, { resizeAxis: "width", angle: true });
   if (part === "cup") {
+    rows.push(skadisCupDiametersRow(shape, cups, (diameters) => {
+      if (diameters || shape.skadisCupDiameters) sizeCups({ skadisCupDiameters: diameters }, skadisCupRowPatch(shape, diameters, holder));
+    }, workspace));
+  }
+  if (part === "cup" && cups) {
+    rows.push(
+      {
+        id: "width",
+        label: t("prop.width"),
+        value: width,
+        min: minimum.width,
+        max: MAX_SKADIS_CUP_ROW_WIDTH,
+        hint: hooksHint,
+        note: t("skadis.cupsSized", { count: cups.length, sizes: `${cups.map((cup) => [cup.width, ...(roundCups ? [] : [cup.depth])].map((each) => formatInspectorLengthNumber(each, workspace)).join(" × ")).join(" / ")} ${lengthDisplayUnit(workspace).label}` }),
+        onChange: (value) => {
+          const next = Math.max(minimum.width, value);
+          if (roundCups) sizeCups({}, { width: next, depth: skadisDepthForHolder(skadisCupRowHolder(cups.map((cup) => cup.width), next, wall), clearance) });
+          else onUpdate({ width: next, size: resizedShapeSize(next, depth) }, { resizeAxis: "width" });
+        },
+      },
+      { id: "skadisHolder", label: t("prop.skadisCupDepth"), value: holder, min: minHolder, max: MAX_SKADIS_CUP_ROW_DEPTH, onChange: setHolder },
+    );
+  } else if (part === "cup") {
     rows.push(
       {
         id: "skadisDiameter",
@@ -3456,7 +3496,11 @@ function skadisPartProperties(
       min: MIN_SKADIS_WALL,
       max: MAX_SKADIS_WALL,
       step: 0.1,
-      onChange: (value) => onUpdate({ skadisWall: normalizeSkadisWall(value) }),
+      onChange: (value) => {
+        const next = normalizeSkadisWall(value);
+        if (cups && roundCups) sizeCups({ skadisWall: next }, skadisCupRowPatch({ ...shape, skadisWall: next }, cups.map((cup) => cup.width).join(" "), holder));
+        else onUpdate({ skadisWall: next });
+      },
     },
     {
       id: "skadisFloor",
@@ -3494,11 +3538,13 @@ function skadisPartProperties(
       { id: "skadisNotchWidth", label: t("prop.skadisNotchWidth"), value: normalizeSkadisNotchWidth(shape.skadisNotchWidth), min: MIN_SKADIS_NOTCH_WIDTH, max: MAX_SKADIS_NOTCH_WIDTH, typedMax: MAX_SKADIS_NOTCH_WIDTH, step: 0.5, onChange: (value) => onUpdate({ skadisNotchWidth: normalizeSkadisNotchWidth(value) }) },
       { id: "skadisNotchDepth", label: t("prop.skadisNotchDepth"), value: normalizeSkadisNotchDepth(shape.skadisNotchDepth), min: MIN_SKADIS_NOTCH_DEPTH, max: MAX_SKADIS_NOTCH_DEPTH, step: 0.5, onChange: (value) => onUpdate({ skadisNotchDepth: normalizeSkadisNotchDepth(value) }) },
     );
+    // With a loose insert the notches can leave its wall whole, so that it can be gripped through the box (Discussion #3354).
+    if (skadisHasInsert(shape)) rows.push({ type: "toggle", id: "skadisNotchBoxOnly", label: t("prop.skadisNotchBoxOnly"), value: shape.skadisNotchBoxOnly === true, hint: t("skadis.notchBoxOnlyHint"), onChange: (value) => onUpdate({ skadisNotchBoxOnly: value ? true : undefined }) });
   }
   // Hooks in every row (Discussion #2533): a big, light box or cup holds at every row, not only at the top one. With
   // the places picked by hand it only fills the places the marks do not reach yet, so it is not offered then.
   if (!marks) rows.push({ type: "toggle", id: "skadisHookEveryRow", label: t("prop.skadisHookEveryRow"), value: everyRow, hint: t("skadis.hookEveryRowHint"), onChange: (value) => onUpdate({ skadisHookEveryRow: value ? true : undefined }) });
-  if (!marks) rows.push(skadisHookCountRow(shape, layout, slots.columns.length, width, part === "bin" ? 1000 : 400, onUpdate));
+  if (!marks) rows.push(skadisHookCountRow(shape, layout, slots.columns.length, width, part === "bin" ? 1000 : cups ? MAX_SKADIS_CUP_ROW_WIDTH : 400, onUpdate));
   rows.push(skadisHookMarksRow(shape, slots, everyRow, onUpdate));
   rows.push({
     type: "toggle",
@@ -3514,6 +3560,32 @@ function skadisPartProperties(
   });
   rows.push(clearanceRow, ...skadisRoundingRows(shape, onUpdate, workspace));
   return rows;
+}
+
+/**
+ * The diameters of several Nordic Cups in a row (Discussion #3303), in the unit shown: typed, they set the width and the
+ * depth the round cups need. A text that is no row yet, as while typing the first number, leaves the cup as it is; an
+ * empty field makes it one cup. The field shows what the cups measure inside, also after the row was drawn to another
+ * size; a row without room for them says so, and the line under the width how large they are.
+ */
+function skadisCupDiametersRow(shape: WorkplaneShape, cups: Array<{ width: number; depth: number }> | null, onDiameters: (diameters: string | undefined) => void, workspace: WorkplaneWorkspaceSettings): ShapePropertyConfig {
+  const { millimetersPerUnit } = lengthDisplayUnit(workspace);
+  // Hundredths of a millimetre, as they are stored, in the unit shown.
+  const decimals = 2 + Math.round(Math.log10(millimetersPerUnit));
+  const shown = cups ? cups.map((cup) => cup.width) : normalizeSkadisCompartmentWidths(shape.skadisCupDiameters)?.split(" ").map(Number) ?? [];
+  return {
+    type: "text",
+    id: "skadisCupDiameters",
+    label: t("prop.skadisCupDiameters"),
+    value: shown.map((each) => Number(millimetersToDisplay(each, workspace).toFixed(decimals))).join(" "),
+    maxLength: 240,
+    hint: t("skadis.cupDiametersHint"),
+    warning: shape.skadisCupDiameters && !cups ? t("skadis.cupsNoRoom") : undefined,
+    onChange: (value) => {
+      const diameters = normalizeSkadisCompartmentWidths(value, millimetersPerUnit);
+      if (diameters || !value.trim()) onDiameters(diameters || undefined);
+    },
+  };
 }
 
 /** The line under the width while the hooks are placed by hand: how many hooks, pegs and empty places there are. */
@@ -3549,7 +3621,10 @@ function skadisHookCountRow(shape: WorkplaneShape, layout: SkadisLayout, slots: 
       }
       const depth = shapeDepth(shape);
       const round = normalizeSkadisPart(shape.skadisPart) === "cup" && Math.abs(skadisHolderDepth(depth, clearance) - width) < 1e-6;
-      const nextDepth = round ? skadisDepthForHolder(least, clearance) : depth;
+      const cups = skadisCupRowIsRound({ ...shape, width, depth }) ? skadisCupRowInside({ ...shape, width, depth }) : null;
+      const nextDepth = cups
+        ? skadisDepthForHolder(skadisCupRowHolder(cups.map((cup) => cup.width), least, shape.skadisWall), clearance)
+        : round ? skadisDepthForHolder(least, clearance) : depth;
       // `angle`: the width follows from the number, so "Keep proportions" must not scale the height and the plate with it.
       onUpdate({ skadisHookCount: count, width: least, depth: nextDepth, size: resizedShapeSize(least, nextDepth) }, { resizeAxis: "width", angle: true });
     },
@@ -3624,6 +3699,10 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
   const countX = normalizeSkadisDividers(shape.skadisDividersX);
   const countZ = normalizeSkadisDividers(shape.skadisDividersZ);
   const plan = skadisDividerPlan({ ...shape, width });
+  const divided = countX + countZ > 0;
+  const loose = skadisHasInsert(shape);
+  // An insert that older settings made of the dividers stays when the last divider goes (Discussion #3354).
+  const keepInsert = loose ? { skadisInsert: true, skadisDividerInsert: undefined } : {};
   // Compartments with widths of their own (Discussion #3303) show what they come to without the i being pressed.
   const shares = skadisCompartmentShares(shape);
   const note = shares && plan
@@ -3635,7 +3714,7 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
       ? t("skadis.dividersCount", { count: plan.compartments, width: formatInspectorLengthNumber(plan.compartmentWidth, workspace), depth: formatInspectorLength(plan.compartmentDepth, workspace) })
       : t("skadis.dividersNoRoom");
   const rows: ShapePropertyConfig[] = [
-    { id: "skadisDividersX", label: t("prop.skadisDividersAcross"), value: countX, min: 0, max: MAX_SKADIS_DIVIDERS, step: 1, onChange: (value) => onUpdate({ skadisDividersX: normalizeSkadisDividers(value) || undefined, skadisCompartmentWidths: undefined }) },
+    { id: "skadisDividersX", label: t("prop.skadisDividersAcross"), value: countX, min: 0, max: MAX_SKADIS_DIVIDERS, step: 1, onChange: (value) => onUpdate({ skadisDividersX: normalizeSkadisDividers(value) || undefined, skadisCompartmentWidths: undefined, ...keepInsert }) },
     {
       type: "text",
       id: "skadisCompartmentWidths",
@@ -3647,21 +3726,31 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
       // the dividers evenly.
       onChange: (value) => {
         const widths = normalizeSkadisCompartmentWidths(value);
-        if (widths || !value.trim()) onUpdate(skadisCompartmentWidthsPatch(widths || undefined));
+        if (widths || !value.trim()) onUpdate({ ...skadisCompartmentWidthsPatch(widths || undefined), ...keepInsert });
       },
     },
-    { id: "skadisDividersZ", label: t("prop.skadisDividersAlong"), value: countZ, min: 0, max: MAX_SKADIS_DIVIDERS, step: 1, hint, note, warning: shares && !plan ? t("skadis.dividersNoRoom") : undefined, onChange: (value) => onUpdate({ skadisDividersZ: normalizeSkadisDividers(value) || undefined }) },
+    { id: "skadisDividersZ", label: t("prop.skadisDividersAlong"), value: countZ, min: 0, max: MAX_SKADIS_DIVIDERS, step: 1, hint, note, warning: shares && !plan ? t("skadis.dividersNoRoom") : undefined, onChange: (value) => onUpdate({ skadisDividersZ: normalizeSkadisDividers(value) || undefined, ...keepInsert }) },
   ];
-  if (countX + countZ === 0) return rows;
+  const play = formatGapWithUnit(SKADIS_INSERT_PLAY, { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy });
+  const insertRow: ShapePropertyConfig = {
+    type: "toggle",
+    id: "skadisInsert",
+    label: t("prop.skadisDividerInsert"),
+    value: loose,
+    hint: loose && !divided && !plan ? t("skadis.insertNoRoom") : t(divided ? "skadis.dividerInsertHint" : "skadis.insertHint", { play }),
+    onChange: (value) => onUpdate({ skadisInsert: value ? true : undefined, skadisDividerInsert: undefined, ...(value ? {} : { skadisNotchBoxOnly: undefined }) }),
+  };
+  // Without dividers only the insert is offered, and with it its wall and its height.
+  if (!divided && !loose) return [...rows, insertRow];
   const floor = normalizeSkadisFloor(shape.skadisFloor, "bin");
   // A loose insert stands on its own plate, which counts in the height (as skadisDividerPlan has it).
-  const lowest = MIN_SKADIS_DIVIDER_HEIGHT + (shape.skadisDividerInsert === true ? SKADIS_INSERT_PLATE : 0);
+  const lowest = MIN_SKADIS_DIVIDER_HEIGHT + (loose ? SKADIS_INSERT_PLATE : 0);
   const highest = Math.max(lowest, shape.height - floor);
   const thickness = normalizeSkadisDividerThickness(shape.skadisDividerThickness);
   rows.push(
     {
       id: "skadisDividerThickness",
-      label: t("prop.skadisDividerThickness"),
+      label: t(divided ? "prop.skadisDividerThickness" : "prop.skadisInsertWall"),
       value: thickness,
       min: MIN_SKADIS_DIVIDER_THICKNESS,
       max: MAX_SKADIS_DIVIDER_THICKNESS,
@@ -3673,16 +3762,16 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
     },
     {
       id: "skadisDividerHeight",
-      label: t("prop.skadisDividerHeight"),
+      label: t(divided ? "prop.skadisDividerHeight" : "prop.skadisInsertHeight"),
       value: plan ? plan.top - floor : Math.min(highest, shape.skadisDividerHeight ?? highest),
       min: lowest,
       max: highest,
       step: 0.5,
-      hint: t("skadis.dividerHeightHint"),
+      hint: t(divided ? "skadis.dividerHeightHint" : "skadis.insertHeightHint"),
       // Pulled all the way up, the dividers reach the rim and follow it when the box grows taller.
       onChange: (value) => onUpdate({ skadisDividerHeight: value >= highest - 1e-6 ? undefined : Math.max(lowest, value) }),
     },
-    { type: "toggle", id: "skadisDividerInsert", label: t("prop.skadisDividerInsert"), value: shape.skadisDividerInsert === true, hint: t("skadis.dividerInsertHint", { play: formatGapWithUnit(SKADIS_INSERT_PLAY, { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy }) }), onChange: (value) => onUpdate({ skadisDividerInsert: value ? true : undefined }) },
+    insertRow,
   );
   return rows;
 }
@@ -12941,6 +13030,7 @@ export function ShapeInspector({
   wrapBodyShape,
   onSurfaceTexture,
   onRemoveSurfaceTexture,
+  hasSurfaceFill,
   surfaceTextureOpen,
   onSurfaceTextureOpenChange,
   surfaceFacePicking,
@@ -12988,6 +13078,7 @@ export function ShapeInspector({
   linearCarriage,
   foldingHandle,
   frenchCleat,
+  drawerCabinet,
   energyChain,
   toolInsert,
   lightLetters,
@@ -13057,6 +13148,8 @@ export function ShapeInspector({
   /** Lays a surface texture onto this body; resolves when it is on (or could not be made). */
   onSurfaceTexture?: (settings: SurfaceTextureSettings) => Promise<void> | void;
   onRemoveSurfaceTexture?: () => void;
+  /** Whether a separate crack-gold filler (`surfaceFillOf`) still exists in the scene for this body. */
+  hasSurfaceFill?: boolean;
   /** Whether the surface texture card is open, when the editor holds it (the toolbar opens it too). */
   surfaceTextureOpen?: boolean;
   onSurfaceTextureOpenChange?: (open: boolean) => void;
@@ -13141,6 +13234,7 @@ export function ShapeInspector({
   /** The folding handle card's wiring (Discussion #1897), for a folding handle; null for anything else. */
   foldingHandle?: FoldingHandleControls | null;
   frenchCleat?: FrenchCleatControls | null;
+  drawerCabinet?: DrawerCabinetControls | null;
   /** The energy chain card's wiring, for an energy chain; null for anything else. */
   energyChain?: EnergyChainControls | null;
   /** The tool insert card's wiring (Discussion #2427), for a tool insert; null for anything else. */
@@ -13190,7 +13284,7 @@ export function ShapeInspector({
   // here (a cut group shows one mesh, so only groups whose parts stay apart). Up to a dozen, so the card stays short.
   // A name tag's or an icon tag's layers have their colours in the tag's own card (#215): not shown twice. A fan's
   // parts are its openings and screw holes drawn on it, coloured to show them: nothing to pick there (Discussion #1962).
-  const partColors = !shape.hole && !shape.layeredText && !shape.layeredIcon && !shape.fan && !shape.stepperMotor && !shape.linearRail && !shape.linearCarriage && !shape.foldingHandle && !shape.frenchCleat && !shape.energyChain && groupShowsPartColors(shape) && (shape.groupOperation === "bundle" || !shape.importedMesh)
+  const partColors = !shape.hole && !shape.layeredText && !shape.layeredIcon && !shape.fan && !shape.stepperMotor && !shape.linearRail && !shape.linearCarriage && !shape.foldingHandle && !shape.frenchCleat && !shape.drawerCabinet && !shape.energyChain && groupShowsPartColors(shape) && (shape.groupOperation === "bundle" || !shape.importedMesh)
     ? (shape.groupedShapes ?? [])
         .filter((part) => !part.hole && !isNonSolidShape(part))
         .slice(0, PART_COLOR_LIMIT + 1)
@@ -14089,6 +14183,7 @@ export function ShapeInspector({
       {toolInsert ? <ToolInsertCard key={`tool-insert-${shape.id}`} shapeId={shape.id} controls={toolInsert} workspace={workspace} disabled={frozen} /> : null}
       {foldingHandle ? <FoldingHandleCard key={`folding-handle-${shape.id}`} shapeId={shape.id} controls={foldingHandle} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {frenchCleat ? <FrenchCleatCard key={`french-cleat-${shape.id}`} shapeId={shape.id} controls={frenchCleat} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
+      {drawerCabinet ? <DrawerCabinetCard key={`drawer-cabinet-${shape.id}`} shapeId={shape.id} controls={drawerCabinet} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {shape.kind === "archPart" ? <ArchPartCard key={`arch-part-${shape.id}`} shape={shape} disabled={frozen} onUpdate={onUpdate} onAddCutout={onArchPartCutout} /> : null}
       {fan ? <FanCard key={`fan-${shape.id}`} shapeId={shape.id} controls={fan} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {stepperMotor ? <StepperMotorCard key={`stepper-motor-${shape.id}`} shapeId={shape.id} controls={stepperMotor} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
@@ -15020,6 +15115,7 @@ export function ShapeInspector({
           disabled={frozen}
           onApply={onSurfaceTexture}
           onRemove={onRemoveSurfaceTexture}
+          hasSurfaceFill={hasSurfaceFill}
           open={surfaceTextureOpen}
           onOpenChange={onSurfaceTextureOpenChange}
           onInteractionActiveChange={onInteractionActiveChange}
@@ -17186,6 +17282,120 @@ function FrenchCleatCard({ shapeId, controls, workspace, disabled, onInteraction
   );
 }
 
+export type DrawerCabinetControls = {
+  settings: DrawerCabinetSettings;
+  onRegenerate: (settings: DrawerCabinetSettings) => Promise<void>;
+};
+
+const DRAWER_CABINET_HANDLE_LABELS: Record<DrawerCabinetSettings["handle"], MessageKey> = {
+  pull: "drawerCabinet.handle.pull",
+  notch: "shell.trayKnob.notch",
+  none: "lid.handle.none",
+};
+
+/**
+ * The drawer cabinet card (Discussion #3322), open and first: what of it is made, its size, its compartments, its
+ * joints and its drawers. Any change makes the cabinet again where it lies.
+ */
+function DrawerCabinetCard({ shapeId, controls, workspace, disabled, onInteractionActiveChange }: {
+  shapeId: string;
+  controls: DrawerCabinetControls;
+  workspace: WorkplaneWorkspaceSettings;
+  disabled: boolean;
+  onInteractionActiveChange?: (active: boolean) => void;
+}) {
+  const [open, setOpen] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const settings = controls.settings;
+  const regenerate = (patch: Partial<DrawerCabinetSettings>) => {
+    const next = normalizeDrawerCabinetSettings({ ...settings, ...patch });
+    if (busy || disabled || !next || JSON.stringify(next) === JSON.stringify(settings)) return;
+    setBusy(true);
+    setError("");
+    controls.onRegenerate(next)
+      .catch((reason) => setError(reason instanceof Error ? localizedError(reason.message) : String(reason)))
+      .finally(() => setBusy(false));
+  };
+  const unit = lengthDisplayUnit(workspace).label;
+  const field = (key: Exclude<DrawerCabinetNumber, "columns" | "rows">, label: MessageKey) => (
+    <label className={`select-property drawer-cabinet-${key}`}>
+      <span>{t(label)} ({unit})</span>
+      <CompactMeasureField
+        label={t(label)}
+        narrow={key === "play" || key === "gap"}
+        value={settings[key]}
+        min={DRAWER_CABINET_LIMITS[key].min}
+        max={DRAWER_CABINET_LIMITS[key].max}
+        workspace={workspace}
+        disabled={disabled || busy}
+        onChange={(value) => regenerate({ [key]: value })}
+        onInteractionActiveChange={onInteractionActiveChange}
+      />
+    </label>
+  );
+  const count = (key: "columns" | "rows", label: MessageKey, most: number) => (
+    <SelectProperty
+      type="select"
+      label={t(label)}
+      value={String(settings[key])}
+      options={Array.from({ length: most }, (_, index) => ({ value: String(index + 1), label: String(index + 1) }))}
+      disabled={disabled || busy}
+      onChange={(value) => regenerate({ [key]: Number(value) })}
+    />
+  );
+  const { room, drawers } = drawerCabinetSizes(settings);
+  const unitSuffix = ` ${unit}`;
+  const lengthNum = (value: number) => {
+    const text = formatLengthWithUnit(value, workspace);
+    return text.endsWith(unitSuffix) ? text.slice(0, -unitSuffix.length) : text;
+  };
+  return (
+    <div className={`property-card name-tag-card drawer-cabinet-card ${open ? "" : "collapsed"}`}>
+      <button className="property-card-header" type="button" aria-expanded={open} aria-controls={`drawer-cabinet-${shapeId}`} onClick={() => setOpen((current) => !current)}>
+        <span>{t("shape.drawerCabinet")}</span>
+        <ChevronUp className={open ? "" : "collapsed"} size={25} strokeWidth={2.8} />
+      </button>
+      {open ? <p className="name-tag-hint">{t("drawerCabinet.cardHint")}</p> : null}
+      {open ? (
+        <div className="property-list name-tag-body" id={`drawer-cabinet-${shapeId}`} data-testid="drawer-cabinet-card">
+          <SelectProperty
+            type="select"
+            label={t("drawerCabinet.part")}
+            value={settings.part}
+            options={DRAWER_CABINET_PARTS.map((part) => ({ value: part, label: t(`drawerCabinet.part.${part}`) }))}
+            disabled={disabled || busy}
+            onChange={(value) => regenerate({ part: value as DrawerCabinetSettings["part"] })}
+          />
+          <p className="name-tag-hint">{t(settings.part === "assembled" ? "drawerCabinet.assembledHint" : "drawerCabinet.flatHint")}</p>
+          {field("width", "prop.width")}
+          {field("height", "prop.height")}
+          {field("depth", "drawerCabinet.depth")}
+          {count("columns", "drawerCabinet.columns", drawerCabinetMaxColumns(settings))}
+          {count("rows", "drawerCabinet.rows", drawerCabinetMaxRows(settings))}
+          <p className="name-tag-hint">{t("drawerCabinet.drawers", { count: drawers, width: lengthNum(room.width), depth: lengthNum(room.depth), height: formatLengthWithUnit(room.height, workspace) })}</p>
+          <SelectProperty
+            type="select"
+            label={t("lid.handle")}
+            value={settings.handle}
+            options={DRAWER_CABINET_HANDLES.map((handle) => ({ value: handle, label: t(DRAWER_CABINET_HANDLE_LABELS[handle]) }))}
+            disabled={disabled || busy}
+            onChange={(value) => regenerate({ handle: value as DrawerCabinetSettings["handle"] })}
+          />
+          {field("wall", "drawerCabinet.wall")}
+          {field("divider", "drawerCabinet.divider")}
+          {field("drawerWall", "drawerCabinet.drawerWall")}
+          {field("gap", "drawerCabinet.gap")}
+          {field("play", "frenchCleat.play")}
+          <p className="name-tag-hint">{t("drawerCabinet.playHint")}</p>
+          {busy ? <p className="name-tag-hint">{t("drawerCabinet.building")}</p> : null}
+          {error ? <p className="name-tag-hint icon-tag-card-error" role="alert">{error}</p> : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export type FoldingHandleControls = {
   settings: FoldingHandleSettings;
   onRegenerate: (settings: FoldingHandleSettings) => Promise<void>;
@@ -18366,6 +18576,7 @@ export function SurfaceTextureCard({
   disabled,
   onApply,
   onRemove,
+  hasSurfaceFill,
   open: openProp,
   onOpenChange,
   onInteractionActiveChange,
@@ -18388,6 +18599,8 @@ export function SurfaceTextureCard({
   onApply: (settings: SurfaceTextureSettings, layers?: SurfaceTextureSettings[]) => Promise<void> | void;
   /** Takes the texture off; given while the body keeps what was under it. */
   onRemove?: () => void;
+  /** Whether a separate crack-gold filler (`surfaceFillOf`) still exists in the scene for this body. */
+  hasSurfaceFill?: boolean;
   /** Open or closed as the editor holds it, so the button under "Modify" shows and changes the same; else the card's own. */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -18426,7 +18639,12 @@ export function SurfaceTextureCard({
   // The layers of the texture (see WorkplaneShape.surfaceTextureLayers): the first, and more patterns on faces of their
   // own. The card shows one of them at a time; its fields and the faces picked belong to that one.
   // A body without a texture starts with the settings of the texture made last (Discussion #2281), else the defaults.
-  const layersOf = (body: WorkplaneShape) => [body.surfaceTexture ? surfaceTextureToChange(body.surfaceTexture) : surfaceTextureStart(), ...(body.surfaceTextureLayers ?? []).map(surfaceTextureToChange)];
+  const layersOf = (body: WorkplaneShape) => [
+    body.surfaceTexture
+      ? surfaceTextureToChange(hasSurfaceFill === false && body.surfaceTexture.crackGold ? { ...body.surfaceTexture, crackGold: false } : body.surfaceTexture)
+      : surfaceTextureStart(),
+    ...(body.surfaceTextureLayers ?? []).map(surfaceTextureToChange),
+  ];
   const [layers, setLayers] = useState(() => layersOf(shape));
   const [layerIndex, setLayerIndex] = useState(0);
   const shownLayer = Math.min(layerIndex, layers.length - 1);

@@ -1,7 +1,7 @@
-// The tests of cadTyreRim.part1.e2e.ts to part8.e2e.ts, which share them out via partOfTests.ts.
+// The tests of cadTyreRim.part1.e2e.ts to part10.e2e.ts, which share them out via partOfTests.ts.
 import { beforeAll, describe, expect, vi } from "vitest";
 import { itOfPart } from "../unit/partOfTests";
-const it = itOfPart([1, 6, 8, 9, 10, 11, 13, 14]);
+const it = itOfPart([1, 5, 6, 7, 9, 10, 11, 12, 14, 15]);
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import manifoldModule from "manifold-3d";
@@ -167,8 +167,11 @@ describe("a rim's exact body at the limits of its settings (Discussion #2875)", 
 });
 
 describe("a tyre's exact body (Discussion #2875)", () => {
-  it("is one valid solid for a road tread with writing, tractor lugs, hollow knobs and a ribbed sidewall", () => {
-    for (const preset of ["car", "tractor", "buggy", "truck"] as const) {
+  it.each([
+    [["car", "tractor"]],
+    [["buggy", "truck"]],
+  ] as const)("is one valid solid for a road tread with writing, tractor lugs, hollow knobs and a ribbed sidewall", (presets) => {
+    for (const preset of presets) {
       checkExact(made("tyre", { wheelPreset: preset }), (_solid, faces) => {
         // A tread's blocks have flat walls and stand on the tyre's own round faces.
         expect(faces.plane ?? 0, preset).toBeGreaterThan(100);

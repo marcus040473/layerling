@@ -341,13 +341,14 @@ describe("panel hover hints (split package)", () => {
       swing: 30,
       autoSize: false,
       size: 10,
-      evenLinks: false,
+      placement: "ends",
       start: 15,
       end: 15,
+      positions: [20, 40, 60, 80],
     };
     renderAndCheck("FlexiPanel", [
       {
-        state: "side-custom",
+        state: "side-ends",
         element: createElement(FlexiPanel, {
           targetName: "Fish",
           settings: base,
@@ -361,10 +362,24 @@ describe("panel hover hints (split package)", () => {
         }),
       },
       {
+        state: "side-custom",
+        element: createElement(FlexiPanel, {
+          targetName: "Fish",
+          settings: { ...base, placement: "custom" },
+          length: 100,
+          workspace: ws,
+          busy: false,
+          error: null,
+          onChange: noop,
+          onApply: noop,
+          onCancel: noop,
+        }),
+      },
+      {
         state: "fold",
         element: createElement(FlexiPanel, {
           targetName: "Keychain",
-          settings: { ...base, bend: "fold", swing: 45, autoSize: true, evenLinks: true },
+          settings: { ...base, bend: "fold", swing: 45, autoSize: true, placement: "even" },
           length: 100,
           workspace: ws,
           busy: false,

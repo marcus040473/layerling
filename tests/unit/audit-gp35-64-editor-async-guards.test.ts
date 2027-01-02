@@ -508,10 +508,10 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     const addShape = new Function(
       "useCallback", "brailleCruiseReqRef", "setCruiseAsset", "storeRecentShape",
       "iconTagAsset", "qrCodeAsset", "toolInsertAsset", "lightLettersAsset", "tubeHolderAsset", "sbcBoardAsset", "fanAsset", "stepperMotorAsset", "linearRailAsset",
-      "foldingHandleAsset", "frenchCleatAsset", "energyChainAsset", "wormGearSetAsset",
+      "foldingHandleAsset", "frenchCleatAsset", "drawerCabinetAsset", "energyChainAsset", "wormGearSetAsset",
       "setQrCodePanelOpen", "setToolInsertPanelOpen", "setLightLettersPanelOpen", "openLightLetters", "iconTagReadRunRef", "setIconTagReplace",
       "setIconTagPanelOpen", "setToolInsertEditId", "placeSbcBoardRef", "placeFanRef",
-      "placeFoldingHandleRef", "placeFrenchCleatRef", "placeEnergyChainRef",
+      "placeFoldingHandleRef", "placeFrenchCleatRef", "placeDrawerCabinetRef", "placeEnergyChainRef",
       "toolbarShapeAssets", "placementWorkplane", "buildPlates", "getPrinterPlay",
       "DEFAULT_GEAR_BACKLASH", "wormGearPairPlacement", "makeShapeFromAsset", "canonicalizeShape",
       "t", "commitShapes", "shapes", "shapeAssetLabel", "withArchPartScale",
@@ -523,10 +523,10 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     )(
       (cb: unknown) => cb, { current: 0 }, () => undefined, () => undefined,
       { id: "icon" }, { id: "qr" }, { id: "ti" }, { id: "ll" }, { id: "th" }, { id: "sbc" }, { id: "fan" }, { id: "stepperMotor" }, { id: "linearRail" },
-      { id: "fh" }, { id: "fc" }, { id: "ec" }, { id: "wg" },
+      { id: "fh" }, { id: "fc" }, { id: "dc" }, { id: "ec" }, { id: "wg" },
       () => undefined, () => undefined, () => undefined, () => undefined, { current: 0 }, () => undefined,
       () => undefined, () => undefined, { current: null }, { current: null },
-      { current: null }, { current: null }, { current: null },
+      { current: null }, { current: null }, { current: null }, { current: null },
       [], {}, { newShapeOrigin: () => ({ x: 0, y: 0, z: 0 }) }, () => null,
       0.1, () => ({}), () => ({ id: "br-1" }), (s: unknown) => s,
       (k: string) => k, (next: unknown) => { commits.push(next); return true; }, [], () => "Braille",
@@ -553,13 +553,13 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     const commits: unknown[] = [];
 
     const placeSbcBoard = new Function(
-      "useCallback", "projectInfoRef", "geometryAbortRef", "droppedUnderHistory",
+      "useCallback", "projectInfoRef", "historyJumpRef", "historyIndexRef", "historyRef", "geometryAbortRef", "droppedUnderHistory",
       "setNotice", "t", "wholeOnThePage", "sbcBoardShape", "DEFAULT_SBC_BOARD", "workspaceSettingsRef",
       "placementWorkplaneRef", "canonicalizeShape", "placementPatchForNewShape", "newShapeOrigin",
       "commitShapes", "shapesRef", "displayShapeName", "localizedError",
       sbcCode,
     )(
-      (cb: unknown) => cb, projectInfoRef, geometryAbortRef, () => false,
+      (cb: unknown) => cb, projectInfoRef, { current: 0 }, { current: 0 }, { current: [] }, geometryAbortRef, () => false,
       (m: string) => notices.push(m), (k: string) => k, () => sbcGate, () => ({}), "pi", { current: { booleanTriangleLimit: 100000 } },
       { current: {} }, (s: unknown) => s, () => ({}), () => ({ x: 0, y: 0, z: 0 }),
       (next: unknown) => { commits.push(next); return true; }, { current: [] }, () => "SBC", (m: string) => m,

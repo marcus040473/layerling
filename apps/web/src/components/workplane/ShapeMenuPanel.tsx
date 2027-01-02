@@ -105,7 +105,7 @@ export function ShapeMenuPanel({
     const panel = movable.panelRef.current;
     return () => {
       if (panel && document.activeElement instanceof Element && panel.contains(document.activeElement)) {
-        panel.ownerDocument.querySelector<HTMLElement>(".shape-menu-trigger")?.focus({ preventScroll: true });
+        panel.ownerDocument.querySelector<HTMLElement>(".shape-menu-trigger, [data-favorite-id='shapes-panel']")?.focus({ preventScroll: true });
       }
     };
   }, [movable.panelRef]);

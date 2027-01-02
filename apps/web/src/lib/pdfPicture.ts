@@ -33,6 +33,7 @@ const MAX_UNPACKED = 200 * 1024 * 1024;
 const MAX_STEPS = 3_000_000;
 const MAX_PICTURE_PIXELS = 120_000_000;
 const MAX_DEPTH = 12;
+const MAX_FORM_CALLS = 10_000;
 
 const SPACE = /[\0\t\n\f\r ]/;
 const DELIMITER = /[()<>[\]{}/%]/;
@@ -250,6 +251,7 @@ class PdfFile {
   private root: PdfValue | undefined;
 
   constructor(bytes: Uint8Array) {
+    if (bytes.byteLength > MAX_UNPACKED) throw new PdfPictureError("broken");
     const text = latin(bytes);
     if (!text.slice(0, 1024).includes("%PDF-")) throw new PdfPictureError("broken");
     const reader = new PdfReader(text, bytes);
@@ -601,6 +603,9 @@ export function readPdfPage(bytes: Uint8Array): PdfPage {
     let covered = 0;
     let skippedInline = false;
     const loaded = new Map<PdfStream, Map<string, CanvasImageSource>>();
+    const formData = new Map<PdfStream, Uint8Array>();
+    const activeForms = new Set<PdfStream>();
+    let formCalls = 0;
     type State = { matrix: Matrix; fill: [number, number, number]; line: [number, number, number]; width: number };
     const run = async (content: Uint8Array, resources: PdfDict, start: State, depth: number) => {
       const reader = new PdfReader(latin(content), content);
@@ -614,7 +619,9 @@ export function readPdfPage(bytes: Uint8Array): PdfPage {
       let open = false;
       const css = (colour: [number, number, number]) => `rgb(${colour.join(",")})`;
       const concat = (matrix: Matrix) => {
-        state = { ...state, matrix: times(matrix, state.matrix) };
+        const next = times(matrix, state.matrix);
+        if (!next.every(Number.isFinite)) return;
+        state = { ...state, matrix: next };
         canvas.transform(...matrix);
       };
       const paint = (fill: CanvasFillRule | null, line: boolean) => {
@@ -651,7 +658,7 @@ export function readPdfPage(bytes: Uint8Array): PdfPage {
         switch (value.word) {
           case "q": kept.push(state); canvas.save(); break;
           case "Q": if (kept.length) { state = kept.pop()!; canvas.restore(); } break;
-          case "cm": if (n.length >= 6) concat(n.slice(0, 6) as Matrix); break;
+          case "cm": if (n.length >= 6 && n.slice(0, 6).every(Number.isFinite)) concat(n.slice(0, 6) as Matrix); break;
           case "w": state = { ...state, width: n[0] ?? 1 }; break;
           case "g": case "rg": case "k": state = { ...state, fill: rgbOf(n) }; break;
           case "G": case "RG": case "K": state = { ...state, line: rgbOf(n) }; break;
@@ -705,14 +712,28 @@ export function readPdfPage(bytes: Uint8Array): PdfPage {
             if (!stream) break;
             const kind = file.name(stream.dict.get("Subtype"));
             if (kind === "Form" && depth < MAX_DEPTH) {
+              if (activeForms.has(stream)) break;
+              if ((formCalls += 1) > MAX_FORM_CALLS) throw new PdfPictureError("broken");
+              let innerBytes = formData.get(stream);
+              if (!innerBytes) {
+                innerBytes = file.data(stream).data;
+                formData.set(stream, innerBytes);
+              }
               const matrix = file.numbers(stream.dict.get("Matrix"));
               const own = (matrix.length === 6 && matrix.every(Number.isFinite) ? matrix : [1, 0, 0, 1, 0, 0]) as Matrix;
+              const nextMatrix = times(own, state.matrix);
+              const finite = nextMatrix.every(Number.isFinite);
               const inner = stream.dict.has("Resources") ? file.dict(stream.dict.get("Resources")) : resources;
+              activeForms.add(stream);
               canvas.save();
-              canvas.transform(...own);
-              await run(file.data(stream).data, inner, { ...state, matrix: times(own, state.matrix) }, depth + 1);
-              canvas.restore();
-              canvas.beginPath();
+              if (finite) canvas.transform(...own);
+              try {
+                await run(innerBytes, inner, { ...state, matrix: finite ? nextMatrix : state.matrix }, depth + 1);
+              } finally {
+                activeForms.delete(stream);
+                canvas.restore();
+                canvas.beginPath();
+              }
             } else if (kind === "Image") {
               const stencil = file.get(stream.dict.get("ImageMask")) === true;
               const key = stencil ? state.fill.join(",") : "";
@@ -734,7 +755,8 @@ export function readPdfPage(bytes: Uint8Array): PdfPage {
               canvas.drawImage(picture, 0, 0, 1, 1);
               canvas.restore();
               drawn += 1;
-              covered += areaOf(state.matrix);
+              const area = areaOf(state.matrix);
+              if (Number.isFinite(area)) covered += area;
             }
             break;
           }

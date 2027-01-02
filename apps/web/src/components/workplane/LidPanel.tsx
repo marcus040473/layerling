@@ -36,6 +36,7 @@ import {
   MAX_BAYONET_DETENT,
   MAX_BAYONET_LUGS,
   MAX_BAYONET_TURN,
+  MAX_CLICK_BUMP_COUNT,
   MAX_CLICK_BUMP_HEIGHT,
   LID_TOP_EDGES,
   MAX_FLIP_TOP_OPENING,
@@ -77,7 +78,7 @@ import {
   bayonetTurn,
   flipTopThickness,
   hingeKnuckleRadius,
-  lidClickBumpsOnFits, LID_CLICK_BUMPS_ON, lidClickBumpsFit,
+  lidClickBumpCountFits, lidClickBumpsOnFits, LID_CLICK_BUMPS_ON, lidClickBumpsFit,
   lidFlipTopFits,
   lidGasketFits,
   lidHandleFits,
@@ -1258,6 +1259,22 @@ export function LidPanel({
           onChange={(value) => onChange({ clickBumpHeight: value })}
         />
         {slide ? null : <span className="shell-openings-summary">{t("lid.clickBumpHeightHint")}</span>}
+        {/* How many on the longest side (Discussion #3344); a lid that slides has its own at its end. */}
+        {lidClickBumpCountFits(settings) ? (<>
+          <EdgeModifierSlider
+            label={t("lid.clickBumpCount")}
+            hint={t("lid.clickBumpCountHint")}
+            value={settings.clickBumpCount}
+            min={0}
+            max={MAX_CLICK_BUMP_COUNT}
+            step={1}
+            workspace={workspace}
+            decimals={0}
+            disabled={busy}
+            onChange={(value) => onChange({ clickBumpCount: normalizeLidOptions({ clickBumpCount: value }).clickBumpCount })}
+          />
+          <span className="shell-openings-summary">{t("lid.clickBumpCountHint")}</span>
+        </>) : null}
         {/* A slide-in lid may click at every divider on its way too (Discussion #3000), with two bumps at each or one; over a
             box without dividers one bump still stops it before it comes out. */}
         {lidSlideStopsFit(settings) && rooms?.rooms.length ? (<>
