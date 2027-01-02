@@ -111,10 +111,12 @@ function standaloneImportedMeshes(shapes: readonly WorkplaneShape[], keepOverlap
 export function importedMeshesStlFile(shapes: readonly WorkplaneShape[], options: MeshExportOptions = {}): MeshExportFile | null {
   const soups = standaloneImportedMeshes(shapes, options.keepOverlaps);
   if (!soups) return null;
+  const bytes = new Uint8Array(exportTriangleSoupsToStl(soups));
+  const triangles = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(80, true);
   return {
-    bytes: new Uint8Array(exportTriangleSoupsToStl(soups)),
+    bytes,
     bodies: soups.length,
-    triangles: soups.reduce((total, soup) => total + soup.positions.length / 9, 0),
+    triangles,
     merged: 0,
     failed: 0,
     splinters: 0,
@@ -205,7 +207,9 @@ export async function joinedMeshExportFile(shapes: readonly WorkplaneShape[], fo
     }
     written = {
       bodies: joined.meshes.length,
-      triangles: joined.meshes.reduce((total, mesh) => total + mesh.faces.length, 0),
+      triangles: format === "stl"
+        ? new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(80, true)
+        : joined.meshes.reduce((total, mesh) => total + mesh.faces.length, 0),
       merged: joined.verschmolzen,
       failed: joined.gescheitert + holeCutsFailed,
       splinters: joined.splinters,
