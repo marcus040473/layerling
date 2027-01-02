@@ -32,7 +32,7 @@ describe("linked inspector fields", () => {
     // A bent tube's end: only the length of its own segment, never that of another one the panel shows (#2929).
     expect(linkedFieldsForHandle("height", "tube-end", "height-top slope-end tube-end tube-segment-1")).toEqual(["bentTubeSegmentLength:1"]);
     expect(linkedFieldSelectors("bentTubeSegmentLength:1")).toEqual(['.range-property[data-property="bentTubeSegmentLength"][data-target="segment 1"]']);
-    expect(linkedFieldsForHandle("height", "tube-branch", "height-top slope-end tube-end")).toEqual(["channelBranchLength"]);
+    expect(linkedFieldsForHandle("height", "tube-branch", "height-top slope-end tube-end tube-side-branch")).toEqual(["channelBranchLength"]);
     expect(linkedFieldsForHandle("lift", "lift", "height-lift")).toEqual(["positionZ"]);
     expect(linkedFieldsForHandle("rotate", "rotate-right", "screen-right axis-y")).toEqual(["rotateY"]);
     expect(linkedFieldsForHandle("slide", "slide-x", "axis-x")).toEqual(["positionX"]);

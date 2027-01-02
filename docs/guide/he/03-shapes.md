@@ -102,6 +102,8 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 | {{ui:shape.tube}} | צינור ישר חלול או שרוול בחתך עגול, מרובע, משושה או מתומן. הזינו שניים מתוך {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} ו-{{ui:prop.bentTubeWall}}, והשלישי יחושב אוטומטית. |
 | {{ui:shape.bentTube}} | צינור או תעלת U הבנויים מעד שנים-עשר קטעים ישרים וכיפופים עבור תעלות אוויר והעברת כבלים. לתעלת U אפשר להוסיף גם {{ui:prop.uChannelLid}}. |
 | {{ui:shape.channelTee}} | תעלת U עם הסתעפות וקצוות זנב יונה שננעלים על תעלות אחרות. {{ui:prop.channelBranch}} בתעלת U ישרה נותן את אותו חלק. |
+| {{ui:shape.channelWye}} | תעלת U שמתפצלת לשתיים, כל זרוע סוטה לפי {{ui:prop.channelBranchAngle}}, עם קצוות זנב יונה. |
+| {{ui:shape.channelCross}} | שתי תעלות U שנחצות בזווית ישרה, עם זנב יונה בכל ארבעת הקצוות. |
 | {{ui:shape.pipeFitting}} | ברך (15° עד 180°), מצמד ישר, מחבר T, מחבר Y (30° עד 60°), מחבר צלב, מחבר Y כפול או ברך כפולה לשאיבה, אוורור ומתאמי צינורות, עם כל שילוב של גדלים וקצוות ({{ui:pipeFitting.connection.socket}} או {{ui:pipeFitting.connection.spigot}}). |
 | {{ui:shape.vase}} | כלי עם קו מתאר מותאם, צלעות, פיתול ודוגמאות פני שטח לאגרטלים וסלסלות. הפעילו את {{ui:prop.vaseVaseMode}} להדפסה ספירלית בדופן אחת. |
 | {{ui:vase.purposePot}} | עציץ עם פתחי {{ui:prop.vaseDrainHoles}} בתחתית ובנוסף {{ui:prop.vaseSaucer}} תואם, עציץ פנימי או תושבת קיר לבחירה. |

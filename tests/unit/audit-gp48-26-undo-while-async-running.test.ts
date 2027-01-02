@@ -42,6 +42,7 @@ describe("Audit gp48-26: an undo while an edge is being removed drops the late r
         notesOnRebuiltBody: (n: unknown) => n,
         commitShapes: (next: unknown) => { commits.push(next); return true; },
         setNotice: (m: string) => notices.push(m),
+        edgeHistoryLabel: (option: { id: string }) => option.id,
         t: (k: string) => k,
       }),
       "{ removeEdgeTreatment }",

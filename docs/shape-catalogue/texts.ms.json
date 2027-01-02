@@ -115,6 +115,14 @@
   "about": "Cabang berbentuk T untuk saluran kabel atau LED, dibuat dengan saluran U tiub bengkok.",
   "example": "Simpang tempat jalur LED membelok di sepanjang rak."
  },
+ "channelWye": {
+  "about": "Simpang berbentuk Y untuk saluran kabel atau LED, dibuat dengan saluran U tiub bengkok.",
+  "example": "Tempat seberkas kabel berpecah ke dua meja."
+ },
+ "channelCross": {
+  "about": "Persimpangan untuk saluran kabel atau LED, dibuat dengan saluran U tiub bengkok.",
+  "example": "Tempat dua laluan kabel bersilang di dinding."
+ },
  "pipeFitting": {
   "about": "Siku, gandingan, tee atau wye, dengan soket atau muncung pada hujungnya.",
   "example": "Menyambung dua hos pengumpul habuk."

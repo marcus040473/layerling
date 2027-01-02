@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as THREE from "three";
 import { FlexiPanel, type FlexiToolSettings } from "@/components/workplane/FlexiPanel";
+import { evaluateFlexiLines, type FlexiOutline } from "@/lib/flexiLines";
 import { syncSplitPlane, updateSplitPlaneArrowScale, type SplitConnectorMarks } from "@/components/workplane/viewportScene";
 import { modelSplitPlane } from "@/lib/modelSplit";
 import { setLanguage } from "@/lib/i18n";
@@ -14,19 +15,26 @@ import { DEFAULT_WORKPLANE_WORKSPACE, workspaceForUnits } from "@/lib/workplaneS
 function Harness({
   initial,
   length = 120,
+  outline = null,
   workspace = DEFAULT_WORKPLANE_WORKSPACE,
   errorJoint = null,
 }: {
   initial: FlexiToolSettings;
   length?: number;
+  outline?: FlexiOutline | null;
   workspace?: typeof DEFAULT_WORKPLANE_WORKSPACE;
   errorJoint?: number | null;
 }) {
   const [settings, setSettings] = useState(initial);
+  const resolvedLines = outline && settings.bend === "fold" && settings.placement === "lines"
+    ? evaluateFlexiLines(outline, settings.lines ?? [], settings.clearance, settings.swing).resolved
+    : [];
   return createElement(FlexiPanel, {
     targetName: "Bar",
     settings,
     length,
+    outline,
+    resolvedLines,
     workspace,
     busy: false,
     error: null,
@@ -183,6 +191,96 @@ describe("FlexiPanel placement choices and custom joint list", () => {
     const sliders = Array.from(host.querySelectorAll<HTMLInputElement>('input[type="range"]'));
     const bendSlider = sliders.find((el) => el.min === "10" && el.max === "35");
     expect(bendSlider).toBeDefined();
+  });
+
+  it("commits angle and hinge count on Enter/blur, allows clearing and '-', steps on arrow keys, and avoids duplicate error below visible row", () => {
+    const outline: FlexiOutline = {
+      polygons: [[[0, 0], [60, 0], [60, 30], [0, 30]]],
+      width: 60,
+      depth: 30,
+      height: 5,
+      minX: -30,
+      maxX: 30,
+      minY: 0,
+      maxY: 5,
+      minZ: -15,
+      maxZ: 15,
+    };
+    act(() => {
+      root.render(createElement(Harness, {
+        initial: {
+          ...baseSettings,
+          bend: "fold",
+          swing: 45,
+          placement: "lines",
+          lines: [{ id: "l1", from: [30, -3], to: [30, 33] }],
+        },
+        length: 60,
+        outline,
+      }));
+    });
+    const angleInput = host.querySelector<HTMLInputElement>('input[aria-label="Line 1 angle"]')!;
+    const hingesInput = host.querySelector<HTMLInputElement>('input[aria-label="Line 1 number of hinges"]')!;
+    expect(angleInput.type).toBe("text");
+    expect(angleInput.dataset.wheelStep).toBe("1");
+    expect(hingesInput.type).toBe("text");
+    expect(hingesInput.dataset.wheelStep).toBe("1");
+    expect(angleInput.value).toBe("90");
+    expect(hingesInput.value).toBe("1");
+
+    const nativeSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+
+    // Clearing angle or typing "-" must not jump to 0; blurring empty restores 90.
+    act(() => {
+      angleInput.focus();
+      nativeSetter.call(angleInput, "-");
+      angleInput.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(angleInput.value).toBe("-");
+    act(() => {
+      angleInput.blur();
+    });
+    expect(angleInput.value).toBe("90");
+
+    // ArrowUp on angle commits at once.
+    act(() => {
+      angleInput.focus();
+      angleInput.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }));
+    });
+    expect(angleInput.value).toBe("91");
+
+    // Clearing hinges and typing "2" sets 2 (not 12), committing on Enter.
+    act(() => {
+      hingesInput.focus();
+      nativeSetter.call(hingesInput, "");
+      hingesInput.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(hingesInput.value).toBe("");
+    act(() => {
+      nativeSetter.call(hingesInput, "2");
+      hingesInput.dispatchEvent(new Event("input", { bubbles: true }));
+      hingesInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+      hingesInput.blur();
+    });
+    expect(hingesInput.value).toBe("2");
+
+    // Error shown at row, not duplicated below list when row is visible.
+    act(() => {
+      root.render(createElement(Harness, {
+        key: "bad",
+        initial: {
+          ...baseSettings,
+          bend: "fold",
+          swing: 45,
+          placement: "lines",
+          lines: [{ id: "l-bad", from: [30, 10], to: [30, 33] }],
+        },
+        length: 60,
+        outline,
+      }));
+    });
+    expect(host.querySelectorAll(".flexi-line-error")).toHaveLength(1);
+    expect(host.querySelectorAll(".edge-modifier-error")).toHaveLength(0);
   });
 });
 

@@ -14,7 +14,8 @@ import { fitPiece, type FitPair, type FitPieceResult } from "@/lib/fitPiece";
 import type { AdapterResult } from "@/lib/adapterBody";
 import type { AdapterOptions } from "@/lib/adapterOptions";
 import { jigsawOutline, jigsawShapes, type JigsawOptions, type JigsawOutline, type JigsawOutlineResult, type JigsawShapesResult } from "@/lib/jigsawPuzzle";
-import { articulateShapes, flexiBodyBounds, type FlexiExtent, type FlexiLengthWorkspace, type FlexiOptions, type FlexiShapesResult } from "@/lib/flexiJoints";
+import { articulateShapes, flexiBodyBounds, flexiBodyOutline, type FlexiExtent, type FlexiLengthWorkspace, type FlexiOptions, type FlexiShapesResult } from "@/lib/flexiJoints";
+import type { FlexiOutline } from "@/lib/flexiLines";
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions, type LidShapeResult } from "@/lib/lidTool";
 import { normalizeLightLettersSettings, type LightLettersSettings, type LightOutline } from "@/lib/lightLetters";
 import { extractLightTextLines, lightLettersPlan, type LightLayer, type LightLettersPlan } from "@/lib/lightLettersPlan";
@@ -670,6 +671,13 @@ export function flexiBodyBoundsOffThread(targets: readonly WorkplaneShape[], sig
   return runGeometryTask<FlexiExtent | null>("flexiBounds", { targets: [...targets] }, onPage, () => null, signal, true);
 }
 
+/** flexiBodyOutline (lib/flexiJoints.ts) off the page, quietly: mid-height body outline for live custom-line validation. */
+export function flexiBodyOutlineOffThread(targets: readonly WorkplaneShape[], signal?: AbortSignal): Promise<FlexiOutline | null> {
+  const onPage = () => flexiBodyOutline([...targets]);
+  if (containsText([...targets])) return runFallback(onPage, signal, targets);
+  return runGeometryTask<FlexiOutline | null>("flexiOutline", { targets: [...targets] }, onPage, () => null, signal, true);
+}
+
 /** jigsawOutline (lib/jigsawPuzzle.ts) off the page: what the bodies look like from above, for the preview of the cuts. */
 export function jigsawOutlineOffThread(targets: readonly WorkplaneShape[], signal?: AbortSignal): Promise<JigsawOutlineResult> {
   const onPage = () => jigsawOutline([...targets]);
@@ -832,7 +840,7 @@ export function forgetMoldMasterOffThread() {
 export function lidForShapesOffThread(targets: readonly WorkplaneShape[], options: LidOptions, signal?: AbortSignal, workspace?: WorkplaneWorkspaceSettings): Promise<LidShapeResult> {
   const onPage = () => lidForShapes([...targets], options, workspace);
   if (containsText([...targets])) return runFallback(onPage, signal, targets);
-  return runGeometryTask<LidShapeResult>("lid", { targets: [...targets], options, workspace }, onPage, () => ({ lid: null, error: t("status.computeTimedOut") }), signal);
+  return runGeometryTask<LidShapeResult>("lid", { targets: [...targets], options, workspace }, onPage, () => ({ lid: null, error: t("status.computeTimedOut") }), signal, false, undefined, false, true);
 }
 
 /**
@@ -842,7 +850,7 @@ export function lidForShapesOffThread(targets: readonly WorkplaneShape[], option
  */
 export function lidPreviewOffThread(targets: readonly WorkplaneShape[], options: LidOptions, signal?: AbortSignal, workspace?: WorkplaneWorkspaceSettings): Promise<LidShapeResult | { lid: null; text: true }> {
   if (containsText([...targets])) return signal?.aborted ? new Promise(() => {}) : Promise.resolve({ lid: null, text: true });
-  return runGeometryTask<LidShapeResult>("lid", { targets: [...targets], options, workspace }, () => lidForShapes([...targets], options, workspace), () => ({ lid: null, error: t("status.computeTimedOut") }), signal, true);
+  return runGeometryTask<LidShapeResult>("lid", { targets: [...targets], options, workspace }, () => lidForShapes([...targets], options, workspace), () => ({ lid: null, error: t("status.computeTimedOut") }), signal, true, undefined, false, true);
 }
 
 /** moldForShapes (lib/moldTool.ts) off the page: the mold or die for a master. */

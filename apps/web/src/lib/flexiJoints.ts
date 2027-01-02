@@ -1,6 +1,16 @@
 import type { ManifoldToplevel, Mat4 } from "manifold-3d";
 import { disposeManifold, targetsToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
+import {
+  areLinesCollinear,
+  evaluateFlexiLines,
+  flexiLineSizeFeasibility,
+  normalizeFlexiLines,
+  type FlexiLine,
+  type FlexiLineIssue,
+  type FlexiOutline,
+  type FlexiPoint2,
+} from "@/lib/flexiLines";
 import { t } from "@/lib/i18n";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { isProgramLoadErrorMessage } from "@/lib/programLoadError";
@@ -56,6 +66,7 @@ export type FlexiOptions = {
   start?: number;
   end?: number;
   positions?: number[];
+  lines?: FlexiLine[];
 };
 
 export const FLEXI_DEFAULTS: FlexiOptions = { clearance: 0.4, swing: 30 };
@@ -81,6 +92,8 @@ const ANY_WALL = 2;
 const ANY_FLAT = 0.7;
 const ANY_SAG_GAP = 0.2;
 const ANY_ROLL = 8;
+/** Removes sub-micron slivers left where rotated channel toruses meet tangentially, which collapse into non-manifold edges on 1e-4 mm weld. */
+const ANY_SLIVER_TOLERANCE = 2e-3;
 /** The lowest body a folding hinge fits in, in mm. */
 export const MIN_FOLD_HEIGHT = 3.5;
 export const MAX_FLEXI_JOINTS = 30;
@@ -152,6 +165,10 @@ export function normalizeFlexiOptions(value?: Partial<Record<keyof FlexiOptions,
       .sort((first, second) => first - second)
       .slice(0, MAX_FLEXI_JOINTS);
     if (sorted.length > 0) result.positions = sorted;
+  }
+  if (result.bend === "fold") {
+    const lines = normalizeFlexiLines(value?.lines);
+    if (lines && lines.length > 0) result.lines = lines;
   }
   return result;
 }
@@ -397,7 +414,8 @@ export type FlexiError =
   | { code: "tooThin" | "tooFlat" | "tooClose" | "empty"; joint: number; value?: number }
   | { code: "foldTooThin"; joint: number; value: number; need: number }
   | { code: "anyTooFlat"; joint: number; value: number; need: number }
-  | { code: "foldTwoParts"; joint: number };
+  | { code: "foldTwoParts"; joint: number }
+  | { code: "lineInvalid"; issue: FlexiLineIssue };
 
 type Frame = { along: [number, number, number]; side: [number, number, number] };
 
@@ -974,38 +992,48 @@ function planAnyJoints(
       return { code: "tooThin", joint: index + 1, value: 2 * site.halfWidth };
     }
     scale = Math.max(MIN_ANY_SCALE, scale);
+    const leftNeed = (profile: ReturnType<typeof flexiAnyProfile>) => Math.max(profile.Rb, profile.Rc + profile.rt + options.clearance);
+    const rightNeed = (profile: ReturnType<typeof flexiAnyProfile>) => profile.Rb + options.clearance + profile.rt;
     let plan: FlexiAnyPlan | null = null;
     for (;;) {
       const profile = flexiAnyProfile(scale, options.clearance, options.swing);
-      const sphere = track(runtime.Manifold.sphere(profile.Rb, 32));
-      const placed = track(sphere.translate([u, site.v, site.bottom + profile.c]));
-      const trimBot = track(placed.trimByPlane([0, 0, 1], site.bottom));
-      const probe = track(trimBot.trimByPlane([0, 0, -1], -site.top));
-      const inside = track(body.intersect(probe));
-      if (probe.volume() > 1e-6 && inside.volume() >= 0.97 * probe.volume()) {
-        plan = {
-          u,
-          v: site.v,
-          bottom: site.bottom,
-          top: site.top,
-          scale: profile.scale,
-          rt: profile.rt,
-          bar: profile.bar,
-          Rc: profile.Rc,
-          Rb: profile.Rb,
-          c: profile.c,
-          swing: profile.swing,
-          halfWidth: site.halfWidth,
-        };
-        break;
+      if (u - leftNeed(profile) >= boundsMinU - 1e-6 && u + rightNeed(profile) <= boundsMaxU + 1e-6) {
+        const sphere = track(runtime.Manifold.sphere(profile.Rb, 32));
+        const placed = track(sphere.translate([u, site.v, site.bottom + profile.c]));
+        const trimBot = track(placed.trimByPlane([0, 0, 1], site.bottom));
+        const probe = track(trimBot.trimByPlane([0, 0, -1], -site.top));
+        const inside = track(body.intersect(probe));
+        if (probe.volume() > 1e-6 && inside.volume() >= 0.97 * probe.volume()) {
+          // Verify the ring's stub anchors into solid material behind clearBall (Rb + clearance) so Link B stays whole.
+          const anchorCyl = track(runtime.Manifold.cylinder(profile.rt, profile.rt, profile.rt, 16));
+          const anchor = track(track(anchorCyl.rotate([0, 90, 0])).translate([u + profile.Rb + options.clearance, site.v, site.bottom + profile.c]));
+          const anchorInside = track(body.intersect(anchor));
+          if (anchor.volume() > 1e-6 && anchorInside.volume() >= 0.9 * anchor.volume()) {
+            plan = {
+              u,
+              v: site.v,
+              bottom: site.bottom,
+              top: site.top,
+              scale: profile.scale,
+              rt: profile.rt,
+              bar: profile.bar,
+              Rc: profile.Rc,
+              Rb: profile.Rb,
+              c: profile.c,
+              swing: profile.swing,
+              halfWidth: site.halfWidth,
+            };
+            break;
+          }
+        }
       }
       if (scale <= MIN_ANY_SCALE + 1e-6) break;
       const nextScale = scale * 0.85;
       scale = nextScale < MIN_ANY_SCALE ? MIN_ANY_SCALE : nextScale;
     }
     if (!plan) {
-      if (u - minProfile.Rb < boundsMinU - 1e-6 || u + minProfile.Rc + minProfile.rt > boundsMaxU + 1e-6) {
-        return { code: "tooShort" };
+      if (u - leftNeed(minProfile) < boundsMinU - 1e-6 || u + rightNeed(minProfile) > boundsMaxU + 1e-6) {
+        return { code: "tooShort", joint: index + 1 };
       }
       return { code: "tooThin", joint: index + 1, value: 2 * site.halfWidth };
     }
@@ -1075,12 +1103,12 @@ function anySides(
     const slotCone = alongU(track(runtime.Manifold.cylinder(slotLen, rt + clearance, rt + clearance + slotLen * Math.tan(a), N)));
     const slotInner = track(runtime.Manifold.sphere(Rc * Math.cos(a) * 0.98, N));
     const slot = track(slotCone.subtract(slotInner));
-    const channel = track(runtime.Manifold.union([...grown, slot]));
+    const channel = track(track(runtime.Manifold.union([...grown, slot])).simplify(ANY_SLIVER_TOLERANCE));
 
     const coneA = track(cone(-1).translate([-shift, 0, 0]));
     const ballA = track(runtime.Manifold.sphere(Rb, 48));
     const solidA = track(coneA.add(ballA));
-    const localA = track(solidA.subtract(channel));
+    const localA = track(track(solidA.subtract(channel)).simplify(ANY_SLIVER_TOLERANCE));
 
     const coneB = track(cone(1).translate([shift, 0, 0]));
     const clearBall = track(runtime.Manifold.sphere(Rb + clearance, 48));
@@ -1163,6 +1191,13 @@ export function articulateSolid(runtime: ManifoldToplevel, body: ManifoldSolid, 
     const bend: FlexiBend = options.bend ?? "side";
     const fold = bend === "fold";
     const any = bend === "any";
+    if (fold && options.lines && options.lines.length > 0) {
+      const lineResult = articulateLinesSolid(runtime, body, options, created);
+      if ("error" in lineResult) return lineResult;
+      links.push(...lineResult.links);
+      handedOver = true;
+      return { links, plans: [], folds: lineResult.folds, anys: [] };
+    }
     const customPositions = options.positions && options.positions.length > 0 ? options.positions : null;
     let count = customPositions
       ? customPositions.length
@@ -1228,10 +1263,404 @@ export function articulateSolid(runtime: ManifoldToplevel, body: ManifoldSolid, 
   }
 }
 
+/** Extracts the body's footprint halfway up in mm from its left and front edge, for live line validation. */
+export function extractFlexiOutlineFromSolid(
+  runtime: ManifoldToplevel,
+  body: ManifoldSolid,
+  created: { delete?: () => void }[],
+): FlexiOutline | null {
+  const frame = frameFor("x");
+  const local = body.transform(toFrame(frame));
+  created.push(local);
+  const localBox = local.boundingBox();
+  const width = localBox.max[0] - localBox.min[0];
+  const depth = localBox.max[1] - localBox.min[1];
+  const height = localBox.max[2] - localBox.min[2];
+  if (!(width > 1e-4 && depth > 1e-4 && height > 1e-4)) return null;
+  const midW = (localBox.min[2] + localBox.max[2]) / 2;
+  const section = local.slice(midW);
+  created.push(section);
+  const simple = section.simplify(0.002);
+  created.push(simple);
+  const rawPolys = simple.toPolygons() as FlexiPoint2[][];
+  const polygons: FlexiPoint2[][] = rawPolys
+    .filter((ring) => ring.length >= 3)
+    .map((ring) => ring.map(([x, y]): FlexiPoint2 => [x - localBox.min[0], y - localBox.min[1]]));
+  if (!polygons.length) return null;
+  const worldBox = body.boundingBox();
+  return {
+    polygons,
+    width,
+    depth,
+    height,
+    minX: worldBox.min[0],
+    maxX: worldBox.max[0],
+    minY: worldBox.min[1],
+    maxY: worldBox.max[1],
+    minZ: worldBox.min[2],
+    maxZ: worldBox.max[2],
+  };
+}
+
+/**
+ * Cuts a flat body along user-drawn lines with local folding hinges (ported from `linien.mjs`).
+ * Every line has a local V-groove and one or more three-knuckle hinges (A | B | A with 45° cones).
+ * Verifies every hinge connects two distinct links, no piece hangs loose, and no two non-collinear lines lock the same pair.
+ */
+function articulateLinesSolid(
+  runtime: ManifoldToplevel,
+  body: ManifoldSolid,
+  options: FlexiOptions,
+  created: { delete?: () => void }[],
+): { links: ManifoldSolid[]; folds: FlexiFoldPlan[] } | { error: FlexiError } {
+  const track = <T extends { delete?: () => void }>(value: T) => {
+    created.push(value);
+    return value;
+  };
+  const outline = extractFlexiOutlineFromSolid(runtime, body, created);
+  if (!outline || !outline.polygons.length) return { error: { code: "notClosed" } };
+  const lines = options.lines ?? [];
+  const c = options.clearance;
+  const swingDeg = options.swing;
+  const { resolved, issues } = evaluateFlexiLines(outline, lines, c, swingDeg);
+  if (issues.length > 0) return { error: { code: "lineInvalid", issue: issues[0] } };
+
+  const frame = frameFor("x");
+  const local = track(body.transform(toFrame(frame)));
+  const localBox = local.boundingBox();
+  const originX = localBox.min[0];
+  const originY = localBox.min[1];
+  const bottom = localBox.min[2];
+  const bodyTop = localBox.max[2];
+  const shifted = track(local.translate([-originX, -originY, 0]));
+  const origParts = shifted.decompose().filter((part) => part.volume() > 0.01);
+  created.push(...origParts);
+  const origBoxes = origParts.map((part) => part.boundingBox());
+
+  const across = (poly: [number, number][], v0: number, v1: number) => {
+    const sec = track(runtime.CrossSection.ofPolygons([poly]));
+    return track(track(track(sec.extrude(v1 - v0)).transform(SIDE_VIEW)).translate([0, v1, 0]));
+  };
+  const rod = (w: number, v0: number, v1: number, r0: number, r1: number) => {
+    const [a, b, ra, rb] = v0 <= v1 ? [v0, v1, r0, r1] : [v1, v0, r1, r0];
+    return track(track(track(runtime.Manifold.cylinder(b - a, rb, ra, 48)).transform(SIDE_VIEW)).translate([0, b, w]));
+  };
+
+  let cut: ManifoldSolid = shifted;
+  const adds: ManifoldSolid[] = [];
+  const folds: FlexiFoldPlan[] = [];
+  const hingeInfos: {
+    lineIndex: number;
+    lineNumber: number;
+    place: (m: ManifoldSolid) => ManifoldSolid;
+    v: number;
+    w: number;
+    R: number;
+    spot: FlexiPoint2;
+  }[] = [];
+
+  const halfSwingRad = (swingDeg * Math.PI) / 360;
+  const swingRad = (swingDeg * Math.PI) / 180;
+
+  for (const r of resolved) {
+    const dx = r.to[0] - r.from[0];
+    const dy = r.to[1] - r.from[1];
+    const L = r.length;
+    const deg = (Math.atan2(dy, dx) * 180) / Math.PI - 90;
+    const place = (m: ManifoldSolid) => track(track(m.rotate([0, 0, deg])).translate([r.from[0], r.from[1], 0]));
+
+    // All hinges of one line share one straight axis: take the lowest top over the line's hinges; bottom is the plate side.
+    let lineTop = bodyTop;
+    for (const v of r.hinges) {
+      const hx = r.from[0] + r.dir[0] * v;
+      const hy = r.from[1] + r.dir[1] * v;
+      const col = track(track(runtime.Manifold.cube([0.4, 0.4, bodyTop - bottom + 2], true)).translate([hx, hy, (bottom + bodyTop) / 2]));
+      const hit = track(shifted.intersect(col));
+      if (hit.volume() > 1e-6) {
+        const hitBox = hit.boundingBox();
+        if (hitBox.max[2] < lineTop) lineTop = hitBox.max[2];
+      }
+    }
+    const lineH = lineTop - bottom;
+    let feas = flexiLineSizeFeasibility(lineH, c, r.size);
+    if (!feas.ok) {
+      if (r.autoSize) {
+        const allFeas = (["thick", "medium", "thin"] as const).map((sz) => flexiLineSizeFeasibility(lineH, c, sz));
+        const best = allFeas.reduce((acc, cur) => {
+          const accC = acc.ok ? Number.POSITIVE_INFINITY : (acc.maxClearance ?? -1);
+          const curC = cur.ok ? Number.POSITIVE_INFINITY : (cur.maxClearance ?? -1);
+          return curC > accC ? cur : acc;
+        });
+        if (!best.ok) feas = best;
+      }
+      if (!feas.ok) {
+        const firstV = r.hinges[0] ?? L / 2;
+        return {
+          error: {
+            code: "lineInvalid",
+            issue: {
+              line: r.number,
+              code: feas.code,
+              spot: [r.from[0] + r.dir[0] * firstV, r.from[1] + r.dir[1] * firstV],
+              value: lineH,
+              need: feas.needHeight,
+              maxClearance: feas.maxClearance,
+            },
+          },
+        };
+      }
+    }
+    const s = feas.metrics;
+    const w = bottom + lineH / 2;
+    const sh = c / 2 / Math.cos(halfSwingRad);
+    const extentZ = Math.max(bodyTop - w, w - bottom) + 1;
+    const o = sh + extentZ * Math.tan(halfSwingRad);
+    const groove = across(
+      [[-sh, w], [-o, w - extentZ], [o, w - extentZ], [sh, w], [o, w + extentZ], [-o, w + extentZ]],
+      0,
+      L,
+    );
+    let remove: ManifoldSolid = groove;
+    const D = s.R + c + 0.6;
+    const wa = (sg: -1 | 1): [number, number][] => (
+      sg < 0
+        ? [[-sh, w], [-o, w + extentZ], [-D, w + extentZ], [-D, w - extentZ], [-o, w - extentZ]]
+        : [[sh, w], [o, w - extentZ], [D, w - extentZ], [D, w + extentZ], [o, w + extentZ]]
+    );
+
+    for (const v of r.hinges) {
+      const b0 = v - s.W / 2 - c / 2;
+      const b1 = v + s.W / 2 + c / 2;
+      const e0 = b0 - c / 2 - s.E;
+      const e1 = b1 + c / 2 + s.E;
+      remove = track(remove.add(rod(w, e0 - c, e1 + c, s.R + c, s.R + c)));
+      const side = (sg: -1 | 1, v0: number, v1: number) => track(across(wa(sg), v0, v1).add(rod(w, v0, v1, s.R, s.R)));
+      const fill = (sg: -1 | 1, v0: number, v1: number) => across(wa(sg), v0, v1);
+      let A = track(side(-1, e0, b0 - c / 2).add(side(-1, b1 + c / 2, e1)));
+      let B = side(1, b0 + c / 2, b1 - c / 2);
+      // Refill own side where the clearance cylinder grazed past the outer knuckle ends.
+      A = track(track(A.add(fill(-1, e0 - c - 0.01, e0 + 0.1))).add(fill(-1, e1 - 0.1, e1 + c + 0.01)));
+      for (const [b, d] of [[b0, 1], [b1, -1]] as const) {
+        const fa = b - (d * c) / 2;
+        const fb = b + (d * c) / 2;
+        A = track(track(A.add(rod(w, fa - d * 0.05, fb, s.pin, s.pin))).add(rod(w, fb, fb + d * s.reach, s.pin, s.tip)));
+        B = track(B.subtract(rod(w, fb - d * 0.05, fb + d * (s.reach + s.g), s.pin + s.g + 0.05, s.tip)));
+      }
+      adds.push(track(place(A).intersect(shifted)), track(place(B).intersect(shifted)));
+      hingeInfos.push({
+        lineIndex: r.index,
+        lineNumber: r.number,
+        place,
+        v,
+        w,
+        R: s.R,
+        spot: [r.from[0] + r.dir[0] * v, r.from[1] + r.dir[1] * v],
+      });
+      folds.push({ u: v, w, bottom, top: lineTop, radius: s.R, pin: s.pin, tip: s.tip, reach: s.reach, bounds: [b0, b1], swing: swingRad });
+    }
+    cut = track(cut.subtract(place(remove)));
+  }
+
+  const all = track(runtime.Manifold.union([cut, ...adds]));
+  const rawParts = all.decompose();
+  created.push(...rawParts);
+  const rawLinks = rawParts.filter((part) => part.volume() > 0.01);
+  if (rawLinks.length === 0) {
+    return { error: { code: "lineInvalid", issue: { line: 1, code: "hingeOutside", spot: resolved[0].from } } };
+  }
+
+  // Truth check on the decomposed 3D links:
+  // 1) Every hinge's A and B sides must belong to two distinct links (A === B means the line did not separate the body).
+  // 2) No two non-collinear lines may join the same pair of links (they would lock).
+  // 3) Within each original solid piece, all resulting links must form one connected component via the hinges.
+  const nearLink = (info: (typeof hingeInfos)[number], sg: -1 | 1) => {
+    const cube = track(runtime.Manifold.cube([0.2, 0.2, 0.2], true));
+    const shiftedCube = track(cube.translate([sg * (info.R + c + 0.5), info.v, info.w]));
+    const probe = info.place(shiftedCube);
+    let best = -1;
+    let bestVol = 0;
+    for (let i = 0; i < rawLinks.length; i += 1) {
+      const hit = track(rawLinks[i].intersect(probe));
+      const vol = hit.volume();
+      if (vol > bestVol) {
+        bestVol = vol;
+        best = i;
+      }
+    }
+    return best;
+  };
+
+  const adj: Set<number>[] = Array.from({ length: rawLinks.length }, () => new Set<number>());
+  const pairToLine = new Map<string, number>();
+
+  for (const info of hingeInfos) {
+    const A = nearLink(info, -1);
+    const B = nearLink(info, 1);
+    if (A < 0 || B < 0) {
+      return { error: { code: "lineInvalid", issue: { line: info.lineNumber, code: "hingeOutside", spot: info.spot } } };
+    }
+    if (A === B) {
+      return { error: { code: "lineInvalid", issue: { line: info.lineNumber, code: "notSeparated", spot: info.spot } } };
+    }
+    adj[A].add(B);
+    adj[B].add(A);
+    const pairKey = A < B ? `${A}:${B}` : `${B}:${A}`;
+    const existingLine = pairToLine.get(pairKey);
+    if (existingLine !== undefined && existingLine !== info.lineIndex) {
+      if (!areLinesCollinear(resolved[existingLine], resolved[info.lineIndex])) {
+        return {
+          error: {
+            code: "lineInvalid",
+            issue: { line: info.lineNumber, otherLine: existingLine + 1, code: "locksLinks", spot: info.spot },
+          },
+        };
+      }
+    } else if (existingLine === undefined) {
+      pairToLine.set(pairKey, info.lineIndex);
+    }
+  }
+
+  // BFS connectivity check per original body piece: never commit a result with a newly loose piece.
+  const groups: number[][] = origParts.length <= 1
+    ? [rawLinks.map((_, i) => i)]
+    : (() => {
+      const buckets: number[][] = Array.from({ length: origParts.length }, () => []);
+      for (let i = 0; i < rawLinks.length; i += 1) {
+        const lb = rawLinks[i].boundingBox();
+        let bestOrig = 0;
+        let bestVol = -1;
+        for (let k = 0; k < origParts.length; k += 1) {
+          const ob = origBoxes[k];
+          if (
+            lb.max[0] < ob.min[0] - 1e-4 || lb.min[0] > ob.max[0] + 1e-4
+            || lb.max[1] < ob.min[1] - 1e-4 || lb.min[1] > ob.max[1] + 1e-4
+            || lb.max[2] < ob.min[2] - 1e-4 || lb.min[2] > ob.max[2] + 1e-4
+          ) {
+            continue;
+          }
+          const vol = track(rawLinks[i].intersect(origParts[k])).volume();
+          if (vol > bestVol) {
+            bestVol = vol;
+            bestOrig = k;
+          }
+        }
+        buckets[bestOrig].push(i);
+      }
+      return buckets;
+    })();
+
+  for (const group of groups) {
+    if (group.length <= 1) continue;
+    const inGroup = new Set(group);
+    const visited = new Set<number>([group[0]]);
+    const queue = [group[0]];
+    while (queue.length > 0) {
+      const cur = queue.shift()!;
+      for (const next of adj[cur]) {
+        if (inGroup.has(next) && !visited.has(next)) {
+          visited.add(next);
+          queue.push(next);
+        }
+      }
+    }
+    if (visited.size < group.length) {
+      const looseIdx = group.find((i) => !visited.has(i)) ?? group[0];
+      const lb = rawLinks[looseIdx].boundingBox();
+      const cx = (lb.min[0] + lb.max[0]) / 2;
+      const cy = (lb.min[1] + lb.max[1]) / 2;
+      let bestLine = resolved[0].number;
+      let bestDist = Number.POSITIVE_INFINITY;
+      for (const r of resolved) {
+        const mx = (r.from[0] + r.to[0]) / 2;
+        const my = (r.from[1] + r.to[1]) / 2;
+        const d = Math.hypot(cx - mx, cy - my);
+        if (d < bestDist) {
+          bestDist = d;
+          bestLine = r.number;
+        }
+      }
+      return { error: { code: "lineInvalid", issue: { line: bestLine, code: "stretchNoHinge", spot: [cx, cy] } } };
+    }
+  }
+
+  // Stable link ordering by centre along the longer axis.
+  const longAxis = outline.width >= outline.depth ? 0 : 1;
+  const shortAxis = 1 - longAxis;
+  const sorted = rawLinks
+    .map((solid) => {
+      const bb = solid.boundingBox();
+      return {
+        solid,
+        primary: (bb.min[longAxis] + bb.max[longAxis]) / 2,
+        secondary: (bb.min[shortAxis] + bb.max[shortAxis]) / 2,
+      };
+    })
+    .sort((a, b) => (Math.abs(a.primary - b.primary) > 1e-4 ? a.primary - b.primary : a.secondary - b.secondary));
+
+  const worldMat = toWorld(frame);
+  const worldLinks: ManifoldSolid[] = [];
+  for (const item of sorted) {
+    if (item.solid.status() !== "NoError" || item.solid.volume() <= 1e-3) {
+      worldLinks.forEach(disposeManifold);
+      return { error: { code: "empty", joint: worldLinks.length + 1 } };
+    }
+    const unshifted = track(item.solid.translate([originX, originY, 0]));
+    worldLinks.push(unshifted.transform(worldMat));
+  }
+  return { links: worldLinks, folds };
+}
+
+/** Localized reason why a custom hinge line cannot be built. */
+export function flexiLineIssueMessage(issue: FlexiLineIssue, workspace: FlexiLengthWorkspace = DEFAULT_FLEXI_WORKSPACE) {
+  const length = (value = 0) => formatLengthWithUnit(value, workspace);
+  switch (issue.code) {
+    case "endInside":
+      return t("flexi.lineError.endInside", { line: issue.line });
+    case "missesBody":
+      return t("flexi.lineError.missesBody", { line: issue.line });
+    case "hingeOutside":
+      return t("flexi.lineError.hingeOutside", { line: issue.line });
+    case "stretchNoHinge":
+      return t("flexi.lineError.stretchNoHinge", { line: issue.line });
+    case "notSeparated":
+      return t("flexi.lineError.notSeparated", { line: issue.line });
+    case "linesCross":
+      return t("flexi.lineError.linesCross", { line: issue.line, other: issue.otherLine ?? issue.line });
+    case "tooLow":
+      return issue.maxClearance !== undefined
+        ? t("flexi.lineError.tooLowClearance", {
+          line: issue.line,
+          size: length(issue.value),
+          need: length(issue.need ?? MIN_FOLD_HEIGHT),
+          clearance: length(issue.maxClearance),
+        })
+        : t("flexi.lineError.tooLow", {
+          line: issue.line,
+          size: length(issue.value),
+          need: length(issue.need ?? MIN_FOLD_HEIGHT),
+        });
+    case "reachTooSmall":
+      return t("flexi.lineError.reachTooSmall", {
+        line: issue.line,
+        clearance: length(issue.maxClearance ?? MIN_FLEXI_CLEARANCE),
+      });
+    case "tooNarrow":
+      return t("flexi.lineError.tooNarrow", {
+        line: issue.line,
+        size: length(issue.value),
+        need: length(issue.need),
+      });
+    case "locksLinks":
+      return t("flexi.lineError.locksLinks", { line: issue.line, other: issue.otherLine ?? issue.line });
+  }
+}
+
 /** The message for why the joints could not be made. */
 export function flexiErrorMessage(error: FlexiError, workspace: FlexiLengthWorkspace = DEFAULT_FLEXI_WORKSPACE) {
   const length = (value = 0) => formatLengthWithUnit(value, workspace);
   switch (error.code) {
+    case "lineInvalid":
+      return flexiLineIssueMessage(error.issue, workspace);
     case "notClosed":
       return t("flexi.error.notClosed");
     case "tooShort":
@@ -1412,6 +1841,28 @@ export async function flexiBodyBounds(targets: readonly WorkplaneShape[]): Promi
   }
 }
 
+/**
+ * Footprint halfway up the joined body (after holes are subtracted), for live validation of user-drawn hinge lines.
+ * Called once off-thread when the Own lines mode is opened, never per pointer move.
+ */
+export async function flexiBodyOutline(targets: readonly WorkplaneShape[]): Promise<FlexiOutline | null> {
+  const shown = targets.filter((shape) => !shape.hidden);
+  const solids = shown.filter((shape) => !shape.hole && !isNonSolidShape(shape));
+  if (!solids.length) return null;
+  const created: { delete?: () => void }[] = [];
+  try {
+    const runtime = await getManifoldRuntime();
+    const body = targetsToManifoldSolid(runtime, shown, created as ManifoldSolid[]);
+    if (!body) return null;
+    return extractFlexiOutlineFromSolid(runtime, body, created);
+  } catch (error) {
+    noteManifoldFault(error);
+    return null;
+  } finally {
+    Array.from(new Set(created)).forEach((item) => disposeManifold(item as ManifoldSolid));
+  }
+}
+
 export type FlexiShapesResult =
   | { links: WorkplaneShape[]; joints: number; swing: number; axis: FlexiAxis; bend: FlexiBend }
   | { links: null; error: string; errorJoint?: number };
@@ -1435,7 +1886,9 @@ export async function articulateShapes(targets: readonly WorkplaneShape[], given
     }
     const result = articulateSolid(runtime, body, given);
     if ("error" in result) {
-      const errorJoint = "joint" in result.error && result.error.code !== "empty" ? result.error.joint : undefined;
+      const errorJoint = result.error.code === "lineInvalid"
+        ? result.error.issue.line
+        : ("joint" in result.error && result.error.code !== "empty" ? result.error.joint : undefined);
       return { links: null, error: flexiErrorMessage(result.error, workspace), errorJoint };
     }
     created.push(...result.links);

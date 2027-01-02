@@ -1647,6 +1647,9 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.channelDovetailGap === b.channelDovetailGap &&
     a.channelBranch === b.channelBranch &&
     a.channelBranchLength === b.channelBranchLength &&
+    a.channelBranchForm === b.channelBranchForm &&
+    a.channelBranchAngle === b.channelBranchAngle &&
+    a.channelBranchOpposite === b.channelBranchOpposite &&
     (a.bellCut === b.bellCut || (Boolean(a.bellCut) && Boolean(b.bellCut) && a.bellCut!.end === b.bellCut!.end && a.bellCut!.pipeRadius === b.bellCut!.pipeRadius && a.bellCut!.bellRadius === b.bellCut!.bellRadius && a.bellCut!.coneStart === b.bellCut!.coneStart && a.bellCut!.coneEnd === b.bellCut!.coneEnd)) &&
     a.tClipSeatWall === b.tClipSeatWall &&
     a.washer === b.washer &&
@@ -2184,6 +2187,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.cylinderWrap?.recentered === b.cylinderWrap?.recentered &&
     JSON.stringify(a.surfaceTexture ?? null) === JSON.stringify(b.surfaceTexture ?? null) &&
     JSON.stringify(a.surfaceTextureLayers ?? null) === JSON.stringify(b.surfaceTextureLayers ?? null) &&
+    Boolean(a.surfacePatternPair) === Boolean(b.surfacePatternPair) &&
     a.surfaceTextureMask === b.surfaceTextureMask &&
     a.keepShapeZone === b.keepShapeZone &&
     a.surfaceFillOf === b.surfaceFillOf &&

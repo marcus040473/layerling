@@ -102,6 +102,8 @@ Todas las formas con cada ajuste, su intervalo y su efecto están también en el
 | {{ui:shape.tube}} | Un tubo recto hueco o casquillo con perfil redondo, cuadrado, hexagonal u octogonal. Introduce dos medidas entre {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} y {{ui:prop.bentTubeWall}} y la tercera se calcula sola. |
 | {{ui:shape.bentTube}} | Un tubo o canal en U formado por hasta doce tramos rectos y codos para conductos y pasos de cables. Un canal en U también puede llevar una {{ui:prop.uChannelLid}}. |
 | {{ui:shape.channelTee}} | Un canal en U con derivación y extremos en cola de milano que encajan en otros canales. {{ui:prop.channelBranch}} en un canal en U recto da la misma pieza. |
+| {{ui:shape.channelWye}} | Un canal en U que se divide en dos, cada rama desviada según {{ui:prop.channelBranchAngle}}, con extremos en cola de milano. |
+| {{ui:shape.channelCross}} | Dos canales en U que se cruzan en ángulo recto, con cola de milano en los cuatro extremos. |
 | {{ui:shape.pipeFitting}} | Codo (15° a 180°), manguito, T, Y (30° a 60°), cruz, Y doble o codo doble para extracción, aspiración y adaptadores de manguera. Cada extremo puede ser casquillo ({{ui:pipeFitting.connection.socket}}) o espiga ({{ui:pipeFitting.connection.spigot}}) en cualquier tamaño. |
 | {{ui:shape.vase}} | Un recipiente con contorno propio, nervios, torsión y texturas de superficie para jarrones y cestas. Activa {{ui:prop.vaseVaseMode}} para imprimir en espiral de pared única. |
 | {{ui:vase.purposePot}} | Una maceta con {{ui:prop.vaseDrainHoles}} en el fondo y opción de {{ui:prop.vaseSaucer}} a juego, macetero interior o soporte de pared. |

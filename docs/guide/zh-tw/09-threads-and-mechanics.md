@@ -159,7 +159,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:prop.channelDovetail}}：將槽首尾相扣：起點在底部有插槽，終點有燕尾，從上方落入下一段槽的插槽。外側保持平整，兩者都可平放無支撐列印。插槽在起點需要 18.5 mm 的直槽，燕尾在終點需要 9 mm。{{ui:prop.channelDovetailGap}}：燕尾每側的間隙：越小越緊，越大越鬆。只改變插槽，因此任何燕尾都能配合。
 
-{{ui:prop.channelBranch}}：從此槽中間以直角引出第二條槽，成為 T 形件。分支末端可為平端、插座或燕尾，蓋子也會跟著變化。需要另一側時請鏡像形狀。{{ui:prop.channelBranchLength}}：從槽的中間到分支開口。
+{{ui:prop.channelBranch}}：把直槽做成 T 形、Y 形或 X 形件，並設定第一個分支的末端。蓋子也會跟著變化。需要 T 形件的分支在另一側時，請鏡像形狀。{{ui:prop.channelBranchLength}}：從各槽交會處到分支開口。{{ui:prop.channelBranchForm}}：T：從槽的中間伸出一個分支。Y：槽分成兩個相同的分支，第二個分支的端部由「燕尾端」中的「終點」決定。X：兩個分支相對而立。{{ui:prop.channelBranchAngle}}：兩個分支各自偏離直行方向的角度。{{ui:prop.channelBranchOpposite}}：另一側分支的端部形式。長度與第一個分支相同。
 
 對於外圓內圓的管子，{{ui:prop.bellEnd}} 可將起點、終點或兩端擴大為插接承口，用來接入另一根相同外徑的管子，具備 {{ui:prop.bellDepth}}、{{ui:prop.bellClearance}}（取自印表機實測間隙）與內部 45° 止檔錐面。承口位於端部直段內，開啟 {{ui:prop.tubeBoreHole}} 時其較寬內孔也會隨群組一同挖空。承口朝下放置時因內部 45° 錐面無須支撐（朝上也能列印）；請先試印一小段確認配合，列印插接接頭不保證氣密。
 
@@ -510,6 +510,8 @@ PDF 會依其頁面標明的尺寸讀入，因此掃描一張用筆描出工具�
 視窗開啟時，實體上會顯示帶編號標記的半透明切面，標出每個關節的位置。在 3D 檢視中沿實體拖曳任意標記即可直接移動該關節；拖曳會自動切換為 {{ui:flexi.placement.custom}}，並依吸附格線對齊（按住 Alt 鍵可精細移動），不會越過相鄰關節或移出實體。在列表中還可用 {{ui:flexi.addJoint}} 在最長的一節中間新增關節、移除某個關節，或用 {{ui:flexi.spreadEvenly}} 重新等距排布。套用時若有某個關節放不下，其標記會變為紅色，直到更改設定。
 
 把 {{ui:flexi.bend}} 設為 {{ui:flexi.bend.fold}} 後，各節改為上下翻折，就像柔性鑰匙圈、彩蛋或手環上的條帶。每個切口會變成一個平躺著橫穿物件、位於一半高度的鉸鏈：三個或五個並排的鉸節，輪流屬於兩側的兩節，其中一節的每個鉸節上都有一個 45° 的錐體，伸進另一節相鄰的鉸節裡。鉸節旁邊的切口從側面看是一個 V 形，張開的角度由 {{ui:flexi.fold}} 決定。鉸鏈的尺寸取自物件的高度，因此這裡不需要設定關節大小；放鉸鏈的位置物件至少應高 3.5 公釐（5 公釐以上更牢固）、寬約 12 公釐。
+
+當 {{ui:flexi.bend}} 設為 {{ui:flexi.bend.fold}} 時，{{ui:flexi.placement}} 還提供 {{ui:flexi.placement.lines}}。點擊 {{ui:flexi.drawLine}} 即可在物體上以任意角度拖曳繪製切線（按住 Shift 以 15° 吸附；Escape 先停止繪製，再按才關閉視窗），也可用 {{ui:flexi.addLine}} 新增線條。每條線包含一個或多個局部摺疊鉸鏈，可在清單中調整尺寸（{{ui:flexi.lineSize.thin}}、{{ui:flexi.lineSize.medium}}、{{ui:flexi.lineSize.thick}} 或 {{ui:flexi.lineSize.auto}}）、數量、角度、中心 X/Y、複製與鏡像。端點、整條線和單個鉸鏈都可在 3D 檢視中直接拖曳；無效線條會標紅並說明原因。
 
 將 {{ui:flexi.bend}} 設為 {{ui:flexi.bend.any}} 時，各節可向左右與上下彎曲。每處切口中，一節末端為繞內部橫桿挖出通道的球體，相鄰一節帶有套在橫桿上的豎直圓環，底部貼平平台。外側面依 {{ui:flexi.swingAny}}（10° 至 35°，預設 25°）的一半呈錐形張開。勾選 {{ui:flexi.autoSize}} 會依高度與寬度自動選擇不超過標準尺寸的最大球徑；取消勾選可手動設定 {{ui:flexi.sizeAny}}。在 0.4 mm 間隙與 25° 彎曲下，關節處至少需要約 5.9 mm 高、7.5 mm 寬（標準尺寸約 7.5 × 9.5 mm）。
 
