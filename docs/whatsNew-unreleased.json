@@ -188,5 +188,45 @@
       "width": 1200,
       "height": 750
     }
+  },
+  {
+    "title": {
+      "en": "Lampshade and vase: the inner wall follows the pattern",
+      "de": "Lampenschirm und Vase: Innenwand folgt dem Muster",
+      "da": "Lampeskærm og vase: indervæggen følger mønsteret"
+    },
+    "body": {
+      "en": "A pattern such as grooves used to make the wall thicker in places, and that held back light. With “Follows the pattern” under “Inner wall”, the wall is about equally thin everywhere. The shade lets light through evenly and takes less filament.",
+      "de": "Ein Muster wie Rillen machte die Wand bisher stellenweise dicker, und das hielt Licht zurück. Mit „Folgt dem Muster“ bei der Innenwand ist die Wand überall etwa gleich dünn. Der Schirm lässt das Licht gleichmäßig durch und braucht weniger Filament.",
+      "da": "Et mønster som riller gjorde før væggen tykkere nogle steder, og det holdt lys tilbage. Med “Følger mønsteret” ved indervæggen er væggen omtrent lige tynd overalt. Skærmen slipper lyset jævnt igennem og bruger mindre filament."
+    },
+    "guide": {
+      "section": "vase"
+    },
+    "image": {
+      "file": "vase-inner-pattern.jpg",
+      "width": 1200,
+      "height": 750
+    }
+  },
+  {
+    "title": {
+      "en": "Surface texture: a roll along the edges of upholstery",
+      "de": "Oberflächentextur: Wulst an den Kanten der Polsterung",
+      "da": "Overfladetekstur: vulst langs polstringens kanter"
+    },
+    "body": {
+      "en": "The “Tufted” pattern can now have a roll along the edges, like the piping on a leather couch. Under “Edge”, choose a plain edge, a roll or a roll with a seam, and set its width.",
+      "de": "Das Muster „Polsterung“ kann jetzt eine Wulst entlang der Kanten bekommen, wie der Keder an einem Ledersofa. Wähle bei „Rand“ eine glatte Kante, eine Wulst oder eine Wulst mit Naht und stelle die Breite ein.",
+      "da": "Mønsteret “Polstring” kan nu få en vulst langs kanterne, som kantbåndet på en lædersofa. Vælg ved “Kant” en glat kant, en vulst eller en vulst med søm, og indstil bredden."
+    },
+    "guide": {
+      "section": "surfaceTexture"
+    },
+    "image": {
+      "file": "tufted-roll.jpg",
+      "width": 1200,
+      "height": 750
+    }
   }
 ]
