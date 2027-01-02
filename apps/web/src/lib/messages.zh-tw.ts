@@ -6465,6 +6465,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "prop.topWidth": "頂部寬度",
   "prop.bottomLength": "底部長度",
   "prop.bottomWidth": "底部寬度",
+  "prop.coneMakeRound": "變為圓形",
+  "prop.coneMakeRoundHint": "此圓錐為橢圓或帶有自身的錐度，因此其半徑與所見不符。「變為圓形」保留螢幕上的尺寸並清除兩者。",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z（高度）",

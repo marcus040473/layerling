@@ -6503,6 +6503,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "prop.topWidth": "Largura superior",
   "prop.bottomLength": "Comprimento inferior",
   "prop.bottomWidth": "Largura inferior",
+  "prop.coneMakeRound": "Tornar redondo",
+  "prop.coneMakeRoundHint": "Este cone está oval ou tem um afunilamento próprio, então seus raios não mostram o que você vê. Tornar redondo mantém as medidas da tela e remove os dois.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (altura)",

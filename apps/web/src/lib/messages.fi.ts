@@ -6497,6 +6497,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.topWidth": "Yläpään leveys",
   "prop.bottomLength": "Pohjan pituus",
   "prop.bottomWidth": "Pohjan leveys",
+  "prop.coneMakeRound": "Tee pyöreäksi",
+  "prop.coneMakeRoundHint": "Tämä kartio on soikea tai sillä on oma kavennus, joten sen säteet eivät näytä sitä, mitä näet. Tee pyöreäksi säilyttää näytön mitat ja poistaa molemmat.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (korkeus)",

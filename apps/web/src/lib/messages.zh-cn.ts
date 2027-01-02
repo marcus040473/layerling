@@ -6465,6 +6465,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "prop.topWidth": "顶部宽度",
   "prop.bottomLength": "底部长度",
   "prop.bottomWidth": "底部宽度",
+  "prop.coneMakeRound": "变为圆形",
+  "prop.coneMakeRoundHint": "此圆锥为椭圆或带有自身的锥度，因此其半径与所见不符。“变为圆形”保留屏幕上的尺寸并清除两者。",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z（高度）",

@@ -6857,6 +6857,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.topWidth": "Szerokość górna",
   "prop.bottomLength": "Długość dolna",
   "prop.bottomWidth": "Szerokość dolna",
+  "prop.coneMakeRound": "Zaokrąglij",
+  "prop.coneMakeRoundHint": "Ten stożek jest owalny albo ma własne zwężenie, więc jego promienie nie pokazują tego, co widzisz. Zaokrąglij zachowuje wymiary na ekranie i usuwa jedno i drugie.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (wysokość)",

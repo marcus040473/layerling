@@ -6497,6 +6497,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.topWidth": "Toppbredde",
   "prop.bottomLength": "Bunnlengde",
   "prop.bottomWidth": "Bunnbredde",
+  "prop.coneMakeRound": "Gjør rund",
+  "prop.coneMakeRoundHint": "Denne kjeglen er oval eller har sin egen koning, så radiene viser ikke det du ser. Gjør rund beholder målene på skjermen og fjerner begge deler.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (høyde)",

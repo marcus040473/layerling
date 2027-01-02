@@ -6514,6 +6514,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.topWidth": "Breedte boven",
   "prop.bottomLength": "Lengte onder",
   "prop.bottomWidth": "Breedte onder",
+  "prop.coneMakeRound": "Rond maken",
+  "prop.coneMakeRoundHint": "Deze kegel is ovaal of heeft een eigen tapsheid, dus de stralen tonen niet wat je ziet. Rond maken houdt de maten op het scherm en haalt beide weg.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (hoogte)",

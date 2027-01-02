@@ -4881,6 +4881,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.topWidth": "Zgornja širina",
   "prop.bottomLength": "Spodnja dolžina",
   "prop.bottomWidth": "Spodnja širina",
+  "prop.coneMakeRound": "Naredi okroglo",
+  "prop.coneMakeRoundHint": "Ta stožec je ovalen ali ima lastno zožitev, zato njegovi polmeri ne kažejo tega, kar vidiš. Naredi okroglo ohrani mere na zaslonu in odstrani oboje.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (višina)",

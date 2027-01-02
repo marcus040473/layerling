@@ -6513,6 +6513,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.topWidth": "Breite oben",
   "prop.bottomLength": "Länge unten",
   "prop.bottomWidth": "Breite unten",
+  "prop.coneMakeRound": "Rund machen",
+  "prop.coneMakeRoundHint": "Dieser Kegel ist oval oder trägt eine eigene Verjüngung, daher zeigen seine Radien nicht, was du siehst. Rund machen behält die Maße auf dem Bildschirm und entfernt beides.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (Höhe)",

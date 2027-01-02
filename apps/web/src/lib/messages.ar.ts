@@ -7185,6 +7185,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.topWidth": "العرض العلوي",
   "prop.bottomLength": "الطول السفلي",
   "prop.bottomWidth": "العرض السفلي",
+  "prop.coneMakeRound": "اجعله دائريًا",
+  "prop.coneMakeRoundHint": "هذا المخروط بيضاوي أو يحمل استدقاقًا خاصًا به، لذا لا يُظهر نصفا قطره ما تراه. «اجعله دائريًا» يُبقي المقاسات الظاهرة ويزيل الاثنين.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (الارتفاع)",

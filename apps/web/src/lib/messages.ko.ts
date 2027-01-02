@@ -6497,6 +6497,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.topWidth": "상단 너비",
   "prop.bottomLength": "하단 길이",
   "prop.bottomWidth": "하단 너비",
+  "prop.coneMakeRound": "원형으로",
+  "prop.coneMakeRoundHint": "이 원뿔은 타원이거나 자체 테이퍼가 있어 반지름이 보이는 모양과 맞지 않습니다. 원형으로는 화면의 크기를 유지하고 둘 다 없앱니다.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (높이)",

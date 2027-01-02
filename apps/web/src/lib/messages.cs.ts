@@ -6815,6 +6815,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.topWidth": "Horní šířka",
   "prop.bottomLength": "Spodní délka",
   "prop.bottomWidth": "Spodní šířka",
+  "prop.coneMakeRound": "Udělat kulatý",
+  "prop.coneMakeRoundHint": "Tento kužel je oválný nebo má vlastní zúžení, takže jeho poloměry neukazují to, co vidíte. Udělat kulatý zachová rozměry na obrazovce a obojí odstraní.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (výška)",
