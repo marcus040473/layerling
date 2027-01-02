@@ -3376,6 +3376,14 @@ function orientMeshFaces(
     const v0 = ids[cornerVertex(index, 0)];
     const v1 = ids[cornerVertex(index, 1)];
     const v2 = ids[cornerVertex(index, 2)];
+    // A triangle whose corners weld together has zero area; inserting its two remaining opposite edges would turn a
+    // clean manifold edge into an unbalanced non-manifold one and flip half the mesh during the DFS fallback.
+    if (v0 === v1 || v1 === v2 || v2 === v0) {
+      adjFace[base] = -3;
+      adjFace[base + 1] = -3;
+      adjFace[base + 2] = -3;
+      continue;
+    }
     for (let corner = 0; corner < 3; corner += 1) {
       const a = corner === 0 ? v0 : corner === 1 ? v1 : v2;
       const b = corner === 0 ? v1 : corner === 1 ? v2 : v0;
@@ -3940,9 +3948,11 @@ function enclosedCavities(
   }
   /** +1 or -1: the sign of the volume the piece encloses wound as stored. */
   const storedSign = (piece: number) => (pieceVolume[piece] < 0 ? -1 : 1) * (agreement[piece] < 0 ? -1 : 1);
+  /** How far (mm) a cavity's box may exceed its outer shell's due to 32-bit rounding (matches manifoldSplit.ts). */
+  const CAVITY_BOX_ROOM = 1e-4;
   const within = (inner: number, outer: number) => {
     for (let axis = 0; axis < 3; axis += 1) {
-      if (bounds[inner * 6 + axis] < bounds[outer * 6 + axis] || bounds[inner * 6 + 3 + axis] > bounds[outer * 6 + 3 + axis]) return false;
+      if (bounds[inner * 6 + axis] < bounds[outer * 6 + axis] - CAVITY_BOX_ROOM || bounds[inner * 6 + 3 + axis] > bounds[outer * 6 + 3 + axis] + CAVITY_BOX_ROOM) return false;
     }
     return true;
   };

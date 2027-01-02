@@ -33,6 +33,11 @@ code still carries it - so a lower number further down is older, not newer.
 - **STL with one loose hole through two touching bodies:** The seam between them no longer keeps a double wall inside or open edges at the rim.
 - **Cones narrower than 0.02 mm** are no longer built twice as wide as set.
 - **OBJ colours written as 0 to 255:** Nearly black colours such as `1 1 1` came in white or bright green. They are now dark, in vertex colours and in the .mtl file.
+- **Stretching or shortening bodies with a surface pattern:** Both colours and the full volume stay, also across a slanted plane. A result that does not add up is refused instead of being put in.
+- **Flexi joints in all directions:** The links are clean in the layer check and the print check, and a joint too close to an end is refused by name instead of leaving a loose piece.
+- **Undo while a tool window is at work:** Undo and redo now call off a running flexi, lid, mold or hole pattern calculation, so the window is free again at once, and an old error in it goes away.
+- **Leaving a design while a surface texture or lid is being made:** The work stops cleanly, resizing hollow textured boxes is not blocked afterwards, and the unfinished settings are not taken into the next design.
+- **Colored bundles that are tapered or bent:** Parts lying flush in another one keep their color in 3MF and OBJ files when a loose hole cuts the bundle.
 - **Keyboard focus:** With folded toolbar groups, or the library opened from the favourites, closing a window puts the focus back on the button you can see.
 
 - **Favourites: magnet pocket, thread insert and drilling jig too (Discussion #2963, reported by uggyuggy):** These three cards of the shape library open a tool instead of adding a shape and could not be favourites. Right click or a long press now adds them like any shape, also while the selection does not fit; they stand in the favourites bar and in the library's Favourites section, greyed out with the reason when the tool needs another selection.
@@ -66,6 +71,8 @@ code still carries it - so a lower number further down is older, not newer.
 - **AI tools, small corrections:** New number settings of 2.1 refuse text instead of ignoring it, an object named twice counts once, a light sign changed from an outline to text takes the middle of the strokes again, settings that do not fit the kind of sign are named in the answer, and a cancelled thread match says so.
 
 - **Lampshade, vase and plant pot: the help of Inner wall is clearer (Discussion #3246, asked by btTeddy):** It now says that the inner wall follows the outline, while patterns such as grooves stay on the outside only.
+
+- **Channel Y piece and Channel X piece (Discussion #3344, asked by @thelarsensmandk-creator; PR #3363 by plazmabokor):** Two new entries beside the **Channel T piece**. The Y parts a U channel into two equal branches, each turned aside by the same **Branch angle** (20 to 80 degrees, 45 to start with); the X has a second branch opposite the first. The branches of an X and the first of a Y end plain, in a dovetail socket or in a tail, every open end can be pulled on the workplane, and the snap-on lid follows round all corners. **Piece shape** in Properties turns a T, Y or X into another. They are exact bodies as the T piece is. MCP: `channelBranchForm`, `channelBranchAngle` and `channelBranchOpposite`.
 
 ## 2.1.0
 

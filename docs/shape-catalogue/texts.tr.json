@@ -115,6 +115,14 @@
   "about": "Kablo veya LED kanalı için T biçimli kol, bükülmüş borunun U kanalından yapılır.",
   "example": "LED şeridin raf boyunca saptığı bir bağlantı."
  },
+ "channelWye": {
+  "about": "Kablo veya LED kanalı için Y biçimli çatal, bükülmüş borunun U kanalından yapılır.",
+  "example": "Bir kablo demetinin iki masaya ayrıldığı yer."
+ },
+ "channelCross": {
+  "about": "Kablo veya LED kanalları için kavşak, bükülmüş borunun U kanalından yapılır.",
+  "example": "İki kablo hattının duvarda kesiştiği yer."
+ },
  "pipeFitting": {
   "about": "Dirsek, manşon, T ya da Y; uçlarında soket veya geçme ucuyla.",
   "example": "İki toz toplama hortumunu birleştirmek."

@@ -159,7 +159,7 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:prop.channelDovetail}}：将槽首尾相扣：起点在底部有插槽，终点有燕尾，从上方落入下一段槽的插槽。外侧保持平整，两者都可平放无支撑打印。插槽在起点需要 18.5 mm 的直槽，燕尾在终点需要 9 mm。{{ui:prop.channelDovetailGap}}：燕尾每侧的间隙：越小越紧，越大越松。只改变插槽，因此任何燕尾都能配合。
 
-{{ui:prop.channelBranch}}：从此槽中间以直角引出第二条槽，成为 T 形件。分支末端可为平端、插座或燕尾，盖子也会跟随。需要另一侧时请镜像形状。{{ui:prop.channelBranchLength}}：从槽的中间到分支开口。
+{{ui:prop.channelBranch}}：把直槽做成 T 形、Y 形或 X 形件，并设定第一个分支的末端。盖子也会跟随。需要 T 形件的分支在另一侧时，请镜像形状。{{ui:prop.channelBranchLength}}：从各槽交汇处到分支开口。{{ui:prop.channelBranchForm}}：T：从槽的中间伸出一个分支。Y：槽分成两个相同的分支，第二个分支的端部由“燕尾端”中的“终点”决定。X：两个分支相对而立。{{ui:prop.channelBranchAngle}}：两个分支各自偏离直行方向的角度。{{ui:prop.channelBranchOpposite}}：另一侧分支的端部形式。长度与第一个分支相同。
 
 对于外圆内圆的管子，{{ui:prop.bellEnd}} 可将起点、终点或两端扩大为插接承口，用来接入另一根相同外径的管子，带 {{ui:prop.bellDepth}}、{{ui:prop.bellClearance}}（取自打印机实测间隙）和内部 45° 止档锥面。承口位于端部直段内，开启 {{ui:prop.tubeBoreHole}} 时其较宽内孔也会随分组一同挖空。承口朝下放置时因内部 45° 锥面无需支撑（朝上也能打印）；请先试打一小段检查配合，打印插接接头不保证气密。
 

@@ -102,6 +102,8 @@ Setiap bentuk dengan semua tetapan, julat dan fungsinya turut terdapat dalam [ka
 | {{ui:shape.tube}} | Paip atau sarung berongga lurus dengan profil bulat, segi empat, heksagon atau oktagon. Masukkan mana-mana dua nilai daripada {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} dan {{ui:prop.bentTubeWall}} dan nilai ketiga akan mengikut secara automatik. |
 | {{ui:shape.bentTube}} | Paip atau saluran U yang dibina daripada hingga dua belas bahagian lurus dan selekoh untuk saluran udara dan laluan kabel. Saluran U juga boleh dipasangkan dengan {{ui:prop.uChannelLid}}. |
 | {{ui:shape.channelTee}} | Saluran U dengan cabang sisi dan hujung dovetail yang mengetip pada saluran lain. {{ui:prop.channelBranch}} pada saluran U lurus menghasilkan bahagian yang sama. |
+| {{ui:shape.channelWye}} | Saluran U yang berpecah dua, setiap cabang menyimpang mengikut {{ui:prop.channelBranchAngle}}, dengan hujung dovetail. |
+| {{ui:shape.channelCross}} | Dua saluran U yang bersilang pada sudut tepat, dengan dovetail di keempat-empat hujung. |
 | {{ui:shape.pipeFitting}} | Siku (15° hingga 180°), pengganding, T, Y (30° hingga 60°), silang, Y berkembar atau siku berkembar untuk ekzos, habuk dan penyesuai hos, dengan hujung soket ({{ui:pipeFitting.connection.socket}}) atau spigot ({{ui:pipeFitting.connection.spigot}}) dalam apa jua saiz. |
 | {{ui:shape.vase}} | Bekas dengan garis bentuk, rusuk, pulasan dan corak permukaan tersuai untuk pasu dan bakul. Hidupkan {{ui:prop.vaseVaseMode}} untuk cetakan lingkaran berdinding tunggal. |
 | {{ui:vase.purposePot}} | Pasu tumbuhan dengan {{ui:prop.vaseDrainHoles}} di bahagian bawah serta pilihan {{ui:prop.vaseSaucer}} yang sepadan, pasu dalam atau pelekap dinding. |

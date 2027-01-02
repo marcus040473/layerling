@@ -373,6 +373,38 @@ describe("a U channel and its lid (cross-read, 1 and 4)", () => {
     expect(natural.height).toBeLessThan(asChannel.height);
   });
 
+  it("becomes a Y, an X or a T piece, and only where it has room (Discussion #3344)", async () => {
+    const editor = await openEditor();
+    const long = [{ length: 60, bendAngle: 0 }];
+    const made = await editor.run("create_shape", { kind: "bentTube", bentTubeProfile: "uChannel", bentTubeSegments: [{ length: 30, bendAngle: 0 }], channelBranch: "tail", channelBranchForm: "wye" });
+    const id = (made.data?.object as { id: string }).id;
+    const settings = async (change: Record<string, unknown>) => ((await editor.run("update_object", { id, ...change })).data?.object as { settings: Record<string, unknown> }).settings;
+    expect(editor.find(id)).toMatchObject({ channelBranchForm: "wye", channelBranchAngle: 45 });
+    expect(await settings({ channelBranchAngle: 60 })).toMatchObject({ channelBranchForm: "wye", channelBranchAngle: 60 });
+    // A T piece is a setting left out; asked for by name it is neither passed over nor built too short.
+    expect((await editor.run("update_object", { id, channelBranchForm: "tee" })).error).toContain("at least 40 mm long");
+    expect(await settings({ channelBranchForm: "tee", bentTubeSegments: long })).toMatchObject({ channelBranchForm: "tee" });
+    for (const key of ["channelBranchForm", "channelBranchAngle", "channelBranchOpposite"] as const) expect(editor.find(id)[key], key).toBeUndefined();
+    expect(await settings({ channelBranchForm: "cross", channelBranchOpposite: "socket" })).toMatchObject({ channelBranchForm: "cross", channelBranchOpposite: "socket", channelDovetailGap: 0.12 });
+    expect((await editor.run("update_object", { id, channelBranchAngle: 50 })).error).toContain("Y piece");
+    expect(await settings({ channelBranch: "none" })).not.toHaveProperty("channelBranchForm");
+    expect(editor.find(id).channelBranchOpposite).toBeUndefined();
+  });
+
+  it("has no form come back that another version left on a channel without a branch", async () => {
+    const [channel] = await channelWithLid("ch-left-1");
+    const bare = { ...channel!, bentTubeSegments: [{ length: 60, bendAngle: 0, bendRadius: 15, roll: 0 }], channelBranch: undefined, channelBranchLength: undefined };
+    const left = [{ channelBranchForm: "cross", channelBranchOpposite: "tail" }, { channelBranchForm: "wye", channelBranchAngle: 70 }];
+    const changes = [{ channelBranch: "plain" }, { channelBranch: "tail", channelBranchLength: 40 }, { channelBranch: "plain", bentTubeSize: 12 }];
+    const cases = left.flatMap((fields, form) => changes.map((change, index) => ({ id: `left-${form}-${index}`, fields, change })));
+    const editor = await openEditor({}, cases.map(({ id, fields }, index) => ({ ...bare, ...fields, id, x: 200 * index, z: 300 }) as WorkplaneShape));
+    for (const { id, change } of cases) {
+      expect((await editor.run("update_object", { id, ...change })).error).toBeUndefined();
+      expect(editor.find(id).channelBranch).toBe(change.channelBranch);
+      for (const key of ["channelBranchForm", "channelBranchAngle", "channelBranchOpposite"] as const) expect(editor.find(id)[key], key).toBeUndefined();
+    }
+  });
+
   it("whose link is found again does not stop a sketch body's change when the person moves a third body", async () => {
     const { withUChannelLidsFollowing } = await import("@/lib/bentTubeLid");
     const [channel, lid] = await channelWithLid("ch-ungroup-1");

@@ -115,6 +115,14 @@
   "about": "O ramificație în T pentru un canal de cabluri sau LED, făcută din canalul U al tubului îndoit.",
   "example": "O joncțiune unde o bandă LED cotește de-a lungul unui raft."
  },
+ "channelWye": {
+  "about": "O bifurcație în Y pentru un canal de cabluri sau LED, făcută din canalul U al tubului îndoit.",
+  "example": "Locul unde un mănunchi de cabluri se desparte spre două birouri."
+ },
+ "channelCross": {
+  "about": "O intersecție pentru canale de cabluri sau LED, făcută din canalul U al tubului îndoit.",
+  "example": "Locul unde două trasee de cabluri se încrucișează pe un perete."
+ },
  "pipeFitting": {
   "about": "Cot, mufă, teu sau ramificație în Y, cu capete mufă sau nut.",
   "example": "Îmbinarea a două furtunuri de aspirare a prafului."

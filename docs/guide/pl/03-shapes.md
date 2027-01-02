@@ -102,6 +102,8 @@ Wszystkie kształty z każdym ustawieniem, jego zakresem i działaniem znajdują
 | {{ui:shape.tube}} | Prosta pusta rura lub tuleja o przekroju okrągłym, kwadratowym, sześciokątnym albo ośmiokątnym. Wpisz dowolne dwie wartości z {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} i {{ui:prop.bentTubeWall}}, a trzecia wyliczy się sama. |
 | {{ui:shape.bentTube}} | Rura lub korytko U złożone z maksymalnie dwunastu prostych odcinków i łuków na kanały oraz trasy kabli. Korytko U może też dostać {{ui:prop.uChannelLid}}. |
 | {{ui:shape.channelTee}} | Korytko U z odgałęzieniem i końcami na jaskółczy ogon, które zatrzaskują się na innych korytkach. {{ui:prop.channelBranch}} na prostym korytku U daje tę samą część. |
+| {{ui:shape.channelWye}} | Korytko U, które dzieli się na dwa; odchylenie gałęzi podaje {{ui:prop.channelBranchAngle}}, a końce są na jaskółczy ogon. |
+| {{ui:shape.channelCross}} | Dwa korytka U krzyżujące się pod kątem prostym, z jaskółczym ogonem na wszystkich czterech końcach. |
 | {{ui:shape.pipeFitting}} | Kolanko (15° do 180°), złączka, trójnik T, trójnik Y (30° do 60°), czwórnik, czwórnik Y lub podwójne kolanko do odciągu i adapterów węży, z kielichem ({{ui:pipeFitting.connection.socket}}) lub króćcem ({{ui:pipeFitting.connection.spigot}}) na każdym końcu. |
 | {{ui:shape.vase}} | Naczynie o własnym obrysie, żebrach, skręceniu i wzorach powierzchni na wazony i koszyki. Włącz {{ui:prop.vaseVaseMode}}, aby drukować spiralnie jedną ścianką. |
 | {{ui:vase.purposePot}} | Doniczka z otworami {{ui:prop.vaseDrainHoles}} w dnie oraz opcjonalnie dopasowanym elementem {{ui:prop.vaseSaucer}}, wkładem lub uchwytem ściennym. |

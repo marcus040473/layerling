@@ -115,6 +115,14 @@
   "about": "A T-shaped branch for a cable or LED channel, made with the bent tube's U channel.",
   "example": "A junction where an LED strip turns off along a shelf."
  },
+ "channelWye": {
+  "about": "A Y-shaped fork for a cable or LED channel, made with the bent tube's U channel.",
+  "example": "Where a bundle of cables parts to two desks."
+ },
+ "channelCross": {
+  "about": "A crossing for cable or LED channels, made with the bent tube's U channel.",
+  "example": "Where two cable runs cross on a wall."
+ },
  "pipeFitting": {
   "about": "Elbow, coupler, tee or wye, with sockets or spigots at the ends.",
   "example": "Joining two dust-collection hoses."

@@ -426,7 +426,7 @@ type WorkplaneViewportProps = {
   deformZones?: number;
   onDeformKeepingZones?: () => void;
   /** Makes the texture: the first layer and the further ones (see WorkplaneShape.surfaceTextureLayers). */
-  onSurfaceTexture?: (settings: SurfaceTextureSettings, layers?: SurfaceTextureSettings[]) => Promise<void> | void;
+  onSurfaceTexture?: (settings: SurfaceTextureSettings, layers?: SurfaceTextureSettings[]) => Promise<boolean | void> | boolean | void;
   /** Takes the selected body's texture off; only while the body keeps what was under it. */
   onRemoveSurfaceTexture?: () => void;
   /** Whether a separate crack-gold filler (`surfaceFillOf`) still exists in the scene for the selected body. */

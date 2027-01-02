@@ -112,6 +112,13 @@ describe("a U channel with a side branch, a T piece, as an exact CAD body", () =
       ["the narrowest and lowest", { channelBranch: "tail", channelDovetail: "both", bentTubeSize: 4, bentTubeProfileWidth: 14.4 }],
       ["a thick one", { channelBranch: "socket", channelDovetail: "both", bentTubeWall: 6, bentTubeSize: 30, bentTubeProfileWidth: 60, bentTubeSegments: straight(120), channelBranchLength: 70 }],
       ["its lid", { channelBranch: "plain", bentTubeLid: { of: "channel", play: 0.2 } }],
+      ["a Y piece, all ends joined", { channelBranchForm: "wye", channelBranch: "tail", channelDovetail: "both", bentTubeSegments: straight(30) }],
+      ["a narrow Y piece of the least length", { channelBranchForm: "wye", channelBranchAngle: 20, channelBranch: "socket", channelDovetail: "both", channelBranchLength: 0, bentTubeSegments: straight(12.72) }],
+      ["a wide Y piece of a thick channel", { channelBranchForm: "wye", channelBranchAngle: 73.5, channelBranch: "tail", channelDovetail: "start", bentTubeWall: 6, bentTubeSize: 30, bentTubeProfileWidth: 60, bentTubeSegments: straight(60), channelBranchLength: 70 }],
+      ["the lid of a Y piece", { channelBranchForm: "wye", channelBranchAngle: 30, channelBranch: "plain", bentTubeSegments: straight(30), bentTubeLid: { of: "channel", play: 0.2 } }],
+      ["an X piece, all ends joined", { channelBranchForm: "cross", channelBranch: "tail", channelBranchOpposite: "socket", channelDovetail: "both" }],
+      ["a plain X piece of the least length", { channelBranchForm: "cross", channelBranch: "plain", channelBranchLength: 0, bentTubeSegments: straight(40) }],
+      ["the lid of an X piece", { channelBranchForm: "cross", channelBranch: "plain", bentTubeLid: { of: "channel", play: 0.2 } }],
       ["the lid of a thick one", { channelBranch: "plain", bentTubeWall: 6, bentTubeSize: 30, bentTubeProfileWidth: 60, bentTubeSegments: straight(120), channelBranchLength: 70, bentTubeLid: { of: "channel", play: 0.5 } }],
     ];
     for (const [label, fields] of cases) {

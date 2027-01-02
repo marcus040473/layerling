@@ -115,6 +115,14 @@
   "about": "用於線纜或 LED 槽的 T 形分支，由彎管的 U 形槽製成。",
   "example": "LED 燈條沿層板轉向的接合處。"
  },
+ "channelWye": {
+  "about": "用於線纜或 LED 槽的 Y 形分叉，由彎管的 U 形槽製成。",
+  "example": "一束線纜分向兩張桌子的位置。"
+ },
+ "channelCross": {
+  "about": "用於線纜或 LED 槽的十字交叉，由彎管的 U 形槽製成。",
+  "example": "兩條線纜走線在牆上交叉的位置。"
+ },
  "pipeFitting": {
   "about": "彎頭、直通、三通或 Y 形三通，兩端為承口或插口。",
   "example": "連接兩條集塵軟管。"

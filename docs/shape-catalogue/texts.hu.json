@@ -115,6 +115,14 @@
   "about": "T alakú elágazás kábel- vagy LED-csatornához, a hajlított cső U-csatornájából.",
   "example": "Elágazás, ahol egy LED-szalag lefordul egy polc mentén."
  },
+ "channelWye": {
+  "about": "Y alakú elágazás kábel- vagy LED-csatornához, a hajlított cső U-csatornájából.",
+  "example": "Ahol egy kábelköteg két íróasztal felé válik szét."
+ },
+ "channelCross": {
+  "about": "Kereszteződés kábel- vagy LED-csatornákhoz, a hajlított cső U-csatornájából.",
+  "example": "Ahol két kábelvezetés keresztezi egymást a falon."
+ },
  "pipeFitting": {
   "about": "Könyök, toldó, T-idom vagy Y-idom, a végeken tokkal vagy csonkkal.",
   "example": "Két porelszívó tömlő összekötése."
