@@ -599,7 +599,7 @@ import {
 import { MAX_DOVETAIL_CLEARANCE, maxDovetailNeckWidth, minDovetailNeckWidth, normalizeDovetailClearance, normalizeDovetailNeckWidth } from "@/lib/dovetailGeometry";
 import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_EDGE, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, SKETCH_STROKE_JOINS, sketchLineKinds } from "@/lib/sketchStroke";
 import { isTextEdgeSide, MAX_EDGED_TEXT_LENGTH, MAX_TEXT_EDGE, maxTextEdgeSize, MIN_TEXT_EDGE, normalizeTextEdge, SLOW_BOTH_EDGES_LENGTH, TEXT_EDGE_SIDES, textAllowsEdge, textEdgeBuildsSlowly, textEdgeSide, textHasEdge } from "@/lib/textEdge";
-import { isShortInchRange, lengthFieldWheelStep, stepButtonBaseStep, wheelBaseStep, wheelNextValue, wheelTurn } from "@/lib/wheelValueStep";
+import { isShortLengthRange, lengthFieldWheelStep, stepButtonBaseStep, wheelBaseStep, wheelNextValue, wheelTurn } from "@/lib/wheelValueStep";
 import { useSimpleMode } from "@/lib/useSimpleMode";
 import { proportionsKeptOnce, withCenterKeptOnce, withProportionsKeptOnce } from "@/lib/keepProportions";
 import { textEdgeFootFloats, textFillIsEmpty, textHasFill } from "@/lib/textFill";
@@ -15345,12 +15345,20 @@ export function CompactMeasureField({ label, value, min, max, narrow = false, wo
   const holdInteraction = useInteractionHold(onInteractionActiveChange, disabled);
   const safeMin = Number.isFinite(min) ? min : 0;
   const safeMax = Math.max(safeMin, Number.isFinite(max) ? max : safeMin);
+  const unit = lengthDisplayUnit(workspace);
+  const displayMin = millimetersToDisplay(safeMin, workspace);
+  const displayMax = millimetersToDisplay(safeMax, workspace);
+  const displaySpan = Math.abs(displayMax - displayMin);
+  const wheelStepAttr = displaySpan < 2
+    ? String(displaySpan >= 0.2 ? 0.01 : displaySpan >= 0.02 ? 0.001 : 0.0001)
+    : "length";
   const step = displayStepFromMillimeters(0.1, workspace);
   const format = (shownValue: number) => (narrow ? formatGapNumber(shownValue, workspace, false) : null) ?? formatPropertyNumber(shownValue, workspace.accuracy, step);
   const shown = format(millimetersToDisplay(value, workspace));
   const [draft, setDraftState] = useState<string | null>(null);
   // Kept in step with `draft` synchronously so rapid arrow steps and batched blur commits never read a stale render value.
   const draftRef = useRef<string | null>(null);
+  const steppedMmRef = useRef<number | null>(null);
   const setDraft = (next: string | null) => {
     draftRef.current = next;
     setDraftState(next);
@@ -15367,7 +15375,13 @@ export function CompactMeasureField({ label, value, min, max, narrow = false, wo
     const unitChanged = prevUnit.key !== unitKey;
     prevValueRef.current = value;
     prevUnitRef.current = { key: unitKey, workspace };
-    if ((!changed && !unitChanged) || draftRef.current === null) return;
+    if ((!changed && !unitChanged) || draftRef.current === null) {
+      if (draftRef.current === null) steppedMmRef.current = null;
+      return;
+    }
+    if (unitChanged || (steppedMmRef.current !== null && Math.abs(value - steppedMmRef.current) > 1e-5)) {
+      steppedMmRef.current = null;
+    }
     if (draftRef.current === openedWithRef.current) {
       openedWithRef.current = shown;
       setDraft(shown);
@@ -15384,6 +15398,7 @@ export function CompactMeasureField({ label, value, min, max, narrow = false, wo
     if (editingTargetRef.current === null || editingTargetRef.current === targetId) return;
     editingTargetRef.current = null;
     cancelledRef.current = true;
+    steppedMmRef.current = null;
     openedWithRef.current = null;
     setDraft(null);
     holdInteraction(false);
@@ -15435,22 +15450,31 @@ export function CompactMeasureField({ label, value, min, max, narrow = false, wo
       ref={inputRef}
       className="name-tag-measure"
       type="text"
-      inputMode="decimal"
-      data-wheel-step="length"
+      inputMode={safeMin < 0 || unit.label === "in" ? "text" : "decimal"}
+      data-wheel-step={wheelStepAttr}
+      data-wheel-min={displayMin}
+      data-wheel-max={displayMax}
       aria-label={label}
       title={label}
       value={draft ?? shown}
       disabled={disabled}
       onFocus={(event) => {
         cancelledRef.current = false;
+        steppedMmRef.current = null;
         editingTargetRef.current = targetId;
         holdInteraction(true);
         openedWithRef.current = shown;
         setDraft(shown);
         selectWholeValue(event.currentTarget);
       }}
-      onChange={(event) => setDraft(event.currentTarget.value)}
-      onBlur={commit}
+      onChange={(event) => {
+        steppedMmRef.current = null;
+        setDraft(event.currentTarget.value);
+      }}
+      onBlur={() => {
+        steppedMmRef.current = null;
+        commit();
+      }}
       onKeyDown={(event) => {
         if (event.nativeEvent.isComposing || event.keyCode === 229) return;
         if (event.key === "Enter") {
@@ -15461,16 +15485,19 @@ export function CompactMeasureField({ label, value, min, max, narrow = false, wo
           markEscapeHandled(event.nativeEvent);
           editingTargetRef.current = null;
           cancelledRef.current = true;
+          steppedMmRef.current = null;
           openedWithRef.current = null;
           setDraft(null);
           event.currentTarget.blur();
         } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
           event.preventDefault();
-          const parsed = draftRef.current !== null ? parseLengthInput(draftRef.current, workspace) : Number.NaN;
-          const current = Number.isFinite(parsed) ? parsed : millimetersToDisplay(value, workspace);
-          const next = Math.round((current + (event.key === "ArrowUp" ? step : -step)) * 1e6) / 1e6;
-          set(next);
-          const nextShown = format(millimetersToDisplay(clamp(displayToMillimeters(next, workspace), safeMin, safeMax), workspace));
+          const unchanged = draftRef.current === openedWithRef.current;
+          const parsed = !unchanged && draftRef.current !== null ? parseLengthInput(draftRef.current, workspace) : Number.NaN;
+          const currentMm = Number.isFinite(parsed) ? displayToMillimeters(parsed, workspace) : (steppedMmRef.current ?? value);
+          const nextMm = clamp(Math.round((currentMm + (event.key === "ArrowUp" ? 0.1 : -0.1)) * 1e6) / 1e6, safeMin, safeMax);
+          steppedMmRef.current = nextMm;
+          onChange(nextMm);
+          const nextShown = format(millimetersToDisplay(nextMm, workspace));
           openedWithRef.current = nextShown;
           setDraft(nextShown);
         }
@@ -20941,6 +20968,7 @@ export function RangeProperty({
   const numberInputId = useId();
   const numberInputRef = useRef<HTMLInputElement>(null);
   const keepSelectedRef = useRef(false);
+  const steppedDisplayRef = useRef<number | null>(null);
   const wheelHandlerRef = useRef<((event: WheelEvent) => void) | null>(null);
   // The wheel stops at the field's lower limit, also for the figure shown: it went on below it, into negative sizes, which the body
   // then kept at the limit and the field showed again as 0.01 only when it was left (#576, prmod3d). Returns the figure to show.
@@ -20952,6 +20980,7 @@ export function RangeProperty({
     const clampedModel = freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : clamp(nextModelValue, minTyped, maxTyped);
     onChange(clampedModel);
     const clampedControl = isLength ? millimetersToDisplay(clampedModel, workspace) : clampedModel;
+    steppedDisplayRef.current = editing ? clampedControl : null;
     return formatShown(clampedControl);
   };
   // Step buttons (− and +, Discussion #3209): shared hold hook with repeat, acceleration, and single undo step.
@@ -20962,8 +20991,8 @@ export function RangeProperty({
   const stepUpperLimit = fullTurn || wrapFullCircle ? Infinity : freePosition ? controlPosLimit : controlTypedMax;
   const readStepStart = () => {
     if (disabled) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
-    let current = controlValue;
-    if (editing) {
+    let current = editing ? (steppedDisplayRef.current ?? controlValue) : controlValue;
+    if (editing && draftRef.current !== openedWithRef.current) {
       const parsed = RELATIVE_SIZE_PROPERTY_IDS.has(id)
         ? resolveMeasurementInput(readable(draftRef.current), controlValue)
         : parseMeasurementInput(readable(draftRef.current));
@@ -20993,7 +21022,10 @@ export function RangeProperty({
     accuracy: narrow ?? accuracy,
   });
   /** One notch of the wheel, one arrow key, or one step of a drag on the name. */
-  const notchBaseStep = () => unit === "in" && isShortInchRange(controlMin, controlMax) ? buttonBaseStep() : wheelBaseStep(controlMin, controlMax, controlStep, unit === "in");
+  const lengthUnit = isLength ? lengthDisplayUnit(workspace) : null;
+  const notchBaseStep = () => lengthUnit && isShortLengthRange(controlMin, controlMax, lengthUnit.millimetersPerUnit)
+    ? buttonBaseStep()
+    : wheelBaseStep(controlMin, controlMax, controlStep, unit === "in");
   const handleStepHoldChange = useCallback((active: boolean) => {
     holdInteraction(active, "stepButton");
   }, [holdInteraction]);
@@ -21055,10 +21087,11 @@ export function RangeProperty({
   const stepFieldValue = (direction: 1 | -1, modifiers: { shift: boolean; ctrl: boolean; alt: boolean }) => {
     const autoBase = notchBaseStep();
     const base = isLength ? lengthFieldWheelStep(autoBase) : autoBase;
-    const parsed = parseMeasurementInput(readable(draftRef.current));
+    const unchanged = draftRef.current === openedWithRef.current;
+    const parsed = unchanged ? Number.NaN : parseMeasurementInput(readable(draftRef.current));
     // A step needs a number to start from; an empty field of different values has none.
     if (mixed && !Number.isFinite(parsed)) return;
-    const current = Number.isFinite(parsed) ? parsed : controlValue;
+    const current = Number.isFinite(parsed) ? parsed : (steppedDisplayRef.current ?? controlValue);
     const shiftStep = isLength && snapStepMm > 0 ? millimetersToDisplay(snapStepMm, workspace) : undefined;
     const shown = setSteppedValue(wheelNextValue(current, direction, base, modifiers, shiftStep), current);
     // What is shown is the new starting point, so leaving the field keeps the exact value and does not read it again.
@@ -21134,6 +21167,7 @@ export function RangeProperty({
     editingTargetRef.current = null;
     cancelledRef.current = true;
     keepSelectedRef.current = false;
+    steppedDisplayRef.current = null;
     setEditing(false);
     holdInteraction(false);
     numberInputRef.current?.blur();
@@ -21157,7 +21191,14 @@ export function RangeProperty({
     const unitChanged = prevUnit.key !== unitKey;
     prevValueRef.current = value;
     prevUnitRef.current = { key: unitKey, workspace };
-    if (!editing || (!changed && !unitChanged)) return;
+    if (!editing) {
+      steppedDisplayRef.current = null;
+      return;
+    }
+    if (!changed && !unitChanged) return;
+    if (unitChanged || (steppedDisplayRef.current !== null && Math.abs(controlValue - steppedDisplayRef.current) > 1e-5)) {
+      steppedDisplayRef.current = null;
+    }
     if (draftRef.current === openedWithRef.current) {
       const nextOpening = openingDraft();
       openedWithRef.current = nextOpening;
@@ -21211,6 +21252,7 @@ export function RangeProperty({
         data-formula={shownFormula ? "" : undefined}
         onFocus={(event) => {
           cancelledRef.current = false;
+          steppedDisplayRef.current = null;
           editingTargetRef.current = targetId;
           holdInteraction(true);
           const opening = openingDraft();
@@ -21221,11 +21263,13 @@ export function RangeProperty({
         }}
         onChange={(event) => {
           keepSelectedRef.current = false;
+          steppedDisplayRef.current = null;
           setDraft(event.currentTarget.value);
         }}
         onBlur={() => {
           editingTargetRef.current = null;
           keepSelectedRef.current = false;
+          steppedDisplayRef.current = null;
           if (cancelledRef.current) {
             cancelledRef.current = false;
             return;

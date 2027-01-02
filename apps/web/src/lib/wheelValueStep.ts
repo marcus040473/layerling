@@ -34,11 +34,17 @@ export function wheelBaseStep(min: number, max: number, sliderStep: number, inch
 }
 
 /**
- * Whether an inch field runs over less than 8 mm, as plays, walls and roundings do. A sixteenth is far too much there (0.2 mm
- * of play became 1.8), so the wheel and the arrow keys take the step of the field's - and + buttons, which always shows.
+ * Whether a length field in a unit larger than a millimetre runs over less than 8 mm, as plays, walls and
+ * roundings do. One sixteenth of an inch (1.59 mm), 0.01 ft (3.05 mm), or 0.01 m (10 mm) is far too coarse
+ * there, so the wheel and the arrow keys take the step of the field's - and + buttons, which always shows.
  */
+export function isShortLengthRange(min: number, max: number, millimetersPerUnit: number): boolean {
+  return millimetersPerUnit > 1 && Math.abs(max - min) * millimetersPerUnit < 8;
+}
+
+/** Whether an inch field runs over less than 8 mm, as plays, walls and roundings do. */
 export function isShortInchRange(min: number, max: number): boolean {
-  return Math.abs(max - min) < 8 / 25.4;
+  return isShortLengthRange(min, max, 25.4);
 }
 
 export type StepButtonBaseStepOptions = {
@@ -99,7 +105,7 @@ export function stepButtonBaseStep({
     return visibleStep(span < 2 ? 0.01 : 0.1);
   }
   if (hasExplicit && span < 0.2 && safeControl >= displayFloor) return visibleStep(Math.min(0.01, safeControl));
-  return visibleStep(span < 0.2 ? 0.001 : 0.01);
+  return visibleStep(span < 0.02 ? 0.0001 : span < 0.2 ? 0.001 : 0.01);
 }
 
 /**
